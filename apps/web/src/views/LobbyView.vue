@@ -38,6 +38,30 @@ async function load() {
   rooms.value = await api<RoomDTO[]>('/api/rooms');
 }
 
+const starting = ref(false);
+/** One click: guest session if needed, a private table against a bot with attitude, and go. */
+async function playNow() {
+  starting.value = true;
+  error.value = '';
+  try {
+    await session.signInGuest();
+    const rivals = ['chamuyero', 'picante', 'clasico'] as const;
+    const personality = rivals[Math.floor(Math.random() * rivals.length)] ?? 'chamuyero';
+    const room = await api<RoomDTO>('/api/rooms', {
+      body: { gameId: 'truco', seats: 2, visibility: 'private', config: { targetScore: 15 } },
+    });
+    await api(`/api/rooms/${room.id}/join`, { body: { seat: 0 } });
+    await api(`/api/rooms/${room.id}/bot`, { body: { seat: 1 } });
+    await api(`/api/rooms/${room.id}/seats/1/personality`, { body: { personality } });
+    await api(`/api/rooms/${room.id}/start`, { method: 'POST', body: {} });
+    await router.push(`/r/${room.id}`);
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : t('errors.generic');
+  } finally {
+    starting.value = false;
+  }
+}
+
 async function create() {
   busy.value = true;
   error.value = '';
@@ -71,13 +95,19 @@ onMounted(() => {
 
 <template>
   <div class="mx-auto max-w-7xl px-4 py-10">
-    <section class="hero relative mb-10 overflow-hidden rounded-3xl px-8 py-10 md:px-12">
+    <section class="hero relative mb-10 overflow-hidden rounded-3xl px-5 py-8 md:px-12 md:py-10">
       <div class="relative z-10 max-w-xl">
         <p class="mb-3 text-sm font-semibold tracking-[0.3em] text-amber-300 uppercase">Menduch</p>
-        <h1 class="font-display text-5xl leading-[1.05] font-black md:text-6xl">
+        <h1 class="font-display text-4xl leading-[1.05] font-black md:text-6xl">
           {{ t('app.tagline') }}
         </h1>
         <p class="mt-4 text-lg text-emerald-50/80">{{ t('app.subtitle') }}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button class="play-now font-display" :disabled="starting" @click="playNow">
+            ▶ {{ t('app.playNow') }}
+          </button>
+          <span class="text-sm text-emerald-50/70">{{ t('app.playNowHint') }}</span>
+        </div>
       </div>
       <div class="pointer-events-none absolute top-1/2 right-10 hidden -translate-y-1/2 md:flex">
         <div
@@ -234,6 +264,24 @@ onMounted(() => {
     linear-gradient(135deg, #0b3d23, #052e1a 60%, #0c0a09);
   border: 1px solid rgb(255 255 255 / 0.06);
   box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+}
+.play-now {
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+  padding: 0.85rem 1.75rem;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #1c1917;
+  box-shadow:
+    0 5px 0 rgb(0 0 0 / 0.35),
+    0 0 0 6px rgb(251 191 36 / 0.18);
+  transition: transform 0.15s;
+}
+.play-now:hover {
+  transform: translateY(-2px);
+}
+.play-now:disabled {
+  opacity: 0.6;
 }
 .malka {
   background: linear-gradient(120deg, rgb(28 25 23 / 0.9), rgb(20 83 45 / 0.25));

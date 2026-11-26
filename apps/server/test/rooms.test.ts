@@ -170,3 +170,35 @@ describe('rooms', () => {
     expect(revoked.body.error.code).toBe('invalid_agent');
   });
 });
+
+describe('guests ("Jugar ahora")', () => {
+  it('a guest signs in anonymously and plays against the bot without registering', async () => {
+    const res = await m.app.request('/api/auth/sign-in/anonymous', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    });
+    expect(res.status).toBe(200);
+    const cookie = res.headers
+      .getSetCookie()
+      .map((c) => c.split(';')[0])
+      .join('; ');
+    const call = async (path: string, body?: unknown) => {
+      const r = await m.app.request(path, {
+        method: body === undefined ? 'GET' : 'POST',
+        headers: { cookie, 'content-type': 'application/json' },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      return (await r.json()) as Record<string, unknown>;
+    };
+    const me = (await call('/api/me')) as { user: { name: string } };
+    expect(me.user.name).toMatch(/^Invitado \d{4}$/);
+    const room = (await call('/api/rooms', { gameId: 'truco', visibility: 'private' })) as {
+      id: string;
+    };
+    await call(`/api/rooms/${room.id}/join`, { seat: 0 });
+    await call(`/api/rooms/${room.id}/bot`, { seat: 1 });
+    const started = await call(`/api/rooms/${room.id}/start`, {});
+    expect(started.matchId).toBeTruthy();
+  });
+});

@@ -3,6 +3,8 @@ export default {
     tagline: 'Traé tu propio agente',
     subtitle:
       'Jugá truco y ajedrez contra tus amigos con tu IA. Tu agente juega por vos y vos lo dirigís desde el chat, como un DT. Ganales con tu estrategia.',
+    playNow: 'Jugar ahora',
+    playNowHint: 'Gratis y sin registrarte, contra una IA con personalidad.',
     howTitle: 'Cómo funciona',
     how: [
       { title: 'Armá la mesa', text: 'Creá una sala y pasales el link a tus amigos.' },

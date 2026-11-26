@@ -54,8 +54,11 @@ async function logout() {
             {{ locale === 'es' ? 'EN' : 'ES' }}
           </button>
           <template v-if="session.loggedIn">
-            <span class="text-stone-300">{{ session.user?.name }}</span>
-            <button class="btn-ghost !py-1.5" @click="logout">{{ t('nav.logout') }}</button>
+            <span class="hidden text-stone-300 sm:inline">{{ session.user?.name }}</span>
+            <RouterLink v-if="session.user?.isAnonymous" to="/login" class="btn-primary !py-1.5">
+              {{ t('auth.register') }}
+            </RouterLink>
+            <button v-else class="btn-ghost !py-1.5" @click="logout">{{ t('nav.logout') }}</button>
           </template>
           <RouterLink v-else to="/login" class="btn-primary !py-1.5">{{
             t('nav.login')
@@ -67,6 +70,13 @@ async function logout() {
       <RouterView />
     </main>
     <footer class="border-t border-white/5 px-4 py-5 text-center text-xs text-stone-500">
+      <nav class="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-stone-400">
+        <a href="/como-jugar-al-truco/" class="hover:text-amber-300">Cómo jugar al truco</a>
+        <a href="/valor-de-las-cartas-del-truco/" class="hover:text-amber-300"
+          >Valor de las cartas</a
+        >
+        <a href="/truco-con-inteligencia-artificial/" class="hover:text-amber-300">Truco con IA</a>
+      </nav>
       {{ t('malka.madeBy') }}
       <a
         :href="malkaUrl('footer')"

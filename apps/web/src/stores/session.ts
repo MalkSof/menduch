@@ -1,4 +1,5 @@
 import { oauthProviderClient } from '@better-auth/oauth-provider/client';
+import { anonymousClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/vue';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
@@ -9,7 +10,7 @@ import { reconnectSocket } from '../lib/socket';
 // client's authorization flow continues after the user logs in.
 export const authClient = createAuthClient({
   basePath: '/api/auth',
-  plugins: [oauthProviderClient()],
+  plugins: [oauthProviderClient(), anonymousClient()],
 });
 
 /** When an OAuth flow is in progress, auth responses tell us where to go next. */
@@ -26,6 +27,8 @@ export interface SessionUser {
   id: string;
   name: string;
   email: string;
+  /** Guest created by "Jugar ahora" (no email or password yet). */
+  isAnonymous?: boolean | null;
 }
 
 export const useSession = defineStore('session', () => {
@@ -57,11 +60,30 @@ export const useSession = defineStore('session', () => {
     return false;
   }
 
+  /** "Jugar ahora": play right away as a guest, no sign-up. */
+  async function signInGuest() {
+    if (user.value) return;
+    const { error } = await authClient.signIn.anonymous();
+    if (error) throw new Error(error.message ?? 'No se pudo entrar como invitado');
+    await refresh();
+    reconnectSocket();
+  }
+
   async function signOut() {
     await authClient.signOut();
     user.value = null;
     reconnectSocket();
   }
 
-  return { user, ready, loggedIn, refresh, signIn, signUp, signOut, followOAuthRedirect };
+  return {
+    user,
+    ready,
+    loggedIn,
+    refresh,
+    signIn,
+    signUp,
+    signOut,
+    signInGuest,
+    followOAuthRedirect,
+  };
 });

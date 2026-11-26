@@ -4,7 +4,7 @@ import { fetchClientMetadataResource } from '@better-auth/cimd/node';
 import { mcp } from '@better-auth/mcp';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { jwt } from 'better-auth/plugins';
+import { anonymous, jwt } from 'better-auth/plugins';
 import type { Db } from './db/client.js';
 import * as schema from './db/schema/index.js';
 import { webOrigins, type Env } from './env.js';
@@ -37,6 +37,11 @@ export function createAuth(db: Db, env: Env) {
     // The JWT plugin's own /token route is not used: MCP clients get tokens from /oauth2/token.
     disabledPaths: ['/token'],
     plugins: [
+      // "Jugar ahora": guests play without signing up; they can register later.
+      anonymous({
+        emailDomainName: 'guest.menduch.com',
+        generateName: () => `Invitado ${Math.floor(1000 + Math.random() * 9000)}`,
+      }),
       // Signing keys and /jwks for the access tokens issued to MCP clients.
       jwt({ disableSettingJwtHeader: true }),
       mcp({

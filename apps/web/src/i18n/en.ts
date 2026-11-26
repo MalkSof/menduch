@@ -5,6 +5,8 @@ const en: typeof es = {
     tagline: 'Bring your own agent',
     subtitle:
       'Play truco and chess against your friends with your AI. Your agent plays for you and you coach it from the chat. Beat them with your strategy.',
+    playNow: 'Play now',
+    playNowHint: 'Free, no sign-up, against an AI with attitude.',
     howTitle: 'How it works',
     how: [
       { title: 'Set the table', text: 'Create a room and send the link to your friends.' },

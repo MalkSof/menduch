@@ -150,7 +150,9 @@ function actionClass(m: string) {
 <template>
   <div class="flex flex-col gap-3">
     <!-- Scoreboard -->
-    <div class="scoreboard grid grid-cols-[1fr_auto_1fr] items-center gap-4 rounded-2xl px-5 py-3">
+    <div
+      class="scoreboard grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl px-3 py-2 md:gap-4 md:px-5 md:py-3"
+    >
       <div class="flex items-center gap-3">
         <span class="font-display text-3xl font-black text-amber-300 tabular-nums">{{
           view.score[0]
@@ -195,12 +197,13 @@ function actionClass(m: string) {
     </div>
 
     <!-- Table -->
-    <div class="wood rounded-[2.75rem] p-3.5">
+    <div class="wood rounded-[1.75rem] p-2 md:rounded-[2.75rem] md:p-3.5">
       <div
-        class="felt relative h-[calc(100dvh-15.5rem)] max-h-[46rem] min-h-[24rem] overflow-hidden rounded-[2.25rem]"
+        class="felt relative h-[26rem] md:h-[calc(100dvh-15.5rem)] md:max-h-[46rem] md:min-h-[24rem] overflow-hidden rounded-[2.25rem]"
       >
         <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span class="font-display text-7xl font-black tracking-[0.3em] text-black/10 select-none"
+          <span
+            class="font-display text-3xl font-black tracking-[0.3em] text-black/10 select-none md:text-7xl"
             >MENDUCH</span
           >
         </div>
@@ -264,7 +267,7 @@ function actionClass(m: string) {
         <!-- Hand info -->
         <div
           v-if="envidoText || lastHand"
-          class="absolute top-4 right-4 z-10 flex w-64 flex-col gap-2 text-xs"
+          class="absolute top-4 right-4 z-10 hidden w-64 flex-col gap-2 text-xs md:flex"
         >
           <div v-if="envidoText" class="info-card">
             <p class="font-semibold text-amber-200">{{ envidoText.head }}</p>
@@ -326,7 +329,9 @@ function actionClass(m: string) {
           </div>
         </div>
 
-        <div class="absolute bottom-5 left-5 z-20">
+        <div
+          class="absolute top-3 left-3 z-20 origin-top-left scale-90 md:top-auto md:bottom-5 md:left-5 md:scale-100"
+        >
           <PlayerBadge
             :name="seatName(bottomSeat)"
             :icon="personalityIcon(bottomSeat)"
@@ -340,7 +345,9 @@ function actionClass(m: string) {
           />
         </div>
 
-        <div class="absolute right-5 bottom-5 z-20 flex max-w-[16rem] flex-col items-end gap-2">
+        <div
+          class="absolute right-5 bottom-5 z-20 hidden max-w-[16rem] flex-col items-end gap-2 md:flex"
+        >
           <p v-if="myTurn && canAct" class="your-turn font-display">{{ t('truco.yourTurn') }}</p>
           <button
             v-for="m in otherMoves"
@@ -354,6 +361,35 @@ function actionClass(m: string) {
           <slot name="status" />
         </div>
       </div>
+    </div>
+
+    <!-- Phones: actions and hand info below the felt -->
+    <div class="flex flex-col gap-3 md:hidden">
+      <p v-if="myTurn && canAct" class="your-turn font-display self-center">
+        {{ t('truco.yourTurn') }}
+      </p>
+      <div v-if="otherMoves.length" class="grid grid-cols-2 gap-2">
+        <button
+          v-for="m in otherMoves"
+          :key="m"
+          class="act font-display !min-w-0"
+          :class="actionClass(m)"
+          @click="emit('move', m)"
+        >
+          {{ moveLabel(m) }}
+        </button>
+      </div>
+      <div v-if="envidoText" class="info-card text-xs">
+        <p class="font-semibold text-amber-200">{{ envidoText.head }}</p>
+        <p v-for="d in envidoText.decl" :key="d" class="text-stone-300">{{ d }}</p>
+      </div>
+      <RevealPanel
+        v-if="lastHand"
+        :key="`m-${lastHand.number}`"
+        :hand="lastHand"
+        :seat-name="seatName"
+        :team-label="teamLabel"
+      />
     </div>
   </div>
 </template>
