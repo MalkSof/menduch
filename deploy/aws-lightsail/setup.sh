@@ -39,7 +39,7 @@ if [ ! -f .env ]; then
 PUBLIC_URL=$PUBLIC_URL
 BETTER_AUTH_SECRET=$(openssl rand -base64 32)
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
-ORIGIN_SECRET=$(openssl rand -hex 32)
+ORIGIN_SECRET=${ORIGIN_SECRET:-$(openssl rand -hex 32)}
 EOF
 fi
 
