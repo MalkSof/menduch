@@ -1,0 +1,27 @@
+{
+  "name": "@menduch/engines",
+  "version": "0.1.0",
+  "description": "Pure, deterministic game engines for Menduch (Argentine truco, chess, and community games).",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "zod": "^4.6.7"
+  }
+}

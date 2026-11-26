@@ -1,0 +1,25 @@
+{
+  "name": "@menduch/shared",
+  "version": "0.1.0",
+  "description": "Shared protocol types and zod schemas for the Menduch server, web app and MCP clients.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@menduch/engines": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

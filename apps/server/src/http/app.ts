@@ -1,0 +1,311 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { serveStatic } from '@hono/node-server/serve-static';
+import { Hono, type Context } from 'hono';
+import { cors } from 'hono/cors';
+import { HTTPException } from 'hono/http-exception';
+import { z, ZodError } from 'zod';
+import type { Auth, AuthUser } from '../auth.js';
+import type { Ctx } from '../context.js';
+import { webOrigins, type Env } from '../env.js';
+import { AppError, notFound } from '../errors.js';
+import type { Services } from '../services/index.js';
+import { createRoomInput, joinRoomInput } from '../services/rooms.js';
+import { coachNoteInput } from '../services/coach.js';
+import { chatInput, signalInput } from '../services/table-talk.js';
+import { createAgentInput } from '../services/agents.js';
+import { mountMcp } from '../mcp/route.js';
+import { PERSONAL_TOKEN_PREFIX } from '../auth.js';
+
+type Vars = { user: AuthUser | null };
+type C = Context<{ Variables: Vars }>;
+
+function requireUser(c: C): AuthUser {
+  const u = c.get('user');
+  if (!u) throw new AppError(401, 'unauthorized', 'Sign in required');
+  return u;
+}
+
+async function body<T extends z.ZodType>(c: C, schema: T): Promise<z.infer<T>> {
+  let json: unknown;
+  try {
+    json = await c.req.json();
+  } catch {
+    json = {};
+  }
+  return schema.parse(json);
+}
+
+const seatParam = z.coerce.number().int().min(0);
+
+export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env: Env }) {
+  const { auth, services, ctx, env } = deps;
+  const app = new Hono<{ Variables: Vars }>();
+
+  // Only traffic coming through the CDN/WAF (see ORIGIN_SECRET).
+  if (env.ORIGIN_SECRET) {
+    const secret = env.ORIGIN_SECRET;
+    app.use('*', async (c, next) => {
+      if (c.req.path === '/api/health' || c.req.header('x-origin-secret') === secret) {
+        await next();
+        return;
+      }
+      return c.json({ error: { code: 'forbidden', message: 'Direct access is not allowed' } }, 403);
+    });
+  }
+
+  app.use(
+    '/api/*',
+    cors({
+      origin: webOrigins(env),
+      credentials: true,
+      allowHeaders: ['Content-Type', 'Authorization'],
+      allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    }),
+  );
+
+  app.on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw));
+
+  // MCP endpoint + OAuth discovery (before the session middleware, bearer auth only).
+  mountMcp(app, { ctx, auth, services, env });
+
+  app.use('/api/*', async (c, next) => {
+    const session = await auth.api.getSession({ headers: c.req.raw.headers });
+    c.set('user', session?.user ?? null);
+    await next();
+  });
+
+  app.onError((err, c) => {
+    if (err instanceof AppError) {
+      return c.json({ error: { code: err.code, message: err.message } }, err.status);
+    }
+    if (err instanceof ZodError) {
+      return c.json(
+        { error: { code: 'validation_error', message: 'Invalid request', issues: err.issues } },
+        400,
+      );
+    }
+    if (err instanceof HTTPException) return err.getResponse();
+    console.error('[http] unhandled error', err);
+    return c.json({ error: { code: 'internal', message: 'Internal server error' } }, 500);
+  });
+
+  // ---------- meta ----------
+  app.get('/api/health', (c) => c.json({ ok: true }));
+
+  app.get('/api/games', (c) =>
+    c.json(
+      ctx.registry.ids().map((id) => {
+        const e = ctx.registry.get(id);
+        return {
+          id,
+          seatCounts: e.seatCounts,
+          defaultConfig: Object.fromEntries(
+            e.seatCounts.map((n: number) => [n, e.defaultConfig(n) as unknown]),
+          ),
+        };
+      }),
+    ),
+  );
+
+  app.get('/api/games/:id/rules', (c) => {
+    const id = c.req.param('id');
+    if (!ctx.registry.has(id)) throw notFound('Game');
+    const locale = c.req.query('locale') === 'en' ? 'en' : 'es';
+    return c.text(ctx.registry.get(id).rules(locale));
+  });
+
+  // ---------- me & agents ----------
+  app.get('/api/me', (c) => c.json({ user: c.get('user') }));
+  app.get('/api/me/agents', async (c) => c.json(await services.agents.list(requireUser(c).id)));
+  app.post('/api/me/agents', async (c) =>
+    c.json(await services.agents.create(requireUser(c).id, await body(c, createAgentInput)), 201),
+  );
+  /** Issue a personal access token for a headless runner. Shown once. */
+  app.post('/api/me/agents/:id/token', async (c) => {
+    const u = requireUser(c);
+    const agents = await services.agents.list(u.id);
+    const a = agents.find((x) => x.id === c.req.param('id'));
+    if (!a || a.status !== 'active') throw notFound('Agent');
+    const created = await auth.api.createApiKey({
+      body: {
+        userId: u.id,
+        name: `menduch:${a.name}`,
+        prefix: PERSONAL_TOKEN_PREFIX,
+        metadata: { agentId: a.id },
+      },
+    });
+    return c.json({ token: created.key, agentId: a.id }, 201);
+  });
+  app.delete('/api/me/agents/:id', async (c) =>
+    c.json(await services.agents.revoke(requireUser(c).id, c.req.param('id'))),
+  );
+
+  // ---------- rooms ----------
+  app.get('/api/rooms', async (c) => {
+    const gameId = c.req.query('game');
+    return c.json(await services.rooms.listPublic(gameId ? { gameId } : {}));
+  });
+  app.post('/api/rooms', async (c) =>
+    c.json(await services.rooms.create(requireUser(c).id, await body(c, createRoomInput)), 201),
+  );
+  app.get('/api/rooms/:id', async (c) =>
+    c.json(await services.rooms.get(c.req.param('id'), c.get('user')?.id ?? null)),
+  );
+  app.get('/api/invite/:code', async (c) =>
+    c.json(await services.rooms.getByInvite(c.req.param('code'), c.get('user')?.id ?? null)),
+  );
+  app.post('/api/rooms/:id/join', async (c) =>
+    c.json(
+      await services.rooms.join(requireUser(c).id, c.req.param('id'), await body(c, joinRoomInput)),
+    ),
+  );
+  app.post('/api/rooms/:id/bot', async (c) => {
+    const { seat } = await body(c, z.object({ seat: z.number().int().min(0).optional() }));
+    return c.json(await services.rooms.addBot(requireUser(c).id, c.req.param('id'), seat));
+  });
+  app.post('/api/rooms/:id/leave', async (c) => {
+    const { seat } = await body(c, z.object({ seat: z.number().int().min(0) }));
+    return c.json(await services.rooms.leave(requireUser(c).id, c.req.param('id'), seat));
+  });
+  app.post('/api/rooms/:id/start', async (c) =>
+    c.json(await services.matches.start(requireUser(c).id, c.req.param('id')), 201),
+  );
+  app.post('/api/rooms/:id/seats/:seat/personality', async (c) => {
+    const { personality } = await body(c, z.object({ personality: z.string() }));
+    return c.json(
+      await services.rooms.setPersonality(
+        requireUser(c).id,
+        c.req.param('id'),
+        seatParam.parse(c.req.param('seat')),
+        personality,
+      ),
+    );
+  });
+  app.post('/api/rooms/:id/seats/:seat/mode', async (c) => {
+    const { mode } = await body(c, z.object({ mode: z.enum(['human', 'agent']) }));
+    return c.json(
+      await services.rooms.setSeatMode(
+        requireUser(c).id,
+        c.req.param('id'),
+        seatParam.parse(c.req.param('seat')),
+        mode,
+      ),
+    );
+  });
+
+  // ---------- chat & coach ----------
+  app.get('/api/rooms/:id/chat', async (c) => {
+    await services.rooms.get(c.req.param('id'), c.get('user')?.id ?? null);
+    return c.json(await services.talk.recentChat(c.req.param('id')));
+  });
+  app.post('/api/rooms/:id/chat', async (c) => {
+    const u = requireUser(c);
+    return c.json(
+      await services.talk.say(
+        { kind: 'user', userId: u.id },
+        c.req.param('id'),
+        await body(c, chatInput),
+      ),
+      201,
+    );
+  });
+  app.get('/api/rooms/:id/coach-notes', async (c) => {
+    const u = requireUser(c);
+    const seat = seatParam.parse(c.req.query('seat'));
+    await services.rooms.ownedSeat(u.id, c.req.param('id'), seat);
+    return c.json(await services.coach.current(c.req.param('id'), seat));
+  });
+  app.post('/api/rooms/:id/coach-notes', async (c) =>
+    c.json(
+      await services.coach.add(requireUser(c).id, c.req.param('id'), await body(c, coachNoteInput)),
+      201,
+    ),
+  );
+
+  // ---------- matches ----------
+  /** Snapshot for `?seat=N` (must be yours) or the spectator view. */
+  app.get('/api/matches/:id', async (c) => {
+    const matchId = c.req.param('id');
+    const seatQ = c.req.query('seat');
+    const m = await services.matches.row(matchId);
+    const viewer = c.get('user')?.id ?? null;
+    await services.rooms.get(m.roomId, viewer); // visibility check
+    if (seatQ === undefined) return c.json(await services.matches.snapshot(matchId, null));
+    const seat = seatParam.parse(seatQ);
+    await services.rooms.ownedSeat(requireUser(c).id, m.roomId, seat);
+    return c.json(await services.matches.snapshot(matchId, seat));
+  });
+  app.post('/api/matches/:id/moves', async (c) => {
+    const u = requireUser(c);
+    const input = await body(
+      c,
+      z.object({
+        seat: z.number().int().min(0),
+        move: z.union([z.string(), z.record(z.string(), z.unknown())]),
+      }),
+    );
+    const result = await services.matches.submitMove(
+      c.req.param('id'),
+      { kind: 'user', userId: u.id },
+      input.seat,
+      input.move,
+    );
+    return c.json(result);
+  });
+  app.get('/api/matches/:id/replay', async (c) => {
+    const m = await services.matches.row(c.req.param('id'));
+    await services.rooms.get(m.roomId, c.get('user')?.id ?? null);
+    return c.json(await services.matches.replayLog(m.id));
+  });
+  app.get('/api/matches/:id/signals', async (c) => {
+    const u = requireUser(c);
+    const seat = seatParam.parse(c.req.query('seat'));
+    const m = await services.matches.row(c.req.param('id'));
+    await services.rooms.ownedSeat(u.id, m.roomId, seat);
+    return c.json(await services.talk.signals(m.id, seat));
+  });
+  app.post('/api/matches/:id/signals', async (c) => {
+    const u = requireUser(c);
+    return c.json(
+      await services.talk.signal(
+        { kind: 'user', userId: u.id },
+        c.req.param('id'),
+        await body(c, signalInput),
+      ),
+      201,
+    );
+  });
+
+  // ---------- rankings ----------
+  app.get('/api/rankings/:game', async (c) =>
+    c.json(await services.rankings.players(c.req.param('game'))),
+  );
+  app.get('/api/rankings/:game/agents', async (c) =>
+    c.json(await services.rankings.agents(c.req.param('game'))),
+  );
+
+  // ---------- web app (production, single origin) ----------
+  if (env.WEB_DIST && existsSync(join(env.WEB_DIST, 'index.html'))) {
+    const root = relative(process.cwd(), env.WEB_DIST) || '.';
+    const indexHtml = readFileSync(join(env.WEB_DIST, 'index.html'), 'utf8');
+    // Vite emits content-hashed assets: cache them forever.
+    app.use('/assets/*', async (c, next) => {
+      await next();
+      if (c.res.status === 200) {
+        c.res.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    });
+    app.use('/*', serveStatic({ root }));
+    // SPA fallback for client-side routes.
+    app.get('*', (c) => {
+      const path = c.req.path;
+      if (/^\/(api|mcp|socket\.io|\.well-known)(\/|$)/.test(path)) throw notFound('Route');
+      return c.html(indexHtml);
+    });
+  }
+
+  return app;
+}
+
+export type App = ReturnType<typeof createApp>;

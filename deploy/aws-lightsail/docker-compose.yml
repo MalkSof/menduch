@@ -1,0 +1,60 @@
+# Production on a single Lightsail instance, behind CloudFront + WAF.
+# Created in /opt/menduch by setup.sh, which also writes .env.
+name: menduch
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: menduch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: menduch
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U menduch -d menduch']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  menduch:
+    image: ${MENDUCH_IMAGE:-ghcr.io/malksof/menduch:latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://menduch:${POSTGRES_PASSWORD}@postgres:5432/menduch
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${PUBLIC_URL}
+      WEB_ORIGIN: ${PUBLIC_URL}
+      ORIGIN_SECRET: ${ORIGIN_SECRET}
+      # Single instance: live state in memory, no Redis needed.
+    ports:
+      # CloudFront reaches the origin over HTTP on port 80 (with the secret header).
+      - '80:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Nightly Postgres dump kept on the instance (7 days). Lightsail snapshots cover the rest.
+  backup:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    entrypoint:
+      - sh
+      - -c
+      - |
+        while true; do
+          pg_dump -h postgres -U menduch menduch | gzip > /backups/menduch-$$(date +%F).sql.gz
+          find /backups -name '*.sql.gz' -mtime +7 -delete
+          sleep 86400
+        done
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

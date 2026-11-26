@@ -1,0 +1,81 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
+import { setLocale } from './i18n';
+import { malkaUrl } from './lib/malka';
+import { useSession } from './stores/session';
+
+const { t, locale } = useI18n();
+const session = useSession();
+const router = useRouter();
+
+async function logout() {
+  await session.signOut();
+  await router.push('/');
+}
+</script>
+
+<template>
+  <div class="flex min-h-screen flex-col">
+    <header class="sticky top-0 z-20 border-b border-white/10 bg-stone-950/85 backdrop-blur">
+      <nav class="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
+        <RouterLink to="/" class="flex items-center gap-2">
+          <img src="/favicon.svg" alt="" class="h-8 w-8" />
+          <span class="font-display text-xl font-bold tracking-tight">Menduch</span>
+        </RouterLink>
+        <div class="flex items-center gap-1 text-sm">
+          <RouterLink
+            to="/"
+            class="rounded-md px-3 py-1.5 text-stone-300 hover:bg-white/5"
+            exact-active-class="!text-amber-300"
+          >
+            {{ t('nav.rooms') }}
+          </RouterLink>
+          <RouterLink
+            to="/agents"
+            class="rounded-md px-3 py-1.5 text-stone-300 hover:bg-white/5"
+            active-class="!text-amber-300"
+          >
+            {{ t('nav.agents') }}
+          </RouterLink>
+          <RouterLink
+            to="/rankings"
+            class="rounded-md px-3 py-1.5 text-stone-300 hover:bg-white/5"
+            active-class="!text-amber-300"
+          >
+            {{ t('nav.rankings') }}
+          </RouterLink>
+        </div>
+        <div class="ml-auto flex items-center gap-3 text-sm">
+          <button
+            class="rounded-md px-2 py-1 text-xs text-stone-400 ring-1 ring-white/10 hover:text-stone-100"
+            @click="setLocale(locale === 'es' ? 'en' : 'es')"
+          >
+            {{ locale === 'es' ? 'EN' : 'ES' }}
+          </button>
+          <template v-if="session.loggedIn">
+            <span class="text-stone-300">{{ session.user?.name }}</span>
+            <button class="btn-ghost !py-1.5" @click="logout">{{ t('nav.logout') }}</button>
+          </template>
+          <RouterLink v-else to="/login" class="btn-primary !py-1.5">{{
+            t('nav.login')
+          }}</RouterLink>
+        </div>
+      </nav>
+    </header>
+    <main class="flex-1">
+      <RouterView />
+    </main>
+    <footer class="border-t border-white/5 px-4 py-5 text-center text-xs text-stone-500">
+      {{ t('malka.madeBy') }}
+      <a
+        :href="malkaUrl('footer')"
+        target="_blank"
+        rel="noopener"
+        class="font-semibold text-stone-300 underline-offset-4 hover:text-amber-300 hover:underline"
+        >MalkaDigital</a
+      >
+      <span class="hidden sm:inline"> · {{ t('malka.tagline') }}</span>
+    </footer>
+  </div>
+</template>

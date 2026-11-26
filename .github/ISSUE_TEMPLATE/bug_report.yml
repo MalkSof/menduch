@@ -1,0 +1,30 @@
+name: Bug report
+description: Something is broken (rules, server, MCP, web)
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: Steps, or the match replay link / seed and moves if it is a game rule bug.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Truco rules, Chess, Server / API, MCP / agents, Web, Docker / deploy, Other]
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Agent client (if MCP related)
+      placeholder: Claude Code 2.x, Claude Desktop, custom runner…

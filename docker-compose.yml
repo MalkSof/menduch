@@ -1,0 +1,45 @@
+# docker compose up  ->  http://localhost:3000
+name: menduch
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: menduch
+      POSTGRES_PASSWORD: menduch
+      POSTGRES_DB: menduch
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U menduch -d menduch']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  menduch:
+    build: .
+    environment:
+      DATABASE_URL: postgres://menduch:menduch@postgres:5432/menduch
+      REDIS_URL: redis://redis:6379
+      # Change this for anything that is not a local demo: openssl rand -base64 32
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-local-demo-secret-change-me-0123456789}
+      BETTER_AUTH_URL: ${PUBLIC_URL:-http://localhost:3000}
+      WEB_ORIGIN: ${PUBLIC_URL:-http://localhost:3000}
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

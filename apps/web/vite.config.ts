@@ -1,0 +1,24 @@
+import tailwindcss from '@tailwindcss/vite';
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vitest/config';
+
+const API = process.env.MENDUCH_API ?? 'http://localhost:3000';
+
+export default defineConfig({
+  plugins: [vue(), tailwindcss()],
+  server: {
+    port: 5173,
+    // Same-origin in development: auth cookies and websockets just work.
+    proxy: {
+      '/api': { target: API, changeOrigin: false },
+      '/socket.io': { target: API, ws: true, changeOrigin: false },
+      // MCP endpoint and OAuth discovery, so MCP clients can use this origin too.
+      '/mcp': { target: API, changeOrigin: false },
+      '/.well-known': { target: API, changeOrigin: false },
+    },
+  },
+  test: {
+    environment: 'happy-dom',
+    include: ['src/**/*.test.ts'],
+  },
+});

@@ -1,0 +1,30 @@
+{
+  "name": "menduch",
+  "private": true,
+  "description": "Multiplayer board games where every player brings their own AI agent via MCP. Bring your own agent.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --filter=@menduch/server --filter=@menduch/web",
+    "typecheck": "turbo run typecheck",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2008",
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.13",
+    "typescript": "~7.0.2",
+    "vitest": "^5.0.0"
+  }
+}

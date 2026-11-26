@@ -1,0 +1,30 @@
+name: New game proposal
+description: Propose a game to add to Menduch (see CONTRIBUTING.md → "Adding a game")
+labels: [new-game, enhancement]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: Chinchón, Escoba de 15, Generala, Damas…
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Rules summary and variants
+      description: Players, teams, scoring, the regional variants you plan to support as config.
+    validations:
+      required: true
+  - type: textarea
+    id: hidden
+    attributes:
+      label: Hidden information
+      description: What must each seat NOT see? (Views are per seat; secrecy is tested.)
+  - type: checkboxes
+    id: commit
+    attributes:
+      label: Plan
+      options:
+        - label: I can implement the engine with tests
+        - label: I can build the table UI
