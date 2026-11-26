@@ -70,19 +70,28 @@ Create a distribution and choose the **Free** pricing plan.
 
 WebSockets (Socket.IO) work through CloudFront with no extra setting.
 
-## 6. WAF (5 rules on the Free plan)
+## 6. WAF (Free plan)
 
-Agents are bots on purpose: Claude and other MCP clients call `/mcp` from shared cloud IPs. Keep
-bot-style and per-IP rules **away from `/mcp`, `/.well-known/` and `/api/auth/oauth2/`** — the app
-already rate-limits each agent and requires OAuth.
+The Free plan does not include path-based rules (string match needs Pro), so instead of excluding
+`/mcp` and the OAuth routes by path, the rules that would break agents are set to **Count**:
 
-| #   | Rule                                                                                                                                         | Action |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | `AWSManagedRulesAmazonIpReputationList`                                                                                                      | Block  |
-| 2   | `AWSManagedRulesKnownBadInputsRuleSet`                                                                                                       | Block  |
-| 3   | `AWSManagedRulesCommonRuleSet` (set `SizeRestrictions_BODY` to _Count_)                                                                      | Block  |
-| 4   | Rate-based: 20 requests / 5 min per IP, scope-down: URI starts with `/api/auth/sign-in` or `/api/auth/sign-up`                               | Block  |
-| 5   | Rate-based: 2000 requests / 5 min per IP, scope-down: URI does **not** start with `/mcp`, `/.well-known/`, `/api/auth/oauth2/`, `/socket.io` | Block  |
+| #   | Rule                                                                                                                                                                                                                                                                         | Action |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | `AWSManagedRulesAmazonIpReputationList`                                                                                                                                                                                                                                      | Block  |
+| 2   | `AWSManagedRulesKnownBadInputsRuleSet`                                                                                                                                                                                                                                       | Block  |
+| 3   | `AWSManagedRulesCommonRuleSet` with `SizeRestrictions_BODY`, `SizeRestrictions_QUERYSTRING`, `CrossSiteScripting_BODY`, `GenericRFI_QUERYARGUMENTS`, `GenericRFI_BODY`, `EC2MetaDataSSRF_QUERYARGUMENTS`, `EC2MetaDataSSRF_BODY`, `NoUserAgent_HEADER` overridden to _Count_ | Block  |
+| 4   | Rate-based: 5000 requests / 5 min per IP                                                                                                                                                                                                                                     | Block  |
+
+`GenericRFI_QUERYARGUMENTS` matters: MCP clients such as Claude Code authorize with
+`redirect_uri=http://127.0.0.1:…`, which that rule would block. Sign-in brute force is limited by
+Better Auth's own rate limiter; agents are rate-limited per agent by the server.
+
+Create the web ACL **empty**, subscribe the distribution + web ACL (+ hosted zone) to the plan
+(`aws pricing-plan-manager create-subscription --plan-family CloudFront --plan-tier FREE`), then add
+the rules: a web ACL that already has rules outside the plan is rejected as not eligible.
+
+A CloudFront Function on viewer-request redirects `www.menduch.com` to `menduch.com` (auth only
+trusts the apex origin).
 
 ## 7. Check
 
