@@ -28,6 +28,8 @@ interface Style {
   /** Chance of calling truco as a bluff, and of accepting without cards. */
   trucoBluff: number;
   acceptAnyway: number;
+  /** Raises hard: falta envido with great points, retruco with a decent hand. */
+  wild: boolean;
 }
 
 const STYLES: Record<Personality, Style> = {
@@ -39,6 +41,7 @@ const STYLES: Record<Personality, Style> = {
     trucoAccept: 1,
     trucoBluff: 0.08,
     acceptAnyway: 0.25,
+    wild: false,
   },
   chamuyero: {
     envidoCall: 27,
@@ -48,6 +51,7 @@ const STYLES: Record<Personality, Style> = {
     trucoAccept: 1,
     trucoBluff: 0.4,
     acceptAnyway: 0.35,
+    wild: false,
   },
   conservador: {
     envidoCall: 30,
@@ -57,6 +61,7 @@ const STYLES: Record<Personality, Style> = {
     trucoAccept: 2,
     trucoBluff: 0,
     acceptAnyway: 0.05,
+    wild: false,
   },
   picante: {
     envidoCall: 26,
@@ -66,6 +71,7 @@ const STYLES: Record<Personality, Style> = {
     trucoAccept: 1,
     trucoBluff: 0.3,
     acceptAnyway: 0.5,
+    wild: true,
   },
 };
 
@@ -81,7 +87,113 @@ export function trucoBot(
   random: Random,
   personality: Personality = 'clasico',
 ): TrucoMove {
-  const st = STYLES[personality];
+  return styledTrucoBot(view, moves, random, STYLES[personality]);
+}
+
+/** How the DT wants the house AI to play (the "charla técnica"). Dials go from 0 to 2. */
+export interface Playbook {
+  /** How much it lies: 0 never, 1 sometimes, 2 a lot. */
+  bluff: 0 | 1 | 2;
+  /** How hard it pushes: 0 careful, 1 normal, 2 all in. */
+  aggression: 0 | 1 | 2;
+  /** How it talks at the table. */
+  voice: Personality;
+}
+
+export const DEFAULT_PLAYBOOK: Playbook = { bluff: 1, aggression: 1, voice: 'chamuyero' };
+
+/** Orders the DT can give the house AI during a hand. */
+export const TRUCO_ORDERS = [
+  'call_envido',
+  'call_truco',
+  'accept_all',
+  'reject_all',
+  'fold',
+] as const;
+export type TrucoOrder = (typeof TRUCO_ORDERS)[number];
+/** Orders that are spent once obeyed; the others last for the whole hand. */
+export const ONE_SHOT_ORDERS: readonly TrucoOrder[] = ['call_envido', 'call_truco', 'fold'];
+
+/**
+ * Share of its thinking time the house AI takes before a move: all of it when
+ * it has a call to answer, less for a routine play, and very little once its
+ * DT cannot give more orders in the hand.
+ */
+export function houseThinkFactor(canOrder: boolean, deciding: boolean): number {
+  if (!canOrder) return 0.25;
+  return deciding ? 1 : 0.6;
+}
+
+const dial = (n: unknown): boolean => n === 0 || n === 1 || n === 2;
+
+export function isPlaybook(value: unknown): value is Playbook {
+  if (typeof value !== 'object' || value === null) return false;
+  const p = value as Record<string, unknown>;
+  return (
+    dial(p.bluff) &&
+    dial(p.aggression) &&
+    typeof p.voice === 'string' &&
+    (PERSONALITIES as readonly string[]).includes(p.voice)
+  );
+}
+
+function styleOf(p: Playbook): Style {
+  const envidoCall = [30, 28, 26][p.aggression] ?? 28;
+  return {
+    envidoCall,
+    envidoAccept: envidoCall - 1,
+    envidoBluff: [0, 0.15, 0.45][p.bluff] ?? 0.15,
+    trucoCall: [3, 2, 1][p.aggression] ?? 2,
+    trucoAccept: [2, 1, 1][p.aggression] ?? 1,
+    trucoBluff: [0, 0.15, 0.5][p.bluff] ?? 0.15,
+    acceptAnyway: [0.05, 0.25, 0.55][p.aggression] ?? 0.25,
+    wild: p.aggression === 2,
+  };
+}
+
+/**
+ * The house AI a DT directs: it plays the playbook's style, and obeys the
+ * DT's orders whenever the rules allow. `used` is the order it just obeyed.
+ */
+export function trucoCoachedBot(
+  view: TrucoView,
+  moves: readonly TrucoMove[],
+  random: Random,
+  playbook: Playbook,
+  orders: readonly TrucoOrder[],
+): { move: TrucoMove; used: TrucoOrder | null } {
+  const call = (c: string) => moves.find((m) => m.type === 'call' && m.call === c);
+  const answer = (a: string) => moves.find((m) => m.type === 'answer' && m.answer === a);
+  const has = (o: TrucoOrder) => orders.includes(o);
+  const obey = (move: TrucoMove | undefined, used: TrucoOrder) => (move ? { move, used } : null);
+
+  // Flor is mandatory when you have it: no order overrides the rules.
+  const flor = call('flor');
+  if (flor) return { move: flor, used: null };
+
+  const raiseTruco = () => call('truco') ?? call('retruco') ?? call('vale_cuatro');
+  const obeyed =
+    (has('fold')
+      ? obey(
+          moves.find((m) => m.type === 'fold'),
+          'fold',
+        )
+      : null) ??
+    (has('call_envido') ? obey(call('envido') ?? call('real_envido'), 'call_envido') : null) ??
+    (has('call_truco') ? obey(raiseTruco(), 'call_truco') : null) ??
+    (view.pending && has('accept_all') ? obey(answer('quiero'), 'accept_all') : null) ??
+    (view.pending && has('reject_all') ? obey(answer('no_quiero'), 'reject_all') : null);
+  if (obeyed) return obeyed;
+
+  return { move: styledTrucoBot(view, moves, random, styleOf(playbook)), used: null };
+}
+
+function styledTrucoBot(
+  view: TrucoView,
+  moves: readonly TrucoMove[],
+  random: Random,
+  st: Style,
+): TrucoMove {
   const find = (pred: (m: TrucoMove) => boolean) => moves.find(pred);
   const call = (c: string) => find((m) => m.type === 'call' && m.call === c);
   const answer = (a: string) => find((m) => m.type === 'answer' && m.answer === a);
@@ -100,7 +212,7 @@ export function trucoBot(
     switch (view.pending.kind) {
       case 'envido':
         if (envido >= 31) {
-          const raise = personality === 'picante' ? call('falta_envido') : call('real_envido');
+          const raise = st.wild ? call('falta_envido') : call('real_envido');
           return raise ?? answer('quiero') ?? fallback;
         }
         return (envido >= st.envidoAccept ? answer('quiero') : answer('no_quiero')) ?? fallback;
@@ -109,7 +221,7 @@ export function trucoBot(
           const first = call('envido');
           if (first) return first;
         }
-        if (power >= 3 || (personality === 'picante' && power >= 2)) {
+        if (power >= 3 || (st.wild && power >= 2)) {
           return call('retruco') ?? call('vale_cuatro') ?? answer('quiero') ?? fallback;
         }
         if (power >= st.trucoAccept || random() < st.acceptAnyway) {

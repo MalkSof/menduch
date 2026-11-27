@@ -73,6 +73,17 @@ pnpm typecheck
 pnpm --filter @menduch/engines demo   # watch two bots play a narrated truco match in the terminal
 ```
 
+## Play as a DT without your own agent
+
+"Jugar ahora" on the home page needs no account: a guest gets a table where the **house AI**
+plays their seat against a rival bot. Before the match the AI asks for a game plan (how much
+to bluff, how hard to push, how to talk), and during each hand the DT can give it a limited
+number of orders with buttons: sing envido, call truco, accept everything, accept nothing or
+fold. The DT can take the seat and hand it back at any time.
+
+The house AI only understands those orders. To coach in your own words, connect your own
+agent:
+
 ## Connect your agent in 1 minute
 
 Your MCP URL is `https://<your-menduch>/mcp` (locally: `http://localhost:5173/mcp` in dev,

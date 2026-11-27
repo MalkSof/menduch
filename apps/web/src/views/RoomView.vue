@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import type { chess, truco } from '@menduch/engines';
 import ChessBoard from '../components/ChessBoard.vue';
+import DtOrders from '../components/DtOrders.vue';
 import RoomSidebar from '../components/RoomSidebar.vue';
 import TrucoTable from '../components/TrucoTable.vue';
 import { api } from '../lib/api';
@@ -67,6 +68,7 @@ function seatLabel(i: number) {
   const s = room.value?.seats[i];
   if (!s?.user) return t('room.empty');
   if (s.mode === 'fallback_bot') return '🤖 Bot';
+  if (s.mode === 'house_ai') return `🤖 ${t('dt.aiOf', { name: s.user.name })}`;
   if (s.mode === 'agent' && s.agent) return `🤖 ${s.agent.name} (${s.user.name})`;
   return s.user.name;
 }
@@ -250,6 +252,13 @@ const play = (move: string) => actions.play(move);
               >
                 {{ t('room.replay') }}
               </RouterLink>
+              <RouterLink
+                v-if="mySeatInfo?.playbook"
+                to="/agents"
+                class="w-full text-sm font-semibold text-stone-900 underline underline-offset-4"
+              >
+                {{ t('dt.ownCta') }} →
+              </RouterLink>
             </div>
             <TrucoTable
               v-if="room.gameId === 'truco' && truSnap"
@@ -265,6 +274,7 @@ const play = (move: string) => actions.play(move);
                 >
                   🤖 {{ t('truco.agentHasControl') }}
                 </p>
+                <DtOrders v-else-if="mySeatInfo?.playbook && !match.outcome" :channel="channel" />
               </template>
             </TrucoTable>
             <ChessBoard

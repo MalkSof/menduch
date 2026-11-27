@@ -10,6 +10,7 @@ export const TEST_ENV = loadEnv({
   WEB_ORIGIN: 'http://localhost:5173',
   PGLITE_DIR: 'memory',
   BOT_DELAY_MS: '0',
+  HOUSE_AI_THINK_MS: '0',
   // Fake agents call far faster than an LLM; RateLimiter has its own unit test.
   MCP_RATE_LIMIT_PER_MIN: '100000',
 });

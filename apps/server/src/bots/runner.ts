@@ -1,4 +1,13 @@
-import { botMove, PERSONALITIES, type Personality } from '@menduch/engines';
+import {
+  botMove,
+  DEFAULT_PLAYBOOK,
+  houseThinkFactor,
+  isPlaybook,
+  ONE_SHOT_ORDERS,
+  PERSONALITIES,
+  trucoCoachedBot,
+  type Personality,
+} from '@menduch/engines';
 import type { Ctx } from '../context.js';
 import { AppError } from '../errors.js';
 import { CHANNELS, type Unsubscribe } from '../live/store.js';
@@ -11,45 +20,60 @@ interface TurnTimer {
   act: NodeJS.Timeout;
 }
 
+/** After an order from the DT the house AI acts almost at once. */
+const HURRY_MS = 500;
+
 /**
- * Plays for seats in `fallback_bot` mode, and stands in for agents that do
- * not move in time: first a warning, then the server bot plays that one move
- * and the seat owner is notified (they can take control from the web).
+ * Plays for seats in `fallback_bot` mode and for seats a DT handed to the
+ * house AI (`house_ai`), and stands in for agents that do not move in time:
+ * first a warning, then the server bot plays that one move and the seat owner
+ * is notified (they can take control from the web).
+ *
+ * The house AI waits `houseThinkMs` before each move so its DT can give an
+ * order; an order makes it act right away.
  *
  * Every instance may try; the match lock and live-store CAS keep it to one move.
  */
 export class BotRunner {
   private unsubscribe: Unsubscribe | null = null;
   private readonly botTimers = new Map<string, NodeJS.Timeout>();
+  private readonly houseTimers = new Map<string, NodeJS.Timeout>();
+  /** Latest scheduling request per match: an older one that resolves late is dropped. */
+  private readonly housePlans = new Map<string, number>();
   private readonly turnTimers = new Map<string, TurnTimer>();
 
   constructor(
     private readonly ctx: Ctx,
     private readonly services: Services,
     private readonly delayMs: number,
+    private readonly houseThinkMs: number = delayMs,
   ) {}
 
   async start(): Promise<void> {
     this.unsubscribe = await this.ctx.store.subscribe(CHANNELS.matchUpdates, (msg) => {
-      const matchId = (msg as { matchId: string }).matchId;
+      const { matchId, reason } = msg as { matchId: string; reason?: string };
       this.scheduleBot(matchId);
+      this.scheduleHouse(matchId, reason === 'coach_order');
       void this.scheduleTurnTimeout(matchId);
     });
   }
 
   async stop(): Promise<void> {
     for (const t of this.botTimers.values()) clearTimeout(t);
+    for (const t of this.houseTimers.values()) clearTimeout(t);
     for (const t of this.turnTimers.values()) {
       clearTimeout(t.warn);
       clearTimeout(t.act);
     }
     this.botTimers.clear();
+    this.houseTimers.clear();
+    this.housePlans.clear();
     this.turnTimers.clear();
     await this.unsubscribe?.();
     this.unsubscribe = null;
   }
 
-  // ---------- fallback_bot seats ----------
+  // ---------- fallback_bot and house_ai seats ----------
 
   private scheduleBot(matchId: string): void {
     clearTimeout(this.botTimers.get(matchId));
@@ -60,6 +84,52 @@ export class BotRunner {
         void this.act(matchId, (mode) => mode === 'fallback_bot');
       }, this.delayMs),
     );
+  }
+
+  private scheduleHouse(matchId: string, hurry: boolean): void {
+    clearTimeout(this.houseTimers.get(matchId));
+    this.houseTimers.delete(matchId);
+    const plan = (this.housePlans.get(matchId) ?? 0) + 1;
+    this.housePlans.set(matchId, plan);
+    void (async () => {
+      const wait = hurry ? Math.min(HURRY_MS, this.houseThinkMs) : await this.houseWait(matchId);
+      if (this.housePlans.get(matchId) !== plan) return;
+      if (wait === null) {
+        this.housePlans.delete(matchId);
+        return;
+      }
+      this.houseTimers.set(
+        matchId,
+        setTimeout(() => {
+          this.houseTimers.delete(matchId);
+          void this.act(matchId, (mode) => mode === 'house_ai');
+        }, wait),
+      );
+    })();
+  }
+
+  /**
+   * How long the house AI waits before moving: the full time when it has a call
+   * to answer, less for a routine play, and hardly at all once its DT has no
+   * orders left in the hand. Null when no house AI is to move.
+   */
+  private async houseWait(matchId: string): Promise<number | null> {
+    try {
+      const m = await this.services.matches.row(matchId);
+      if (m.status !== 'playing') return null;
+      const table = await this.services.matches.snapshot(matchId, null);
+      const seats = await this.services.rooms.seats(m.roomId);
+      const seat = table.awaiting.find(
+        (i) => seats.find((s) => s.index === i)?.mode === 'house_ai',
+      );
+      if (seat === undefined) return null;
+      const { remainingLive } = await this.services.coach.current(m.roomId, seat);
+      const deciding = Boolean((table.view as { pending?: unknown } | null)?.pending);
+      return Math.round(this.houseThinkMs * houseThinkFactor(remainingLive > 0, deciding));
+    } catch (err) {
+      if (!(err instanceof AppError)) console.error('[bots] house timer failed', err);
+      return null;
+    }
   }
 
   /** Play one bot move for the first awaiting seat accepted by `pick`. */
@@ -82,17 +152,39 @@ export class BotRunner {
       const engine = this.ctx.registry.get(m.gameId);
       const live = await this.services.matches.live(m);
       const moves = engine.legalMoves(live.state, botSeat);
-      const personality = seats.find((x) => x.index === botSeat)?.personality;
-      const move = botMove(
-        m.gameId,
-        engine.view(live.state, botSeat),
-        moves,
-        Math.random,
-        (PERSONALITIES as readonly string[]).includes(personality ?? '')
-          ? (personality as Personality)
-          : 'clasico',
-      );
+      const view = engine.view(live.state, botSeat);
+      const row = seats.find((x) => x.index === botSeat);
+
+      let move: unknown;
+      let obeyed: string | null = null;
+      if (row?.mode === 'house_ai' && m.gameId === 'truco') {
+        const orders = await this.services.coach.activeOrders(matchId, botSeat, table.segment);
+        const played = trucoCoachedBot(
+          view as Parameters<typeof trucoCoachedBot>[0],
+          moves as Parameters<typeof trucoCoachedBot>[1],
+          Math.random,
+          isPlaybook(row.playbook) ? row.playbook : DEFAULT_PLAYBOOK,
+          orders.map((o) => o.order),
+        );
+        move = played.move;
+        const used = played.used;
+        if (used && ONE_SHOT_ORDERS.includes(used)) {
+          obeyed = orders.find((o) => o.order === used)?.id ?? null;
+        }
+      } else {
+        const personality = row?.personality;
+        move = botMove(
+          m.gameId,
+          view,
+          moves,
+          Math.random,
+          (PERSONALITIES as readonly string[]).includes(personality ?? '')
+            ? (personality as Personality)
+            : 'clasico',
+        );
+      }
       await this.services.matches.submitMove(matchId, { kind: 'system' }, botSeat, move);
+      if (obeyed) await this.services.coach.markDone(m.roomId, botSeat, obeyed);
       await onPlayed?.(botSeat, engine.encodeMove(move));
     } catch (err) {
       // Races with humans or other instances are expected; anything else is logged.

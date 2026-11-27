@@ -42,7 +42,7 @@ export async function createMenduch(
   const auth = createAuth(database.db, env);
   const services = createServices(ctx);
   const app = createApp({ ctx, auth, services, env });
-  const bots = new BotRunner(ctx, services, env.BOT_DELAY_MS);
+  const bots = new BotRunner(ctx, services, env.BOT_DELAY_MS, env.HOUSE_AI_THINK_MS);
   await bots.start();
   return { env, database, store, ctx, auth, services, app, bots };
 }

@@ -2,12 +2,14 @@
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { setLocale } from './i18n';
+import { loadConfig } from './lib/config';
 import { malkaUrl } from './lib/malka';
 import { useSession } from './stores/session';
 
 const { t, locale } = useI18n();
 const session = useSession();
 const router = useRouter();
+void loadConfig();
 
 async function logout() {
   await session.signOut();

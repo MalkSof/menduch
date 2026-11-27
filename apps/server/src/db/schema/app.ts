@@ -17,7 +17,7 @@ import { user } from './auth.js';
 export const agentStatus = pgEnum('agent_status', ['active', 'revoked']);
 export const roomVisibility = pgEnum('room_visibility', ['public', 'private']);
 export const roomStatus = pgEnum('room_status', ['lobby', 'playing', 'finished']);
-export const seatMode = pgEnum('seat_mode', ['agent', 'human', 'fallback_bot']);
+export const seatMode = pgEnum('seat_mode', ['agent', 'human', 'fallback_bot', 'house_ai']);
 export const matchStatus = pgEnum('match_status', ['playing', 'finished', 'aborted']);
 export const coachNoteKind = pgEnum('coach_note_kind', ['pregame', 'live']);
 
@@ -85,6 +85,8 @@ export const seat = pgTable(
     ready: boolean('ready').default(false).notNull(),
     /** Table personality: how the bot plays and how the seat talks (see engines/bots.ts). */
     personality: text('personality').default('clasico').notNull(),
+    /** The DT's game plan for a seat played by the house AI (mode `house_ai`). */
+    playbook: jsonb('playbook'),
   },
   (t) => [primaryKey({ columns: [t.roomId, t.index] })],
 );
@@ -146,6 +148,10 @@ export const coachNote = pgTable(
     kind: coachNoteKind('kind').notNull(),
     text: text('text').notNull(),
     segment: integer('segment'),
+    /** Button order for the house AI (engines TRUCO_ORDERS); null for free text. */
+    order: text('order'),
+    /** One-shot orders are marked once the house AI obeyed them. */
+    done: boolean('done').default(false).notNull(),
     ...timestamps,
   },
   (t) => [index('coach_note_room_seat_idx').on(t.roomId, t.seatIndex)],

@@ -153,8 +153,17 @@ export function useRoom(roomId: Ref<string>, inviteCode: Ref<string | undefined>
     addBot: (seat: number) => run(() => api<RoomDTO>(`${base()}/bot`, { body: { seat } })),
     leave: (seat: number) => run(() => api<RoomDTO>(`${base()}/leave`, { body: { seat } })),
     start: () => run(() => api<MatchSnapshot>(`${base()}/start`, { method: 'POST', body: {} })),
-    setMode: (seat: number, mode: 'human' | 'agent') =>
+    setMode: (seat: number, mode: 'human' | 'agent' | 'house_ai') =>
       run(() => api<RoomDTO>(`${base()}/seats/${seat}/mode`, { body: { mode } })),
+    /** A button order from the DT to the house AI. */
+    order: (order: string, text: string) =>
+      mySeat.value === null
+        ? Promise.resolve(undefined)
+        : run(() =>
+            api(`${base()}/coach-notes`, {
+              body: { seat: mySeat.value, kind: 'live', order, text },
+            }),
+          ),
     setPersonality: (seat: number, personality: string) =>
       run(() => api<RoomDTO>(`${base()}/seats/${seat}/personality`, { body: { personality } })),
     say: (text: string) =>

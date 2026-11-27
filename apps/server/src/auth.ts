@@ -5,6 +5,7 @@ import { mcp } from '@better-auth/mcp';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { anonymous, jwt } from 'better-auth/plugins';
+import { eq } from 'drizzle-orm';
 import type { Db } from './db/client.js';
 import * as schema from './db/schema/index.js';
 import { webOrigins, type Env } from './env.js';
@@ -32,6 +33,15 @@ export function createAuth(db: Db, env: Env) {
       enabled: true,
       minPasswordLength: 8,
     },
+    ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+      ? {
+          socialProviders: {
+            google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET },
+          },
+        }
+      : {}),
+    // Someone who registered by email can later use Google with that same address.
+    account: { accountLinking: { enabled: true, trustedProviders: ['google'] } },
     trustedOrigins: webOrigins(env),
     telemetry: { enabled: false },
     // The JWT plugin's own /token route is not used: MCP clients get tokens from /oauth2/token.
@@ -41,6 +51,27 @@ export function createAuth(db: Db, env: Env) {
       anonymous({
         emailDomainName: 'guest.menduch.com',
         generateName: () => `Invitado ${Math.floor(1000 + Math.random() * 9000)}`,
+        // A guest who signs up keeps their tables, seats and notes: the guest
+        // user is deleted right after this, and rooms cascade with their owner.
+        onLinkAccount: async ({ anonymousUser, newUser }) => {
+          const from = anonymousUser.user.id;
+          const to = newUser.user.id;
+          if (from === to) return;
+          await db.update(schema.room).set({ ownerId: to }).where(eq(schema.room.ownerId, from));
+          await db
+            .update(schema.seat)
+            .set({ ownerUserId: to })
+            .where(eq(schema.seat.ownerUserId, from));
+          await db
+            .update(schema.coachNote)
+            .set({ userId: to })
+            .where(eq(schema.coachNote.userId, from));
+          await db
+            .update(schema.chatMessage)
+            .set({ userId: to })
+            .where(eq(schema.chatMessage.userId, from));
+          await db.update(schema.agent).set({ userId: to }).where(eq(schema.agent.userId, from));
+        },
       }),
       // Signing keys and /jwks for the access tokens issued to MCP clients.
       jwt({ disableSettingJwtHeader: true }),

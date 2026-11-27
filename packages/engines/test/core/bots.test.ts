@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { botMove } from '../../src/bots.js';
+import { botMove, trucoCoachedBot, type TrucoOrder } from '../../src/bots.js';
 import { chessEngine } from '../../src/chess/engine.js';
 import { createRng, nextUint32 } from '../../src/core/rng.js';
 import { trucoEngine } from '../../src/truco/engine.js';
@@ -114,5 +114,57 @@ describe('personalities', () => {
       }
       expect(tableLine('play_card:1-espada', p, () => 0)).toBeNull();
     }
+  });
+});
+
+describe('trucoCoachedBot (the house AI a DT directs)', () => {
+  const play = (orders: TrucoOrder[], bluff: 0 | 1 | 2 = 0) => {
+    const s = trucoEngine.setup(trucoEngine.defaultConfig(2), 2, 'coached');
+    const seat = trucoEngine.currentSeats(s)[0] ?? 0;
+    return trucoCoachedBot(
+      trucoEngine.view(s, seat),
+      trucoEngine.legalMoves(s, seat),
+      () => 0.99,
+      { bluff, aggression: 0, voice: 'clasico' },
+      orders,
+    );
+  };
+
+  it('obeys "sing envido" and "call truco" whatever the cards', () => {
+    expect(play(['call_envido'])).toEqual({
+      move: { type: 'call', call: 'envido' },
+      used: 'call_envido',
+    });
+    expect(play(['call_truco'])).toEqual({
+      move: { type: 'call', call: 'truco' },
+      used: 'call_truco',
+    });
+  });
+
+  it('folds on order and plays its own style without orders', () => {
+    expect(play(['fold'])).toEqual({ move: { type: 'fold' }, used: 'fold' });
+    const own = play([]);
+    expect(own.used).toBeNull();
+    expect(own.move.type).toBe('play_card');
+  });
+
+  it('keeps "accept everything" for when there is something to accept', () => {
+    const idle = play(['accept_all']);
+    expect(idle.used).toBeNull();
+    const s0 = trucoEngine.setup(trucoEngine.defaultConfig(2), 2, 'coached');
+    const caller = trucoEngine.currentSeats(s0)[0] ?? 0;
+    const s1 = trucoEngine.apply(s0, caller, { type: 'call', call: 'truco' }, { now: 1 });
+    const answerer = trucoEngine.currentSeats(s1)[0] ?? 0;
+    const view = trucoEngine.view(s1, answerer);
+    const moves = trucoEngine.legalMoves(s1, answerer);
+    const book = { bluff: 0, aggression: 0, voice: 'clasico' } as const;
+    expect(trucoCoachedBot(view, moves, () => 0.99, book, ['accept_all'])).toEqual({
+      move: { type: 'answer', answer: 'quiero' },
+      used: 'accept_all',
+    });
+    expect(trucoCoachedBot(view, moves, () => 0.99, book, ['reject_all'])).toEqual({
+      move: { type: 'answer', answer: 'no_quiero' },
+      used: 'reject_all',
+    });
   });
 });

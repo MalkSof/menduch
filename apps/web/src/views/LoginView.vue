@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
+import { appConfig } from '../lib/config';
 import { useSession } from '../stores/session';
 
 const { t } = useI18n();
@@ -15,6 +16,21 @@ const email = ref('');
 const password = ref('');
 const error = ref('');
 const busy = ref(false);
+
+async function google() {
+  error.value = '';
+  try {
+    // Inside an MCP client's OAuth flow we come back here to finish it.
+    const next = route.query.client_id
+      ? `${route.path}${window.location.search}`
+      : typeof route.query.next === 'string'
+        ? route.query.next
+        : '/';
+    await session.signInGoogle(next);
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : t('errors.generic');
+  }
+}
 
 async function submit() {
   error.value = '';
@@ -42,6 +58,15 @@ async function submit() {
       <h1 class="font-display mb-6 text-2xl font-bold">
         {{ mode === 'login' ? t('auth.login') : t('auth.register') }}
       </h1>
+      <template v-if="appConfig.google">
+        <button type="button" class="google w-full" @click="google">
+          <span class="g">G</span> {{ t('auth.google') }}
+        </button>
+        <p class="my-4 flex items-center gap-3 text-xs text-stone-500">
+          <span class="h-px flex-1 bg-white/10" />{{ t('auth.or')
+          }}<span class="h-px flex-1 bg-white/10" />
+        </p>
+      </template>
       <form class="space-y-4" @submit.prevent="submit">
         <div v-if="mode === 'register'">
           <label class="label" for="name">{{ t('auth.name') }}</label>
@@ -93,3 +118,24 @@ async function submit() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+.google:hover {
+  background: #f3f4f6;
+}
+.g {
+  font-weight: 800;
+  color: #4285f4;
+}
+</style>

@@ -27,6 +27,9 @@ services:
       BETTER_AUTH_URL: ${PUBLIC_URL}
       WEB_ORIGIN: ${PUBLIC_URL}
       ORIGIN_SECRET: ${ORIGIN_SECRET}
+      # Optional "Continue with Google" (see docs/deploy-lightsail.md).
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       # Single instance: live state in memory, no Redis needed.
     ports:
       # CloudFront reaches the origin over HTTP on port 80 (with the secret header).

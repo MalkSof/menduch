@@ -5,6 +5,7 @@ import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 import { z, ZodError } from 'zod';
+import { PERSONALITIES } from '@menduch/engines';
 import type { Auth, AuthUser } from '../auth.js';
 import type { Ctx } from '../context.js';
 import { webOrigins, type Env } from '../env.js';
@@ -37,6 +38,8 @@ async function body<T extends z.ZodType>(c: C, schema: T): Promise<z.infer<T>> {
 }
 
 const seatParam = z.coerce.number().int().min(0);
+const dial = z.union([z.literal(0), z.literal(1), z.literal(2)]);
+const playbookInput = z.object({ bluff: dial, aggression: dial, voice: z.enum(PERSONALITIES) });
 
 export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env: Env }) {
   const { auth, services, ctx, env } = deps;
@@ -92,6 +95,13 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
 
   // ---------- meta ----------
   app.get('/api/health', (c) => c.json({ ok: true }));
+  /** What the web needs to know about this deployment. */
+  app.get('/api/config', (c) =>
+    c.json({
+      google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+      houseThinkMs: env.HOUSE_AI_THINK_MS,
+    }),
+  );
 
   app.get('/api/games', (c) =>
     c.json(
@@ -183,13 +193,26 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
     );
   });
   app.post('/api/rooms/:id/seats/:seat/mode', async (c) => {
-    const { mode } = await body(c, z.object({ mode: z.enum(['human', 'agent']) }));
+    const { mode } = await body(c, z.object({ mode: z.enum(['human', 'agent', 'house_ai']) }));
     return c.json(
       await services.rooms.setSeatMode(
         requireUser(c).id,
         c.req.param('id'),
         seatParam.parse(c.req.param('seat')),
         mode,
+      ),
+    );
+  });
+
+  /** "Charla técnica": hand your seat to the house AI with a game plan. */
+  app.post('/api/rooms/:id/seats/:seat/house', async (c) => {
+    const { playbook } = await body(c, z.object({ playbook: playbookInput }));
+    return c.json(
+      await services.rooms.setHouseAi(
+        requireUser(c).id,
+        c.req.param('id'),
+        seatParam.parse(c.req.param('seat')),
+        playbook,
       ),
     );
   });

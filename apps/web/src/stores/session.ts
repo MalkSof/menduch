@@ -23,6 +23,15 @@ function followOAuthRedirect(data: unknown): boolean {
   return false;
 }
 
+/** "Continuar con Google": the browser leaves for Google and comes back signed in. */
+async function signInGoogle(next = '/') {
+  const { error } = await authClient.signIn.social({
+    provider: 'google',
+    callbackURL: `${window.location.origin}${next}`,
+  });
+  if (error) throw new Error(error.message ?? 'No se pudo entrar con Google');
+}
+
 export interface SessionUser {
   id: string;
   name: string;
@@ -84,6 +93,7 @@ export const useSession = defineStore('session', () => {
     signUp,
     signOut,
     signInGuest,
+    signInGoogle,
     followOAuthRedirect,
   };
 });

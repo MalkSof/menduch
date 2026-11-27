@@ -111,3 +111,13 @@ Pulls the latest image (published on every push to `main`) and restarts; migrati
 
 Bigger Lightsail plan first. Then the managed architecture in [deploy-aws.md](deploy-aws.md)
 (ECS + RDS + ElastiCache): same image, set `REDIS_URL` and run several tasks.
+
+## Google sign-in (optional)
+
+1. In Google Cloud Console create an OAuth client of type "Web application".
+2. Authorized JavaScript origin: your public URL (for example `https://menduch.com`).
+3. Authorized redirect URI: `<public URL>/api/auth/callback/google`.
+4. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `/opt/menduch/.env` and run
+   `sudo docker compose up -d menduch`.
+
+The "Continue with Google" button appears on the sign-in page once both values are set.

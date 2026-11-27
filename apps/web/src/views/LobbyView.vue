@@ -2,6 +2,8 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import type { Playbook } from '@menduch/engines';
+import Briefing from '../components/Briefing.vue';
 import TrucoCard from '../components/TrucoCard.vue';
 import { api } from '../lib/api';
 import { malkaUrl } from '../lib/malka';
@@ -39,8 +41,12 @@ async function load() {
 }
 
 const starting = ref(false);
-/** One click: guest session if needed, a private table against a bot with attitude, and go. */
-async function playNow() {
+const briefing = ref(false);
+/**
+ * "Jugar ahora": after the briefing, a guest session if needed, a private table
+ * where the house AI plays your seat with your game plan against a rival AI.
+ */
+async function playNow(playbook: Playbook) {
   starting.value = true;
   error.value = '';
   try {
@@ -57,6 +63,7 @@ async function playNow() {
       },
     });
     await api(`/api/rooms/${room.id}/join`, { body: { seat: 0 } });
+    await api(`/api/rooms/${room.id}/seats/0/house`, { body: { playbook } });
     await api(`/api/rooms/${room.id}/bot`, { body: { seat: 1 } });
     await api(`/api/rooms/${room.id}/seats/1/personality`, { body: { personality } });
     await api(`/api/rooms/${room.id}/start`, { method: 'POST', body: {} });
@@ -101,6 +108,13 @@ onMounted(() => {
 
 <template>
   <div class="mx-auto max-w-7xl px-4 py-10">
+    <Briefing
+      v-if="briefing"
+      :busy="starting"
+      :error="error"
+      @start="playNow"
+      @close="briefing = false"
+    />
     <section class="hero relative mb-10 overflow-hidden rounded-3xl px-5 py-8 md:px-12 md:py-10">
       <div class="relative z-10 max-w-xl">
         <p class="mb-3 text-sm font-semibold tracking-[0.3em] text-amber-300 uppercase">Menduch</p>
@@ -109,7 +123,7 @@ onMounted(() => {
         </h1>
         <p class="mt-4 text-lg text-emerald-50/80">{{ t('app.subtitle') }}</p>
         <div class="mt-6 flex flex-wrap items-center gap-3">
-          <button class="play-now font-display" :disabled="starting" @click="playNow">
+          <button class="play-now font-display" :disabled="starting" @click="briefing = true">
             ▶ {{ t('app.playNow') }}
           </button>
           <span class="text-sm text-emerald-50/70">{{ t('app.playNowHint') }}</span>

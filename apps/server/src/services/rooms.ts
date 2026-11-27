@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { PERSONALITIES, type AnyGameEngine } from '@menduch/engines';
+import { isPlaybook, PERSONALITIES, type AnyGameEngine, type Playbook } from '@menduch/engines';
 import type { Ctx } from '../context.js';
 import { agent, room, seat, user } from '../db/schema/index.js';
 import { AppError, badRequest, conflict, forbidden, notFound } from '../errors.js';
@@ -24,7 +24,7 @@ export const joinRoomInput = z.object({
 });
 export type JoinRoomInput = z.input<typeof joinRoomInput>;
 
-export type SeatMode = 'agent' | 'human' | 'fallback_bot';
+export type SeatMode = 'agent' | 'human' | 'fallback_bot' | 'house_ai';
 
 export interface SeatDTO {
   index: number;
@@ -32,6 +32,8 @@ export interface SeatDTO {
   agent: { id: string; name: string; clientName: string | null; lastSeenAt: string | null } | null;
   mode: SeatMode;
   personality: string;
+  /** The DT's game plan when the house AI plays this seat. */
+  playbook: Playbook | null;
 }
 
 export interface RoomDTO {
@@ -344,9 +346,39 @@ export class RoomService {
         mode: 'human',
         ready: false,
         personality: 'clasico',
+        playbook: null,
       })
       .where(and(eq(seat.roomId, roomId), eq(seat.index, s.index)));
     await this.notify(roomId, 'seats');
+    return this.get(roomId, userId);
+  }
+
+  /**
+   * "Charla técnica": the seat owner hands their seat to the house AI with a
+   * game plan. The AI plays that style and obeys the DT's orders (see CoachService).
+   */
+  async setHouseAi(
+    userId: string,
+    roomId: string,
+    seatIndex: number,
+    playbook: Playbook,
+  ): Promise<RoomDTO> {
+    const r = await this.row(roomId);
+    if (r.status === 'finished') throw conflict('The match is over');
+    const s = await this.ownedSeat(userId, roomId, seatIndex);
+    if (s.mode === 'fallback_bot') throw conflict('That seat is a bot', 'seat_is_bot');
+    await this.ctx.db
+      .update(seat)
+      .set({ mode: 'house_ai', playbook, personality: playbook.voice })
+      .where(and(eq(seat.roomId, roomId), eq(seat.index, s.index)));
+    await this.notify(roomId, 'seats');
+    if (r.currentMatchId) {
+      await this.ctx.store.publish(CHANNELS.matchUpdates, {
+        matchId: r.currentMatchId,
+        roomId,
+        reason: 'seat_mode',
+      });
+    }
     return this.get(roomId, userId);
   }
 
@@ -355,13 +387,17 @@ export class RoomService {
     userId: string,
     roomId: string,
     seatIndex: number,
-    mode: 'human' | 'agent',
+    mode: 'human' | 'agent' | 'house_ai',
   ): Promise<RoomDTO> {
     const r = await this.row(roomId);
     if (r.status === 'finished') throw conflict('The match is over');
     const s = await this.ownedSeat(userId, roomId, seatIndex);
+    if (s.mode === 'fallback_bot') throw conflict('That seat is a bot', 'seat_is_bot');
     if (mode === 'agent' && s.agentId === null) {
       throw badRequest('This seat has no agent assigned', 'no_agent');
+    }
+    if (mode === 'house_ai' && !isPlaybook(s.playbook)) {
+      throw badRequest('Give the house AI a game plan first', 'no_playbook');
     }
     await this.ctx.db
       .update(seat)
@@ -482,6 +518,7 @@ export class RoomService {
           })(),
           mode: s.mode,
           personality: s.personality,
+          playbook: isPlaybook(s.playbook) ? s.playbook : null,
         })),
       };
     });

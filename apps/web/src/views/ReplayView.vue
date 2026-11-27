@@ -61,6 +61,7 @@ const seats = computed<SeatDTO[]>(() =>
     agent: null,
     mode: 'human',
     personality: 'clasico',
+    playbook: null,
   })),
 );
 

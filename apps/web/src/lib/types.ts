@@ -1,5 +1,7 @@
 // DTOs returned by the Menduch server (mirrors apps/server services).
-export type SeatMode = 'agent' | 'human' | 'fallback_bot';
+import type { Playbook } from '@menduch/engines';
+
+export type SeatMode = 'agent' | 'human' | 'fallback_bot' | 'house_ai';
 
 export interface SeatDTO {
   index: number;
@@ -7,6 +9,8 @@ export interface SeatDTO {
   agent: { id: string; name: string; clientName: string | null; lastSeenAt: string | null } | null;
   mode: SeatMode;
   personality: string;
+  /** The DT's game plan when the house AI plays this seat. */
+  playbook: Playbook | null;
 }
 
 export interface RoomDTO {
@@ -61,6 +65,9 @@ export interface CoachNoteDTO {
   id: string;
   kind: 'pregame' | 'live';
   text: string;
+  /** Button order for the house AI, if this note is one. */
+  order: string | null;
+  done: boolean;
   segment: number | null;
   createdAt: string;
 }

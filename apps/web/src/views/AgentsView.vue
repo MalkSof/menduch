@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useSession } from '../stores/session';
 import { api } from '../lib/api';
 import { malkaUrl } from '../lib/malka';
 import type { AgentDTO } from '../lib/types';
 
 const { t } = useI18n();
+const session = useSession();
 const agents = ref<AgentDTO[]>([]);
 const name = ref('');
 const client = ref('');
@@ -63,6 +65,15 @@ onMounted(load);
     <header>
       <h1 class="font-display text-3xl font-bold">{{ t('agents.title') }}</h1>
       <p class="mt-2 text-stone-400">{{ t('agents.intro') }}</p>
+      <p
+        v-if="session.user?.isAnonymous"
+        class="mt-4 rounded-xl bg-amber-400/10 px-4 py-3 text-sm text-amber-100 ring-1 ring-amber-300/30"
+      >
+        {{ t('dt.guestWarning') }}
+        <RouterLink to="/login?next=/agents" class="font-bold underline underline-offset-4">
+          {{ t('auth.register') }} →
+        </RouterLink>
+      </p>
     </header>
 
     <!-- Connection guide -->

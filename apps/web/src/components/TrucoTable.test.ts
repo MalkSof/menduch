@@ -7,13 +7,21 @@ import TrucoCard from './TrucoCard.vue';
 import TrucoTable from './TrucoTable.vue';
 
 const seats: SeatDTO[] = [
-  { index: 0, user: { id: 'u1', name: 'Ana' }, agent: null, mode: 'human', personality: 'clasico' },
+  {
+    index: 0,
+    user: { id: 'u1', name: 'Ana' },
+    agent: null,
+    mode: 'human',
+    personality: 'clasico',
+    playbook: null,
+  },
   {
     index: 1,
     user: { id: 'u1', name: 'Ana' },
     agent: null,
     mode: 'fallback_bot',
     personality: 'picante',
+    playbook: null,
   },
 ];
 

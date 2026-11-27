@@ -42,12 +42,16 @@ function seatName(i: number): string {
   const s = props.seats[i];
   if (!s?.user) return `#${i + 1}`;
   if (s.mode === 'fallback_bot') return 'Bot';
+  if (s.mode === 'house_ai') {
+    return i === props.snapshot.seat ? t('dt.yourAi') : t('dt.aiOf', { name: s.user.name });
+  }
   if (s.mode === 'agent' && s.agent) return s.agent.name;
   return s.user.name;
 }
 function seatKind(i: number): 'human' | 'agent' | 'bot' {
   const mode = props.seats[i]?.mode;
-  return mode === 'fallback_bot' ? 'bot' : mode === 'agent' ? 'agent' : 'human';
+  if (mode === 'fallback_bot' || mode === 'house_ai') return 'bot';
+  return mode === 'agent' ? 'agent' : 'human';
 }
 
 const myTeam = computed(() => view.value.myTeam ?? 0);
@@ -345,7 +349,7 @@ function actionClass(m: string) {
             :team="bottomSeat % 2"
             :active="awaiting.has(bottomSeat) && !snapshot.outcome"
             :mano="view.mano === bottomSeat"
-            :you="me !== null"
+            :you="me !== null && seats[bottomSeat]?.mode !== 'house_ai'"
             :bubble="bubble(bottomSeat)"
             :bubble-key="snapshot.seq"
           />
@@ -379,7 +383,7 @@ function actionClass(m: string) {
           :team="bottomSeat % 2"
           :active="awaiting.has(bottomSeat) && !snapshot.outcome"
           :mano="view.mano === bottomSeat"
-          :you="me !== null"
+          :you="me !== null && seats[bottomSeat]?.mode !== 'house_ai'"
         />
         <p v-if="pending" class="pending-chip font-display">
           {{ pending.who }}: {{ pending.call }}
@@ -387,6 +391,7 @@ function actionClass(m: string) {
         <p v-else-if="myTurn && canAct" class="your-turn font-display">
           {{ t('truco.yourTurn') }}
         </p>
+        <p v-else-if="bubble(bottomSeat)" class="said font-display">“{{ bubble(bottomSeat) }}”</p>
       </div>
       <slot name="status" />
       <div v-if="otherMoves.length" class="grid grid-cols-2 gap-2">
@@ -475,6 +480,16 @@ function actionClass(m: string) {
     opacity: 0;
     transform: rotate(-3deg) scale(0.5);
   }
+}
+.said {
+  max-width: 58%;
+  border-radius: 0.9rem 0.9rem 0.9rem 0.2rem;
+  background: #fffbeb;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #1c1917;
 }
 .pending-chip {
   border-radius: 9999px;

@@ -80,6 +80,33 @@ async function sendSignal() {
           {{ mySeatInfo.mode === 'agent' ? t('panel.takeControl') : t('panel.giveBack') }}
         </button>
       </template>
+      <template v-else-if="mySeatInfo.playbook">
+        <p class="mb-3 text-sm">
+          {{
+            mySeatInfo.mode === 'house_ai'
+              ? `🤖 ${t('dt.housePlaying')}`
+              : `🙋 ${t('panel.youPlaying')}`
+          }}
+        </p>
+        <button
+          class="w-full"
+          :class="mySeatInfo.mode === 'house_ai' ? 'btn-ghost' : 'btn-primary'"
+          @click="
+            c.actions.setMode(
+              mySeatInfo.index,
+              mySeatInfo.mode === 'house_ai' ? 'human' : 'house_ai',
+            )
+          "
+        >
+          {{ mySeatInfo.mode === 'house_ai' ? t('dt.takeControl') : t('dt.giveBack') }}
+        </button>
+        <RouterLink
+          to="/agents"
+          class="mt-3 block text-xs leading-snug text-sky-300 underline-offset-2 hover:underline"
+        >
+          {{ t('dt.ownCta') }} →
+        </RouterLink>
+      </template>
       <p v-else class="text-sm text-stone-400">{{ t('panel.noAgent') }}</p>
     </section>
 
@@ -107,10 +134,13 @@ async function sendSignal() {
             :key="n.id"
             class="rounded bg-amber-400/10 px-2 py-1 text-amber-100"
           >
-            📣 {{ n.text }}
+            📣 {{ n.text }} <span v-if="n.done">✓</span>
           </li>
         </ul>
-        <form class="space-y-2" @submit.prevent="sendLive">
+        <p v-if="mySeatInfo.mode === 'house_ai'" class="text-xs leading-snug text-stone-400">
+          {{ t('dt.houseCoachHint') }}
+        </p>
+        <form v-else class="space-y-2" @submit.prevent="sendLive">
           <input
             v-model="liveText"
             class="input"

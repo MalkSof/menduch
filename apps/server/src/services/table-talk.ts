@@ -1,7 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Actor, Ctx } from '../context.js';
-import { agent, chatMessage, teamSignal, user } from '../db/schema/index.js';
+import { agent, chatMessage, seat, teamSignal, user } from '../db/schema/index.js';
 import { badRequest, conflict, forbidden } from '../errors.js';
 import type { MatchService } from './matches.js';
 import type { RoomService } from './rooms.js';
@@ -104,13 +104,27 @@ export class TableTalkService {
       .where(eq(chatMessage.roomId, roomId))
       .orderBy(desc(chatMessage.createdAt))
       .limit(limit);
+    // Lines the server played on someone's own seat come from their house AI.
+    const owners = new Map(
+      (
+        await this.ctx.db
+          .select({ index: seat.index, mode: seat.mode, owner: user.name })
+          .from(seat)
+          .leftJoin(user, eq(seat.ownerUserId, user.id))
+          .where(eq(seat.roomId, roomId))
+      ).map((s) => [s.index, s]),
+    );
+    const botName = (index: number | null) => {
+      const s = index === null ? undefined : owners.get(index);
+      return s && s.mode !== 'fallback_bot' && s.owner ? `IA de ${s.owner}` : 'Bot';
+    };
     return rows.toReversed().map(({ m, userName, agentName }) => ({
       id: m.id,
       author: m.agentId
         ? { kind: 'agent' as const, id: m.agentId, name: agentName ?? '?' }
         : m.userId
           ? { kind: 'user' as const, id: m.userId, name: userName ?? '?' }
-          : { kind: 'bot' as const, id: '', name: 'Bot' },
+          : { kind: 'bot' as const, id: '', name: botName(m.seatIndex) },
       seat: m.seatIndex,
       text: m.text,
       kind: m.kind === 'verso' ? ('verso' as const) : ('chat' as const),

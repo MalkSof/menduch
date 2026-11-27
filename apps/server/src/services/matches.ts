@@ -341,6 +341,11 @@ export class MatchService {
       name =
         (await this.ctx.db.select({ name: user.name }).from(user).where(eq(user.id, userId)))[0]
           ?.name ?? '?';
+    } else if (s.mode !== 'fallback_bot' && s.ownerUserId) {
+      const owner = (
+        await this.ctx.db.select({ name: user.name }).from(user).where(eq(user.id, s.ownerUserId))
+      )[0]?.name;
+      if (owner) name = `IA de ${owner}`;
     }
     await this.ctx.store.publish(CHANNELS.roomUpdates, {
       roomId: m.roomId,

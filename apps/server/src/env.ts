@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** Optional setting: an empty value (as Docker Compose passes unset ones) counts as absent. */
+const optionalText = z.preprocess((v) => (v === '' ? undefined : v), z.string().optional());
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().default('0.0.0.0'),
@@ -24,6 +27,11 @@ const envSchema = z.object({
   MCP_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(240),
   /** Delay before the server bot plays, so humans can follow the table. */
   BOT_DELAY_MS: z.coerce.number().int().min(0).default(700),
+  /** How long the house AI waits before each move, so its DT can give an order. */
+  HOUSE_AI_THINK_MS: z.coerce.number().int().min(0).default(6000),
+  /** "Continue with Google" (OAuth client from Google Cloud). Both are needed to enable it. */
+  GOOGLE_CLIENT_ID: optionalText,
+  GOOGLE_CLIENT_SECRET: optionalText,
   /**
    * Directory with the built web app (apps/web/dist). When set, the server also
    * serves the SPA, so web, API, MCP and websockets share one origin.
