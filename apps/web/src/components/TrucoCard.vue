@@ -100,7 +100,9 @@ const pintas = computed(
   () => ({ oro: 1, copa: 2, espada: 3, basto: 4 })[parsed.value?.suit ?? ''] ?? 0,
 );
 
-const width = computed(() => ({ xs: 'w-9', sm: 'w-12', md: 'w-[4.5rem]', lg: 'w-24' })[props.size]);
+const width = computed(
+  () => ({ xs: 'w-9', sm: 'w-12', md: 'w-[3.75rem] md:w-[4.5rem]', lg: 'w-24' })[props.size],
+);
 </script>
 
 <template>

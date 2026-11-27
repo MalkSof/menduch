@@ -53,7 +53,7 @@ const ring = computed(() =>
       >
     </div>
     <div class="leading-tight">
-      <p class="text-sm font-semibold text-white drop-shadow">
+      <p class="text-sm font-semibold whitespace-nowrap text-white drop-shadow">
         <span v-if="icon" :title="icon">{{ icon }}</span> {{ name }}
         <span v-if="you" class="text-amber-300">· vos</span>
       </p>
@@ -110,7 +110,10 @@ const ring = computed(() =>
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  white-space: nowrap;
+  width: max-content;
+  max-width: min(15rem, 64vw);
+  text-align: center;
+  line-height: 1.2;
   border-radius: 1rem;
   background: #fffbeb;
   color: #1c1917;
@@ -119,6 +122,11 @@ const ring = computed(() =>
   font-weight: 800;
   box-shadow: 0 10px 25px rgb(0 0 0 / 0.4);
   z-index: 40;
+}
+@media (max-width: 767px) {
+  .bubble {
+    font-size: 0.92rem;
+  }
 }
 .bubble.above {
   bottom: calc(100% + 0.6rem);

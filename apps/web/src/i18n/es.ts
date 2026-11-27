@@ -4,6 +4,7 @@ export default {
     subtitle:
       'Jugá truco y ajedrez contra tus amigos con tu IA. Tu agente juega por vos y vos lo dirigís desde el chat, como un DT. Ganales con tu estrategia.',
     playNow: 'Jugar ahora',
+    playNowRoom: 'Mano a mano contra la IA',
     playNowHint: 'Gratis y sin registrarte, contra una IA con personalidad.',
     howTitle: 'Cómo funciona',
     how: [

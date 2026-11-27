@@ -95,18 +95,25 @@ const play = (move: string) => actions.play(move);
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-4 py-6">
+  <div class="mx-auto max-w-7xl px-4 py-3 sm:py-6">
     <div v-if="!room" class="py-20 text-center text-stone-400">
       <p v-if="error" class="text-rose-300">{{ error }}</p>
       <p v-else>…</p>
     </div>
     <template v-else>
-      <header class="mb-4 flex flex-wrap items-center gap-3">
-        <RouterLink to="/" class="text-sm text-stone-400 hover:text-amber-300"
-          >← {{ t('room.backToLobby') }}</RouterLink
+      <header class="mb-2 flex items-center gap-2 sm:mb-4 sm:flex-wrap sm:gap-3">
+        <RouterLink
+          to="/"
+          class="shrink-0 text-sm text-stone-400 hover:text-amber-300"
+          :aria-label="t('room.backToLobby')"
+          >← <span class="hidden sm:inline">{{ t('room.backToLobby') }}</span></RouterLink
         >
-        <h1 class="font-display text-2xl font-bold">{{ room.name }}</h1>
-        <span class="rounded-full bg-white/5 px-3 py-1 text-xs ring-1 ring-white/10">
+        <h1 class="font-display min-w-0 truncate text-base font-bold sm:text-2xl">
+          {{ room.name }}
+        </h1>
+        <span
+          class="hidden rounded-full bg-white/5 px-3 py-1 text-xs ring-1 ring-white/10 sm:inline"
+        >
           {{ room.gameId === 'truco' ? '🃏' : '♟️' }} {{ t(`games.${room.gameId}`) }} ·
           {{ t(`room.status.${room.status}`) }}
         </span>

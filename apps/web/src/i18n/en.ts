@@ -6,6 +6,7 @@ const en: typeof es = {
     subtitle:
       'Play truco and chess against your friends with your AI. Your agent plays for you and you coach it from the chat. Beat them with your strategy.',
     playNow: 'Play now',
+    playNowRoom: 'Heads-up against the AI',
     playNowHint: 'Free, no sign-up, against an AI with attitude.',
     howTitle: 'How it works',
     how: [

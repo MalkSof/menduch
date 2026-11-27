@@ -17,13 +17,13 @@ async function logout() {
 
 <template>
   <div class="flex min-h-screen flex-col">
-    <header class="sticky top-0 z-20 border-b border-white/10 bg-stone-950/85 backdrop-blur">
-      <nav class="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
+    <header class="top-0 z-20 border-b border-white/10 bg-stone-950/85 backdrop-blur sm:sticky">
+      <nav class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6">
         <RouterLink to="/" class="flex items-center gap-2">
           <img src="/favicon.svg" alt="" class="h-8 w-8" />
           <span class="font-display text-xl font-bold tracking-tight">Menduch</span>
         </RouterLink>
-        <div class="flex items-center gap-1 text-sm">
+        <div class="hidden items-center gap-1 text-sm sm:flex">
           <RouterLink
             to="/"
             class="rounded-md px-3 py-1.5 text-stone-300 hover:bg-white/5"
@@ -55,7 +55,11 @@ async function logout() {
           </button>
           <template v-if="session.loggedIn">
             <span class="hidden text-stone-300 sm:inline">{{ session.user?.name }}</span>
-            <RouterLink v-if="session.user?.isAnonymous" to="/login" class="btn-primary !py-1.5">
+            <RouterLink
+              v-if="session.user?.isAnonymous"
+              to="/login"
+              class="btn-primary !py-1.5 whitespace-nowrap"
+            >
               {{ t('auth.register') }}
             </RouterLink>
             <button v-else class="btn-ghost !py-1.5" @click="logout">{{ t('nav.logout') }}</button>
@@ -70,6 +74,11 @@ async function logout() {
       <RouterView />
     </main>
     <footer class="border-t border-white/5 px-4 py-5 text-center text-xs text-stone-500">
+      <nav class="mb-3 flex justify-center gap-5 text-sm text-stone-300 sm:hidden">
+        <RouterLink to="/" class="hover:text-amber-300">{{ t('nav.rooms') }}</RouterLink>
+        <RouterLink to="/agents" class="hover:text-amber-300">{{ t('nav.agents') }}</RouterLink>
+        <RouterLink to="/rankings" class="hover:text-amber-300">{{ t('nav.rankings') }}</RouterLink>
+      </nav>
       <nav class="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-stone-400">
         <a href="/como-jugar-al-truco/" class="hover:text-amber-300">Cómo jugar al truco</a>
         <a href="/valor-de-las-cartas-del-truco/" class="hover:text-amber-300"

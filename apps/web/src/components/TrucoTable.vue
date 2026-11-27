@@ -199,7 +199,7 @@ function actionClass(m: string) {
     <!-- Table -->
     <div class="wood rounded-[1.75rem] p-2 md:rounded-[2.75rem] md:p-3.5">
       <div
-        class="felt relative h-[26rem] md:h-[calc(100dvh-15.5rem)] md:max-h-[46rem] md:min-h-[24rem] overflow-hidden rounded-[2.25rem]"
+        class="felt relative h-[26rem] md:h-[calc(100dvh-15.5rem)] md:max-h-[46rem] md:min-h-[24rem] overflow-clip rounded-[1.35rem] md:rounded-[2.25rem]"
       >
         <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
           <span
@@ -212,32 +212,36 @@ function actionClass(m: string) {
         <div
           v-for="o in others"
           :key="o.pos"
-          class="absolute z-10 flex flex-col items-center gap-3"
+          class="absolute z-10 flex flex-col items-center"
           :class="{
-            'top-4 left-1/2 -translate-x-1/2': o.pos === 'top',
-            'top-1/2 left-5 -translate-y-1/2': o.pos === 'left',
-            'top-1/2 right-5 -translate-y-1/2': o.pos === 'right',
+            'top-3 left-1/2 -translate-x-1/2 gap-16 md:top-4 md:gap-3': o.pos === 'top',
+            'top-1/2 left-5 -translate-y-1/2 gap-3': o.pos === 'left',
+            'top-1/2 right-5 -translate-y-1/2 gap-3': o.pos === 'right',
           }"
         >
-          <PlayerBadge
-            :name="seatName(o.seat)"
-            :icon="personalityIcon(o.seat)"
-            :kind="seatKind(o.seat)"
-            :team="o.seat % 2"
-            :active="awaiting.has(o.seat) && !snapshot.outcome"
-            :mano="view.mano === o.seat"
-            :bubble="bubble(o.seat)"
-            :bubble-key="snapshot.seq"
-            bubble-below
-          />
-          <div class="flex">
-            <div
-              v-for="k in view.cardCounts[o.seat] ?? 0"
-              :key="k"
-              class="-ml-4 first:ml-0"
-              :style="{ transform: `rotate(${fanTilt(k - 1, view.cardCounts[o.seat] ?? 0)}deg)` }"
-            >
-              <TrucoCard face-down size="xs" />
+          <div class="flex items-center gap-3 md:flex-col">
+            <PlayerBadge
+              :name="seatName(o.seat)"
+              :icon="personalityIcon(o.seat)"
+              :kind="seatKind(o.seat)"
+              :team="o.seat % 2"
+              :active="awaiting.has(o.seat) && !snapshot.outcome"
+              :mano="view.mano === o.seat"
+              :bubble="bubble(o.seat)"
+              :bubble-key="snapshot.seq"
+              bubble-below
+            />
+            <div class="flex">
+              <div
+                v-for="k in view.cardCounts[o.seat] ?? 0"
+                :key="k"
+                class="-ml-4 first:ml-0"
+                :style="{
+                  transform: `rotate(${fanTilt(k - 1, view.cardCounts[o.seat] ?? 0)}deg)`,
+                }"
+              >
+                <TrucoCard face-down size="xs" />
+              </div>
             </div>
           </div>
           <TransitionGroup name="throw-down" tag="div" class="flex gap-3">
@@ -284,7 +288,11 @@ function actionClass(m: string) {
 
         <!-- Me (bottom): played cards, then my hand peeking from the edge -->
         <div class="absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center">
-          <TransitionGroup name="throw-up" tag="div" class="mb-2 flex min-h-[6.75rem] gap-3">
+          <TransitionGroup
+            name="throw-up"
+            tag="div"
+            class="mb-2 flex min-h-[5.625rem] gap-3 md:min-h-[6.75rem]"
+          >
             <TrucoCard
               v-for="p in playedBy(bottomSeat)"
               :key="p.card"
@@ -298,7 +306,7 @@ function actionClass(m: string) {
             v-if="me !== null"
             name="deal"
             tag="div"
-            class="flex translate-y-5 items-end justify-center"
+            class="flex translate-y-10 items-end justify-center md:translate-y-5"
           >
             <div
               v-for="(c, i) in view.myCards"
@@ -329,9 +337,7 @@ function actionClass(m: string) {
           </div>
         </div>
 
-        <div
-          class="absolute top-3 left-3 z-20 origin-top-left scale-90 md:top-auto md:bottom-5 md:left-5 md:scale-100"
-        >
+        <div class="absolute bottom-5 left-5 z-20 hidden md:block">
           <PlayerBadge
             :name="seatName(bottomSeat)"
             :icon="personalityIcon(bottomSeat)"
@@ -365,9 +371,24 @@ function actionClass(m: string) {
 
     <!-- Phones: actions and hand info below the felt -->
     <div class="flex flex-col gap-3 md:hidden">
-      <p v-if="myTurn && canAct" class="your-turn font-display self-center">
-        {{ t('truco.yourTurn') }}
-      </p>
+      <div class="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-1">
+        <PlayerBadge
+          :name="seatName(bottomSeat)"
+          :icon="personalityIcon(bottomSeat)"
+          :kind="seatKind(bottomSeat)"
+          :team="bottomSeat % 2"
+          :active="awaiting.has(bottomSeat) && !snapshot.outcome"
+          :mano="view.mano === bottomSeat"
+          :you="me !== null"
+        />
+        <p v-if="pending" class="pending-chip font-display">
+          {{ pending.who }}: {{ pending.call }}
+        </p>
+        <p v-else-if="myTurn && canAct" class="your-turn font-display">
+          {{ t('truco.yourTurn') }}
+        </p>
+      </div>
+      <slot name="status" />
       <div v-if="otherMoves.length" class="grid grid-cols-2 gap-2">
         <button
           v-for="m in otherMoves"
@@ -443,6 +464,27 @@ function actionClass(m: string) {
     0 0 0 6px rgb(245 158 11 / 0.25),
     0 20px 40px rgb(0 0 0 / 0.5);
   transform: rotate(-3deg);
+}
+@media (max-width: 767px) {
+  .shout {
+    animation: shout-leave 0.35s 1.4s ease-in forwards;
+  }
+}
+@keyframes shout-leave {
+  to {
+    opacity: 0;
+    transform: rotate(-3deg) scale(0.5);
+  }
+}
+.pending-chip {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 20%, #fde68a, #f59e0b);
+  padding: 0.3rem 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #1c1917;
+  transform: rotate(-2deg);
+  white-space: nowrap;
 }
 .your-turn {
   border-radius: 9999px;

@@ -48,7 +48,13 @@ async function playNow() {
     const rivals = ['chamuyero', 'picante', 'clasico'] as const;
     const personality = rivals[Math.floor(Math.random() * rivals.length)] ?? 'chamuyero';
     const room = await api<RoomDTO>('/api/rooms', {
-      body: { gameId: 'truco', seats: 2, visibility: 'private', config: { targetScore: 15 } },
+      body: {
+        gameId: 'truco',
+        name: t('app.playNowRoom'),
+        seats: 2,
+        visibility: 'private',
+        config: { targetScore: 15 },
+      },
     });
     await api(`/api/rooms/${room.id}/join`, { body: { seat: 0 } });
     await api(`/api/rooms/${room.id}/bot`, { body: { seat: 1 } });
