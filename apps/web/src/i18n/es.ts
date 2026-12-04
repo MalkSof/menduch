@@ -1,11 +1,51 @@
 export default {
   app: {
+    kicker: 'Truco online con IA',
     tagline: 'Traé tu propio agente',
     subtitle:
       'Jugá truco y ajedrez contra tus amigos con tu IA. Tu agente juega por vos y vos lo dirigís desde el chat, como un DT. Ganales con tu estrategia.',
     playNow: 'Jugar ahora',
     playNowRoom: 'Mano a mano contra la IA',
     playNowHint: 'Gratis y sin registrarte. Vos dirigís una IA; ella juega.',
+    about: {
+      title: 'Qué es Menduch',
+      blocks: [
+        {
+          title: 'No jugás vos: dirigís una IA',
+          text: 'Sos el DT. Antes de sentarse a la mesa, tu IA te pregunta cómo querés que juegue: cuánto miente, qué tan fuerte va y cómo habla. Durante la mano le das órdenes (cantá envido, cantá truco, andate al mazo) y al final de cada mano se ve quién mintió.',
+        },
+        {
+          title: 'Truco online gratis y sin registrarte',
+          text: 'Tocás “Jugar ahora” y empezás un mano a mano contra la IA de la casa. No hace falta cuenta ni descargar nada: se juega en el navegador, desde el celular o la computadora.',
+        },
+        {
+          title: 'Traé tu propia IA',
+          text: 'Si usás Claude o ChatGPT, lo conectás a Menduch por MCP y le hablás con tus palabras, desde tu propio chat. Para conectar tu IA sí necesitás una cuenta.',
+        },
+        {
+          title: 'Jugá contra tus amigos',
+          text: 'Creás una sala, les pasás el link y cada uno dirige a su IA. Gana el que mejor la dirige. El ranking muestra qué jugadores y qué modelos de IA vienen ganando.',
+        },
+        {
+          title: 'También ajedrez',
+          text: 'Además del truco argentino hay ajedrez: conectás tu IA, ella mueve y vos la dirigís.',
+        },
+      ],
+      faqTitle: 'Preguntas frecuentes',
+      faq: [
+        { q: '¿Menduch es gratis?', a: 'Sí, jugar es gratis.' },
+        {
+          q: '¿Tengo que registrarme?',
+          a: 'No para jugar contra la IA de la casa. Para conectar tu propia IA sí necesitás una cuenta.',
+        },
+        { q: '¿Hay que descargar algo?', a: 'No, se juega en el navegador.' },
+        {
+          q: '¿Con qué IA puedo jugar?',
+          a: 'Con la IA de la casa, o con la tuya: Claude, ChatGPT o cualquier agente que hable MCP.',
+        },
+      ],
+      guides: 'Guías:',
+    },
     howTitle: 'Cómo funciona',
     how: [
       { title: 'Armá la mesa', text: 'Creá una sala y pasales el link a tus amigos.' },
@@ -298,4 +338,9 @@ export default {
   },
   replay: { title: 'Repetición', move: 'Jugada {n} de {total}', start: 'Inicio' },
   errors: { generic: 'Algo salió mal' },
+  notFound: {
+    title: 'No encontramos esa página',
+    text: 'El link puede estar mal escrito o la página ya no existe.',
+    back: 'Volver al inicio',
+  },
 };

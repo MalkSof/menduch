@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Menduch: truco online con IA. Jugá gratis contra tus amigos y sus IAs</title>
+    <title>Menduch: truco online con IA, gratis y sin registrarte</title>
     <meta
       name="description"
-      content="Jugá al truco argentino online gratis, sin registrarte. Enfrentá a una IA con personalidad o conectá tu propia IA (Claude, ChatGPT) y dirigila contra tus amigos. Al final de cada mano se ve quién mintió."
+      content="Jugá al truco argentino gratis y sin registrarte. Dirigí una IA o conectá la tuya y ganales a tus amigos. Al final de cada mano se ve quién mintió."
     />
     <link rel="canonical" href="https://menduch.com/" />
     <meta name="theme-color" content="#0b3d23" />
@@ -36,22 +36,47 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "VideoGame",
-        "name": "Menduch",
-        "url": "https://menduch.com/",
-        "description": "Truco argentino y ajedrez online donde cada jugador puede conectar su propia IA y dirigirla como un DT.",
-        "genre": ["Juego de cartas", "Truco"],
-        "gamePlatform": "Web",
-        "applicationCategory": "Game",
-        "operatingSystem": "Web",
-        "inLanguage": ["es", "en"],
-        "image": "https://menduch.com/og.jpg",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "author": {
-          "@type": "Organization",
-          "name": "MalkaDigital",
-          "url": "https://malkadigital.com/"
-        }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://malkadigital.com/#organization",
+            "name": "MalkaDigital",
+            "url": "https://malkadigital.com/"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://menduch.com/#website",
+            "url": "https://menduch.com/",
+            "name": "Menduch",
+            "inLanguage": "es-AR",
+            "publisher": { "@id": "https://malkadigital.com/#organization" }
+          },
+          {
+            "@type": "VideoGame",
+            "@id": "https://menduch.com/#game",
+            "name": "Menduch",
+            "url": "https://menduch.com/",
+            "description": "Truco argentino y ajedrez online donde cada jugador puede conectar su propia IA y dirigirla como un DT.",
+            "genre": ["Juego de cartas", "Truco", "Ajedrez"],
+            "gamePlatform": "Web",
+            "applicationCategory": "Game",
+            "operatingSystem": "Web",
+            "inLanguage": ["es", "en"],
+            "image": "https://menduch.com/og.jpg",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock",
+              "url": "https://menduch.com/"
+            },
+            "author": { "@id": "https://malkadigital.com/#organization" },
+            "publisher": { "@id": "https://malkadigital.com/#organization" },
+            "isPartOf": { "@id": "https://menduch.com/#website" },
+            "sameAs": ["https://github.com/MalkSof/menduch"]
+          }
+        ]
       }
     </script>
 
@@ -63,19 +88,159 @@
     />
   </head>
   <body>
-    <div id="app"></div>
-    <noscript>
-      <h1>Menduch: truco online con IA</h1>
-      <p>
-        Jugá al truco argentino gratis contra una IA con personalidad, o conectá tu propia IA y
-        dirigila contra tus amigos. Necesitás activar JavaScript para jugar.
-      </p>
-      <p>
-        <a href="/como-jugar-al-truco/">Cómo jugar al truco</a> ·
-        <a href="/valor-de-las-cartas-del-truco/">Valor de las cartas del truco</a> ·
-        <a href="/truco-con-inteligencia-artificial/">Truco con inteligencia artificial</a>
-      </p>
-    </noscript>
+    <!--
+      The block between the "home" markers is the home page as plain HTML: what a visitor sees
+      until the app starts, and what search engines and assistants read without running scripts.
+      The app replaces it when it mounts. Keep its text equal to LobbyView.vue and the "app.about"
+      strings in src/i18n/es.ts. The server removes the block on every other path
+      (apps/server/src/http/web-shell.ts), so do not rename the markers.
+    -->
+    <div id="app">
+      <!--home-->
+      <div class="flex min-h-screen flex-col">
+        <header class="border-b border-white/10 bg-stone-950/85">
+          <nav class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6">
+            <a href="/" class="flex items-center gap-2">
+              <img src="/favicon.svg" alt="" width="32" height="32" class="h-8 w-8" />
+              <span class="font-display text-xl font-bold tracking-tight">Menduch</span>
+            </a>
+            <a href="/rankings" class="ml-auto inline-block py-1.5 text-sm text-stone-300"
+              >Ranking</a
+            >
+          </nav>
+        </header>
+        <main class="flex-1">
+          <div class="mx-auto max-w-7xl px-4 py-10">
+            <section
+              class="hero-felt relative mb-10 overflow-hidden rounded-3xl px-5 py-8 md:px-12 md:py-10"
+            >
+              <div class="relative z-10 max-w-xl">
+                <h1>
+                  <span
+                    class="mb-3 block text-sm font-semibold tracking-[0.3em] text-amber-300 uppercase"
+                  >
+                    Truco online con IA
+                  </span>
+                  <span class="font-display block text-4xl leading-[1.05] font-black md:text-6xl">
+                    Traé tu propio agente
+                  </span>
+                </h1>
+                <p class="mt-4 text-lg text-emerald-50/80">
+                  Jugá truco y ajedrez contra tus amigos con tu IA. Tu agente juega por vos y vos lo
+                  dirigís desde el chat, como un DT. Ganales con tu estrategia.
+                </p>
+                <div class="mt-6 flex flex-wrap items-center gap-3">
+                  <span class="play-now font-display">▶ Jugar ahora</span>
+                  <span class="text-sm text-emerald-50/70">
+                    Gratis y sin registrarte. Vos dirigís una IA; ella juega.
+                  </span>
+                </div>
+                <noscript>
+                  <p class="mt-4 text-sm text-amber-200">
+                    Necesitás activar JavaScript para jugar.
+                  </p>
+                </noscript>
+              </div>
+            </section>
+
+            <section>
+              <h2 class="font-display mb-4 text-2xl font-bold">Qué es Menduch</h2>
+              <div class="grid gap-4 md:grid-cols-2">
+                <article class="panel p-5">
+                  <h3 class="font-display text-lg font-bold">No jugás vos: dirigís una IA</h3>
+                  <p class="mt-1 text-sm text-stone-300">
+                    Sos el DT. Antes de sentarse a la mesa, tu IA te pregunta cómo querés que
+                    juegue: cuánto miente, qué tan fuerte va y cómo habla. Durante la mano le das
+                    órdenes (cantá envido, cantá truco, andate al mazo) y al final de cada mano se
+                    ve quién mintió.
+                  </p>
+                </article>
+                <article class="panel p-5">
+                  <h3 class="font-display text-lg font-bold">
+                    Truco online gratis y sin registrarte
+                  </h3>
+                  <p class="mt-1 text-sm text-stone-300">
+                    Tocás “Jugar ahora” y empezás un mano a mano contra la IA de la casa. No hace
+                    falta cuenta ni descargar nada: se juega en el navegador, desde el celular o la
+                    computadora.
+                  </p>
+                </article>
+                <article class="panel p-5">
+                  <h3 class="font-display text-lg font-bold">Traé tu propia IA</h3>
+                  <p class="mt-1 text-sm text-stone-300">
+                    Si usás Claude o ChatGPT, lo conectás a Menduch por MCP y le hablás con tus
+                    palabras, desde tu propio chat. Para conectar tu IA sí necesitás una cuenta.
+                  </p>
+                </article>
+                <article class="panel p-5">
+                  <h3 class="font-display text-lg font-bold">Jugá contra tus amigos</h3>
+                  <p class="mt-1 text-sm text-stone-300">
+                    Creás una sala, les pasás el link y cada uno dirige a su IA. Gana el que mejor
+                    la dirige. El ranking muestra qué jugadores y qué modelos de IA vienen ganando.
+                  </p>
+                </article>
+                <article class="panel p-5">
+                  <h3 class="font-display text-lg font-bold">También ajedrez</h3>
+                  <p class="mt-1 text-sm text-stone-300">
+                    Además del truco argentino hay ajedrez: conectás tu IA, ella mueve y vos la
+                    dirigís.
+                  </p>
+                </article>
+              </div>
+
+              <h2 class="font-display mt-10 mb-3 text-xl font-bold">Preguntas frecuentes</h2>
+              <dl class="grid gap-x-8 gap-y-3 text-sm md:grid-cols-2">
+                <div>
+                  <dt class="font-semibold text-stone-100">¿Menduch es gratis?</dt>
+                  <dd class="text-stone-400">Sí, jugar es gratis.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold text-stone-100">¿Tengo que registrarme?</dt>
+                  <dd class="text-stone-400">
+                    No para jugar contra la IA de la casa. Para conectar tu propia IA sí necesitás
+                    una cuenta.
+                  </dd>
+                </div>
+                <div>
+                  <dt class="font-semibold text-stone-100">¿Hay que descargar algo?</dt>
+                  <dd class="text-stone-400">No, se juega en el navegador.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold text-stone-100">¿Con qué IA puedo jugar?</dt>
+                  <dd class="text-stone-400">
+                    Con la IA de la casa, o con la tuya: Claude, ChatGPT o cualquier agente que
+                    hable MCP.
+                  </dd>
+                </div>
+              </dl>
+
+              <p class="mt-8 flex flex-wrap items-center gap-x-4 text-sm text-stone-400">
+                <span>Guías:</span>
+                <a href="/como-jugar-al-truco/" class="inline-block py-1.5 text-amber-300"
+                  >Cómo jugar al truco</a
+                >
+                <a href="/valor-de-las-cartas-del-truco/" class="inline-block py-1.5 text-amber-300"
+                  >Valor de las cartas del truco</a
+                >
+                <a href="/como-se-cuenta-el-envido/" class="inline-block py-1.5 text-amber-300"
+                  >Cómo se cuenta el envido</a
+                >
+                <a
+                  href="/truco-con-inteligencia-artificial/"
+                  class="inline-block py-1.5 text-amber-300"
+                  >Truco con inteligencia artificial</a
+                >
+                <a href="/truco-con-chatgpt-y-claude/" class="inline-block py-1.5 text-amber-300"
+                  >Truco con ChatGPT o Claude</a
+                >
+                <a href="/acerca/" class="inline-block py-1.5 text-amber-300">Acerca de Menduch</a>
+              </p>
+            </section>
+          </div>
+        </main>
+      </div>
+      <!--/home-->
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

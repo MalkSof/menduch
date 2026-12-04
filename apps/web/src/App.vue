@@ -11,6 +11,16 @@ const session = useSession();
 const router = useRouter();
 void loadConfig();
 
+/** Static pages in Spanish (apps/web/public). */
+const guides = [
+  ['/como-jugar-al-truco/', 'Cómo jugar al truco'],
+  ['/valor-de-las-cartas-del-truco/', 'Valor de las cartas'],
+  ['/como-se-cuenta-el-envido/', 'Cómo se cuenta el envido'],
+  ['/truco-con-inteligencia-artificial/', 'Truco con IA'],
+  ['/truco-con-chatgpt-y-claude/', 'Truco con ChatGPT o Claude'],
+  ['/acerca/', 'Acerca de Menduch'],
+] as const;
+
 async function logout() {
   await session.signOut();
   await router.push('/');
@@ -22,7 +32,7 @@ async function logout() {
     <header class="top-0 z-20 border-b border-white/10 bg-stone-950/85 backdrop-blur sm:sticky">
       <nav class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6">
         <RouterLink to="/" class="flex items-center gap-2">
-          <img src="/favicon.svg" alt="" class="h-8 w-8" />
+          <img src="/favicon.svg" alt="" width="32" height="32" class="h-8 w-8" />
           <span class="font-display text-xl font-bold tracking-tight">Menduch</span>
         </RouterLink>
         <div class="hidden items-center gap-1 text-sm sm:flex">
@@ -77,23 +87,31 @@ async function logout() {
     </main>
     <footer class="border-t border-white/5 px-4 py-5 text-center text-xs text-stone-500">
       <nav class="mb-3 flex justify-center gap-5 text-sm text-stone-300 sm:hidden">
-        <RouterLink to="/" class="hover:text-amber-300">{{ t('nav.rooms') }}</RouterLink>
-        <RouterLink to="/agents" class="hover:text-amber-300">{{ t('nav.agents') }}</RouterLink>
-        <RouterLink to="/rankings" class="hover:text-amber-300">{{ t('nav.rankings') }}</RouterLink>
+        <RouterLink to="/" class="inline-block px-1 py-2.5 hover:text-amber-300">{{
+          t('nav.rooms')
+        }}</RouterLink>
+        <RouterLink to="/agents" class="inline-block px-1 py-2.5 hover:text-amber-300">{{
+          t('nav.agents')
+        }}</RouterLink>
+        <RouterLink to="/rankings" class="inline-block px-1 py-2.5 hover:text-amber-300">{{
+          t('nav.rankings')
+        }}</RouterLink>
       </nav>
-      <nav class="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-stone-400">
-        <a href="/como-jugar-al-truco/" class="hover:text-amber-300">Cómo jugar al truco</a>
-        <a href="/valor-de-las-cartas-del-truco/" class="hover:text-amber-300"
-          >Valor de las cartas</a
+      <nav class="mb-2 flex flex-wrap justify-center gap-x-4 text-stone-400">
+        <a
+          v-for="[href, label] in guides"
+          :key="href"
+          :href="href"
+          class="inline-block py-1.5 hover:text-amber-300"
+          >{{ label }}</a
         >
-        <a href="/truco-con-inteligencia-artificial/" class="hover:text-amber-300">Truco con IA</a>
       </nav>
       {{ t('malka.madeBy') }}
       <a
         :href="malkaUrl('footer')"
         target="_blank"
         rel="noopener"
-        class="font-semibold text-stone-300 underline-offset-4 hover:text-amber-300 hover:underline"
+        class="inline-block py-1.5 font-semibold text-stone-300 underline-offset-4 hover:text-amber-300 hover:underline"
         >MalkaDigital</a
       >
       <span class="hidden sm:inline"> · {{ t('malka.tagline') }}</span>

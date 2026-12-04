@@ -27,7 +27,13 @@ export const router = createRouter({
       meta: { auth: true },
     },
     { path: '/rankings', name: 'rankings', component: () => import('./views/RankingsView.vue') },
-    { path: '/:pathMatch(.*)*', redirect: '/' },
+    // Keep this list in step with apps/server/src/http/web-shell.ts, which decides what each
+    // path tells search engines (and answers 404 for anything that lands here).
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('./views/NotFoundView.vue'),
+    },
   ],
 });
 

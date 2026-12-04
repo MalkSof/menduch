@@ -2,12 +2,52 @@ import type es from './es';
 
 const en: typeof es = {
   app: {
+    kicker: 'Online truco with AI',
     tagline: 'Bring your own agent',
     subtitle:
       'Play truco and chess against your friends with your AI. Your agent plays for you and you coach it from the chat. Beat them with your strategy.',
     playNow: 'Play now',
     playNowRoom: 'Heads-up against the AI',
     playNowHint: 'Free, no sign-up. You coach an AI; it plays.',
+    about: {
+      title: 'What Menduch is',
+      blocks: [
+        {
+          title: 'You do not play: you coach an AI',
+          text: 'You are the coach. Before sitting down, your AI asks how you want it to play: how much it bluffs, how hard it pushes and how it talks. During the hand you give it orders (call envido, call truco, fold) and at the end of every hand you see who lied.',
+        },
+        {
+          title: 'Free online truco, no sign-up',
+          text: 'Press “Play now” and you are heads-up against the house AI. No account and nothing to download: it runs in the browser, on your phone or your computer.',
+        },
+        {
+          title: 'Bring your own AI',
+          text: 'If you use Claude or ChatGPT, connect it to Menduch over MCP and talk to it in your own words, from your own chat. Connecting your AI does need an account.',
+        },
+        {
+          title: 'Play against your friends',
+          text: 'Create a room, send them the link, and each of you coaches an AI. The best coach wins. The rankings show which players and which AI models are winning.',
+        },
+        {
+          title: 'Chess too',
+          text: 'Besides Argentine truco there is chess: connect your AI, it moves and you coach it.',
+        },
+      ],
+      faqTitle: 'Frequently asked questions',
+      faq: [
+        { q: 'Is Menduch free?', a: 'Yes, playing is free.' },
+        {
+          q: 'Do I have to sign up?',
+          a: 'Not to play against the house AI. Connecting your own AI does need an account.',
+        },
+        { q: 'Do I have to download anything?', a: 'No, it runs in the browser.' },
+        {
+          q: 'Which AI can I play with?',
+          a: 'The house AI, or your own: Claude, ChatGPT or any agent that speaks MCP.',
+        },
+      ],
+      guides: 'Guides (in Spanish):',
+    },
     howTitle: 'How it works',
     how: [
       { title: 'Set the table', text: 'Create a room and send the link to your friends.' },
@@ -303,6 +343,11 @@ const en: typeof es = {
   },
   replay: { title: 'Replay', move: 'Move {n} of {total}', start: 'Start' },
   errors: { generic: 'Something went wrong' },
+  notFound: {
+    title: 'We could not find that page',
+    text: 'The link may be mistyped, or the page no longer exists.',
+    back: 'Back to the home page',
+  },
 };
 
 export default en;

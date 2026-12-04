@@ -18,6 +18,23 @@ const steps = computed(() =>
     text: t(`app.how.${i}.text`),
   })),
 );
+const about = computed(() =>
+  [0, 1, 2, 3, 4].map((i) => ({
+    title: t(`app.about.blocks.${i}.title`),
+    text: t(`app.about.blocks.${i}.text`),
+  })),
+);
+const faq = computed(() =>
+  [0, 1, 2, 3].map((i) => ({ q: t(`app.about.faq.${i}.q`), a: t(`app.about.faq.${i}.a`) })),
+);
+/** The guides are static pages in Spanish (apps/web/public). */
+const guides = [
+  ['/como-jugar-al-truco/', 'Cómo jugar al truco'],
+  ['/valor-de-las-cartas-del-truco/', 'Valor de las cartas del truco'],
+  ['/como-se-cuenta-el-envido/', 'Cómo se cuenta el envido'],
+  ['/truco-con-inteligencia-artificial/', 'Truco con inteligencia artificial'],
+  ['/truco-con-chatgpt-y-claude/', 'Truco con ChatGPT o Claude'],
+] as const;
 const session = useSession();
 const router = useRouter();
 
@@ -115,11 +132,18 @@ onMounted(() => {
       @start="playNow"
       @close="briefing = false"
     />
-    <section class="hero relative mb-10 overflow-hidden rounded-3xl px-5 py-8 md:px-12 md:py-10">
+    <!-- index.html repeats this hero and the "about" text for readers that do not run scripts. -->
+    <section
+      class="hero-felt relative mb-10 overflow-hidden rounded-3xl px-5 py-8 md:px-12 md:py-10"
+    >
       <div class="relative z-10 max-w-xl">
-        <p class="mb-3 text-sm font-semibold tracking-[0.3em] text-amber-300 uppercase">Menduch</p>
-        <h1 class="font-display text-4xl leading-[1.05] font-black md:text-6xl">
-          {{ t('app.tagline') }}
+        <h1>
+          <span class="mb-3 block text-sm font-semibold tracking-[0.3em] text-amber-300 uppercase">
+            {{ t('app.kicker') }}
+          </span>
+          <span class="font-display block text-4xl leading-[1.05] font-black md:text-6xl">
+            {{ t('app.tagline') }}
+          </span>
         </h1>
         <p class="mt-4 text-lg text-emerald-50/80">{{ t('app.subtitle') }}</p>
         <div class="mt-6 flex flex-wrap items-center gap-3">
@@ -263,6 +287,36 @@ onMounted(() => {
       </section>
     </div>
 
+    <section class="mt-12">
+      <h2 class="font-display mb-4 text-2xl font-bold">{{ t('app.about.title') }}</h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        <article v-for="(block, i) in about" :key="i" class="panel p-5">
+          <h3 class="font-display text-lg font-bold">{{ block.title }}</h3>
+          <p class="mt-1 text-sm text-stone-300">{{ block.text }}</p>
+        </article>
+      </div>
+      <h2 class="font-display mt-10 mb-3 text-xl font-bold">{{ t('app.about.faqTitle') }}</h2>
+      <dl class="grid gap-x-8 gap-y-3 text-sm md:grid-cols-2">
+        <div v-for="(item, i) in faq" :key="i">
+          <dt class="font-semibold text-stone-100">{{ item.q }}</dt>
+          <dd class="text-stone-400">{{ item.a }}</dd>
+        </div>
+      </dl>
+      <p class="mt-8 flex flex-wrap items-center gap-x-4 text-sm text-stone-400">
+        <span>{{ t('app.about.guides') }}</span>
+        <a
+          v-for="[href, label] in guides"
+          :key="href"
+          :href="href"
+          class="inline-block py-1.5 text-amber-300 hover:underline"
+          >{{ label }}</a
+        >
+        <RouterLink to="/rankings" class="inline-block py-1.5 text-amber-300 hover:underline">
+          {{ t('nav.rankings') }}
+        </RouterLink>
+      </p>
+    </section>
+
     <aside
       class="malka mt-12 flex flex-col items-start gap-4 rounded-2xl p-6 md:flex-row md:items-center"
     >
@@ -278,31 +332,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.hero {
-  background:
-    radial-gradient(ellipse 60% 90% at 85% 50%, #1f8a4c 0%, transparent 70%),
-    linear-gradient(135deg, #0b3d23, #052e1a 60%, #0c0a09);
-  border: 1px solid rgb(255 255 255 / 0.06);
-  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
-}
-.play-now {
-  border-radius: 1rem;
-  background: linear-gradient(180deg, #fbbf24, #d97706);
-  padding: 0.85rem 1.75rem;
-  font-size: 1.25rem;
-  font-weight: 900;
-  color: #1c1917;
-  box-shadow:
-    0 5px 0 rgb(0 0 0 / 0.35),
-    0 0 0 6px rgb(251 191 36 / 0.18);
-  transition: transform 0.15s;
-}
-.play-now:hover {
-  transform: translateY(-2px);
-}
-.play-now:disabled {
-  opacity: 0.6;
-}
 .malka {
   background: linear-gradient(120deg, rgb(28 25 23 / 0.9), rgb(20 83 45 / 0.25));
   border: 1px solid rgb(255 255 255 / 0.06);
