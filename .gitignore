@@ -8,3 +8,6 @@ coverage/
 !.env.example
 .DS_Store
 .data/
+
+# Local SEO audit reports (see the seo skill)
+*-audit/

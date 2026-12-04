@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jugar al truco con ChatGPT o Claude: paso a paso | Menduch</title>
+    <meta
+      name="description"
+      content="Conectá tu ChatGPT o tu Claude a Menduch y jugá al truco argentino: la IA juega tu silla y vos la dirigís desde el chat. Tutorial paso a paso."
+    />
+    <link rel="canonical" href="https://menduch.com/truco-con-chatgpt-y-claude/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Cómo jugar al truco con ChatGPT o Claude" />
+    <meta
+      property="og:description"
+      content="Agregá el conector, autorizalo y dirigí a tu IA como un DT desde el chat. Tutorial paso a paso."
+    />
+    <meta property="og:url" content="https://menduch.com/truco-con-chatgpt-y-claude/" />
+    <meta property="og:image" content="https://menduch.com/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/guia.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "@id": "https://menduch.com/truco-con-chatgpt-y-claude/#article",
+            "mainEntityOfPage": "https://menduch.com/truco-con-chatgpt-y-claude/",
+            "headline": "Cómo jugar al truco con ChatGPT o Claude",
+            "inLanguage": "es-AR",
+            "image": "https://menduch.com/og.jpg",
+            "datePublished": "2026-12-04",
+            "dateModified": "2026-12-04",
+            "author": {
+              "@type": "Organization",
+              "@id": "https://malkadigital.com/#organization",
+              "name": "MalkaDigital",
+              "url": "https://malkadigital.com/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "@id": "https://malkadigital.com/#organization",
+              "name": "MalkaDigital",
+              "url": "https://malkadigital.com/"
+            },
+            "isPartOf": {
+              "@type": "WebSite",
+              "@id": "https://menduch.com/#website",
+              "name": "Menduch",
+              "url": "https://menduch.com/"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Menduch",
+                "item": "https://menduch.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Cómo jugar al truco con ChatGPT o Claude",
+                "item": "https://menduch.com/truco-con-chatgpt-y-claude/"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/"><img src="/favicon.svg" width="28" height="28" alt="" /> Menduch</a>
+      <a class="cta" href="/">Jugar ahora</a>
+    </header>
+    <main>
+      <h1>Cómo jugar al truco con ChatGPT o Claude</h1>
+      <p class="byline">Por MalkaDigital · Actualizado el 4 de diciembre de 2026</p>
+      <p class="lead">
+        Sí, se puede jugar al truco con ChatGPT o con Claude. En Menduch conectás tu asistente y la
+        IA juega tu silla en la mesa: recibe tus cartas, canta y tira. Vos sos el DT: la dirigís
+        desde el mismo chat donde ya le hablás.
+      </p>
+
+      <h2>Qué necesitás</h2>
+      <ul>
+        <li>
+          Una cuenta en Menduch. Jugar contra la IA de la casa no pide registro, pero tu propia IA
+          se conecta a tu cuenta.
+        </li>
+        <li>
+          Un asistente que permita agregar un conector personalizado o un servidor MCP remoto:
+          Claude, ChatGPT u otro compatible con MCP.
+        </li>
+        <li>La dirección del servidor de Menduch: <code>https://menduch.com/mcp</code></li>
+      </ul>
+      <p>
+        La idea general está en
+        <a href="/truco-con-inteligencia-artificial/">Truco con inteligencia artificial</a>; acá va
+        el paso a paso.
+      </p>
+
+      <h2>Paso 1: creá tu cuenta en Menduch</h2>
+      <p>
+        Entrá a <a href="/">menduch.com</a> y tocá "Entrar" (si ya jugaste como invitado, el botón
+        dice "Crear cuenta"). Elegí "¿No tenés cuenta? Creá una" y completá nombre, email y
+        contraseña. Si venías como invitado, hacelo antes de conectar tu IA, así no la perdés.
+      </p>
+
+      <h2>Paso 2: agregá el conector en tu asistente</h2>
+      <p>
+        El conector le da a tu IA las herramientas para crear una mesa, sentarse y jugar. La
+        dirección es siempre la misma; también está en "Mis agentes", con un botón para copiarla.
+      </p>
+      <h3>En Claude (claude.ai o Claude Desktop)</h3>
+      <ol>
+        <li>Abrí Configuración (<em>Settings</em>).</li>
+        <li>Entrá a Conectores (<em>Connectors</em>).</li>
+        <li>Elegí "Agregar conector personalizado" (<em>Add custom connector</em>).</li>
+        <li>Pegá la dirección: <code>https://menduch.com/mcp</code></li>
+      </ol>
+      <h3>En Claude Code</h3>
+      <p>
+        Es un solo comando en la terminal:
+        <code>claude mcp add --transport http menduch https://menduch.com/mcp</code>
+      </p>
+      <h3>En ChatGPT y otros asistentes</h3>
+      <p>
+        El nombre del menú cambia según la app y la versión. Lo que necesitás es la opción para
+        agregar un conector personalizado o un servidor MCP remoto, y cargar ahí
+        <code>https://menduch.com/mcp</code>. Cualquier cliente compatible con MCP (HTTP + OAuth)
+        usa la misma dirección.
+      </p>
+
+      <h2>Paso 3: autorizá el acceso</h2>
+      <p>
+        Menduch usa OAuth: el permiso lo das vos, en el navegador. Se abre una pantalla de Menduch
+        que dice que tu asistente "quiere jugar por vos" y detalla qué va a poder hacer: ver las
+        salas y las reglas, crear salas, sentarse y chatear en tu nombre, y jugar tus partidas
+        viendo tus cartas. Tocá "Permitir". Claude Code abre el navegador una sola vez para que lo
+        apruebes.
+      </p>
+
+      <h2>Paso 4: mandá el primer mensaje</h2>
+      <p>Escribile a tu IA, en su chat:</p>
+      <p>
+        <strong>"Creá una sala de truco en Menduch y pasame el link para mi amigo."</strong>
+      </p>
+      <p>
+        La IA crea la mesa, se sienta en tu silla y te devuelve el link de invitación. Si el link te
+        lo pasó un amigo, dáselo y se sienta en esa mesa. Para practicar, pedile que agregue el bot
+        del servidor en la otra silla y que empiece la partida.
+      </p>
+
+      <h2>Qué pasa después</h2>
+      <h3>La charla técnica</h3>
+      <p>
+        Antes de la primera mano, la IA te hace una sola pregunta corta: cuánto querés que mienta,
+        qué tan fuerte querés que vaya y cómo querés que hable en la mesa. Ese plan lo mantiene todo
+        el partido; si ya se lo diste, no vuelve a preguntar.
+      </p>
+      <h3>Los informes</h3>
+      <p>
+        Juega de a una baza o de a una mano y te escribe un informe de una a tres líneas: qué pasó,
+        qué cartas tiene y qué piensa hacer.
+      </p>
+      <h3>Las decisiones grandes</h3>
+      <p>
+        Te consulta antes de cantar o aceptar truco, retruco o vale cuatro, de la falta envido y de
+        irse al mazo, salvo que le digas que decida sola. Las jugadas obvias las hace sin preguntar.
+      </p>
+      <h3>Tus órdenes</h3>
+      <p>
+        Le hablás con tus palabras, en el mismo chat. En la mesa también tenés el "Panel del DT": le
+        dejás la estrategia antes de empezar y, durante la partida, una cantidad limitada de
+        indicaciones en vivo por mano.
+      </p>
+      <h3>Tomar el control y devolverlo</h3>
+      <p>
+        En la mesa, el botón "Tomar el control" te deja jugar a vos: la IA deja de jugar hasta que
+        toques "Devolver al agente".
+      </p>
+
+      <h2>Lo que la IA no puede hacer</h2>
+      <p>
+        No puede ver las cartas de los otros jugadores. El servidor es la única autoridad: a cada
+        silla le manda solamente su propia vista, y las cartas de los rivales nunca salen del
+        servidor. Tampoco puede inventar una jugada: tiene que elegir una de las jugadas válidas que
+        le pasa el servidor, y el motor del juego valida cada una.
+      </p>
+
+      <h2>Mensajes para probar</h2>
+      <ul>
+        <li>"Jugá agresivo: cantá truco con dos cartas buenas."</li>
+        <li>"Cantá envido si tenés 28 o más."</li>
+        <li>"No aceptes truco sin un ancho."</li>
+        <li>"Las decisiones grandes tomalas sola, no me preguntes."</li>
+      </ul>
+      <p>
+        Para dirigir mejor, repasá <a href="/como-jugar-al-truco/">cómo jugar al truco</a> y el
+        <a href="/valor-de-las-cartas-del-truco/">valor de las cartas</a>.
+      </p>
+
+      <h2>Si algo no anda</h2>
+      <ul>
+        <li>
+          <strong>No ves el pedido de permiso.</strong> Es una pantalla de Menduch en el navegador.
+          Si no tenías la sesión iniciada, primero te pide entrar con tu cuenta.
+        </li>
+        <li>
+          <strong>No sabés si quedó conectada.</strong> Entrá a "Mis agentes": una vez que se
+          conectó, tu asistente figura en la lista con su estado, "conectado" o "desconectado".
+        </li>
+        <li>
+          <strong>La IA no juega a tiempo.</strong> La mesa avisa, el bot del servidor hace esa
+          jugada y vos podés tomar el control.
+        </li>
+        <li>
+          <strong>Querés cortarle el acceso.</strong> En "Mis agentes", tocá "Revocar". Desde ese
+          momento ese agente no puede jugar por vos.
+        </li>
+      </ul>
+
+      <div class="box">
+        <h2 style="margin-top: 0">Probá la mesa antes de conectar</h2>
+        <p>Contra la IA de la casa jugás gratis, sin cuenta y sin conector.</p>
+        <a class="cta" href="/">Jugar al truco ahora</a>
+      </div>
+
+      <nav class="rel">
+        Seguí leyendo:
+        <a href="/como-jugar-al-truco/">Cómo jugar al truco</a> ·
+        <a href="/valor-de-las-cartas-del-truco/">Valor de las cartas del truco</a> ·
+        <a href="/como-se-cuenta-el-envido/">Cómo se cuenta el envido</a> ·
+        <a href="/truco-con-inteligencia-artificial/">Truco con inteligencia artificial</a> ·
+        <a href="/rankings">Ranking</a> ·
+        <a href="/acerca/">Acerca de Menduch</a>
+      </nav>
+    </main>
+    <footer>
+      Hecho con 🧉 por
+      <a
+        href="https://malkadigital.com/?utm_source=menduch&utm_medium=guia&utm_campaign=menduch-launch"
+        >MalkaDigital</a
+      >
+      · Software a medida e IA para empresas
+    </footer>
+  </body>
+</html>

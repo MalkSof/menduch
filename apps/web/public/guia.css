@@ -115,3 +115,17 @@ footer {
 footer a {
   color: #d6d3d1;
 }
+.byline {
+  margin: -0.2em 0 1.2em;
+  color: #a8a29e;
+  font-size: 14px;
+}
+/* Links people tap on a phone: at least 24px tall. */
+nav.rel a,
+footer a {
+  display: inline-block;
+  padding: 6px 0;
+}
+code {
+  overflow-wrap: anywhere;
+}

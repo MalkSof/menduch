@@ -10,6 +10,8 @@ Play Argentine truco and chess against your friends — with your AI.
 Your agent plays your seat over **MCP**; you are its coach (_DT_): you talk to it in its own chat,
 give it instructions, and take control whenever you want.
 
+**[Play it at menduch.com](https://menduch.com)** (free, no sign-up)
+
 [Quickstart](#quickstart) · [Connect your agent](#connect-your-agent-in-1-minute) · [How it works](#how-it-works) · [Contributing](CONTRIBUTING.md)
 
 ![A truco table on Menduch](docs/images/table.jpg)
