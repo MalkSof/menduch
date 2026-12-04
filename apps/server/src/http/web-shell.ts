@@ -1,0 +1,116 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+/**
+ * The web app is one HTML file (the "shell") that the browser turns into every screen. Search
+ * engines read that file before any script runs, so the server tells them, per path, what the
+ * page is: the home page, a public page with its own title, a private screen that should not be
+ * indexed, or a path that does not exist.
+ *
+ * Keep the patterns in step with `apps/web/src/router.ts`.
+ */
+export type ShellRoute =
+  | { kind: 'home' }
+  | { kind: 'page'; path: string; title: string; description: string }
+  | { kind: 'private' }
+  | { kind: 'missing' };
+
+const PUBLIC_PAGES: Record<string, { title: string; description: string }> = {
+  '/rankings': {
+    title: 'Ranking de jugadores y modelos de IA | Menduch',
+    description:
+      'Ranking Elo de Menduch: los jugadores que mejor dirigen a su IA y los modelos de IA que más ganan.',
+  },
+};
+
+/** Screens that only make sense to the person using them: a table, an invite, a login. */
+const PRIVATE_ROUTES = [
+  /^\/login$/,
+  /^\/consent$/,
+  /^\/agents$/,
+  /^\/r\/[^/]+$/,
+  /^\/i\/[^/]+$/,
+  /^\/m\/[^/]+\/replay$/,
+];
+
+export function classifyPath(path: string): ShellRoute {
+  if (path === '/') return { kind: 'home' };
+  const page = PUBLIC_PAGES[path];
+  if (page) return { kind: 'page', path, ...page };
+  if (PRIVATE_ROUTES.some((re) => re.test(path))) return { kind: 'private' };
+  return { kind: 'missing' };
+}
+
+/** `/rankings/` and `/rankings` are the same screen: the form without the slash is the one kept. */
+export function withoutTrailingSlash(path: string): string | null {
+  if (path.length < 2 || !path.endsWith('/')) return null;
+  const bare = path.replace(/\/+$/, '');
+  return classifyPath(bare).kind === 'missing' ? null : bare;
+}
+
+/** Text shown on the home page before the app starts, marked in `apps/web/index.html`. */
+const HOME_BLOCK = /<!--home-->[\s\S]*?<!--\/home-->/;
+const CANONICAL = /<link\s+rel="canonical"\s+href="([^"]*)"\s*\/?>/;
+const NOINDEX = '<meta name="robots" content="noindex" />';
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function setMeta(html: string, attr: 'name' | 'property', key: string, content: string): string {
+  const tag = new RegExp(`(<meta\\s+${attr}="${key}"\\s+content=")[^"]*(")`);
+  return html.replace(tag, (_m, before: string, after: string) => {
+    return `${before}${escapeHtml(content)}${after}`;
+  });
+}
+
+/** The shell as it should be served for one kind of path. The home page is served untouched. */
+export function renderShell(indexHtml: string, route: ShellRoute): string {
+  if (route.kind === 'home') return indexHtml;
+  let html = indexHtml.replace(HOME_BLOCK, '');
+
+  if (route.kind === 'page') {
+    const home = CANONICAL.exec(html)?.[1];
+    if (home) {
+      const url = new URL(route.path, home).href;
+      html = html.replace(CANONICAL, `<link rel="canonical" href="${url}" />`);
+      html = setMeta(html, 'property', 'og:url', url);
+    }
+    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(route.title)}</title>`);
+    html = setMeta(html, 'name', 'description', route.description);
+    html = setMeta(html, 'property', 'og:title', route.title);
+    html = setMeta(html, 'property', 'og:description', route.description);
+    html = setMeta(html, 'name', 'twitter:title', route.title);
+    html = setMeta(html, 'name', 'twitter:description', route.description);
+    return html;
+  }
+
+  // Private screens and unknown paths: no canonical pointing at the home page, and not indexed.
+  html = html.replace(CANONICAL, NOINDEX);
+  if (!html.includes(NOINDEX)) html = html.replace('</head>', `${NOINDEX}</head>`);
+  if (route.kind === 'missing') {
+    html = html.replace(
+      /<title>[\s\S]*?<\/title>/,
+      '<title>Página no encontrada | Menduch</title>',
+    );
+  }
+  return html;
+}
+
+/**
+ * Static pages built as `<name>/index.html` (the guides). Their address ends in a slash, and the
+ * form without it redirects there so each page has a single URL.
+ */
+export function staticPageDirs(webDist: string): Set<string> {
+  const dirs = new Set<string>();
+  for (const entry of readdirSync(webDist, { withFileTypes: true })) {
+    if (entry.isDirectory() && existsSync(join(webDist, entry.name, 'index.html'))) {
+      dirs.add(entry.name);
+    }
+  }
+  return dirs;
+}

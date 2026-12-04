@@ -17,6 +17,7 @@ import { chatInput, signalInput } from '../services/table-talk.js';
 import { createAgentInput } from '../services/agents.js';
 import { mountMcp } from '../mcp/route.js';
 import { PERSONAL_TOKEN_PREFIX } from '../auth.js';
+import { classifyPath, renderShell, staticPageDirs, withoutTrailingSlash } from './web-shell.js';
 
 type Vars = { user: AuthUser | null };
 type C = Context<{ Variables: Vars }>;
@@ -44,6 +45,16 @@ const playbookInput = z.object({ bluff: dial, aggression: dial, voice: z.enum(PE
 export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env: Env }) {
   const { auth, services, ctx, env } = deps;
   const app = new Hono<{ Variables: Vars }>();
+
+  // Baseline browser protections on every response. Nothing here limits which sites may open
+  // ours in a new window: OAuth clients open the consent screen from their own origin.
+  app.use('*', async (c, next) => {
+    await next();
+    c.res.headers.set('Strict-Transport-Security', 'max-age=31536000');
+    c.res.headers.set('X-Content-Type-Options', 'nosniff');
+    c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    c.res.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  });
 
   // Only traffic coming through the CDN/WAF (see ORIGIN_SECRET).
   if (env.ORIGIN_SECRET) {
@@ -319,12 +330,31 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
         c.res.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
       }
     });
+    // HTML is checked with the server on every visit, so a deploy shows up at once.
+    app.use('/*', async (c, next) => {
+      await next();
+      const type = c.res.headers.get('content-type') ?? '';
+      if (type.startsWith('text/html') && !c.res.headers.has('cache-control')) {
+        c.res.headers.set('Cache-Control', 'no-cache');
+      }
+    });
+    // One address per page: the guides end in a slash, and `/index.html` is the home page.
+    const guides = staticPageDirs(env.WEB_DIST);
+    app.get('/index.html', (c) => c.redirect('/', 301));
+    app.get('/:dir', async (c, next) => {
+      const dir = c.req.param('dir');
+      if (!guides.has(dir)) return next();
+      return c.redirect(`/${dir}/${new URL(c.req.url).search}`, 301);
+    });
     app.use('/*', serveStatic({ root }));
-    // SPA fallback for client-side routes.
+    // Client-side routes get the app shell; anything else is a real 404.
     app.get('*', (c) => {
       const path = c.req.path;
       if (/^\/(api|mcp|socket\.io|\.well-known)(\/|$)/.test(path)) throw notFound('Route');
-      return c.html(indexHtml);
+      const bare = withoutTrailingSlash(path);
+      if (bare) return c.redirect(`${bare}${new URL(c.req.url).search}`, 301);
+      const route = classifyPath(path);
+      return c.html(renderShell(indexHtml, route), route.kind === 'missing' ? 404 : 200);
     });
   }
 
