@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { hit } from './lib/hit';
 import { useSession } from './stores/session';
 
 export const router = createRouter({
@@ -27,6 +28,12 @@ export const router = createRouter({
       meta: { auth: true },
     },
     { path: '/rankings', name: 'rankings', component: () => import('./views/RankingsView.vue') },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('./views/AdminView.vue'),
+      meta: { auth: true },
+    },
     // Keep this list in step with apps/server/src/http/web-shell.ts, which decides what each
     // path tells search engines (and answers 404 for anything that lands here).
     {
@@ -44,4 +51,11 @@ router.beforeEach(async (to) => {
     return { name: 'login', query: { next: to.fullPath } };
   }
   return true;
+});
+
+// One page view per screen opened. Only the first one says where the visitor came from.
+let landed = false;
+router.afterEach((to) => {
+  hit(to.path, landed ? '' : document.referrer);
+  landed = true;
 });

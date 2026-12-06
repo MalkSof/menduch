@@ -1,0 +1,152 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { connectPglite } from '../src/db/client.js';
+import { pageView } from '../src/db/schema/index.js';
+import { MemoryLiveStore } from '../src/live/memory-store.js';
+import { createMenduch, type Menduch } from '../src/server.js';
+import { pagePath, referrerHost, statsDay, type StatsReport } from '../src/services/stats.js';
+import { startMatch, TEST_ENV, TestUser } from './helpers.js';
+
+const OWNER_EMAIL = 'owner@test.dev';
+const BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0 Safari/537.36';
+
+let m: Menduch;
+let owner: TestUser;
+let player: TestUser;
+
+/** A page view as a browser behind the CDN would send it. */
+function hit(path: string, opts: { ip?: string; agent?: string; referrer?: string } = {}) {
+  return m.app.request('/api/hit', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'user-agent': opts.agent ?? BROWSER,
+      'x-forwarded-for': `10.9.9.9, ${opts.ip ?? '203.0.113.7'}`,
+    },
+    body: JSON.stringify({ path, referrer: opts.referrer }),
+  });
+}
+
+async function signUpAs(email: string, name: string): Promise<TestUser> {
+  const res = await m.app.request('/api/auth/sign-up/email', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password: 'correct-horse-battery', name }),
+  });
+  const cookie = res.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0])
+    .join('; ');
+  const { user } = (await res.json()) as { user: { id: string } };
+  return new TestUser(m, user.id, name, cookie);
+}
+
+beforeAll(async () => {
+  m = await createMenduch(
+    { ...TEST_ENV, ADMIN_EMAILS: ` Owner@Test.dev , someone@else.dev ` },
+    { database: await connectPglite('memory'), store: new MemoryLiveStore() },
+  );
+  owner = await signUpAs(OWNER_EMAIL, 'Owner');
+  player = await TestUser.signUp(m, 'Player');
+});
+afterAll(async () => {
+  await m.bots.stop();
+  await m.database.close();
+});
+
+describe('how a page view is filed', () => {
+  it('groups tables, invites and replays, and anything unknown', () => {
+    const guides = new Set(['como-jugar-al-truco']);
+    expect(pagePath('/')).toBe('/');
+    expect(pagePath('/como-jugar-al-truco/?utm_source=x#envido', guides)).toBe(
+      '/como-jugar-al-truco/',
+    );
+    expect(pagePath('/como-jugar-al-truco', guides)).toBe('/como-jugar-al-truco/');
+    expect(pagePath('/rankings')).toBe('/rankings');
+    expect(pagePath('/rankings/')).toBe('/rankings');
+    expect(pagePath('/r/abc123')).toBe('/r/*');
+    expect(pagePath('/i/CODE12')).toBe('/i/*');
+    expect(pagePath('/m/xyz/replay')).toBe('/m/*/replay');
+    expect(pagePath('/esto-no-existe', guides)).toBe('(otra)');
+    expect(pagePath('/wp-admin/setup.php', guides)).toBe('(otra)');
+  });
+
+  it('keeps only the site a visitor came from', () => {
+    expect(referrerHost('https://www.instagram.com/reel/abc/?x=1', 'menduch.com')).toBe(
+      'instagram.com',
+    );
+    expect(referrerHost('https://menduch.com/rankings', 'menduch.com')).toBe('');
+    expect(referrerHost('not a url', 'menduch.com')).toBe('');
+    expect(referrerHost(undefined, 'menduch.com')).toBe('');
+  });
+});
+
+describe('counting visits', () => {
+  it('counts views and tells visitors apart without storing who they are', async () => {
+    expect((await hit('/', { referrer: 'https://www.youtube.com/watch?v=1' })).status).toBe(204);
+    await hit('/');
+    await hit('/rankings');
+    await hit('/', { ip: '198.51.100.20', referrer: 'https://l.instagram.com/?u=x' });
+
+    const rows = await m.ctx.db.select().from(pageView);
+    expect(rows).toHaveLength(3);
+    expect(rows.every((r) => r.day === statsDay(Date.now()))).toBe(true);
+    // Neither address appears anywhere in what is stored.
+    expect(JSON.stringify(rows)).not.toMatch(/203\.0\.113\.7|198\.51\.100\.20|10\.9\.9\.9/);
+    const home = rows.filter((r) => r.path === '/');
+    expect(home.map((r) => r.views).toSorted((a, b) => a - b)).toEqual([1, 2]);
+    expect(home.map((r) => r.referrer).toSorted()).toEqual(['l.instagram.com', 'youtube.com']);
+  });
+
+  it('ignores crawlers, scripts and the owner', async () => {
+    const before = await m.ctx.db.select().from(pageView);
+    await hit('/agents', { agent: 'Mozilla/5.0 (compatible; Googlebot/2.1)' });
+    await hit('/agents', { agent: 'curl/8.9.1' });
+    await hit('/agents', { agent: '' });
+    expect((await owner.post('/api/hit', { path: '/agents' })).status).toBe(204);
+    expect(await m.ctx.db.select().from(pageView)).toEqual(before);
+  });
+
+  it('rejects a malformed hit', async () => {
+    const res = await m.app.request('/api/hit', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'user-agent': BROWSER },
+      body: JSON.stringify({ path: 'x'.repeat(400) }),
+    });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe('the owner dashboard', () => {
+  it('is only for the accounts listed in ADMIN_EMAILS', async () => {
+    expect((await m.app.request('/api/admin/stats')).status).toBe(401);
+    expect((await player.get('/api/admin/stats')).status).toBe(403);
+    expect((await owner.get('/api/admin/stats')).status).toBe(200);
+  });
+
+  it('reports visits, sign-ups and matches per day', async () => {
+    const rival = await TestUser.signUp(m, 'Rival');
+    await startMatch(player, [player, rival], { gameId: 'truco', seats: 2 });
+
+    const { body } = await owner.get<StatsReport>('/api/admin/stats?days=7');
+    expect(body.days).toHaveLength(7);
+    expect(body.days.map((d) => d.day)).toEqual(body.days.map((d) => d.day).toSorted());
+    const today = body.days.at(-1);
+    expect(today).toMatchObject({
+      day: statsDay(Date.now()),
+      views: 4,
+      visitors: 2,
+      guests: 0,
+      signups: 3,
+      matches: 1,
+      finished: 0,
+      players: 2,
+    });
+    expect(body.days.slice(0, -1).every((d) => d.views === 0 && d.matches === 0)).toBe(true);
+    expect(body.pages[0]).toEqual({ path: '/', views: 3, visitors: 2 });
+    expect(body.referrers.map((r) => r.referrer).toSorted()).toEqual([
+      'l.instagram.com',
+      'youtube.com',
+    ]);
+    expect(body.totals).toEqual({ accounts: 3, guests: 0, matches: 1 });
+  });
+});

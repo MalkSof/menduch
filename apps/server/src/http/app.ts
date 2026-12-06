@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { getConnInfo } from '@hono/node-server/conninfo';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
@@ -9,7 +10,7 @@ import { z, ZodError } from 'zod';
 import { PERSONALITIES } from '@menduch/engines';
 import type { Auth, AuthUser } from '../auth.js';
 import type { Ctx } from '../context.js';
-import { webOrigins, type Env } from '../env.js';
+import { adminEmails, webOrigins, type Env } from '../env.js';
 import { AppError, notFound } from '../errors.js';
 import type { Services } from '../services/index.js';
 import { createRoomInput, joinRoomInput } from '../services/rooms.js';
@@ -39,7 +40,23 @@ async function body<T extends z.ZodType>(c: C, schema: T): Promise<z.infer<T>> {
   return schema.parse(json);
 }
 
+/**
+ * The visitor's address as the CDN saw it. CloudFront appends it to X-Forwarded-For, so the last
+ * entry is the one a client cannot forge.
+ */
+function clientIp(c: C): string {
+  const forwarded = c.req.header('x-forwarded-for');
+  if (forwarded) return forwarded.split(',').at(-1)?.trim() ?? '';
+  try {
+    return getConnInfo(c).remote.address ?? '';
+  } catch {
+    return '';
+  }
+}
+
 const seatParam = z.coerce.number().int().min(0);
+const hitInput = z.object({ path: z.string().max(300), referrer: z.string().max(2000).optional() });
+const statsDays = z.coerce.number().int().min(1).max(90).default(30);
 const dial = z.union([z.literal(0), z.literal(1), z.literal(2)]);
 const playbookInput = z.object({ bluff: dial, aggression: dial, voice: z.enum(PERSONALITIES) });
 
@@ -319,6 +336,27 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
   app.get('/api/rankings/:game/agents', async (c) =>
     c.json(await services.rankings.agents(c.req.param('game'))),
   );
+
+  // ---------- site statistics ----------
+  const admins = adminEmails(env);
+  const isAdmin = (u: AuthUser | null) => u !== null && admins.has(u.email.toLowerCase());
+  /** One page view, sent by the web app and the guides. The owner's own visits are not counted. */
+  app.post('/api/hit', async (c) => {
+    const input = await body(c, hitInput);
+    if (!isAdmin(c.get('user'))) {
+      await services.stats.hit({
+        path: input.path,
+        referrer: input.referrer,
+        ip: clientIp(c),
+        userAgent: c.req.header('user-agent') ?? '',
+      });
+    }
+    return c.body(null, 204);
+  });
+  app.get('/api/admin/stats', async (c) => {
+    if (!isAdmin(requireUser(c))) throw new AppError(403, 'forbidden', 'Admins only');
+    return c.json(await services.stats.report(statsDays.parse(c.req.query('days'))));
+  });
 
   // ---------- web app (production, single origin) ----------
   if (env.WEB_DIST && existsSync(join(env.WEB_DIST, 'index.html'))) {

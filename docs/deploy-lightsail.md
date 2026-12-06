@@ -112,6 +112,24 @@ Pulls the latest image (published on every push to `main`) and restarts; migrati
 Bigger Lightsail plan first. Then the managed architecture in [deploy-aws.md](deploy-aws.md)
 (ECS + RDS + ElastiCache): same image, set `REDIS_URL` and run several tasks.
 
+## Site statistics (optional)
+
+The site counts its own visits: page views and visitors per day, where they come from, and matches
+and players per day. There are no cookies and no IP addresses are stored: each visitor is a keyed
+hash that changes every day.
+
+To see them, add the email of your Menduch account to `/opt/menduch/.env` and run
+`sudo /opt/menduch/update.sh`:
+
+```
+ADMIN_EMAILS=you@example.com
+```
+
+Then sign in and open `<public URL>/admin`. Visits made while signed in as an admin are not counted.
+
+A server set up before this option existed also needs the `ADMIN_EMAILS` line of
+`deploy/aws-lightsail/docker-compose.yml` in its `/opt/menduch/docker-compose.yml`.
+
 ## Google sign-in (optional)
 
 1. In Google Cloud Console create an OAuth client of type "Web application".

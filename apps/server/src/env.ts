@@ -32,6 +32,8 @@ const envSchema = z.object({
   /** "Continue with Google" (OAuth client from Google Cloud). Both are needed to enable it. */
   GOOGLE_CLIENT_ID: optionalText,
   GOOGLE_CLIENT_SECRET: optionalText,
+  /** Accounts that can open the site statistics at /admin. Comma-separated emails. */
+  ADMIN_EMAILS: optionalText,
   /**
    * Directory with the built web app (apps/web/dist). When set, the server also
    * serves the SPA, so web, API, MCP and websockets share one origin.
@@ -68,4 +70,14 @@ export function webOrigins(env: Env): string[] {
   return env.WEB_ORIGIN.split(',')
     .map((o) => o.trim())
     .filter(Boolean);
+}
+
+/** Emails (lowercase) of the accounts allowed to see the site statistics. */
+export function adminEmails(env: Env): Set<string> {
+  return new Set(
+    (env.ADMIN_EMAILS ?? '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean),
+  );
 }

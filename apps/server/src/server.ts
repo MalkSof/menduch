@@ -40,7 +40,7 @@ export async function createMenduch(
     (env.REDIS_URL ? await RedisLiveStore.connect(env.REDIS_URL) : new MemoryLiveStore());
   const ctx = createCtx(database.db, store, overrides.ctx);
   const auth = createAuth(database.db, env);
-  const services = createServices(ctx);
+  const services = createServices(ctx, env);
   const app = createApp({ ctx, auth, services, env });
   const bots = new BotRunner(ctx, services, env.BOT_DELAY_MS, env.HOUSE_AI_THINK_MS);
   await bots.start();

@@ -1,8 +1,11 @@
 import type { Ctx } from '../context.js';
+import type { Env } from '../env.js';
+import { staticPageDirs } from '../http/web-shell.js';
 import { AgentService, RankingService } from './agents.js';
 import { CoachService } from './coach.js';
 import { MatchService } from './matches.js';
 import { RoomService } from './rooms.js';
+import { StatsService } from './stats.js';
 import { TableTalkService } from './table-talk.js';
 
 export interface Services {
@@ -12,9 +15,10 @@ export interface Services {
   talk: TableTalkService;
   agents: AgentService;
   rankings: RankingService;
+  stats: StatsService;
 }
 
-export function createServices(ctx: Ctx): Services {
+export function createServices(ctx: Ctx, env: Env): Services {
   const rooms = new RoomService(ctx);
   const matches = new MatchService(ctx);
   return {
@@ -24,5 +28,10 @@ export function createServices(ctx: Ctx): Services {
     talk: new TableTalkService(ctx, rooms, matches),
     agents: new AgentService(ctx),
     rankings: new RankingService(ctx),
+    stats: new StatsService(ctx, {
+      secret: env.BETTER_AUTH_SECRET,
+      siteHost: new URL(env.BETTER_AUTH_URL).hostname,
+      guides: env.WEB_DIST ? staticPageDirs(env.WEB_DIST) : new Set(),
+    }),
   };
 }

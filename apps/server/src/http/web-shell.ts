@@ -28,6 +28,7 @@ const PRIVATE_ROUTES = [
   /^\/login$/,
   /^\/consent$/,
   /^\/agents$/,
+  /^\/admin$/,
   /^\/r\/[^/]+$/,
   /^\/i\/[^/]+$/,
   /^\/m\/[^/]+\/replay$/,
@@ -107,6 +108,7 @@ export function renderShell(indexHtml: string, route: ShellRoute): string {
  */
 export function staticPageDirs(webDist: string): Set<string> {
   const dirs = new Set<string>();
+  if (!existsSync(webDist)) return dirs;
   for (const entry of readdirSync(webDist, { withFileTypes: true })) {
     if (entry.isDirectory() && existsSync(join(webDist, entry.name, 'index.html'))) {
       dirs.add(entry.name);

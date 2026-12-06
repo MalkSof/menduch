@@ -2,6 +2,7 @@ import {
   bigint,
   bigserial,
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -226,4 +227,24 @@ export const agentStat = pgTable(
     draws: integer('draws').default(0).notNull(),
   },
   (t) => [primaryKey({ columns: [t.clientKey, t.gameId] })],
+);
+
+/**
+ * Page views per day, for the owner's dashboard. No cookies and no IP addresses are kept:
+ * `visitor` is a keyed hash that changes every day, so one row says "somebody opened this page
+ * today" and nothing links it to the same person tomorrow.
+ */
+export const pageView = pgTable(
+  'page_view',
+  {
+    /** Calendar day in the site's time zone. */
+    day: date('day').notNull(),
+    visitor: text('visitor').notNull(),
+    path: text('path').notNull(),
+    /** Site the visitor came from when they first opened this page that day ('' if none). */
+    referrer: text('referrer').default('').notNull(),
+    views: integer('views').default(1).notNull(),
+    ...timestamps,
+  },
+  (t) => [primaryKey({ columns: [t.day, t.visitor, t.path] })],
 );
