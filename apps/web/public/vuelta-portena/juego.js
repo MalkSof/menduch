@@ -1,5 +1,6 @@
 import * as T from './lib/three.module.js';
 import { NIVELES, CATEGORIAS, NOMBRES, objetivos, estrellas, min } from './niveles.js';
+import { avisos, probarAviso, Dirigible, apaisado, ANUNCIOS } from './avisos.js';
 import { fundir, quieto, Recorte } from './liviano.js';
 import { ajuste, fusion, Pista, edificios, piso, arboles, cielo } from './mundo.js';
 import { monumentos, mobiliario, publico, largada, iluminar, flamear } from './monumentos.js';
@@ -39,7 +40,7 @@ const MOMENTOS = {
   ocaso: { alto: '#35508f', bajo: '#f7b27a', sol: [-.8, .3, .38], csol: '#ffb066', luz: '#ffb473', il: 3.7, cs: '#c3c6e2', cp: '#a08068', ih: 2.3, niebla: '#eab08a', nd: .0015, exp: 1.08, noche: .2, est: 0, nub: '#f2a58c' },
   noche: { alto: '#070b1c', bajo: '#33305a', sol: [-.4, .7, .35], csol: '#3b4468', luz: '#8fa4e0', il: .5, cs: '#6673b0', cp: '#6b5240', ih: 1.7, niebla: '#1f2038', nd: .0017, exp: 1.12, noche: 1, est: 1, nub: '#2a2b4c' },
 };
-let recorte = null, momento = MOMENTOS[guardado.momento] ? guardado.momento : 'ocaso', mob;
+let primerPortico = 0, recorte = null, momento = MOMENTOS[guardado.momento] ? guardado.momento : 'ocaso', mob;
 const dirSol = new T.Vector3();
 // los autos reflejan este mismo cielo, con una linea de edificios alrededor
 const pm = new T.PMREMGenerator(R), escRef = new T.Scene(), cieRef = cielo(), muroRef = new T.MeshBasicMaterial({ side: T.DoubleSide }), pisoRef = new T.MeshBasicMaterial();
@@ -85,7 +86,7 @@ function cargarCircuito(id, avance) {
     ciudad = datos; P = new Pista(ciudad); circ = c; mundo = new T.Group();
     const mon = monumentos(c); for (const m of mon.children) if (m.isGroup) fundir(m); fundir(mon); mob = mobiliario(ciudad, P, c.guirnaldas);
     const arb = arboles(ciudad, tactil), pub = publico(P), sal = largada(P, c.largada), edi = edificios(ciudad, at); fundir(sal);
-    mundo.add(piso(ciudad, P, c.carteles), edi, arb, mon, mob, pub, sal); quieto(mundo); const rec = new Recorte(); rec.escala = recorte?.escala ?? 1; rec.sumar(arb, 800); rec.sumar(pub, tactil ? 190 : 380); rec.sumar(mob, tactil ? 420 : 800); rec.sumar(edi, tactil ? 1100 : 2000); recorte = rec;
+    mundo.add(piso(ciudad, P, c.carteles), edi, arb, mon, mob, pub, sal); const avi = avisos(P, c); mundo.add(avi); primerPortico = avi.userData.primero ?? c.largada; quieto(mundo); dirigible ||= new Dirigible(E); const rec = new Recorte(); rec.escala = recorte?.escala ?? 1; rec.sumar(arb, 800); rec.sumar(pub, tactil ? 190 : 380); rec.sumar(mob, tactil ? 420 : 800); rec.sumar(avi, tactil ? 330 : 520); rec.sumar(edi, tactil ? 1100 : 2000); recorte = rec;
     bultos = new Bultos(mundo, P); ponerMates(); E.add(mundo); armarTomas(); ambientar(momento); mapa(); if (yo) yo.i = -1; cargando = null; avance?.(1);
   })();
   yoCarga.p.catch(() => { if (cargando === yoCarga) cargando = null; });
@@ -115,8 +116,8 @@ const perfilVel = (alat, vmax, frena) => {
 };
 if (tactil) document.body.dataset.t = '1';
 const lugar = (k) => [circ.largada - 9 - k * 8.5, (k % 2 ? 1 : -1) * 3.1];
-function ubicar(k) {
-  const [s, d] = lugar(k), o = P.en(s, d), a = Math.atan2(o.ty, o.tx);
+function ubicar(k, desde) {
+  const [s, d] = desde == null ? lugar(k) : [desde, 0], o = P.en(s, d), a = Math.atan2(o.ty, o.tx);
   Object.assign(yo, { x: o.x, y: o.y, h: a, i: -1, s, d, prog: s - circ.largada });
   camP.set(o.x - Math.cos(a) * 16, 6, -(o.y - Math.sin(a) * 16)); camO.set(o.x, 1, -o.y);
 }
@@ -346,7 +347,7 @@ function terminar() {
     titulo = ganadas ? `¡Nivel ${v.n + 1} superado!` : `Nivel ${v.n + 1}: todavía no`; frase = ganadas === 3 ? (v.n === 23 ? 'Tres estrellas en el último nivel. La ciudad es tuya.' : 'Tres estrellas. Impecable.') : `Para ${ganadas ? 'la próxima estrella' : 'pasar'}: ${objetivos(v)[ganadas].toLowerCase()}.`;
     if (v.tipo === 'derrape') frase = `Hiciste ${miles(yo.pts)} puntos. ` + frase; if (v.tipo === 'reloj') frase = `Tu tiempo: ${min(reloj)}. ` + frase; $('finEst').replaceChildren(...estrellitas(ganadas)); $('finEst').setAttribute('aria-label', `${ganadas} de 3 estrellas`); if (!ganadas) son.silencio(false);
   }
-  guardar(); $('finTitulo').textContent = titulo; $('finFrase').textContent = frase; $('tabla').hidden = solo;
+  avisoFinal(); guardar(); $('finTitulo').textContent = titulo; $('finFrase').textContent = frase; $('tabla').hidden = solo;
   if (red) { red.pedir('finish', { best: isFinite(yo.mejor) ? Math.round(yo.mejor * 1000) / 1000 : null }).catch(() => {}); resultadosRed(); } else tablaDe([...rivales.map(r => ({ n: r.nombre, t: r.fin ?? null, g: r.prog })), { n: 'Vos', t: yo.fin, g: yo.prog, yo: 1 }].sort((a, b) => (a.t ?? 1e9) - (b.t ?? 1e9) || b.g - a.g));
   const datos = [['Mejor vuelta', tiempo(yo.mejor)], ['Récord acá', tiempo(guardado.records[circ.id])], ['Mejor derrape', `${miles(yo.mejorDer)} pts`], ['El chapista', yo.golpes ? `$ ${miles(Math.round((yo.golpes * 38 + yo.dano * 900) * yo.masa) * 1000)}` : 'Ni un rayón']];
   $('finDatos').replaceChildren(...datos.map(([a, b]) => { const d = document.createElement('div'), x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = a; y.textContent = b; d.append(x, y); return d; }));
@@ -413,7 +414,7 @@ function estela(a, dt) { // humo, goma y chispas de cada auto que derrapa
   if ((a.dano > .5 || a.fl & 8) && Math.random() < dt * 22 * (a.dano || .7)) { const q2 = a.m.userData.largo * .38; polvo.tirar(a.x + Math.cos(a.h) * q2, a.m.userData.alto * .7, -(a.y + Math.sin(a.h) * q2), (a.vx || 0) * .4, 1.6, -(a.vy || 0) * .4, 1.1); }
   if (a.turbo || a.fl & 2) { const c = Math.cos(a.h), s = Math.sin(a.h), b = a.m.userData.largo / 2; for (let i = 0; i < 2; i++) chispas.tirar(a.x - c * b, .4, -(a.y - s * b), a.vx * .75 + (Math.random() - .5) * 3, Math.random() * 1.5, -a.vy * .75 + (Math.random() - .5) * 3, .16); }
 }
-let nCuadro = 0, nivelCh = [], dtAcum = 0, ant = performance.now(), nHud = 0, vuelo = 0, lento = 0, cuadros = 0, tCal = 0, tListo = Infinity;
+let dirigible = null, nCuadro = 0, nivelCh = [], dtAcum = 0, ant = performance.now(), nHud = 0, vuelo = 0, lento = 0, cuadros = 0, tCal = 0, tListo = Infinity;
 const PASO = 1 / 120;
 function cuadro(ahora) {
   requestAnimationFrame(cuadro);
@@ -422,6 +423,7 @@ function cuadro(ahora) {
   if (estado !== 'pausa') { avanzar(dt); }
   // si va lento bajamos resolucion y sombras, nunca la fluidez
   if (real < 200 && performance.now() > tListo) { cuadros++; tCal += real; } if (tCal > 2500) { const m = tCal / cuadros; if (m > 24 && !document.hidden) { if (calidad > .75) { calidad = Math.max(.75, calidad - .25); medir(); } else if (++lento === 1) recorte.escala = .6; else if (lento === 2) sol.castShadow = false; } cuadros = tCal = 0; }
+  if (dirigible) volarDirigible(dt);
   if (nCuadro++ % 5 === 0) recorte.paso(C.position.x, C.position.z);
   R.render(E, C);
 }
@@ -507,10 +509,22 @@ async function jugarNivel(n) {
   if (circ.id !== v.circ) { b.disabled = true; try { await cargarCircuito(v.circ, (p) => { b.textContent = p < 1 ? `Cargando ${Math.round(p * 100)}%` : 'Correr'; }); } catch (e) { console.error(e); $('nivT').textContent = `No se pudo cargar ${v.barrio}. Revisá la conexión.`; antes = null; return; } finally { b.disabled = false; b.textContent = 'Correr'; } }
   prueba = v; modo = v.modo; vueltas = v.vueltas; ambientar(v.hora); guardado.auto = AUTOS[elegido].id; guardar(); crearYo(); grilla(); ubicar(rivales.length); empezar(); cuenta = 3.6;
 }
-function dejarPrueba() { if (!antes) return; ({ modo, vueltas } = antes); ambientar(antes.momento); antes = prueba = null; marcar('circuitos', circ.id); $('frase').textContent = circ.frase; }
+function dejarPrueba() { if (!antes) return; probarAviso(null, dirigible); ({ modo, vueltas } = antes); ambientar(antes.momento); antes = prueba = null; marcar('circuitos', circ.id); $('frase').textContent = circ.frase; }
 
 // ---------------------------------------------------------------- pantallas
-const PANT = ['carga', 'menu', 'fin', 'pausa', 'ayuda', 'amigos', 'niveles'];
+// ---------------------------------------------------------------- publicidad
+const LINK = (medio) => `https://malkadigital.com/?utm_source=menduch&utm_medium=${medio}&utm_campaign=vuelta-portena`, WSP = (t) => `https://wa.me/5491169014504?text=${encodeURIComponent(t)}`;
+const suAviso = () => ({ titulo: $('pubNombre').value.trim() || 'Tu negocio', bajada: $('pubRubro').value.trim() });
+function pintarAviso() { const c = $('pubMuestra'); apaisado(c.getContext('2d'), c.width, c.height, suAviso()); const n = $('pubNombre').value.trim(), q = $('pubRubro').value.trim(); $('pubWsp').href = WSP(`Hola MalkaDigital, vengo de Vuelta Porteña y quiero publicitar mi negocio en el juego.${n ? ` Se llama ${n}${q ? ` (${q})` : ''}.` : ''}`); }
+function verPubli() { if (red) return; if (estado !== 'menu') alMenu(); mostrar('publi'); pintarAviso(); if (!tactil) $('pubNombre').focus(); }
+async function probarEnCalle() { if (cargando) return; son.arrancar(); await prepararCelu(); antes ||= { modo, vueltas, momento }; modo = 'libre'; crearYo(); grilla(); ubicar(0, primerPortico - 95); probarAviso(suAviso(), dirigible); empezar(); cuenta = 3.6; }
+function avisoFinal() { const m = ANUNCIOS.filter(a => a.malka), a = m[carreras % m.length]; $('finAvT').textContent = a.titulo; $('finAvB').textContent = a.bajada; }
+function volarDirigible(dt) {
+  if (estado === 'menu') { C.getWorldDirection(v3); const l = Math.hypot(v3.x, v3.z) || 1, dx = v3.x / l, dz = v3.z / l; return dirigible.paso(dt, C.position.x + dx * 170 - dz * 96, C.position.y + v3.y * 170 + 22, C.position.z + dz * 170 + dx * 96, C.position); }
+  const o = P.en(yo.s + 215, 30 + Math.sin(reloj * .07) * 12, dirigible.o ||= {}); dirigible.paso(dt, o.x, 57, -o.y, C.position, estado === 'cuenta' && cuenta > 3.4);
+}
+
+const PANT = ['publi', 'carga', 'menu', 'fin', 'pausa', 'ayuda', 'amigos', 'niveles'];
 function mostrar(k) { for (const i of PANT) $(i).hidden = i !== k && !(i === 'menu' && k === 'ayuda' && estado === 'menu'); $('hud').hidden = estado === 'menu' || k === 'carga'; $('tactil').hidden = !(tactil && !k); document.body.dataset.p = estado === 'menu' ? 'menu' : k || 'juego'; encuadrar(); if (k !== '') consejo(''); }
 let trasAyuda = null;
 function verAyuda(luego) { trasAyuda = luego; mostrar('ayuda'); $('entendi').textContent = luego === largar ? 'Listo, a correr' : 'Entendido'; $('entendi').focus(); }
@@ -624,7 +638,9 @@ addEventListener('keyup', (e) => { tecla[e.code] = false; });
 addEventListener('blur', () => { for (const k in tecla) tecla[k] = false; if (!red) pausar(true); });
 for (const b of document.querySelectorAll('#tactil [data-k]')) { const k = b.dataset.k, on = (v) => (e) => { e.preventDefault(); dedo[k] = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', on(true)); for (const x of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(x, on(false)); }
 const clic = (o) => { for (const k in o) $(k).onclick = o[k]; };
-clic({ largar, otra: otraVez, volver() { if (prueba) return verNiveles(prueba.n); sala?.salir(); alMenu(); }, bNiveles: () => verNiveles(), jugarN: () => jugarNivel(mirado), nivVolver: () => alMenu(), salir: () => { sala?.salir(); alMenu(); }, seguir: () => pausar(false), bPausa: () => pausar(true), bCam() { camModo = (camModo + 1) % 3; $('bCam').blur(); }, bSon() { const v = son.musica(); $('bSon').textContent = v ? 'Música: sí' : 'Música: no'; $('bSon').blur(); },
+for (const a of document.querySelectorAll('[data-malka]')) a.href = LINK(a.dataset.malka);
+$('finAviso').href = LINK('resultado'); for (const i of ['pubNombre', 'pubRubro']) $(i).addEventListener('input', pintarAviso);
+clic({ bPubli: verPubli, bPubli2: verPubli, pubProbar: probarEnCalle, pubVolver: () => alMenu(), largar, otra: otraVez, volver() { if (prueba) return verNiveles(prueba.n); sala?.salir(); alMenu(); }, bNiveles: () => verNiveles(), jugarN: () => jugarNivel(mirado), nivVolver: () => alMenu(), salir: () => { sala?.salir(); alMenu(); }, seguir: () => pausar(false), bPausa: () => pausar(true), bCam() { camModo = (camModo + 1) % 3; $('bCam').blur(); }, bSon() { const v = son.musica(); $('bSon').textContent = v ? 'Música: sí' : 'Música: no'; $('bSon').blur(); },
   bAyuda: () => verAyuda(null), pAyuda: () => verAyuda(() => { mostrar('pausa'); $('seguir').focus(); }), entendi() { const f = trasAyuda; trasAyuda = null; if (f) f(); else mostrar('menu'); },
   bAmigos: abrirAmigos, crear: () => entrarSala('create', { options: { circuit: circ.id, time: momento, laps: vueltas } }), unirse() { const c = $('codigoIn').value.trim(); if (c.length < 5) return avisoSala('El código tiene 5 letras.', 1); entrarSala('join', { code: c }); }, sLargar: () => sala.pedir('start').catch(e => avisoSala(e.message, 1)),
   async copiar() { try { await navigator.clipboard.writeText(linkSala()); } catch { $('linkSala').select(); document.execCommand('copy'); } $('copiar').textContent = 'Copiado'; setTimeout(() => { $('copiar').textContent = 'Copiar link'; }, 1600); }, wsp() { open(`https://wa.me/?text=${encodeURIComponent(`Te corro una en Vuelta Porteña. Entrá: ${linkSala()}`)}`, '_blank', 'noopener'); }, irse() { sala?.salir(); alMenu(); } });

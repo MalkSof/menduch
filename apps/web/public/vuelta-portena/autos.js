@@ -1,6 +1,7 @@
 // Autos porteños, extruidos desde su perfil. Frente hacia +Z local; origen en el piso.
 import * as T from './lib/three.module.js';
 import { lienzo, textura } from './mundo.js';
+import { logo } from './avisos.js';
 
 export const AUTOS = [
   { id: 'taxi', nombre: 'Tacho', detalle: 'Negro y amarillo, no para nunca', vel: 55, acel: 17, agarre: 25, pintura: '#17181b', techo: '#f7c415', forma: 'sedan' },
@@ -147,7 +148,7 @@ export function auto(cfg) {
       x.font = '700 88px "Grenze Gotisch", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#fff3cf'; x.fillText('Obelisco', 512, 92);
     }));
     for (const s of [-1, 1]) { const p = suelto(new T.PlaneGeometry(5, .46), new T.MeshLambertMaterial({ map: fil }), s * 1.196, 1.24, -.75); p.rotation.y = s * Math.PI / 2; }
-    const at = suelto(new T.PlaneGeometry(1.5, .3), new T.MeshLambertMaterial({ map: fil }), 0, 1.38, zt - .012); at.rotation.y = Math.PI;
+    const at = suelto(new T.PlaneGeometry(1.5, .3), new T.MeshBasicMaterial({ map: textura(lienzo(512, 102, (x) => { x.fillStyle = '#0e2f63'; x.fillRect(0, 0, 512, 102); logo(x, 54, 51, 38); x.fillStyle = '#fff'; x.font = '900 58px Archivo, Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('MalkaDigital', 106, 54, 392); })) }), 0, 1.38, zt - .012); at.rotation.y = Math.PI;
     suelto(new T.BoxGeometry(1.5, .27, .1), new T.MeshBasicMaterial({ map: letrero('CENTRO', '#101216', '#ffb52e') }), 0, 2.66, 2.22);
   }
   for (const [m, l] of lotes) { // una sola malla por material

@@ -247,21 +247,22 @@ export function piso(c, pista, carteles) {
   const mc = conNoche(new T.MeshLambertMaterial({ map: calle, side: T.DoubleSide }), false, .5);
   cinta(w => -w - .7, w => w + .7, .05, .05, mc, 12);
   // defensas New Jersey pintadas
-  const def = (c1, c2, txt) => textura(lienzo(1024, 64, (x, w, h) => {
-    x.fillStyle = '#eeeae0'; x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? c1 : c2; x.fillRect(i * 256, 0, 250, h); }
-    if (txt) { x.font = '800 38px Archivo, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? '#fff' : '#1d3f73'; x.fillText(txt[i % txt.length], i * 256 + 126, 36); } }
-    x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, h - 9, w, 9); for (let i = 1; i <= 4; i++) x.fillRect(i * 256 - 6, 0, 6, h);
+  const AV = { MALKADIGITAL: ['#0e2f63', '#ffffff'], 'IA A TU MEDIDA': ['#0e2f63', '#4fd4ff'], 'TU MARCA ACÁ': ['#f2b32e', '#4d0a12'] }; // paños de publicidad
+  const def = (c1, c2, txt) => textura(lienzo(txt ? 2048 : 1024, 64, (x, w, h) => {
+    const n = w / 256; x.fillStyle = '#eeeae0'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < n; i++) { x.fillStyle = AV[txt?.[i]]?.[0] || (i % 2 ? c1 : c2); x.fillRect(i * 256, 0, 250, h); }
+    if (txt) { x.font = '800 38px Archivo, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let i = 0; i < n; i++) { x.fillStyle = AV[txt[i]]?.[1] || (i % 2 ? '#fff' : '#1d3f73'); x.fillText(txt[i], i * 256 + 126, 36, 236); } }
+    x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, h - 9, w, 9); for (let i = 1; i <= n; i++) x.fillRect(i * 256 - 6, 0, 6, h);
     ruido(x, w, h, 1500, .1);
   }));
   const curva = pista.k.map((_, i) => { let m = 0; for (let j = -6; j <= 6; j++) m = Math.max(m, Math.abs(pista.k[(i + j + pista.n) % pista.n])); return m > .012; });
-  const mats = [def('#4d9bd6', '#f7f5ee', carteles), def('#d6322b', '#f7f5ee')].map(t => conNoche(new T.MeshLambertMaterial({ map: t, side: T.DoubleSide }), false, .5));
+  const mats = [def('#4d9bd6', '#f7f5ee', [carteles[0], 'MALKADIGITAL', carteles[2 % carteles.length], carteles[1], 'IA A TU MEDIDA', carteles[3 % carteles.length], 'TU MARCA ACÁ', carteles[1]]), def('#d6322b', '#f7f5ee')].map(t => conNoche(new T.MeshLambertMaterial({ map: t, side: T.DoubleSide }), false, .5));
   const gris = new T.MeshLambertMaterial({ color: '#dcd8cd', side: T.DoubleSide });
   for (const l of [-1, 1]) {
     mats.forEach((m, q) => {
       // los paños se tocan: cada material dibuja sus tramos y uno mas
       const f = i => curva[i] === !!q || curva[(i + pista.n - 1) % pista.n] === !!q && curva[i] !== !!q;
-      if (l < 0) cinta(w => -w - .62, w => -w - .85, .04, .95, m, 16, f, true); else cinta(w => w + .62, w => w + .85, .04, .95, m, 16, f, true, true);
+      if (l < 0) cinta(w => -w - .62, w => -w - .85, .04, .95, m, q ? 16 : 32, f, true); else cinta(w => w + .62, w => w + .85, .04, .95, m, q ? 16 : 32, f, true, true);
     });
     cinta(w => l * (w + .85), w => l * (w + 1.1), .95, .95, gris, 16);
     cinta(w => l * (w + 1.1), w => l * (w + 1.35), .95, .04, gris, 16);

@@ -205,7 +205,7 @@ export function largada(pista, s) {
   for (const l of [-1, 1]) { caja(g, .8, 8.6, .8, l * w, 0, 0, neg); }
   const t = textura(lienzo(1024, 128, (x) => {
     x.fillStyle = '#7a1420'; x.fillRect(0, 0, 1024, 128); x.strokeStyle = '#f2c14b'; x.lineWidth = 6; x.strokeRect(9, 9, 1006, 110);
-    x.font = '700 82px "Grenze Gotisch", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#2a0509'; x.fillText('Vuelta Porteña', 516, 92); x.fillStyle = '#fff3cf'; x.fillText('Vuelta Porteña', 512, 88);
+    x.font = '700 82px "Grenze Gotisch", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#2a0509'; x.fillText('Vuelta Porteña', 516, 84); x.fillStyle = '#fff3cf'; x.fillText('Vuelta Porteña', 512, 80); x.fillStyle = '#ffe39a'; x.font = '700 21px Archivo, Arial, sans-serif'; x.fillText('Desarrollado por MalkaDigital', 512, 108);
     for (let i = 0; i < 24; i++) for (let j = 0; j < 7; j++) for (const b of [22, 834]) { if (i > 23) continue; x.fillStyle = (i + j) % 2 ? '#fff' : '#111'; x.fillRect(b + i * 7, 22 + j * 12, 7, 12); }
   }));
   const c = new T.Mesh(new T.BoxGeometry(w * 2 + .8, 2.5, .6), [neg, neg, neg, neg, new T.MeshBasicMaterial({ map: t }), new T.MeshBasicMaterial({ map: t })]); c.position.y = 7.4; c.castShadow = true; g.add(c);

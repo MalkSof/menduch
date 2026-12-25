@@ -24,6 +24,6 @@ export const quieto = (g) => { g.updateMatrixWorld(true); g.traverse((o) => { o.
 // Cada pieza se ve hasta cierta distancia; los arboles tienen ademas una version simple para lejos.
 export class Recorte {
   constructor() { this.l = []; this.escala = 1; }
-  sumar(g, max) { g.traverse((o) => { if (!o.isInstancedMesh && !o.isMesh) return; const s = o.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere); if (s) this.l.push({ o, x: s.center.x, z: s.center.z, r: s.radius, max: o.userData.max ?? max, min: o.userData.min ?? -Infinity }); }); }
+  sumar(g, max) { g.traverse((o) => { if (!o.isInstancedMesh && !o.isMesh) return; const s = o.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere); if (!s) return; const c = s.center.clone().applyMatrix4(o.matrixWorld); this.l.push({ o, x: c.x, z: c.z, r: s.radius, max: o.userData.max ?? max, min: o.userData.min ?? -Infinity }); }); }
   paso(x, z) { for (const q of this.l) { const d = Math.hypot(q.x - x, q.z - z) - q.r; q.o.visible = d <= q.max * (q.max > 200 ? this.escala : 1) && d > q.min; } }
 }
