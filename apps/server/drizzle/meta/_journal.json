@@ -50,6 +50,13 @@
       "when": 1798221605947,
       "tag": "0006_race_scores",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798232319906,
+      "tag": "0007_race_ghosts_and_barrios",
+      "breakpoints": true
     }
   ]
 }

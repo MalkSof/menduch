@@ -1,8 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { connectPglite } from '../src/db/client.js';
 import { MemoryLiveStore } from '../src/live/memory-store.js';
 import { createMenduch, type Menduch } from '../src/server.js';
+import { renderRaceInvite } from '../src/http/web-shell.js';
 import {
+  BARRIOS,
+  type BarrioBoard,
   dailyRace,
   publicName,
   type DailyRace,
@@ -88,5 +92,104 @@ describe('race scores', () => {
     expect(publicName('P u t 0')).toBe('P u t 0');
     expect(publicName('la pu ta')).toBe('Piloto');
     expect(publicName('Uri')).toBe('Uri');
+  });
+});
+
+const post = (path: string, data: unknown) =>
+  m.app.request(path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': `10.0.1.${++ip}` },
+    body: JSON.stringify(data),
+  });
+
+describe('challenge laps', () => {
+  const lap = {
+    id: 'abcdef0123456789',
+    player: ana,
+    name: 'Ana',
+    car: 'fito',
+    circuit: 'once',
+    kind: 'corta',
+    score: 44_120,
+    track: Array.from({ length: 80 }, (_, i) => i - 40),
+  };
+
+  it('gives the lap back by its id, without saying whose browser sent it', async () => {
+    expect((await post('/api/race/ghosts', lap)).status).toBe(204);
+    // Nobody can replace a lap that was already sent.
+    await post('/api/race/ghosts', { ...lap, player: beto, score: 1 });
+    const { id: _id, player: _player, ...shown } = lap;
+    expect(await get(`/api/race/ghosts/${lap.id}`)).toEqual(shown);
+    expect((await m.app.request('/api/race/ghosts/0000000000000000')).status).toBe(404);
+  });
+
+  it('rejects laps that are not laps', async () => {
+    expect((await post('/api/race/ghosts', { ...lap, track: [1, 2, 3] })).status).toBe(400);
+    expect((await post('/api/race/ghosts', { ...lap, track: ['x'] })).status).toBe(400);
+    expect((await post('/api/race/ghosts', { ...lap, id: '../etc' })).status).toBe(400);
+  });
+
+  it('keeps the latest thirty of each player', async () => {
+    const id = (i: number) => `carla${String(i).padStart(11, '0')}`;
+    for (let i = 0; i < 32; i++) {
+      await post('/api/race/ghosts', { ...lap, id: id(i), player: 'carla-000-1111-2222' });
+    }
+    expect((await m.app.request(`/api/race/ghosts/${id(0)}`)).status).toBe(404);
+    expect((await m.app.request(`/api/race/ghosts/${id(31)}`)).status).toBe(200);
+    expect((await m.app.request(`/api/race/ghosts/${lap.id}`)).status).toBe(200);
+  });
+
+  it('writes the dare in the preview of the link', () => {
+    const page =
+      '<meta property="og:title" content="x"><meta property="og:description" content="y">';
+    const preview = (q: Record<string, string>) => renderRaceInvite(page, (k) => q[k]);
+    expect(preview({ barrio: 'palermo', reto: '125340', de: 'Uri"><b>' })).toContain(
+      'content="Uri&quot;b hizo 2:05,34 en Palermo. ¿Le ganás?"',
+    );
+    expect(preview({ barrio: 'narnia', reto: '125340' })).toBeNull();
+    expect(preview({ barrio: 'palermo' })).toBeNull();
+  });
+});
+
+describe('neighbourhoods', () => {
+  const race = async (player: string, barrio: string, place?: number) =>
+    (await (await post('/api/race/barrios', { player, barrio, place })).json()) as BarrioBoard & {
+      points: number;
+    };
+
+  it('adds up this week’s races and says who is right above', async () => {
+    expect(await race(ana, 'palermo', 1)).toMatchObject({ points: 20, mine: { rank: 1 } });
+    await race(ana, 'palermo');
+    const once = await race(beto, 'once', 3);
+    expect(once.mine).toEqual({
+      barrio: 'once',
+      points: 15,
+      players: 1,
+      rank: 2,
+      above: { barrio: 'palermo', points: 30, players: 1 },
+    });
+    expect((await get<BarrioBoard>('/api/race/barrios')).top.map((r) => r.barrio)).toEqual([
+      'palermo',
+      'once',
+    ]);
+    expect((await post('/api/race/barrios', { player: ana, barrio: 'narnia' })).status).toBe(400);
+  });
+
+  it('has a daily limit per player, who can only race for one at a time', async () => {
+    for (let i = 0; i < 12; i++) await race(beto, 'once', 1);
+    expect((await race(beto, 'boedo')).mine).toMatchObject({ rank: 1, points: 200 });
+    expect((await get<BarrioBoard>('/api/race/barrios?barrio=once')).mine).toBeNull();
+  });
+
+  it('is the same list the game shows', () => {
+    const js = readFileSync(
+      new URL('../../web/public/vuelta-portena/equipos.js', import.meta.url),
+      'utf8',
+    );
+    const shown = [...js.matchAll(/'([^']+)'\.split/g)].flatMap((g) => (g[1] ?? '').split(','));
+    const ids = shown.map((n) =>
+      n.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll(' ', '-'),
+    );
+    expect(ids.toSorted()).toEqual([...BARRIOS].toSorted());
   });
 });

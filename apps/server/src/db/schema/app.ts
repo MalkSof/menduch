@@ -269,3 +269,39 @@ export const raceScore = pgTable(
     index('race_score_board_idx').on(t.board, t.score),
   ],
 );
+
+/**
+ * The lap behind a challenge link of Vuelta Porteña: whoever opens it races against that car.
+ * The browser makes up the id, so the link can be sent before the lap finishes uploading.
+ */
+export const raceGhost = pgTable(
+  'race_ghost',
+  {
+    id: text('id').primaryKey(),
+    player: text('player').notNull(),
+    name: text('name').notNull(),
+    car: text('car').notNull(),
+    circuit: text('circuit').notNull(),
+    /** `vuelta`, or `corta` for the 45-second race. */
+    kind: text('kind').notNull(),
+    /** Milliseconds. */
+    score: integer('score').notNull(),
+    /** x, y, heading and progress five times a second, each as the change from the one before. */
+    track: jsonb('track').$type<number[]>().notNull(),
+    ...timestamps,
+  },
+  (t) => [index('race_ghost_player_idx').on(t.player, t.createdAt)],
+);
+
+/** Points each player made for the neighbourhood they race for, one row per day and player. */
+export const raceBarrio = pgTable(
+  'race_barrio',
+  {
+    day: date('day').notNull(),
+    player: text('player').notNull(),
+    barrio: text('barrio').notNull(),
+    points: integer('points').notNull(),
+    ...timestamps,
+  },
+  (t) => [primaryKey({ columns: [t.day, t.player] })],
+);

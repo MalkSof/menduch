@@ -20,6 +20,7 @@ interface StatsReport {
   pages: { path: string; views: number; visitors: number }[];
   referrers: { referrer: string; visitors: number }[];
   race: { path: string; times: number; visitors: number }[];
+  raceSources: { source: string; opened: number; raced: number; finished: number }[];
   totals: { accounts: number; guests: number; matches: number };
 }
 
@@ -58,24 +59,40 @@ const hasData = computed(() =>
   days.value.some((d) => d.views > 0 || d.matches > 0 || d.guests > 0),
 );
 
+/** The steps in the order people take them; from `left` on, where they leave and what else they do. */
+const RACE_STEPS = [
+  ['', 'opened'],
+  ['listo', 'loaded'],
+  ['carrera', 'raced'],
+  ['cuarto', 'quarter'],
+  ['mitad', 'half'],
+  ['tres-cuartos', 'threeQuarters'],
+  ['llegada', 'finished'],
+  ['otra-carrera', 'again'],
+  ['se-fue-cargando', 'leftLoading'],
+  ['se-fue-corriendo', 'leftRacing'],
+  ['salio-al-menu', 'leftToMenu'],
+  ['compartir', 'shared'],
+  ['reto-abierto', 'dareOpened'],
+  ['reto-corrido', 'dareRaced'],
+  ['barrio-elegido', 'barrio'],
+  ['barrio-compartido', 'barrioShared'],
+  ['carrera-con-amigos', 'friends'],
+  ['desafio-del-dia', 'daily'],
+  ['video', 'video'],
+  ['publicitar', 'advertise'],
+] as const;
+
 /** The racing game step by step, each one against the people who opened it. */
 const raceSteps = computed(() => {
   const rows = report.value?.race ?? [];
   const opened = rows[0]?.visitors ?? 0;
-  const labels = [
-    'opened',
-    'loaded',
-    'raced',
-    'friends',
-    'finished',
-    'daily',
-    'shared',
-    'video',
-    'advertise',
-  ] as const;
-  return rows.map((row, i) => ({
+  return RACE_STEPS.map(([step, label]) => {
+    const row = rows.find((r) => r.path === `/vuelta-portena/${step}`);
+    return { path: step, times: row?.times ?? 0, visitors: row?.visitors ?? 0, label };
+  }).map((row) => ({
     ...row,
-    label: t(`admin.race.${labels[i] ?? 'opened'}`),
+    label: t(`admin.race.${row.label}`),
     share: opened ? Math.min(100, Math.round((row.visitors / opened) * 100)) : 0,
   }));
 });
@@ -145,6 +162,28 @@ const shortDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
               </div>
             </li>
           </ul>
+          <h3 class="mt-6 mb-2 font-semibold">{{ t('admin.race.sources') }}</h3>
+          <p v-if="!report.raceSources.length" class="text-sm text-stone-400">
+            {{ t('admin.none') }}
+          </p>
+          <table v-else class="w-full text-sm">
+            <thead class="text-left text-xs text-stone-400">
+              <tr>
+                <th>{{ t('admin.source') }}</th>
+                <th class="pl-3 text-right">{{ t('admin.race.opened') }}</th>
+                <th class="pl-3 text-right">{{ t('admin.race.raced') }}</th>
+                <th class="pl-3 text-right">{{ t('admin.race.finished') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="s in report.raceSources" :key="s.source" class="border-t border-white/5">
+                <td class="py-1.5 text-stone-300">{{ s.source || t('admin.race.direct') }}</td>
+                <td class="text-right">{{ s.opened }}</td>
+                <td class="text-right">{{ s.raced }}</td>
+                <td class="text-right">{{ s.finished }}</td>
+              </tr>
+            </tbody>
+          </table>
         </section>
 
         <section class="panel overflow-x-auto p-5">

@@ -3,7 +3,13 @@ import { connectPglite } from '../src/db/client.js';
 import { pageView } from '../src/db/schema/index.js';
 import { MemoryLiveStore } from '../src/live/memory-store.js';
 import { createMenduch, type Menduch } from '../src/server.js';
-import { pagePath, referrerHost, statsDay, type StatsReport } from '../src/services/stats.js';
+import {
+  pagePath,
+  referrerHost,
+  statsDay,
+  trafficSource,
+  type StatsReport,
+} from '../src/services/stats.js';
 import { startMatch, TEST_ENV, TestUser } from './helpers.js';
 
 const OWNER_EMAIL = 'owner@test.dev';
@@ -14,7 +20,10 @@ let owner: TestUser;
 let player: TestUser;
 
 /** A page view as a browser behind the CDN would send it. */
-function hit(path: string, opts: { ip?: string; agent?: string; referrer?: string } = {}) {
+function hit(
+  path: string,
+  opts: { ip?: string; agent?: string; referrer?: string; source?: string } = {},
+) {
   return m.app.request('/api/hit', {
     method: 'POST',
     headers: {
@@ -22,7 +31,7 @@ function hit(path: string, opts: { ip?: string; agent?: string; referrer?: strin
       'user-agent': opts.agent ?? BROWSER,
       'x-forwarded-for': `10.9.9.9, ${opts.ip ?? '203.0.113.7'}`,
     },
-    body: JSON.stringify({ path, referrer: opts.referrer }),
+    body: JSON.stringify({ path, referrer: opts.referrer, source: opts.source }),
   });
 }
 
@@ -80,6 +89,22 @@ describe('how a page view is filed', () => {
     expect(referrerHost('not a url', 'menduch.com')).toBe('');
     expect(referrerHost(undefined, 'menduch.com')).toBe('');
   });
+
+  it('names the network from the link, the site or the app’s own browser', () => {
+    const from = (referrer?: string, source?: string, userAgent = BROWSER) =>
+      trafficSource({ referrer, source, userAgent }, 'menduch.com');
+    expect(from(undefined, 'ig')).toBe('instagram');
+    expect(from('https://menduch.com/', 'w')).toBe('whatsapp');
+    expect(from('https://l.facebook.com/l.php?u=x')).toBe('facebook');
+    expect(from('https://t.co/abc')).toBe('x');
+    expect(from('https://www.google.com.ar/')).toBe('google');
+    expect(from(undefined, undefined, `${BROWSER} Instagram 400.0`)).toBe('instagram');
+    expect(from(undefined, undefined, `${BROWSER} musical_ly_2026`)).toBe('tiktok');
+    expect(from('https://foro.example/hilo')).toBe('foro.example');
+    // A made-up tag says nothing.
+    expect(from(undefined, '<script>')).toBe('');
+    expect(from()).toBe('');
+  });
 });
 
 describe('counting visits', () => {
@@ -96,7 +121,7 @@ describe('counting visits', () => {
     expect(JSON.stringify(rows)).not.toMatch(/203\.0\.113\.7|198\.51\.100\.20|10\.9\.9\.9/);
     const home = rows.filter((r) => r.path === '/');
     expect(home.map((r) => r.views).toSorted((a, b) => a - b)).toEqual([1, 2]);
-    expect(home.map((r) => r.referrer).toSorted()).toEqual(['l.instagram.com', 'youtube.com']);
+    expect(home.map((r) => r.referrer).toSorted()).toEqual(['instagram', 'youtube']);
   });
 
   it('keeps the steps of the racing game apart from the pages', async () => {
@@ -160,10 +185,23 @@ describe('the owner dashboard', () => {
     });
     expect(body.days.slice(0, -1).every((d) => d.views === 0 && d.matches === 0)).toBe(true);
     expect(body.pages[0]).toEqual({ path: '/', views: 3, visitors: 2 });
-    expect(body.referrers.map((r) => r.referrer).toSorted()).toEqual([
-      'l.instagram.com',
-      'youtube.com',
-    ]);
+    expect(body.referrers.map((r) => r.referrer).toSorted()).toEqual(['instagram', 'youtube']);
     expect(body.totals).toEqual({ accounts: 3, guests: 0, matches: 1 });
+  });
+
+  it('says how far the people from each network get in the racing game', async () => {
+    const reel = { ip: '198.51.100.77', source: 'tiktok' };
+    await hit('/vuelta-portena/', reel);
+    await hit('/vuelta-portena/carrera', { ip: reel.ip });
+    await hit('/vuelta-portena/mitad', { ip: reel.ip });
+    await hit('/vuelta-portena/', { ip: '198.51.100.78', source: 'tt' });
+    const { body } = await owner.get<StatsReport>('/api/admin/stats?days=7');
+    expect(body.raceSources).toContainEqual({
+      source: 'tiktok',
+      opened: 2,
+      raced: 1,
+      finished: 0,
+    });
+    expect(body.race.find((r) => r.path === '/vuelta-portena/mitad')?.visitors).toBe(1);
   });
 });

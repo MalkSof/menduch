@@ -49,7 +49,7 @@ export function avisos(pista, circ) {
   const pararse = (s, d) => { pista.en(s, d, o); const p = new T.Group(); p.position.set(o.x, 0, -o.y); p.rotation.y = Math.atan2(o.ty, o.tx) - Math.PI / 2; g.add(p); return p; }; // frente (+z) hacia el que viene
   // porticos: el primero, apenas se larga
   const cada = Math.max(620, pista.L / 7); let ult = -1e4, n = 0;
-  for (let q = 190; q < pista.L - 170; q += 20) { const s = (circ.largada + q) % pista.L; if (q - ult < cada || !recta(s, 45)) continue; ult = q; g.userData.primero ??= s;
+  for (let q = 190; q < pista.L - 170; q += 20) { const s = (circ.largada + q) % pista.L; if (q - ult < cada || !recta(s, 45)) continue; ult = q; g.userData.primero ??= s; (g.userData.porticos ||= []).push(q);
     const p = pararse(s, 0), w = o.w + 1.9, an = Math.min(w * 2 - 1, 17.5), m = mat(n++ % ANUNCIOS.length, 'ancho'); for (const l of [-1, 1]) poste(l * w, 0, .2, 9.6, p);
     for (const y of [6.15, 9.55]) { const v = new T.Mesh(new T.BoxGeometry(w * 2, .16, .16), hierro); v.position.y = y; v.castShadow = true; p.add(v); }
     panel(p, an, an / 5.4, .28, 7.85, hierro, m);

@@ -2,7 +2,14 @@
 // The app does the same from src/lib/hit.ts.
 (function () {
   try {
-    var body = JSON.stringify({ path: location.pathname, referrer: document.referrer });
+    // Our links say where they were posted: `?utm_source=instagram`, or `?r=ig` for short.
+    var query = new URLSearchParams(location.search);
+    var source = (query.get('utm_source') || query.get('r') || '').slice(0, 60);
+    var body = JSON.stringify({
+      path: location.pathname,
+      referrer: document.referrer,
+      source: source || undefined,
+    });
     navigator.sendBeacon('/api/hit', new Blob([body], { type: 'application/json' }));
   } catch {
     // Never get in the way of the page.

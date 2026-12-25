@@ -6,7 +6,13 @@ import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { etag } from 'hono/etag';
 import { RateLimiter } from '../mcp/rate-limit.js';
-import { raceBoardInput, raceScoreInput } from '../services/race-scores.js';
+import {
+  barrioBoardInput,
+  barrioFinishInput,
+  raceBoardInput,
+  raceGhostInput,
+  raceScoreInput,
+} from '../services/race-scores.js';
 import { HTTPException } from 'hono/http-exception';
 import { z, ZodError } from 'zod';
 import { PERSONALITIES } from '@menduch/engines';
@@ -21,7 +27,13 @@ import { chatInput, signalInput } from '../services/table-talk.js';
 import { createAgentInput } from '../services/agents.js';
 import { mountMcp } from '../mcp/route.js';
 import { PERSONAL_TOKEN_PREFIX } from '../auth.js';
-import { classifyPath, renderShell, staticPageDirs, withoutTrailingSlash } from './web-shell.js';
+import {
+  classifyPath,
+  renderRaceInvite,
+  renderShell,
+  staticPageDirs,
+  withoutTrailingSlash,
+} from './web-shell.js';
 
 type Vars = { user: AuthUser | null };
 type C = Context<{ Variables: Vars }>;
@@ -57,7 +69,11 @@ function clientIp(c: C): string {
 }
 
 const seatParam = z.coerce.number().int().min(0);
-const hitInput = z.object({ path: z.string().max(300), referrer: z.string().max(2000).optional() });
+const hitInput = z.object({
+  path: z.string().max(300),
+  referrer: z.string().max(2000).optional(),
+  source: z.string().max(60).optional().catch(undefined),
+});
 const statsDays = z.coerce.number().int().min(1).max(90).default(30);
 const dial = z.union([z.literal(0), z.literal(1), z.literal(2)]);
 const playbookInput = z.object({ bluff: dial, aggression: dial, voice: z.enum(PERSONALITIES) });
@@ -349,6 +365,7 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
       await services.stats.hit({
         path: input.path,
         referrer: input.referrer,
+        source: input.source,
         ip: clientIp(c),
         userAgent: c.req.header('user-agent') ?? '',
       });
@@ -373,6 +390,27 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
     const input = await body(c, raceScoreInput);
     if (!scoreLimiter.take(clientIp(c))) throw new AppError(429, 'rate_limited', 'Too many scores');
     return c.json(await services.raceScores.submit(input));
+  });
+  app.get('/api/race/barrios', async (c) =>
+    c.json(await services.raceScores.barrios(barrioBoardInput.parse(c.req.query()).barrio)),
+  );
+  app.post('/api/race/barrios', async (c) => {
+    const input = await body(c, barrioFinishInput);
+    if (!scoreLimiter.take(clientIp(c))) throw new AppError(429, 'rate_limited', 'Too many scores');
+    return c.json(await services.raceScores.finishFor(input));
+  });
+  // The lap behind a challenge link.
+  const ghostLimiter = new RateLimiter(10, ctx.now);
+  app.post('/api/race/ghosts', async (c) => {
+    const input = await body(c, raceGhostInput);
+    if (!ghostLimiter.take(clientIp(c))) throw new AppError(429, 'rate_limited', 'Too many laps');
+    await services.raceScores.saveGhost(input);
+    return c.body(null, 204);
+  });
+  app.get('/api/race/ghosts/:id', async (c) => {
+    const ghost = await services.raceScores.ghost(c.req.param('id').slice(0, 40));
+    if (!ghost) throw notFound('Lap');
+    return c.json(ghost);
   });
 
   // ---------- web app (production, single origin) ----------
@@ -402,6 +440,12 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
       if (c.res.status === 200) c.res.headers.set('Cache-Control', 'no-cache');
     });
     app.use('/vuelta-portena/*', etag());
+    const racePage = join(env.WEB_DIST, 'vuelta-portena', 'index.html');
+    const raceHtml = existsSync(racePage) ? readFileSync(racePage, 'utf8') : '';
+    app.get('/vuelta-portena/', async (c, next) => {
+      const invite = renderRaceInvite(raceHtml, (key) => c.req.query(key));
+      return invite === null ? next() : c.html(invite);
+    });
     // One address per page: the guides end in a slash, and `/index.html` is the home page.
     const guides = staticPageDirs(env.WEB_DIST);
     app.get('/index.html', (c) => c.redirect('/', 301));

@@ -1,3 +1,5 @@
+import { nameSchema } from '../realtime/race.js';
+import { publicName } from '../services/race-scores.js';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -116,3 +118,37 @@ export function staticPageDirs(webDist: string): Set<string> {
   }
   return dirs;
 }
+
+/**
+ * The racing game's page for a challenge or a neighbourhood link, so the preview WhatsApp shows
+ * is the dare itself. Null when the address carries neither.
+ */
+export function renderRaceInvite(
+  html: string,
+  query: (key: string) => string | undefined,
+): string | null {
+  const score = Number(query('reto'));
+  const circuit = CIRCUIT_NAMES[query('barrio') ?? ''];
+  if (!circuit || !Number.isInteger(score) || score <= 0 || score > 1_800_000) return null;
+  const who = publicName(nameSchema.catch('Piloto').parse(query('de')?.trim() || 'Tu amigo'));
+  const seconds = score / 1000;
+  const rest = (seconds % 60).toFixed(2).padStart(5, '0').replace('.', ',');
+  const mark =
+    query('modo') === 'derrape'
+      ? `sumó ${score.toLocaleString('es-AR')} puntos derrapando en ${circuit}`
+      : `hizo ${Math.floor(seconds / 60)}:${rest} en ${circuit}`;
+  const title = `${who} ${mark}. ¿Le ganás?`;
+  const text =
+    'Corré contra su auto por las calles de Buenos Aires. Gratis, en el celu o la compu.';
+  return setMeta(setMeta(html, 'property', 'og:title', title), 'property', 'og:description', text);
+}
+const CIRCUIT_NAMES: Partial<Record<string, string>> = {
+  centro: 'el Centro',
+  palermo: 'Palermo',
+  recoleta: 'Recoleta',
+  once: 'Once',
+  santelmo: 'San Telmo',
+  belgrano: 'Belgrano',
+  nunez: 'Núñez',
+  caballito: 'Caballito',
+};
