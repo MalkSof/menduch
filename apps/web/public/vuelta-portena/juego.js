@@ -609,7 +609,7 @@ function resultadosRed(final) {
 const otraVez = () => { if (red) { dejarRed(); for (const r of rivales) r.m.visible = false; yo.m.visible = false; son.motor(0, 0, false, false, true); abrirAmigos(); } else if (prueba) jugarNivel(ganadas && prueba.n < 23 ? prueba.n + 1 : prueba.n); else largar(); };
 
 async function iniciar() {
-  requestAnimationFrame(cuadro); const invitado = new URLSearchParams(location.search).get('sala'), quiere = CIRCUITOS.some(c => c.id === guardado.circuito) ? guardado.circuito : 'centro';
+  requestAnimationFrame(cuadro); const pide = new URLSearchParams(location.search), invitado = pide.get('sala'), quiere = [pide.get('barrio'), guardado.circuito].find(q => CIRCUITOS.some(c => c.id === q)) || 'centro'; // la portada manda ?barrio= y ?amigos
   chispas = new Particulas(220, '#ffb64a', .34, true, 12); humo = new Particulas(220, '#dcd8d2', 2.6, false, -.6); polvo = new Particulas(140, '#8d8780', 2.2, false, -.8); nivelCh = ['#58b8ff', '#ffc53a', '#ff4a5e'].map(c => new Particulas(110, c, .42, true, 9)); fuegos = ['#ffd257', '#74c4ff', '#ff6f7d'].map(c => new Particulas(260, c, 1.1, true, 6)); pedazos = new Pedazos(E); huellas = new Huellas(E);
   try { await Promise.allSettled([document.fonts.load('700 40px "Grenze Gotisch"'), document.fonts.load('800 20px Archivo')]); await cargarCircuito(quiere, (p) => { $('barra').style.width = lim(p * 100, 2, 100) + '%'; }); } catch (e) { $('cargaTxt').textContent = 'No se pudo cargar la ciudad. Recargá la página.'; console.error(e); return; }
   const ret = retratos();
@@ -625,7 +625,7 @@ async function iniciar() {
   opciones('sCirc', CIRCUITOS.map(c => [c.id, c.nombre]), circ.id, (v) => cambiarSala('circuit', v)); opciones('sHora', horas, momento, (v) => cambiarSala('time', v)); opciones('sVueltas', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], 2, (v) => cambiarSala('laps', v));
   opciones('sAutos', AUTOS.map((a, i) => [i, a.nombre]), elegido, (v) => { elegido = v; marcar('autos', v); guardado.auto = AUTOS[v].id; guardar(); if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });
   crearYo(); R.compile(E, C); alMenu(); tListo = performance.now() + 4000;
-  if (invitado) { $('codigoIn').value = invitado.slice(0, 8).toUpperCase(); abrirAmigos(); avisoSala('Te invitaron a correr. Poné tu nombre y entrá.'); }
+  if (invitado) { $('codigoIn').value = invitado.slice(0, 8).toUpperCase(); abrirAmigos(); avisoSala('Te invitaron a correr. Poné tu nombre y entrá.'); } else if (pide.has('amigos')) abrirAmigos();
 }
 
 // ---------------------------------------------------------------- entrada

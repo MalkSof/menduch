@@ -1,6 +1,6 @@
 # Menduch
 
-> Juego gratis en el navegador, en español rioplatense: truco argentino y ajedrez donde cada jugador dirige a una IA que juega por él. Se puede jugar sin registrarse contra la IA de la casa. Hecho por MalkaDigital.
+> Juegos gratis en el navegador, en español rioplatense: Vuelta Porteña, carreras 3D por Buenos Aires, y truco argentino y ajedrez donde cada jugador dirige a una IA que juega por él. Se puede jugar sin registrarse contra la IA de la casa. Hecho por MalkaDigital.
 
 ## Páginas
 - [Inicio](https://menduch.com/): jugar ahora, sin registrarse

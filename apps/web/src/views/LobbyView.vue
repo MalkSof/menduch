@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import type { Playbook } from '@menduch/engines';
 import Briefing from '../components/Briefing.vue';
+import RacePromo from '../components/RacePromo.vue';
 import TrucoCard from '../components/TrucoCard.vue';
 import { api } from '../lib/api';
 import { malkaUrl } from '../lib/malka';
@@ -12,8 +13,7 @@ import { useSession } from '../stores/session';
 
 const { t } = useI18n();
 const steps = computed(() =>
-  ['🃏', '🔌', '🗣️'].map((icon, i) => ({
-    icon,
+  [0, 1, 2].map((i) => ({
     title: t(`app.how.${i}.title`),
     text: t(`app.how.${i}.text`),
   })),
@@ -34,7 +34,10 @@ const guides = [
   ['/como-se-cuenta-el-envido/', 'Cómo se cuenta el envido'],
   ['/truco-con-inteligencia-artificial/', 'Truco con inteligencia artificial'],
   ['/truco-con-chatgpt-y-claude/', 'Truco con ChatGPT o Claude'],
+  ['/vuelta-portena/', 'Carreras: Vuelta Porteña'],
 ] as const;
+const adsWhatsapp =
+  'https://wa.me/5491169014504?text=Hola%20MalkaDigital%2C%20vengo%20de%20Menduch%20y%20quiero%20publicitar%20mi%20negocio%20en%20Vuelta%20Porte%C3%B1a.';
 const session = useSession();
 const router = useRouter();
 
@@ -124,7 +127,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-4 py-10">
+  <RacePromo />
+  <div id="truco" class="mx-auto max-w-7xl scroll-mt-16 px-4 py-14">
     <Briefing
       v-if="briefing"
       :busy="starting"
@@ -137,14 +141,14 @@ onMounted(() => {
       class="hero-felt relative mb-10 overflow-hidden rounded-3xl px-5 py-8 md:px-12 md:py-10"
     >
       <div class="relative z-10 max-w-xl">
-        <h1>
+        <h2>
           <span class="mb-3 block text-sm font-semibold tracking-[0.3em] text-amber-300 uppercase">
             {{ t('app.kicker') }}
           </span>
           <span class="font-display block text-4xl leading-[1.05] font-black md:text-6xl">
             {{ t('app.tagline') }}
           </span>
-        </h1>
+        </h2>
         <p class="mt-4 text-lg text-emerald-50/80">{{ t('app.subtitle') }}</p>
         <div class="mt-6 flex flex-wrap items-center gap-3">
           <button class="play-now font-display" :disabled="starting" @click="briefing = true">
@@ -174,7 +178,6 @@ onMounted(() => {
           <span class="font-display absolute -top-3 -right-1 text-8xl font-black text-white/5">{{
             i + 1
           }}</span>
-          <p class="mb-1 text-2xl">{{ step.icon }}</p>
           <h3 class="font-display text-lg font-bold">{{ step.title }}</h3>
           <p class="mt-1 text-sm text-stone-400">{{ step.text }}</p>
         </li>
@@ -287,10 +290,30 @@ onMounted(() => {
       </section>
     </div>
 
-    <section class="mt-12">
+    <section class="race-ads mt-14">
+      <img
+        src="/portada/cartel.webp"
+        :alt="t('race.adsAlt')"
+        width="800"
+        height="480"
+        loading="lazy"
+      />
+      <div>
+        <h2>{{ t('race.adsTitle') }}</h2>
+        <p>{{ t('race.adsText') }}</p>
+        <p class="race-cta">
+          <a class="race-go" :href="adsWhatsapp" target="_blank" rel="noopener">{{
+            t('race.adsCta')
+          }}</a>
+          <a class="race-alt" href="tel:+541149175002">11 4917-5002</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-14">
       <h2 class="font-display mb-4 text-2xl font-bold">{{ t('app.about.title') }}</h2>
       <div class="grid gap-4 md:grid-cols-2">
-        <article v-for="(block, i) in about" :key="i" class="panel p-5">
+        <article v-for="(block, i) in about" :key="i" class="panel p-5 md:last:col-span-2">
           <h3 class="font-display text-lg font-bold">{{ block.title }}</h3>
           <p class="mt-1 text-sm text-stone-300">{{ block.text }}</p>
         </article>

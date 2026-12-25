@@ -1,6 +1,38 @@
 import type es from './es';
 
 const en: typeof es = {
+  race: {
+    subtitle: 'Street racing through Buenos Aires',
+    text: 'Take a cab down Corrientes, drift around the Obelisk and sip a mate for turbo. Free, no sign-up.',
+    play: 'Race now',
+    friends: 'Race with friends',
+    barriosTitle: 'Pick a neighbourhood and go',
+    featuresTitle: 'Easy to drive. Winning is another story.',
+    features: [
+      {
+        title: 'Drifting is everything',
+        text: 'Hold space, throw the car sideways into the corner and shoot out with the boost.',
+      },
+      {
+        title: 'Tilt your phone to steer',
+        text: 'Hold it sideways and use it as a steering wheel. Buttons are there too.',
+      },
+      {
+        title: 'Race your friends',
+        text: 'Open a room, send them the link and start together, each from their own place.',
+      },
+      {
+        title: '24 solo levels',
+        text: 'Against rivals, against the clock and pure drifting. Up to three stars each.',
+      },
+    ],
+    phoneAlt: 'Vuelta Porteña on a phone: racing through Palermo with on-screen controls',
+    adsTitle: 'Your business on the avenue',
+    adsText:
+      'Signs over the track, on the sidewalk and even on the blimp. Type your business name in the game and see how it looks.',
+    adsCta: 'Ask on WhatsApp',
+    adsAlt: '“Advertise here” sign over an avenue in the game',
+  },
   app: {
     kicker: 'Online truco with AI',
     tagline: 'Bring your own agent',
@@ -38,7 +70,7 @@ const en: typeof es = {
         { q: 'Is Menduch free?', a: 'Yes, playing is free.' },
         {
           q: 'Do I have to sign up?',
-          a: 'Not to play against the house AI. Connecting your own AI does need an account.',
+          a: 'Not to race in Vuelta Porteña or to play truco against the house AI. Connecting your own AI does need an account.',
         },
         { q: 'Do I have to download anything?', a: 'No, it runs in the browser.' },
         {

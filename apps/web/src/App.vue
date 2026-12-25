@@ -37,6 +37,7 @@ async function logout() {
           <span class="font-display text-xl font-bold tracking-tight">Menduch</span>
         </RouterLink>
         <div class="hidden items-center gap-1 text-sm sm:flex">
+          <a href="/vuelta-portena/" class="race-nav">Vuelta Porteña</a>
           <RouterLink
             to="/"
             class="rounded-md px-3 py-1.5 text-stone-300 hover:bg-white/5"
@@ -87,7 +88,7 @@ async function logout() {
       <RouterView />
     </main>
     <footer class="border-t border-white/5 px-4 py-5 text-center text-xs text-stone-500">
-      <nav class="mb-3 flex justify-center gap-5 text-sm text-stone-300 sm:hidden">
+      <nav class="mb-3 flex flex-wrap justify-center gap-x-5 text-sm text-stone-300 sm:hidden">
         <RouterLink to="/" class="inline-block px-1 py-2.5 hover:text-amber-300">{{
           t('nav.rooms')
         }}</RouterLink>

@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Menduch: truco online con IA, gratis y sin registrarte</title>
+    <title>Menduch: truco online con IA y carreras por Buenos Aires</title>
     <meta
       name="description"
-      content="Jugá al truco argentino gratis y sin registrarte. Dirigí una IA o conectá la tuya y ganales a tus amigos. Al final de cada mano se ve quién mintió."
+      content="Corré por las avenidas de Buenos Aires en Vuelta Porteña o jugá al truco argentino contra una IA. Gratis, en el navegador y sin registrarte."
     />
     <link rel="canonical" href="https://menduch.com/" />
     <meta name="theme-color" content="#0b3d23" />
@@ -17,21 +17,21 @@
     <meta property="og:site_name" content="Menduch" />
     <meta property="og:locale" content="es_AR" />
     <meta property="og:url" content="https://menduch.com/" />
-    <meta property="og:title" content="Menduch: truco online con IA" />
+    <meta property="og:title" content="Menduch: carreras por Buenos Aires y truco con IA" />
     <meta
       property="og:description"
-      content="Jugá al truco gratis contra una IA con personalidad, o traé tu propia IA y ganale a tus amigos. Al final de cada mano se ve quién mintió."
+      content="Corré por las avenidas de Buenos Aires en Vuelta Porteña o jugá al truco argentino contra una IA. Gratis, en el navegador y sin registrarte."
     />
-    <meta property="og:image" content="https://menduch.com/og.jpg" />
-    <meta property="og:image:width" content="1536" />
-    <meta property="og:image:height" content="695" />
+    <meta property="og:image" content="https://menduch.com/vuelta-portena/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Menduch: truco online con IA" />
+    <meta name="twitter:title" content="Menduch: carreras por Buenos Aires y truco con IA" />
     <meta
       name="twitter:description"
-      content="Jugá al truco gratis contra una IA con personalidad, o traé tu propia IA y ganale a tus amigos."
+      content="Corré por las avenidas de Buenos Aires en Vuelta Porteña o jugá al truco argentino contra una IA. Gratis, en el navegador y sin registrarte."
     />
-    <meta name="twitter:image" content="https://menduch.com/og.jpg" />
+    <meta name="twitter:image" content="https://menduch.com/vuelta-portena/og.jpg" />
 
     <script type="application/ld+json">
       {
@@ -75,6 +75,21 @@
             "publisher": { "@id": "https://malkadigital.com/#organization" },
             "isPartOf": { "@id": "https://menduch.com/#website" },
             "sameAs": ["https://github.com/MalkSof/menduch"]
+          },
+          {
+            "@type": "VideoGame",
+            "@id": "https://menduch.com/vuelta-portena/#game",
+            "name": "Vuelta Porteña",
+            "url": "https://menduch.com/vuelta-portena/",
+            "description": "Carreras 3D por ocho barrios de Buenos Aires, con derrapes, niveles y salas online entre amigos.",
+            "genre": ["Carreras"],
+            "gamePlatform": "Web",
+            "applicationCategory": "Game",
+            "operatingSystem": "Web",
+            "inLanguage": "es",
+            "image": "https://menduch.com/vuelta-portena/og.jpg",
+            "isAccessibleForFree": true,
+            "author": { "@id": "https://malkadigital.com/#organization" }
           }
         ]
       }
@@ -83,7 +98,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Grenze+Gotisch:wght@800&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -91,7 +106,7 @@
     <!--
       The block between the "home" markers is the home page as plain HTML: what a visitor sees
       until the app starts, and what search engines and assistants read without running scripts.
-      The app replaces it when it mounts. Keep its text equal to LobbyView.vue and the "app.about"
+      The app replaces it when it mounts. Keep its text equal to RacePromo.vue, LobbyView.vue and the "race" and "app.about"
       strings in src/i18n/es.ts. The server removes the block on every other path
       (apps/server/src/http/web-shell.ts), so do not rename the markers.
     -->
@@ -110,12 +125,170 @@
           </nav>
         </header>
         <main class="flex-1">
-          <div class="mx-auto max-w-7xl px-4 py-10">
+          <div class="race">
+            <section class="race-hero">
+              <img
+                src="/portada/inicio.webp"
+                alt=""
+                width="1280"
+                height="720"
+                fetchpriority="high"
+              />
+              <div class="race-in">
+                <h1>
+                  <span class="race-title">Vuelta Porteña</span>
+                  <span class="race-sub">Carreras por las avenidas de Buenos Aires</span>
+                </h1>
+                <p>
+                  Salí con un tacho por Corrientes, derrapá en el Obelisco y cebate un mate para el
+                  turbo. Gratis y sin registrarte.
+                </p>
+                <div class="race-cta">
+                  <a class="race-go" href="/vuelta-portena/">Correr ahora</a
+                  ><a class="race-alt" href="/vuelta-portena/?amigos">Correr con amigos</a>
+                </div>
+              </div>
+            </section>
+            <section class="race-band">
+              <h2>Elegí tu barrio y largá</h2>
+              <ul class="race-map">
+                <li>
+                  <a href="/vuelta-portena/?barrio=centro"
+                    ><img
+                      src="/portada/centro.webp"
+                      alt=""
+                      width="560"
+                      height="350"
+                      loading="lazy"
+                    /><span><b>Centro</b> 5,9 km</span></a
+                  >
+                </li>
+                <li>
+                  <a href="/vuelta-portena/?barrio=palermo"
+                    ><img
+                      src="/portada/palermo.webp"
+                      alt=""
+                      width="560"
+                      height="350"
+                      loading="lazy"
+                    /><span><b>Palermo</b> 5,5 km</span></a
+                  >
+                </li>
+                <li>
+                  <a href="/vuelta-portena/?barrio=recoleta"
+                    ><img
+                      src="/portada/recoleta.webp"
+                      alt=""
+                      width="560"
+                      height="350"
+                      loading="lazy"
+                    /><span><b>Recoleta</b> 5,9 km</span></a
+                  >
+                </li>
+                <li>
+                  <a href="/vuelta-portena/?barrio=once"
+                    ><img
+                      src="/portada/once.webp"
+                      alt=""
+                      width="560"
+                      height="350"
+                      loading="lazy"
+                    /><span><b>Once</b> 4,3 km</span></a
+                  >
+                </li>
+                <li>
+                  <a href="/vuelta-portena/?barrio=santelmo"
+                    ><img
+                      src="/portada/santelmo.webp"
+                      alt=""
+                      width="560"
+                      height="350"
+                      loading="lazy"
+                    /><span><b>San Telmo</b> 5,1 km</span></a
+                  >
+                </li>
+                <li>
+                  <a href="/vuelta-portena/?barrio=belgrano"
+                    ><img
+                      src="/portada/belgrano.webp"
+                      alt=""
+                      width="560"
+                      height="350"
+                      loading="lazy"
+                    /><span><b>Belgrano</b> 4,8 km</span></a
+                  >
+                </li>
+                <li>
+                  <a href="/vuelta-portena/?barrio=nunez"
+                    ><img
+                      src="/portada/nunez.webp"
+                      alt=""
+                      width="560"
+                      height="350"
+                      loading="lazy"
+                    /><span><b>Núñez</b> 6,1 km</span></a
+                  >
+                </li>
+                <li>
+                  <a href="/vuelta-portena/?barrio=caballito"
+                    ><img
+                      src="/portada/caballito.webp"
+                      alt=""
+                      width="560"
+                      height="350"
+                      loading="lazy"
+                    /><span><b>Caballito</b> 4,7 km</span></a
+                  >
+                </li>
+              </ul>
+            </section>
+            <section class="race-band race-how">
+              <img
+                class="race-phone"
+                src="/portada/celu.webp"
+                alt="Vuelta Porteña en un celular: carrera por Palermo con los controles en pantalla"
+                width="1000"
+                height="462"
+                loading="lazy"
+              />
+              <div>
+                <h2>Se maneja fácil. Ganar es otra cosa.</h2>
+                <dl>
+                  <div>
+                    <dt>El derrape manda</dt>
+                    <dd>
+                      Mantenés el espacio, cruzás el auto en la curva y salís disparado con el
+                      impulso.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>En el celu doblás inclinándolo</dt>
+                    <dd>Ponelo acostado y usalo de volante. Si preferís, también hay botones.</dd>
+                  </div>
+                  <div>
+                    <dt>Carreras con amigos</dt>
+                    <dd>
+                      Armás una sala, les pasás el link y largan todos juntos, cada uno desde su
+                      casa.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>24 niveles para jugar solo</dt>
+                    <dd>
+                      Contra rivales, contra reloj y a puro derrape. Hasta tres estrellas en cada
+                      uno.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+          </div>
+          <div class="mx-auto max-w-7xl px-4 py-14">
             <section
               class="hero-felt relative mb-10 overflow-hidden rounded-3xl px-5 py-8 md:px-12 md:py-10"
             >
               <div class="relative z-10 max-w-xl">
-                <h1>
+                <h2>
                   <span
                     class="mb-3 block text-sm font-semibold tracking-[0.3em] text-amber-300 uppercase"
                   >
@@ -124,7 +297,7 @@
                   <span class="font-display block text-4xl leading-[1.05] font-black md:text-6xl">
                     Traé tu propio agente
                   </span>
-                </h1>
+                </h2>
                 <p class="mt-4 text-lg text-emerald-50/80">
                   Jugá truco y ajedrez contra tus amigos con tu IA. Tu agente juega por vos y vos lo
                   dirigís desde el chat, como un DT. Ganales con tu estrategia.
@@ -143,6 +316,29 @@
               </div>
             </section>
 
+            <section class="race-ads mt-14 mb-14">
+              <img
+                src="/portada/cartel.webp"
+                alt="Cartel “Publicitá tu negocio acá” sobre una avenida del juego"
+                width="800"
+                height="480"
+                loading="lazy"
+              />
+              <div>
+                <h2>Tu negocio, en la avenida</h2>
+                <p>
+                  Carteles sobre la pista, en la vereda y hasta en el dirigible. Escribí el nombre
+                  de tu negocio en el juego y mirá cómo queda.
+                </p>
+                <p class="race-cta">
+                  <a
+                    class="race-go"
+                    href="https://wa.me/5491169014504?text=Hola%20MalkaDigital%2C%20vengo%20de%20Menduch%20y%20quiero%20publicitar%20mi%20negocio%20en%20Vuelta%20Porte%C3%B1a."
+                    >Consultar por WhatsApp</a
+                  ><a class="race-alt" href="tel:+541149175002">11 4917-5002</a>
+                </p>
+              </div>
+            </section>
             <section>
               <h2 class="font-display mb-4 text-2xl font-bold">Qué es Menduch</h2>
               <div class="grid gap-4 md:grid-cols-2">
@@ -197,8 +393,8 @@
                 <div>
                   <dt class="font-semibold text-stone-100">¿Tengo que registrarme?</dt>
                   <dd class="text-stone-400">
-                    No para jugar contra la IA de la casa. Para conectar tu propia IA sí necesitás
-                    una cuenta.
+                    No para correr en Vuelta Porteña ni para jugar al truco contra la IA de la casa.
+                    Para conectar tu propia IA sí necesitás una cuenta.
                   </dd>
                 </div>
                 <div>

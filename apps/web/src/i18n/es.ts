@@ -1,4 +1,36 @@
 export default {
+  race: {
+    subtitle: 'Carreras por las avenidas de Buenos Aires',
+    text: 'Salí con un tacho por Corrientes, derrapá en el Obelisco y cebate un mate para el turbo. Gratis y sin registrarte.',
+    play: 'Correr ahora',
+    friends: 'Correr con amigos',
+    barriosTitle: 'Elegí tu barrio y largá',
+    featuresTitle: 'Se maneja fácil. Ganar es otra cosa.',
+    features: [
+      {
+        title: 'El derrape manda',
+        text: 'Mantenés el espacio, cruzás el auto en la curva y salís disparado con el impulso.',
+      },
+      {
+        title: 'En el celu doblás inclinándolo',
+        text: 'Ponelo acostado y usalo de volante. Si preferís, también hay botones.',
+      },
+      {
+        title: 'Carreras con amigos',
+        text: 'Armás una sala, les pasás el link y largan todos juntos, cada uno desde su casa.',
+      },
+      {
+        title: '24 niveles para jugar solo',
+        text: 'Contra rivales, contra reloj y a puro derrape. Hasta tres estrellas en cada uno.',
+      },
+    ],
+    phoneAlt: 'Vuelta Porteña en un celular: carrera por Palermo con los controles en pantalla',
+    adsTitle: 'Tu negocio, en la avenida',
+    adsText:
+      'Carteles sobre la pista, en la vereda y hasta en el dirigible. Escribí el nombre de tu negocio en el juego y mirá cómo queda.',
+    adsCta: 'Consultar por WhatsApp',
+    adsAlt: 'Cartel “Publicitá tu negocio acá” sobre una avenida del juego',
+  },
   app: {
     kicker: 'Truco online con IA',
     tagline: 'Traé tu propio agente',
@@ -36,7 +68,7 @@ export default {
         { q: '¿Menduch es gratis?', a: 'Sí, jugar es gratis.' },
         {
           q: '¿Tengo que registrarme?',
-          a: 'No para jugar contra la IA de la casa. Para conectar tu propia IA sí necesitás una cuenta.',
+          a: 'No para correr en Vuelta Porteña ni para jugar al truco contra la IA de la casa. Para conectar tu propia IA sí necesitás una cuenta.',
         },
         { q: '¿Hay que descargar algo?', a: 'No, se juega en el navegador.' },
         {

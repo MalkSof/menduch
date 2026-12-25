@@ -73,3 +73,277 @@ body {
 .play-now:disabled {
   opacity: 0.6;
 }
+
+/* Vuelta Porteña on the home page, in the game's own colours. Global because index.html shows it too. */
+.race {
+  background: #7a1420;
+  color: #fff3cf;
+}
+.race-hero {
+  position: relative;
+  display: flex;
+  min-height: min(86svh, 780px);
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.race-hero > img,
+.race-hero > video {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: 76%;
+  height: 100%;
+  object-fit: cover;
+}
+.race-hero > video {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.race-hero > video.on {
+  opacity: 1;
+}
+.race-hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  background:
+    linear-gradient(to top, #7a1420, transparent 12%),
+    linear-gradient(to right, #7a1420 24.5%, rgb(122 20 32 / 0.8) 36%, transparent 56%);
+}
+.race-in,
+.race-band {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+.race-in {
+  padding-block: 2rem;
+}
+.race-in > * {
+  max-width: 33rem;
+}
+.race-title {
+  display: block;
+  font:
+    800 clamp(4.2rem, 11.5vw, 9.6rem) / 0.8 'Grenze Gotisch',
+    Georgia,
+    serif;
+  text-shadow:
+    0 2px 0 #f2c14b,
+    0 5px 0 #b5232f,
+    0 9px 0 #4d0a12,
+    0 16px 30px rgb(0 0 0 / 0.55);
+}
+.race-sub {
+  display: block;
+  margin-top: 1.4rem;
+  font-size: clamp(1.25rem, 2.6vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.race-in > p {
+  margin-top: 0.5rem;
+  font-size: 1.06rem;
+  color: #ffe9c4;
+}
+.race-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.4rem;
+}
+.race-go,
+.race-alt {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 0 1.7rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  transition: transform 0.15s;
+}
+.race-go {
+  background: #f2c14b;
+  box-shadow: 0 5px 0 #b27d13;
+  color: #1a0d10;
+}
+.race-alt {
+  background: rgb(42 8 14 / 0.82);
+  box-shadow: 0 5px 0 rgb(26 5 9 / 0.8);
+  color: #fff3cf;
+}
+.race-go:hover,
+.race-alt:hover {
+  transform: translateY(-2px);
+}
+.race a:focus-visible,
+.race-ads a:focus-visible {
+  outline: 3px solid #74acdf;
+  outline-offset: 3px;
+}
+.race-band {
+  padding-block: 2.2rem;
+}
+.race-band h2,
+.race-ads h2 {
+  font:
+    800 clamp(2.1rem, 4.6vw, 3.3rem) / 0.95 'Grenze Gotisch',
+    Georgia,
+    serif;
+  text-wrap: balance;
+}
+.race-map {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+}
+.race-map a {
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #4d0a12;
+}
+.race-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+.race-map a:hover img {
+  transform: scale(1.05);
+}
+.race-map span {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #4d0a12;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+  color: #f1cfb0;
+}
+.race-map b {
+  font-size: 1.05rem;
+  color: #fff3cf;
+}
+.race-how {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+  padding-bottom: 4rem;
+}
+.race-phone {
+  width: 100%;
+  height: auto;
+  border: 10px solid #15090c;
+  border-radius: 34px;
+  box-shadow: 0 26px 50px rgb(0 0 0 / 0.45);
+  transform: rotate(-5deg);
+}
+.race-how dl {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.3rem;
+}
+.race-how dt {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #f2c14b;
+}
+.race-how dd {
+  color: #ffe9c4;
+}
+.race-ads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: #f2b32e;
+  color: #1a0d10;
+}
+.race-ads img {
+  width: 100%;
+  height: 100%;
+  min-height: 15rem;
+  object-fit: cover;
+  object-position: top;
+}
+.race-ads > div {
+  align-self: center;
+  padding: 2rem;
+}
+.race-ads h2 + p {
+  margin-top: 0.7rem;
+  font-size: 1.05rem;
+}
+.race-ads .race-go {
+  background: #7a1420;
+  box-shadow: 0 5px 0 #4d0a12;
+  color: #fff3cf;
+}
+.race-ads .race-alt {
+  background: #fff3cf;
+  box-shadow: 0 5px 0 #c98d17;
+  color: #1a0d10;
+}
+.race-nav {
+  border-radius: 0.375rem;
+  background: #7a1420;
+  padding: 0.375rem 0.75rem;
+  font-weight: 700;
+  color: #fff3cf;
+}
+.race-nav:hover {
+  background: #981c2a;
+}
+@media (max-width: 800px) {
+  .race-hero {
+    min-height: 0;
+    padding-top: min(70vw, 48svh);
+  }
+  .race-hero > img,
+  .race-hero > video {
+    width: 100%;
+    height: min(82vw, 56svh);
+  }
+  .race-hero::after {
+    height: min(82vw, 56svh);
+    background: linear-gradient(to top, #7a1420, transparent 38%);
+  }
+  .race-in {
+    padding-block: 0 1rem;
+  }
+  .race-in > * {
+    max-width: none;
+  }
+  .race-map,
+  .race-how,
+  .race-ads {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .race-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .race-how {
+    gap: 2.2rem;
+  }
+  .race-cta > a {
+    flex: 1 1 auto;
+  }
+  .race-phone {
+    border-width: 7px;
+    border-radius: 22px;
+    transform: rotate(-3deg);
+  }
+}
