@@ -45,6 +45,13 @@ export function statsDay(at: number): string {
 /** Screens of the app that are counted under their own address. */
 const APP_PAGES = new Set(['/rankings', '/login', '/agents', '/consent', '/admin']);
 
+/** What people do inside the racing game, which is one page: it reports each step as an address. */
+const RACE_STEPS = new Set([
+  '/vuelta-portena/carrera',
+  '/vuelta-portena/carrera-con-amigos',
+  '/vuelta-portena/publicitar',
+]);
+
 /**
  * The page a view is filed under. Tables, invites and replays are grouped, so the report shows
  * "people opened a table" instead of one line per table. `guides` are the static pages the
@@ -57,7 +64,7 @@ export function pagePath(raw: string, guides: ReadonlySet<string> = new Set()): 
   if (/^\/r\/[^/]+$/.test(path)) return '/r/*';
   if (/^\/i\/[^/]+$/.test(path)) return '/i/*';
   if (/^\/m\/[^/]+\/replay$/.test(path)) return '/m/*/replay';
-  if (APP_PAGES.has(path)) return path;
+  if (APP_PAGES.has(path) || RACE_STEPS.has(path)) return path;
   if (guides.has(path.slice(1))) return `${path}/`;
   return '(otra)';
 }

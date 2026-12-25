@@ -516,7 +516,7 @@ function dejarPrueba() { if (!antes) return; probarAviso(null, dirigible); ({ mo
 const LINK = (medio) => `https://malkadigital.com/?utm_source=menduch&utm_medium=${medio}&utm_campaign=vuelta-portena`, WSP = (t) => `https://wa.me/5491169014504?text=${encodeURIComponent(t)}`;
 const suAviso = () => ({ titulo: $('pubNombre').value.trim() || 'Tu negocio', bajada: $('pubRubro').value.trim() });
 function pintarAviso() { const c = $('pubMuestra'); apaisado(c.getContext('2d'), c.width, c.height, suAviso()); const n = $('pubNombre').value.trim(), q = $('pubRubro').value.trim(); $('pubWsp').href = WSP(`Hola MalkaDigital, vengo de Vuelta Porteña y quiero publicitar mi negocio en el juego.${n ? ` Se llama ${n}${q ? ` (${q})` : ''}.` : ''}`); }
-function verPubli() { if (red) return; if (estado !== 'menu') alMenu(); mostrar('publi'); pintarAviso(); if (!tactil) $('pubNombre').focus(); }
+function verPubli() { if (red) return; if (estado !== 'menu') alMenu(); mostrar('publi'); contar('publicitar'); pintarAviso(); if (!tactil) $('pubNombre').focus(); }
 async function probarEnCalle() { if (cargando) return; son.arrancar(); await prepararCelu(); antes ||= { modo, vueltas, momento }; modo = 'libre'; crearYo(); grilla(); ubicar(0, primerPortico - 95); probarAviso(suAviso(), dirigible); empezar(); cuenta = 3.6; }
 function avisoFinal() { const m = ANUNCIOS.filter(a => a.malka), a = m[carreras % m.length]; $('finAvT').textContent = a.titulo; $('finAvB').textContent = a.bajada; }
 function volarDirigible(dt) {
@@ -533,7 +533,8 @@ async function largar() {
   if (!guardado.ayuda) { guardado.ayuda = 1; guardar(); return verAyuda(largar); } guardar();
   crearYo(); grilla(); ubicar(modo === 'carrera' ? 5 : 0); empezar(); cuenta = 3.6;
 }
-function empezar() { calleAct = ''; msjT = 0; $('mensaje').className = $('derrape').className = ''; estado = 'cuenta'; dtAcum = 0; sacudon = 0; rolido = 0; carreras++; yo.m.visible = true; mostrar(''); hud(); document.activeElement?.blur(); }
+const contar = (paso) => { try { navigator.sendBeacon('/api/hit', new Blob([JSON.stringify({ path: `/vuelta-portena/${paso}` })], { type: 'application/json' })); } catch { /* contar nunca molesta al juego */ } };
+function empezar() { contar(red ? 'carrera-con-amigos' : 'carrera'); calleAct = ''; msjT = 0; $('mensaje').className = $('derrape').className = ''; estado = 'cuenta'; dtAcum = 0; sacudon = 0; rolido = 0; carreras++; yo.m.visible = true; mostrar(''); hud(); document.activeElement?.blur(); }
 function alMenu() {
   dejarRed(); dejarPrueba(); estado = 'menu'; for (const r of rivales) r.m.visible = false; if (yo) yo.m.visible = false; son.motor(0, 0, false, false, true); mostrar('menu'); pintarRecord(); $('largar').focus({ preventScroll: true });
 }

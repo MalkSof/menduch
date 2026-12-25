@@ -57,6 +57,8 @@ describe('how a page view is filed', () => {
   it('groups tables, invites and replays, and anything unknown', () => {
     const guides = new Set(['como-jugar-al-truco']);
     expect(pagePath('/')).toBe('/');
+    expect(pagePath('/vuelta-portena/carrera')).toBe('/vuelta-portena/carrera');
+    expect(pagePath('/vuelta-portena/inventado')).toBe('(otra)');
     expect(pagePath('/como-jugar-al-truco/?utm_source=x#envido', guides)).toBe(
       '/como-jugar-al-truco/',
     );
