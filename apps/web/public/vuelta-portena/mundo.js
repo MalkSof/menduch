@@ -67,8 +67,9 @@ export class Pista {
 }
 
 // ---------------------------------------------------------------- mallas en trozos
+export const ajuste = { bloque: 1 }; // en el celu, bloques mas grandes: menos ordenes de dibujo
 class Trozos {
-  constructor(lado = 230) { this.l = lado; this.m = new Map(); }
+  constructor(lado = 230) { this.l = lado * ajuste.bloque; this.m = new Map(); }
   de(x, y) {
     const k = Math.floor(x / this.l) + ',' + Math.floor(y / this.l);
     let t = this.m.get(k);
@@ -199,7 +200,7 @@ const baldosa = (base, junta) => textura(lienzo(256, 256, (x, w, h) => {
   ruido(x, w, h, 2500, .05);
 }));
 
-export function piso(c, pista) {
+export function piso(c, pista, carteles) {
   const g = new T.Group();
   const asf = textura(lienzo(512, 512, (x, w, h) => { x.fillStyle = '#4e5054'; x.fillRect(0, 0, w, h); ruido(x, w, h, 22000, .09); }), 260, 260);
   const base = new T.Mesh(new T.PlaneGeometry(5200, 5200).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ map: asf }));
@@ -254,7 +255,7 @@ export function piso(c, pista) {
     ruido(x, w, h, 1500, .1);
   }));
   const curva = pista.k.map((_, i) => { let m = 0; for (let j = -6; j <= 6; j++) m = Math.max(m, Math.abs(pista.k[(i + j + pista.n) % pista.n])); return m > .012; });
-  const mats = [def('#4d9bd6', '#f7f5ee', ['CORRIENTES', 'OBELISCO', 'DE MAYO', 'CALLAO']), def('#d6322b', '#f7f5ee')].map(t => conNoche(new T.MeshLambertMaterial({ map: t, side: T.DoubleSide }), false, .5));
+  const mats = [def('#4d9bd6', '#f7f5ee', carteles), def('#d6322b', '#f7f5ee')].map(t => conNoche(new T.MeshLambertMaterial({ map: t, side: T.DoubleSide }), false, .5));
   const gris = new T.MeshLambertMaterial({ color: '#dcd8cd', side: T.DoubleSide });
   for (const l of [-1, 1]) {
     mats.forEach((m, q) => {
@@ -283,7 +284,7 @@ const fusion = (partes) => { // [{geo, color}] -> una geometria con color por ve
 export { fusion };
 
 export function instancias(geo, mat, lista, lado = 220, sombra = true) { // lista [{x,y,rot,e,ey,color}]
-  const g = new T.Group(), m = new Map(), M = new T.Matrix4(), q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0);
+  lado *= ajuste.bloque; const g = new T.Group(), m = new Map(), M = new T.Matrix4(), q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0);
   for (const o of lista) { const k = Math.floor(o.x / lado) + ',' + Math.floor(o.y / lado); (m.get(k) || m.set(k, []).get(k)).push(o); }
   for (const l of m.values()) {
     const im = new T.InstancedMesh(geo, mat, l.length);
@@ -296,13 +297,13 @@ export function instancias(geo, mat, lista, lado = 220, sombra = true) { // list
   return g;
 }
 
-export function arboles(c) {
+export function arboles(c, tactil) { // de cerca, copas redondas; de lejos (y en el celu) copas simples
   const g = new T.Group();
-  const copa = (cols) => {
+  const copa = (cols, det) => {
     const ps = [{ geo: new T.CylinderGeometry(.018, .032, .5, 5).translate(0, .25, 0), color: '#6b5a48' }];
     const bs = [[0, .7, 0, .25], [.16, .58, .08, .19], [-.15, .6, -.06, .2], [.02, .6, -.17, .18], [-.04, .56, .17, .18]];
     bs.forEach(([x, y, z, r], i) => {
-      const s = new T.IcosahedronGeometry(r, 1), a = s.attributes.position;
+      const s = new T.IcosahedronGeometry(r, det), a = s.attributes.position;
       for (let j = 0; j < a.count; j++) { const f = 1 + .16 * Math.sin(a.getX(j) * 57 + a.getY(j) * 91 + a.getZ(j) * 73 + i); a.setXYZ(j, a.getX(j) * f, a.getY(j) * f * .85, a.getZ(j) * f); }
       s.computeVertexNormals(); ps.push({ geo: s.translate(x, y, z), color: cols[i % cols.length] });
     });
@@ -313,9 +314,14 @@ export function arboles(c) {
     for (let i = 0; i < 9; i++) for (const [l, inc, y] of [[.3, .25, .82], [.2, -.55, .79]]) ps.push({ geo: new T.ConeGeometry(.035, l, 3).scale(1, 1, .25).rotateZ(-Math.PI / 2 - (inc - .5)).translate(l * .45, inc * -.1, 0).rotateY(i * .7 + y).translate(0, y, 0), color: i % 2 ? '#5d8038' : '#4b7030' });
     return fusion(ps);
   };
-  const tipos = [copa(['#a28fce', '#b8a6dd', '#9480c0']), copa(['#6f8f54', '#829f62', '#60804c']), copa(['#94a45c', '#c3b765', '#83985a']), copa(['#67875a', '#7a9966', '#5a784f']), palma()];
+  const cols = [['#a28fce', '#b8a6dd', '#9480c0'], ['#6f8f54', '#829f62', '#60804c'], ['#94a45c', '#c3b765', '#83985a'], ['#67875a', '#7a9966', '#5a784f']], pal = palma(), finos = [...cols.map(q => copa(q, 1)), pal], simples = [...cols.map(q => copa(q, 0)), pal];
   const mat = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-  tipos.forEach((t, k) => g.add(instancias(t, mat, c.trees.filter(a => a[3] === k).map(([x, y, h], i) => ({ x: x / 10, y: y / 10, z: .1, rot: i * 2.4, e: h / 10 * 1.05 })))));
+  finos.forEach((t, k) => {
+    const l = c.trees.filter(a => a[3] === k).map(([x, y, h], i) => ({ x: x / 10, y: y / 10, z: .1, rot: i * 2.4, e: h / 10 * 1.05 })), corte = 90;
+    if (tactil) { const u = instancias(simples[k], mat, l, 150, false); for (const o of u.children) o.userData.max = 380; g.add(u); return; }
+    const cerca = instancias(t, mat, l, 130), fondo = instancias(simples[k], mat, l, 130); for (const o of cerca.children) o.userData.max = corte;
+    for (const o of fondo.children) { o.castShadow = o.receiveShadow = false; o.userData.min = corte; o.userData.max = 800; } g.add(cerca, fondo);
+  });
   return g;
 }
 

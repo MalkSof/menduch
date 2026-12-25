@@ -10,7 +10,7 @@
 - [Truco con inteligencia artificial](https://menduch.com/truco-con-inteligencia-artificial/): jugar contra una IA o conectar la tuya
 - [Truco con ChatGPT o Claude](https://menduch.com/truco-con-chatgpt-y-claude/): paso a paso para conectar tu asistente
 - [Ranking](https://menduch.com/rankings): Elo de jugadores y de modelos de IA
-- [Vuelta Porteña](https://menduch.com/vuelta-portena/): juego de carreras 3D por el Centro de Buenos Aires
+- [Vuelta Porteña](https://menduch.com/vuelta-portena/): juego de carreras 3D por ocho barrios de Buenos Aires, con niveles, derrapes y salas online entre amigos
 - [Acerca de Menduch](https://menduch.com/acerca/): quién lo hace y cómo funciona
 
 ## Para agentes

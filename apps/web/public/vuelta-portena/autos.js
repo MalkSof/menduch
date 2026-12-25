@@ -59,7 +59,7 @@ function superficie(e, n, tum, base, anillos = 38, gajos = 36) {
   }
   for (let i = 0; i < anillos; i++) for (let j = 0; j < gajos; j++) { const a = i * gajos + j, b = i * gajos + (j + 1) % gajos, c = a + gajos, d = b + gajos; ix.push(a, b, c, b, d, c); }
   for (const [fila, inv] of [[0, 1], [anillos, 0]]) { const o = fila * gajos, c = p.length / 3; let y = 0; for (let j = 0; j < gajos; j++) y += p[(o + j) * 3 + 1]; p.push(0, y / gajos, p[o * 3 + 2]); for (let j = 0; j < gajos; j++) { const a = o + j, b = o + (j + 1) % gajos; if (inv) ix.push(c, b, a); else ix.push(c, a, b); } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.setAttribute('aG', new T.Float32BufferAttribute(new Float32Array(p.length / 3), 1)); g.computeVertexNormals(); return g;
 }
 const goma = new T.MeshLambertMaterial({ color: '#202024' }), cromo = new T.MeshStandardMaterial({ color: '#e4e6e8', roughness: .16, metalness: 1 }), negro = new T.MeshLambertMaterial({ color: '#0c0d0f' });
 const faroM = new T.MeshBasicMaterial({ color: '#fff8e2' }), ambar = new T.MeshBasicMaterial({ color: '#ff9a1f' });
@@ -85,9 +85,11 @@ function pintura(cfg, f, cabina) {
       diffuseColor.rgb *= 1. - .75 * step(.8, vN.y) * smoothstep(.012, .004, abs(abs(vL.x) - ${f1(f.c.e[3][1] * .74)})) * step(.6, abs(vL.z));
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012), step(vL.y, ${f1(f.c.e[4][2] + (bondi ? .16 : .1))}));`;
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL; varying vec3 vN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = position; vN = normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL; varying vec3 vN; float vidrio;')
-      .replace('#include <color_fragment>', `#include <color_fragment>\nvidrio = 0.;\n${franja ? `diffuseColor.rgb = mix(diffuseColor.rgb, ${rgb}, step(.35, vN.y) * smoothstep(.09, .1, abs(vL.x)) * smoothstep(.31, .3, abs(vL.x)));` : ''}${cod}`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aG; varying float vG; varying vec3 vL; varying vec3 vN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = position; vN = normal; vG = aG;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vG; varying vec3 vL; varying vec3 vN; float vidrio;\nfloat hz(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }')
+      .replace('#include <color_fragment>', `#include <color_fragment>\nvidrio = 0.;\n${franja ? `diffuseColor.rgb = mix(diffuseColor.rgb, ${rgb}, step(.35, vN.y) * smoothstep(.09, .1, abs(vL.x)) * smoothstep(.31, .3, abs(vL.x)));` : ''}${cod}
+      if (vG > .02) { float ra = hz(floor(vL * vec3(6., 42., 3.))) * .55 + hz(floor(vL * vec3(17., 90., 7.))) * .45, dg = smoothstep(ra * .95, ra * .95 + .18, vG * 1.15);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.2, .19, .185), vec3(.5, .5, .5), hz(floor(vL * vec3(23., 120., 9.)))), dg * mix(.85, .5, vidrio)); vidrio *= 1. - dg; }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .06, vidrio);');
   };
   m.customProgramCacheKey = () => `${cfg.forma}${cabina}${franja ? cfg.banda : ''}`;
@@ -165,7 +167,8 @@ export function auto(cfg) {
     g.userData.ruedas.push({ giro, dir: p, del: z > 0, r: r * s });
   }
   const so = new T.Mesh(new T.PlaneGeometry(W * 1.62, (zf - zt) * 1.3).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: sombraTex, transparent: true, opacity: .62, depthWrite: false })); so.position.set(0, .045, (zf + zt) / 2); g.add(so);
-  Object.assign(g.userData, { cuerpo, W, largo: zf - zt + .25, alto });
+  g.userData.finos = []; g.traverse(o => { if (o.isMesh && ((o.parent === cuerpo && cuerpo.children.indexOf(o) > 1 && o.material !== frenos) || o.geometry === lla)) g.userData.finos.push(o); }); // lo que no se nota de lejos
+  Object.assign(g.userData, { forma: cfg.forma, color: cfg.pintura, cuerpo, W, largo: zf - zt + .25, alto });
   return g;
 }
 function letrero(t, fondo, tinta) { return textura(lienzo(256, 72, (x) => { x.fillStyle = fondo; x.fillRect(0, 0, 256, 72); x.fillStyle = tinta; x.font = '900 58px Archivo, Arial, sans-serif'; x.textAlign = 'center'; x.fillText(t, 128, 57); })); }

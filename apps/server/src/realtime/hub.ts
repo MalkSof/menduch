@@ -8,6 +8,7 @@ import { CHANNELS, type LiveStore, type Unsubscribe } from '../live/store.js';
 import type { Services } from '../services/index.js';
 import type { MatchSnapshot } from '../services/matches.js';
 import type { SignalDTO } from '../services/table-talk.js';
+import { RaceRooms } from './race.js';
 
 interface SocketData {
   user: AuthUser | null;
@@ -70,6 +71,7 @@ export class RealtimeHub {
     SocketData
   >;
   private unsubscribers: Unsubscribe[] = [];
+  private readonly race: RaceRooms;
 
   constructor(
     httpServer: HttpServer,
@@ -102,6 +104,7 @@ export class RealtimeHub {
     this.io.on('connection', (socket) => {
       this.register(socket);
     });
+    this.race = new RaceRooms(this.io);
   }
 
   async start(): Promise<void> {
@@ -119,6 +122,7 @@ export class RealtimeHub {
   async close(): Promise<void> {
     await Promise.all(this.unsubscribers.map((u) => u()));
     this.unsubscribers = [];
+    this.race.close();
     await this.io.close();
   }
 

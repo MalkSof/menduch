@@ -1,0 +1,29 @@
+// Conexion con las salas online (namespace /race del servidor de Menduch).
+export class Sala {
+  constructor(avisos) { this.a = avisos; this.sala = null; this.yo = null; this.desfase = 0; }
+  get ahora() { return Date.now() + this.desfase; }
+  async conectar() {
+    if (this.s?.connected) return;
+    if (!this.s) {
+      const { io } = await import('./lib/socket.io.js');
+      this.s = io('/race', { transports: ['websocket', 'polling'], reconnectionAttempts: 6 });
+      this.s.on('room', (r) => { this.sala = r; this.a.sala(r); });
+      this.s.on('start', (r) => { this.sala = r; this.a.largada(r); });
+      this.s.on('end', (r) => { this.sala = r; this.a.final(r); });
+      this.s.on('s', (id, t, e) => this.a.estado(id, t, e));
+      this.s.on('hit', (g) => this.a.golpe(g));
+      this.s.on('disconnect', () => { if (this.sala) { this.sala = null; this.a.corte(); } });
+    }
+    this.s.connect();
+    if (!this.s.connected) await new Promise((ok, mal) => { const t = setTimeout(() => mal(new Error('No hay conexión con el servidor.')), 9000); this.s.once('connect', () => { clearTimeout(t); ok(); }); });
+    // reloj comun: nos quedamos con el ping mas corto
+    let mejor = Infinity;
+    for (let i = 0; i < 5; i++) { const t0 = Date.now(), t = await this.pedir('time'), rtt = Date.now() - t0; if (rtt < mejor) { mejor = rtt; this.desfase = t + rtt / 2 - Date.now(); } }
+  }
+  async pedir(ev, d = null) { let r; try { r = await this.s.timeout(7000).emitWithAck(ev, d); } catch { throw new Error('El servidor no contesta. Probá de nuevo.'); } if (!r.ok) throw new Error(r.error); return r.data; }
+  async entrar(ev, d) { await this.conectar(); const r = await this.pedir(ev, d); this.yo = r.me; this.sala = r.room; this.a.sala(r.room); return r.room; }
+  salir() { this.sala = null; if (this.s?.connected) this.s.emit('leave', null); }
+  mandar(e) { this.s?.volatile.emit('s', e); }
+  golpear(g) { this.s?.emit('hit', g); }
+  get anfitrion() { return !!this.sala && this.sala.host === this.yo; }
+}

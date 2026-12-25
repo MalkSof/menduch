@@ -1,33 +1,35 @@
 // Monumentos modelados a mano.
 import * as T from './lib/three.module.js';
+import { BARRIOS } from './barrios.js';
 import { lienzo, textura, fusion, instancias, noche } from './mundo.js';
 
-const L = (color, o = {}) => new T.MeshLambertMaterial({ color, ...o });
+export const L = (color, o = {}) => new T.MeshLambertMaterial({ color, ...o });
 const luz = []; // materiales iluminados de noche
-const piedra = (color, fuerza = .35, o = {}) => { const m = L(color, o); m.emissive = new T.Color(o.map ? '#ffffff' : color); if (o.map) m.emissiveMap = o.map; m.userData.f = fuerza; m.emissiveIntensity = 0; luz.push(m); return m; };
+export const piedra = (color, fuerza = .35, o = {}) => { const m = L(color, o); m.emissive = new T.Color(o.map ? '#ffffff' : color); if (o.map) m.emissiveMap = o.map; m.userData.f = fuerza; m.emissiveIntensity = 0; luz.push(m); return m; };
 export const iluminar = (v) => { noche.value = v; for (const m of luz) m.emissiveIntensity = m.userData.f * v; };
 
-const caja = (g, w, h, d, x, y, z, m) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y + h / 2, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-const cil = (g, r0, r1, h, x, y, z, m, n = 20) => { const o = new T.Mesh(new T.CylinderGeometry(r1, r0, h, n), m); o.position.set(x, y + h / 2, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-const torno = (g, pts, x, y, z, m, n = 28) => { const o = new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), n), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+export const caja = (g, w, h, d, x, y, z, m) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y + h / 2, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+export const cil = (g, r0, r1, h, x, y, z, m, n = 20) => { const o = new T.Mesh(new T.CylinderGeometry(r1, r0, h, n), m); o.position.set(x, y + h / 2, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+export const torno = (g, pts, x, y, z, m, n = 28) => { const o = new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), n), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
 const en = (padre, x, y, rot = 0) => { const g = new T.Group(); g.position.set(x, 0, -y); g.rotation.y = rot; padre.add(g); return g; };
-const fronton = (g, w, h, d, x, y, z, m) => { const s = new T.Shape([new T.Vector2(-w / 2, 0), new T.Vector2(w / 2, 0), new T.Vector2(0, h)]); const o = new T.Mesh(new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); };
-const cupula = (r, h, n = 9) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI / 2; return [Math.max(.01, r * Math.cos(a)), h * Math.sin(a)]; });
+export const fronton = (g, w, h, d, x, y, z, m) => { const s = new T.Shape([new T.Vector2(-w / 2, 0), new T.Vector2(w / 2, 0), new T.Vector2(0, h)]); const o = new T.Mesh(new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); };
+export const cupula = (r, h, n = 9) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI / 2; return [Math.max(.01, r * Math.cos(a)), h * Math.sin(a)]; });
 
 const banderas = [];
 const telaBandera = textura(lienzo(96, 64, (x, w, h) => {
   x.fillStyle = '#74acdf'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.fillRect(0, h / 3, w, h / 3);
   x.fillStyle = '#f2b32e'; x.beginPath(); x.arc(w / 2, h / 2, 7, 0, 7); x.fill();
 }));
-function bandera(g, x, y, z, alto, t = 2.4) {
+export function bandera(g, x, y, z, alto, t = 2.4) {
   cil(g, .07, .05, alto, x, y, z, L('#d9d9d9'), 6);
   const geo = new T.PlaneGeometry(t * 1.6, t, 8, 1).translate(t * .8, 0, 0), m = new T.Mesh(geo, L('#fff', { map: telaBandera, side: T.DoubleSide }));
-  m.position.set(x, y + alto - t / 2, z); g.add(m); banderas.push(geo);
+  m.position.set(x, y + alto - t / 2, z); m.userData.movil = 1; g.add(m); banderas.push(geo);
 }
-export const flamear = (t) => { for (const g of banderas) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(x * 2 - t * 6) * x * .12); } p.needsUpdate = true; } };
+const salto = { value: 0 };
+export const flamear = (t) => { salto.value = t % 1000; for (const g of banderas) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(x * 2 - t * 6) * x * .12); } p.needsUpdate = true; } };
 
 // fachada de n vanos dibujada en canvas
-const fachada = (o) => textura(lienzo(1024, 512, (x, w, h) => {
+export const fachada = (o) => textura(lienzo(1024, 512, (x, w, h) => {
   x.fillStyle = o.muro; x.fillRect(0, 0, w, h);
   const P = o.pisos, a = w / o.vanos, ph = h / P.length;
   P.forEach((tipo, r) => {
@@ -44,8 +46,7 @@ const fachada = (o) => textura(lienzo(1024, 512, (x, w, h) => {
   });
 }));
 
-export function monumentos() {
-  const G = new T.Group();
+function centro(G) {
   const blanco = piedra('#f3efe4', .55), crema = piedra('#e4dac3', .4), cobre = piedra('#6fa892', .45), teja = L('#a4553a'), oscuro = L('#33383d');
 
   { // Obelisco: 67,5 m, base 6,8 m
@@ -131,11 +132,17 @@ export function monumentos() {
     torno(g, [[5.6, 0], [5, 3.5], [3.4, 6.5], [1.7, 8], [1.6, 10]], 0, 78, 0, p, 12);
     const faro = new T.Mesh(new T.SphereGeometry(1.9, 14, 10), piedra('#fff2c4', 2.2)); faro.position.y = 89; g.add(faro); cil(g, .3, .05, 6, 0, 90.5, 0, oscuro, 6);
   }
+}
+
+// Cada circuito trae donde va cada monumento: [x, y, rotacion]; el frente (+z) mira a la pista.
+export function monumentos(circ) {
+  luz.length = 0; banderas.length = 0; const G = new T.Group(); if (circ.id === 'centro') centro(G);
+  for (const [k, [x, y, rot]] of Object.entries(circ.mon || {})) BARRIOS[k](en(G, x, y, rot));
   return G;
 }
 
 // ---------------------------------------------------------------- mobiliario
-export function mobiliario(c, pista) {
+export function mobiliario(c, pista, guirnaldas = []) {
   const g = new T.Group(), far = [], sem = [], o = {};
   for (let s = 0; s < pista.L; s += 34) for (const l of [-1, 1]) {
     pista.en(s + (l > 0 ? 17 : 0), 0, o); if (Math.abs(o.k) > .02) continue;
@@ -152,11 +159,11 @@ export function mobiliario(c, pista) {
   nocturno.add(new T.Points(pg, new T.PointsMaterial({ map: halo, size: 3.4, transparent: true, blending: T.AdditiveBlending, depthWrite: false })));
   g.add(nocturno); g.userData.nocturno = nocturno;
 
-  // guirnaldas de banderines sobre la Avenida de Mayo y Corrientes
+  // guirnaldas de banderines
   const col = ['#74acdf', '#ffffff', '#74acdf', '#f2b32e'], ban = [];
   const tri = new T.BufferGeometry(); tri.setAttribute('position', new T.Float32BufferAttribute([-.32, 0, 0, .32, 0, 0, 0, -.8, 0], 3)); tri.computeVertexNormals();
   const tramo = (a, b, d) => { for (let s = a; s < b; s += d) { const A = {}, B = {}; pista.en(s, 0, o); const w = o.w + 5; pista.en(s, -w, A); pista.en(s, w, B); const n = 30; for (let i = 1; i < n; i++) { const t = i / n; ban.push({ x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t, z: 9 - 2 * (1 - (2 * t - 1) ** 2), rot: Math.atan2(B.y - A.y, B.x - A.x), color: new T.Color(col[i % 4]) }); } } };
-  tramo(4500, 5010, 42); tramo(300, 720, 60);
+  for (const [a, b, d] of guirnaldas) tramo(a, b, d);
   g.add(instancias(tri, L('#fff', { side: T.DoubleSide }), ban, 200, false));
 
   // flechas en las curvas
@@ -185,7 +192,11 @@ export function publico(pista) {
     ...[-1, 1].map(s => ({ geo: new T.CylinderGeometry(.075, .06, .82, 4, 1, true).translate(s * .095, .41, 0), color: '#30384a' })),
     { geo: new T.SphereGeometry(.125, 6, 5).scale(.9, 1.1, 1).translate(0, 1.63, 0), color: '#c99a78' }, { geo: new T.SphereGeometry(.14, 6, 2, 0, 7, 0, 1.5).translate(0, 1.66, -.015), color: '#2b1d16' },
   ]);
-  g.add(instancias(cuerpo, L('#fff', { vertexColors: true }), l, 120, false)); return g;
+  const mat = L('#fff', { vertexColors: true }); mat.onBeforeCompile = (s) => { s.uniforms.uT = salto; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      { float f = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.3, an = step(.45, fract(f * .37)); transformed.y += an * abs(sin(uT * (5. + fract(f) * 3.) + f)) * .2; if (position.y > .85 && position.y < 1.5 && abs(position.x) > .16) transformed.y += an * .22 * (position.x > 0. ? 1. : .4); }
+      #endif`); };
+  g.add(instancias(cuerpo, mat, l, 120, false)); return g;
 }
 
 export function largada(pista, s) {
@@ -194,7 +205,7 @@ export function largada(pista, s) {
   for (const l of [-1, 1]) { caja(g, .8, 8.6, .8, l * w, 0, 0, neg); }
   const t = textura(lienzo(1024, 128, (x) => {
     x.fillStyle = '#7a1420'; x.fillRect(0, 0, 1024, 128); x.strokeStyle = '#f2c14b'; x.lineWidth = 6; x.strokeRect(9, 9, 1006, 110);
-    x.font = '700 82px "Grenze Gotisch", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#2a0509'; x.fillText('Vuelta Porteña', 516, 92); x.fillStyle = '#fff3cf'; x.fillText('Vuelta al Centro', 512, 88);
+    x.font = '700 82px "Grenze Gotisch", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#2a0509'; x.fillText('Vuelta Porteña', 516, 92); x.fillStyle = '#fff3cf'; x.fillText('Vuelta Porteña', 512, 88);
     for (let i = 0; i < 24; i++) for (let j = 0; j < 7; j++) for (const b of [22, 834]) { if (i > 23) continue; x.fillStyle = (i + j) % 2 ? '#fff' : '#111'; x.fillRect(b + i * 7, 22 + j * 12, 7, 12); }
   }));
   const c = new T.Mesh(new T.BoxGeometry(w * 2 + .8, 2.5, .6), [neg, neg, neg, neg, new T.MeshBasicMaterial({ map: t }), new T.MeshBasicMaterial({ map: t })]); c.position.y = 7.4; c.castShadow = true; g.add(c);

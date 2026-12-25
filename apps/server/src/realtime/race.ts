@@ -1,0 +1,354 @@
+import { randomInt } from 'node:crypto';
+import type { Namespace, Server, Socket } from 'socket.io';
+import { z } from 'zod';
+import { RateLimiter } from '../mcp/rate-limit.js';
+
+/**
+ * Online rooms for Vuelta Porteña (`/vuelta-portena/`), on the `/race` namespace.
+ *
+ * Nobody needs an account: a room is a short code shared as a link. Each client simulates its own
+ * car and the server relays positions, starts the race on a shared clock and keeps the results.
+ * Rooms live in this process only, so they are lost on restart; nothing is persisted.
+ */
+
+export const MAX_PLAYERS = 8;
+const MAX_ROOMS = 400;
+const MAX_SOCKETS_PER_IP = 40;
+/** Time between the host pressing start and the green light, so everyone can load the circuit. */
+export const START_DELAY_MS = 5200;
+/** Once somebody finishes, the rest have this long before the race is closed. */
+const FINISH_GRACE_MS = 75_000;
+/** No circuit can be lapped faster than this, whatever a client says. */
+const MIN_LAP_MS = 45_000;
+const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+const CIRCUITS = [
+  'centro',
+  'palermo',
+  'recoleta',
+  'once',
+  'santelmo',
+  'belgrano',
+  'nunez',
+  'caballito',
+] as const;
+const CARS = ['taxi', 'toro', 'fito', 'bondi'] as const;
+
+const nameSchema = z
+  .string()
+  .max(60)
+  // Control and direction-override characters could disguise a name.
+  .transform((s) =>
+    s
+      .replace(/[\p{C}<>]/gu, '')
+      .trim()
+      .slice(0, 14),
+  )
+  .transform((s) => s || 'Piloto');
+const playerSchema = z.object({ name: nameSchema, car: z.enum(CARS) });
+const optionsSchema = z.object({
+  circuit: z.enum(CIRCUITS),
+  time: z.enum(['tarde', 'ocaso', 'noche']),
+  laps: z.number().int().min(1).max(5),
+});
+const createSchema = playerSchema.extend({ options: optionsSchema });
+const joinSchema = playerSchema.extend({ code: z.string().max(12) });
+const coordinate = z.number().min(-6000).max(6000);
+/** x, y, heading, velocity x, velocity y, steering, flags, progress in metres. */
+const stateSchema = z.tuple([
+  coordinate,
+  coordinate,
+  z.number().min(-1e4).max(1e4),
+  z.number().min(-120).max(120),
+  z.number().min(-120).max(120),
+  z.number().min(-1).max(1),
+  z.number().int().min(0).max(255),
+  z.number().min(-1e5).max(1e5),
+]);
+/** A crash as the hitting client saw it: who, impulse x/y, and where on the victim's body. */
+const hitSchema = z.object({
+  to: z.string().max(40),
+  j: z.tuple([z.number().min(-60).max(60), z.number().min(-60).max(60)]),
+  at: z.tuple([z.number().min(-6).max(6), z.number().min(-6).max(6)]),
+});
+const finishSchema = z.object({ best: z.number().min(0).max(3600).nullable() });
+
+export type RaceOptions = z.infer<typeof optionsSchema>;
+type Player = z.infer<typeof playerSchema> & {
+  id: string;
+  /** Finish time in ms since the green light, or null while racing. */
+  finish: number | null;
+  best: number | null;
+  /** Took part in the current race (people can join the lobby while others race). */
+  racing: boolean;
+};
+interface Room {
+  code: string;
+  host: string;
+  options: RaceOptions;
+  phase: 'lobby' | 'racing';
+  startAt: number;
+  players: Map<string, Player>;
+  timer: NodeJS.Timeout | null;
+}
+export interface RoomView {
+  code: string;
+  host: string;
+  options: RaceOptions;
+  phase: Room['phase'];
+  startAt: number;
+  players: Player[];
+}
+
+interface RaceSocketData {
+  code: string | null;
+}
+type Events = Record<string, never>;
+type RaceSocket = Socket<Events, Events, Events, RaceSocketData>;
+type Ack = (r: { ok: true; data?: unknown } | { ok: false; error: string }) => void;
+
+class RaceError extends Error {}
+
+const view = (r: Room): RoomView => ({
+  code: r.code,
+  host: r.host,
+  options: r.options,
+  phase: r.phase,
+  startAt: r.startAt,
+  players: [...r.players.values()],
+});
+
+export class RaceRooms {
+  private readonly rooms = new Map<string, Room>();
+  private readonly ns: Namespace<Events, Events, Events, RaceSocketData>;
+  private readonly actions = new RateLimiter(90);
+  private readonly states = new RateLimiter(60 * 30);
+  private readonly creations = new RateLimiter(12);
+  private readonly perIp = new Map<string, number>();
+
+  constructor(
+    io: Pick<Server, 'of'>,
+    private readonly now: () => number = () => Date.now(),
+  ) {
+    this.ns = io.of('/race');
+    this.ns.on('connection', (socket) => {
+      this.register(socket);
+    });
+  }
+
+  close(): void {
+    for (const r of this.rooms.values()) if (r.timer) clearTimeout(r.timer);
+    this.rooms.clear();
+  }
+
+  private register(socket: RaceSocket): void {
+    socket.data.code = null;
+    const ip = clientIp(socket);
+    const open = (this.perIp.get(ip) ?? 0) + 1;
+    this.perIp.set(ip, open);
+    socket.on('disconnect', () => {
+      const left = (this.perIp.get(ip) ?? 1) - 1;
+      if (left > 0) this.perIp.set(ip, left);
+      else this.perIp.delete(ip);
+      this.leave(socket);
+    });
+    if (open > MAX_SOCKETS_PER_IP) {
+      socket.disconnect(true);
+      return;
+    }
+
+    /** Request/answer events: rate limited, validated, errors go back as a message. */
+    const on = (event: string, fn: (payload: unknown) => unknown) => {
+      socket.on(
+        event as never,
+        ((payload: unknown, ack?: unknown) => {
+          const answer: Ack = typeof ack === 'function' ? (ack as Ack) : () => undefined;
+          if (!this.actions.take(socket.id)) {
+            answer({ ok: false, error: 'Vas muy rápido, esperá un segundo.' });
+            return;
+          }
+          try {
+            answer({ ok: true, data: fn(payload) });
+          } catch (err) {
+            if (!(err instanceof RaceError || err instanceof z.ZodError))
+              console.error('[race]', err);
+            answer({
+              ok: false,
+              error: err instanceof RaceError ? err.message : 'No se pudo completar.',
+            });
+          }
+        }) as never,
+      );
+    };
+
+    on('time', () => this.now());
+    on('create', (payload) => {
+      const { options, ...player } = createSchema.parse(payload);
+      if (!this.creations.take(ip) || this.rooms.size >= MAX_ROOMS) {
+        throw new RaceError('Hay demasiadas salas abiertas. Probá en un rato.');
+      }
+      this.leave(socket);
+      const room: Room = {
+        code: this.freeCode(),
+        host: socket.id,
+        options,
+        phase: 'lobby',
+        startAt: 0,
+        players: new Map(),
+        timer: null,
+      };
+      this.rooms.set(room.code, room);
+      return this.enter(socket, room, player);
+    });
+    on('join', (payload) => {
+      const { code, ...player } = joinSchema.parse(payload);
+      const room = this.rooms.get(code.trim().toUpperCase());
+      if (!room) throw new RaceError('Esa sala no existe o ya se cerró.');
+      if (!room.players.has(socket.id) && room.players.size >= MAX_PLAYERS) {
+        throw new RaceError('La sala está llena.');
+      }
+      if (socket.data.code !== room.code) this.leave(socket);
+      return this.enter(socket, room, player);
+    });
+    on('leave', () => {
+      this.leave(socket);
+    });
+    on('player', (payload) => {
+      const room = this.roomOf(socket);
+      const me = room.players.get(socket.id);
+      if (me) Object.assign(me, playerSchema.parse(payload));
+      this.publish(room);
+    });
+    on('options', (payload) => {
+      const room = this.hosted(socket);
+      if (room.phase !== 'lobby') throw new RaceError('Esperá a que termine la carrera.');
+      room.options = optionsSchema.parse(payload);
+      this.publish(room);
+    });
+    on('start', () => {
+      const room = this.hosted(socket);
+      if (room.phase !== 'lobby') throw new RaceError('La carrera ya empezó.');
+      room.phase = 'racing';
+      room.startAt = this.now() + START_DELAY_MS;
+      for (const p of room.players.values()) {
+        Object.assign(p, { finish: null, best: null, racing: true });
+      }
+      this.publish(room);
+      this.ns.to(room.code).emit('start' as never, view(room));
+    });
+    on('finish', (payload) => {
+      const { best } = finishSchema.parse(payload);
+      const room = this.roomOf(socket);
+      const me = room.players.get(socket.id);
+      const time = this.now() - room.startAt;
+      if (!me?.racing || me.finish !== null || room.phase !== 'racing') return;
+      if (time < room.options.laps * MIN_LAP_MS) throw new RaceError('Ese tiempo no puede ser.');
+      me.finish = time;
+      me.best = best;
+      room.timer ??= setTimeout(() => {
+        this.endRace(room);
+      }, FINISH_GRACE_MS);
+      this.publish(room);
+      this.endIfDone(room);
+    });
+    on('hit', (payload) => {
+      const { to, j, at } = hitSchema.parse(payload);
+      const room = this.roomOf(socket);
+      if (room.phase === 'racing' && room.players.has(to)) {
+        this.ns.to(to).emit('hit' as never, { from: socket.id, j, at });
+      }
+    });
+
+    // Positions: many per second, no answer, dropped instead of queued.
+    socket.on(
+      's' as never,
+      ((payload: unknown) => {
+        const { code } = socket.data;
+        if (!code || !this.states.take(socket.id)) return;
+        const state = stateSchema.safeParse(payload);
+        if (!state.success) return;
+        socket.volatile.to(code).emit('s' as never, socket.id, this.now(), state.data);
+      }) as never,
+    );
+  }
+
+  private enter(socket: RaceSocket, room: Room, player: z.infer<typeof playerSchema>) {
+    const old = room.players.get(socket.id);
+    room.players.set(socket.id, {
+      finish: null,
+      best: null,
+      racing: false,
+      ...old,
+      ...player,
+      id: socket.id,
+    });
+    socket.data.code = room.code;
+    void socket.join(room.code);
+    this.publish(room);
+    return { me: socket.id, now: this.now(), room: view(room) };
+  }
+
+  private leave(socket: RaceSocket): void {
+    const { code } = socket.data;
+    socket.data.code = null;
+    const room = code ? this.rooms.get(code) : undefined;
+    if (!room?.players.delete(socket.id)) return;
+    void socket.leave(room.code);
+    const [next] = room.players.keys();
+    if (next === undefined) {
+      if (room.timer) clearTimeout(room.timer);
+      this.rooms.delete(room.code);
+      return;
+    }
+    if (room.host === socket.id) room.host = next;
+    this.publish(room);
+    this.endIfDone(room);
+  }
+
+  private endIfDone(room: Room): void {
+    if (room.phase !== 'racing') return;
+    if ([...room.players.values()].every((p) => !p.racing || p.finish !== null)) this.endRace(room);
+  }
+
+  private endRace(room: Room): void {
+    if (room.timer) clearTimeout(room.timer);
+    room.timer = null;
+    if (room.phase !== 'racing' || this.rooms.get(room.code) !== room) return;
+    room.phase = 'lobby';
+    this.publish(room);
+    this.ns.to(room.code).emit('end' as never, view(room));
+  }
+
+  private publish(room: Room): void {
+    this.ns.to(room.code).emit('room' as never, view(room));
+  }
+
+  private roomOf(socket: RaceSocket): Room {
+    const room = socket.data.code ? this.rooms.get(socket.data.code) : undefined;
+    if (!room) throw new RaceError('No estás en ninguna sala.');
+    return room;
+  }
+
+  private hosted(socket: RaceSocket): Room {
+    const room = this.roomOf(socket);
+    if (room.host !== socket.id) throw new RaceError('Eso lo decide quien armó la sala.');
+    return room;
+  }
+
+  private freeCode(): string {
+    for (;;) {
+      const code = Array.from(
+        { length: 5 },
+        () => CODE_LETTERS[randomInt(CODE_LETTERS.length)],
+      ).join('');
+      if (!this.rooms.has(code)) return code;
+    }
+  }
+}
+
+/** Behind CloudFront the viewer is the first address of x-forwarded-for. */
+function clientIp(socket: RaceSocket): string {
+  const forwarded = socket.handshake.headers['x-forwarded-for'];
+  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim();
+  return first || socket.handshake.address;
+}
