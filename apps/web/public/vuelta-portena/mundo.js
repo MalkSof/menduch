@@ -1,6 +1,7 @@
 // Construye la ciudad a partir de calle.bin y techos.bin (JSON con gzip) y los atlas de fachadas.
 // Mapa: x = este, y = norte (metros, origen en el Obelisco). Three: X = x, Y = altura, Z = -y.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { fundir } from './liviano.js';
 
 export const lienzo = (w, h, f) => {
   const c = document.createElement('canvas');
@@ -68,7 +69,7 @@ export class Pista {
 }
 
 // ---------------------------------------------------------------- mallas en trozos
-export const ajuste = { bloque: 1 }; // en el celu, bloques mas grandes: menos ordenes de dibujo
+export const ajuste = { bloque: 1, grupo: 1 }; // en el celu, bloques mas grandes: menos ordenes de dibujo
 class Trozos {
   constructor(lado = 230) { this.l = lado * ajuste.bloque; this.m = new Map(); }
   de(x, y) {
@@ -265,16 +266,15 @@ export function piso(c, pista, carteles) {
   const curva = pista.k.map((_, i) => { let m = 0; for (let j = -6; j <= 6; j++) m = Math.max(m, Math.abs(pista.k[(i + j + pista.n) % pista.n])); return m > .012; });
   const mats = [def('#4d9bd6', '#f7f5ee', [carteles[0], 'MALKADIGITAL', carteles[2 % carteles.length], carteles[1], 'IA A TU MEDIDA', carteles[3 % carteles.length], 'TU MARCA ACÁ', carteles[1]]), def('#d6322b', '#f7f5ee')].map(t => conNoche(new T.MeshLambertMaterial({ map: t, side: T.DoubleSide }), false, .5));
   const gris = new T.MeshLambertMaterial({ color: '#dcd8cd', side: T.DoubleSide });
-  for (const l of [-1, 1]) {
+  const lomo = new T.Group(); for (const l of [-1, 1]) {
     mats.forEach((m, q) => {
       // los paños se tocan: cada material dibuja sus tramos y uno mas
       const f = i => curva[i] === !!q || curva[(i + pista.n - 1) % pista.n] === !!q && curva[i] !== !!q;
       if (l < 0) cinta(w => -w - .62, w => -w - .85, .04, .95, m, q ? 16 : 32, f, true); else cinta(w => w + .62, w => w + .85, .04, .95, m, q ? 16 : 32, f, true, true);
     });
-    cinta(w => l * (w + .85), w => l * (w + 1.1), .95, .95, gris, 16);
-    cinta(w => l * (w + 1.1), w => l * (w + 1.35), .95, .04, gris, 16);
+    lomo.add(cinta(w => l * (w + .85), w => l * (w + 1.1), .95, .95, gris, 16), cinta(w => l * (w + 1.1), w => l * (w + 1.35), .95, .04, gris, 16));
   }
-  return g;
+  fundir(lomo); g.add(lomo); return g;
 }
 
 // ---------------------------------------------------------------- cosas repetidas
@@ -292,7 +292,7 @@ const fusion = (partes) => { // [{geo, color}] -> una geometria con color por ve
 export { fusion };
 
 export function instancias(geo, mat, lista, lado = 220, sombra = true) { // lista [{x,y,rot,e,ey,color}]
-  lado *= ajuste.bloque; const g = new T.Group(), m = new Map(), M = new T.Matrix4(), q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0);
+  lado *= ajuste.grupo; const g = new T.Group(), m = new Map(), M = new T.Matrix4(), q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0);
   for (const o of lista) { const k = Math.floor(o.x / lado) + ',' + Math.floor(o.y / lado); (m.get(k) || m.set(k, []).get(k)).push(o); }
   for (const l of m.values()) {
     const im = new T.InstancedMesh(geo, mat, l.length);
@@ -326,7 +326,7 @@ export function arboles(c, tactil) { // de cerca, copas redondas; de lejos (y en
   const mat = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   finos.forEach((t, k) => {
     const l = c.trees.filter(a => a[3] === k).map(([x, y, h], i) => ({ x: x / 10, y: y / 10, z: .1, rot: i * 2.4, e: h / 10 * 1.05 })), corte = 90;
-    if (tactil) { const u = instancias(simples[k], mat, l, 150, false); for (const o of u.children) o.userData.max = 380; g.add(u); return; }
+    if (tactil) { const u = instancias(simples[k], mat, l, 150, false); for (const o of u.children) o.userData.max = 310; g.add(u); return; }
     const cerca = instancias(t, mat, l, 130), fondo = instancias(simples[k], mat, l, 130); for (const o of cerca.children) o.userData.max = corte;
     for (const o of fondo.children) { o.castShadow = o.receiveShadow = false; o.userData.min = corte; o.userData.max = 800; } g.add(cerca, fondo);
   });

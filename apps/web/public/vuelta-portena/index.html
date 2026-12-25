@@ -94,7 +94,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 [data-k=izq]{left:18px;bottom:26px}[data-k=der]{left:118px;bottom:26px}[data-k=freno]{right:114px;bottom:26px}[data-k=mano]{right:18px;bottom:26px}[data-k=mate]{right:18px;bottom:122px}
 @media(pointer:coarse){#mapa{bottom:auto;top:116px;width:156px;height:80px}.velo{bottom:auto;top:120px;scale:.68;transform-origin:top right;translate:20px 0}#bSon{display:none}}
 @media(max-width:900px){.tablero{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:620px){#autos{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}#calle{top:88px}.tapa p{font-size:15px}.pie span:first-child{display:none}#hud .velo{top:200px}#hud #mapa{top:200px}#calle{top:148px}#tactil button{width:70px;height:70px;font-size:13px}#tactil [data-k=izq]{left:12px}#tactil [data-k=der]{left:92px}#tactil [data-k=mano]{right:12px}#tactil [data-k=freno]{right:92px}#tactil [data-k=mate]{right:12px;bottom:108px}}
+@media(max-width:620px){#autos{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}#calle{top:88px}.tapa p{font-size:15px}.pie span:first-child{display:none}#hud .velo{top:216px}#hud #mapa{top:216px}#calle{top:172px}#tactil button{width:70px;height:70px;font-size:13px}#tactil [data-k=izq]{left:12px}#tactil [data-k=der]{left:92px}#tactil [data-k=mano]{right:12px}#tactil [data-k=freno]{right:92px}#tactil [data-k=mate]{right:12px;bottom:108px}}
 @media(max-height:720px) and (min-width:901px){#autos small{display:none}.tapa h1{font-size:clamp(50px,17vh,120px)}}
 .tablero{max-width:1500px;width:100%;margin:0 auto}
 #menu{background:linear-gradient(180deg,#1a0d10a6,#1a0d1000 34%,#1a0d1000 48%,var(--bordo) 86%)}
@@ -128,8 +128,8 @@ body[data-t] .tec,body:not([data-t]) .tac{display:none!important}
 #derPts{display:block;font:800 clamp(44px,6vw,76px)/.9 "Grenze Gotisch",serif;color:var(--n);text-shadow:0 3px 0 #4d0a12,0 6px 16px #000a}#derTxt{font-weight:800;font-size:clamp(16px,1.6vw,21px);color:var(--n)}
 #derrape.n1{--n:#7cc9ff}#derrape.n2{--n:#ffc53a}#derrape.n3{--n:#ff7a86}#derrape.cobra{--n:#ffd257}#derrape.cobra #derPts{animation:cobra .45s cubic-bezier(.2,1.8,.4,1)}#derrape.corta{--n:#c9b3ac}#derrape.corta #derPts{text-decoration:line-through;text-decoration-thickness:4px}
 @keyframes cobra{from{transform:scale(1.7)}}
-#veloz{position:absolute;inset:0;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 46%,#fff0 0 2.2deg,#ffffff38 2.6deg 2.9deg,#fff0 3.4deg 5.3deg);-webkit-mask:radial-gradient(ellipse at 50% 46%,#0000 48%,#000 96%);mask:radial-gradient(ellipse at 50% 46%,#0000 48%,#000 96%)}
-#golpe{position:absolute;inset:0;opacity:0;--f:.4;box-shadow:inset 0 0 120px 30px #ff5a2a}#golpe.ver{animation:pum .45s ease-out}@keyframes pum{from{opacity:var(--f)}}
+#veloz{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:opacity}
+#golpe{position:absolute;inset:0;opacity:0;--f:.4;will-change:opacity;background:radial-gradient(ellipse at 50% 50%,#ff5a2a00 66%,#ff5a2acc 100%)}#golpe.ver{animation:pum .45s ease-out}@keyframes pum{from{opacity:var(--f)}}
 .guia{position:absolute;right:clamp(200px,17vw,250px);bottom:clamp(14px,2.6vh,28px);display:grid;gap:9px;font-size:14px;font-weight:700}.guia span{display:flex;align-items:center;gap:9px;justify-content:flex-end;opacity:.82}.guia kbd{font-size:13px}.guia .on{opacity:1;color:#ffc53a}.guia .on kbd{background:var(--oro);transform:translateY(2px);box-shadow:0 1px 0 #9a6a10}.guia .listo{opacity:1}
 #de.pts{font:800 clamp(30px,4vw,46px)/1 "Grenze Gotisch",serif}
 #fin .chapa,#pausa .chapa{width:min(540px,100%)}#finDatos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0}#finDatos dt{font-size:13px;color:#f1cfb0}#finDatos dd{margin:0;font-weight:800;font-size:17px;font-stretch:88%;font-variant-numeric:tabular-nums}
@@ -159,7 +159,7 @@ body[data-giro] #tactil [data-k=mano]{left:18px;right:auto;bottom:24px;width:112
 @media(max-width:1180px){#circuitos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:800px){.grillaN{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:620px){.tapa .hecho{position:static;margin-top:14px}#finAviso em{display:none}.nivPie{grid-template-columns:1fr}#nivO{display:grid}#circuitos{grid-template-columns:repeat(2,minmax(0,1fr))}.gesto,.gesto.estrella{grid-template-columns:1fr;padding:14px}.gesto:not(.estrella){padding:0 14px}.gesto .t{grid-row:auto;justify-content:flex-start}.dos{grid-template-columns:1fr}#sCirc{grid-template-columns:repeat(2,1fr)}#finDatos{grid-template-columns:1fr 1fr}.chapa{padding:22px 18px}
- #hud .velo{right:-14px}#derrape{top:27%}#consejo{white-space:normal;width:max-content;max-width:88vw;text-align:center}body[data-giro] #tactil [data-k=mano]{width:104px;height:104px;left:14px}body[data-giro] #tactil [data-k=mate]{width:92px;height:92px;right:14px}body[data-giro] #tactil [data-k=freno]{width:76px;height:76px;right:114px}
+ #hud .velo{right:-14px}#derrape{top:29%}#consejo{white-space:normal;width:max-content;max-width:88vw;text-align:center}body[data-giro] #tactil [data-k=mano]{width:104px;height:104px;left:14px}body[data-giro] #tactil [data-k=mate]{width:92px;height:92px;right:14px}body[data-giro] #tactil [data-k=freno]{width:76px;height:76px;right:114px}
  #tactil button{width:78px;height:78px;font-size:13px}#tactil [data-k=izq]{left:10px}#tactil [data-k=der]{left:96px}#tactil [data-k=mano]{right:10px}#tactil [data-k=freno]{right:96px}#tactil [data-k=mate]{right:10px;bottom:114px}.fila .boton{font-size:18px;padding:0 10px}}
 @media(max-height:520px) and (orientation:landscape){
  .tapa{padding:10px 500px 8px 20px}.tapa h1{font-size:44px}.tapa p,.tapa .hecho{display:none}.pie .chico{display:inline-flex;font-size:12px;padding:3px 12px 3px 4px}.pie .chico .lm{width:24px;height:24px}.oferta{min-height:30px;padding:4px 12px;font-size:13px}#record2{display:none}#publi .chapa{margin:auto}#publi{display:block}#publi[hidden]{display:none}.larga{position:absolute;right:max(20px,env(safe-area-inset-right));top:10px;width:470px;gap:10px;flex-wrap:nowrap}.larga #largar{flex:1.3}#niveles{padding:8px}#niveles .chapa{gap:8px;padding:10px 16px}#niveles h2{font-size:32px}.nivPie{padding-top:8px}#nivO{font-size:13px;gap:1px 12px}.grillaN{grid-template-columns:repeat(8,minmax(0,1fr))}.grillaN button{min-height:78px;padding:6px}.est{font-size:36px}#circuitos button{min-height:42px;padding-block:2px}.op{gap:8px}.ops{gap:7px}.seg button{min-height:31px}#menu .op{min-height:0}.boton{min-height:46px}#autos .foto{max-height:96px;object-fit:contain}#autos button{align-content:center}.tapa p{margin:6px 0 0;font-size:14px;max-width:none}.tablero{padding:10px 20px 12px;gap:10px 18px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
@@ -176,6 +176,9 @@ body[data-giro] #tactil [data-k=mano]{left:18px;right:auto;bottom:24px;width:112
 @media(orientation:portrait){#repe{flex-direction:column}#repeLienzo{height:auto;max-height:66dvh;flex:0 1 auto}.repeLado{width:min(420px,100%);text-align:center}.repeLado .enlace{justify-self:center}#repeBots{grid-template-columns:1fr 1fr}}
 @media(max-height:520px) and (orientation:landscape){.ini{gap:9px;padding:12px 20px}#carga .ini h1{font-size:64px;margin-bottom:6px}#correrYa{min-height:62px;font-size:27px}.iniMas .boton{min-height:44px;font-size:15px}.iniPie{margin-top:0}.ini .hecho{font-size:13px;padding:3px 12px 3px 4px}.ini .hecho .lm{width:24px;height:24px}.comp .boton{min-height:44px;font-size:16px}#fin .chapa{width:min(640px,100%)}#records{padding:8px}.marcas{max-height:none}#finRank input,#finRank .boton{min-height:42px}}
 @supports(padding:max(0px)){.izq{left:max(clamp(14px,2.4vw,34px),env(safe-area-inset-left))}.der{right:max(clamp(14px,2.4vw,34px),env(safe-area-inset-right))}#tactil{left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom)}}
+/* en carrera cada pieza se redibuja sola, y en el celu sin sombras difusas: son lo mas caro de pintar */
+.velo,.der,.izq,#mapa,#derrape,#mensaje,#aviso,#calle{will-change:transform}.velo,.der,#derrape{contain:layout style}
+body[data-t] #hud{text-shadow:0 1px 0 #000c,0 2px 0 #0007}body[data-t] #mensaje{text-shadow:0 3px 0 var(--oro),0 6px 0 #b5232f,0 9px 0 #4d0a12}body[data-t] #puesto{text-shadow:0 2px 0 var(--oro),0 4px 0 #b5232f}body[data-t] #derPts{text-shadow:0 3px 0 #4d0a12}body[data-t] #hud button,body[data-t] #calle,body[data-t] #consejo{text-shadow:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -208,7 +211,7 @@ body[data-giro] #tactil [data-k=mano]{left:18px;right:auto;bottom:24px;width:112
 </section>
 
 <div id="hud" hidden>
-  <div id="veloz"></div><div id="golpe"></div>
+  <canvas id="veloz" aria-hidden="true"></canvas><div id="golpe"></div>
   <div class="izq"><span id="puesto"></span><span id="de"></span></div>
   <div id="calle"></div>
   <div class="der"><div id="vuelta"></div><div id="crono"></div><div id="delta" aria-label="Diferencia con tu mejor vuelta"></div><div id="record"></div><div class="bots"><button id="bSon" type="button">Música: sí</button><button id="bCam" type="button">Cámara</button><button id="bPausa" type="button">Pausa</button></div></div>

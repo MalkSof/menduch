@@ -38,6 +38,8 @@ export function parado(x, w, h, a) {
 }
 const arte = (a, tipo) => (tipo === 'alto' ? textura(lienzo(384, 560, (x, w, h) => parado(x, w, h, a))) : textura(lienzo(1280, 256, (x, w, h) => apaisado(x, w, h, a))));
 
+// la caja es de hierro y cada cara con aviso es un plano: asi se pueden fundir todos los del circuito
+const panel = (p, w, h, f, y, hierro, m) => { const c = new T.Mesh(new T.BoxGeometry(w, h, f), hierro); c.position.y = y; c.castShadow = true; p.add(c); for (const l of [0, Math.PI]) { const a = new T.Mesh(new T.PlaneGeometry(w, h).rotateY(l), m); a.position.set(0, y, (l ? -1 : 1) * (f / 2 + .012)); p.add(a); } };
 let soportes = []; // materiales con aviso, para poder probar el de un negocio nuevo
 export function avisos(pista, circ) {
   const g = new T.Group(), hierro = new T.MeshLambertMaterial({ color: '#2b3540' }), mats = {}, o = {}; soportes = [];
@@ -50,11 +52,11 @@ export function avisos(pista, circ) {
   for (let q = 190; q < pista.L - 170; q += 20) { const s = (circ.largada + q) % pista.L; if (q - ult < cada || !recta(s, 45)) continue; ult = q; g.userData.primero ??= s;
     const p = pararse(s, 0), w = o.w + 1.9, an = Math.min(w * 2 - 1, 17.5), m = mat(n++ % ANUNCIOS.length, 'ancho'); for (const l of [-1, 1]) poste(l * w, 0, .2, 9.6, p);
     for (const y of [6.15, 9.55]) { const v = new T.Mesh(new T.BoxGeometry(w * 2, .16, .16), hierro); v.position.y = y; v.castShadow = true; p.add(v); }
-    const c = new T.Mesh(new T.BoxGeometry(an, an / 5.4, .28), [hierro, hierro, hierro, hierro, m, m]); c.position.y = 7.85; c.castShadow = true; p.add(c);
+    panel(p, an, an / 5.4, .28, 7.85, hierro, m);
   }
   // carteles de vereda, mirando al que viene
   let k = 0; for (let q = 95; q < pista.L - 60; q += 118) { const s = (circ.largada + q) % pista.L; if (!recta(s, 18)) continue; const l = k % 2 ? 1 : -1; pista.en(s, 0, o); const p = pararse(s, l * (o.w + 2.55)); p.rotation.y -= l * .32; const m = mat([0, 2, 1, 3, 4][k++ % 5], 'alto');
-    poste(0, 0, .09, 1.2, p); const c = new T.Mesh(new T.BoxGeometry(1.75, 2.55, .16), [hierro, hierro, hierro, hierro, m, m]); c.position.y = 2.35; c.castShadow = true; p.add(c); }
+    poste(0, 0, .09, 1.2, p); panel(p, 1.75, 2.55, .16, 2.35, hierro, m); }
   return g;
 }
 // Muestra el aviso de un negocio en todos los soportes (null: vuelven los de siempre).

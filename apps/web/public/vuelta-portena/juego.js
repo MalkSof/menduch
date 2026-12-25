@@ -12,6 +12,7 @@ import { Sonido } from './sonido.js';
 import { Cinta, Repeticion } from './repeticion.js';
 import { Marcas } from './marcas.js';
 import { Fantasma } from './fantasma.js';
+import { Pulso, Calentador, Regulador, subirDeAPoco } from './fluidez.js';
 
 const $ = (i) => document.getElementById(i);
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mez = (a, b, t) => a + (b - a) * t, corto = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -22,20 +23,22 @@ const tiempo = (t) => { if (!t || !isFinite(t)) return '--:--.--'; const m = Mat
 const miles = (n) => Math.round(n).toLocaleString('es-AR');
 const tactil = matchMedia('(pointer: coarse)').matches;
 
-if (tactil) ajuste.bloque = 1.9;
+if (tactil) Object.assign(ajuste, { bloque: 2.6, grupo: 1.9 });
 let repe = null; // repeticion del mejor derrape en pantalla
 const R = new T.WebGLRenderer({ canvas: $('escena'), antialias: true, powerPreference: 'high-performance' });
-R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+R.debug.checkShaderErrors = false; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
 R.toneMapping = T.ACESFilmicToneMapping;
-let calidad = Math.min(devicePixelRatio || 1, tactil ? 1.3 : 1.6);
+const vis = guardado.vis?.v === 1 ? guardado.vis : {}, densidad = devicePixelRatio || 1; // lo que aguanto este aparato la ultima vez
+const pulso = new Pulso(), calor = new Calentador();
+const regula = new Regulador({ px: Math.min(densidad, vis.px || (tactil ? 1.5 : 1.6)), alivio: vis.alivio || 0, minimo: Math.min(densidad, tactil ? 1.1 : .8), maximo: Math.min(densidad, vis.tope || (tactil ? 2 : 1.6)), aplicar(q) { medir(); aliviar(q.alivio); guardado.vis = { v: 1, px: q.px, alivio: q.alivio, tope: q.bajo ? q.px : vis.tope }; } });
 const E = new T.Scene(), C = new T.PerspectiveCamera(62, 1, .3, 2000);
 const encuadrar = () => { const m = document.body.dataset.p === 'menu' && innerWidth > 620; if (m) C.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .17, innerWidth, innerHeight); else C.clearViewOffset(); };
-const medir = () => { if (repe) return; const w = innerWidth, h = innerHeight; R.setPixelRatio(calidad); R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); };
+const medir = () => { if (repe) return; const w = innerWidth, h = innerHeight; R.setPixelRatio(regula.px); R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); };
 addEventListener('resize', () => { medir(); encuadrar(); }); medir();
 
 const sol = new T.DirectionalLight('#fff', 3), hemi = new T.HemisphereLight('#fff', '#777', 1), cie = cielo();
-sol.castShadow = true; sol.shadow.mapSize.set(tactil ? 1024 : 2048, tactil ? 1024 : 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .12;
-Object.assign(sol.shadow.camera, { left: -85, right: 85, top: 85, bottom: -85, near: 10, far: 520 });
+sol.castShadow = true; sol.shadow.mapSize.set(tactil ? 1024 : 2048, tactil ? 1024 : 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .12; sol.shadow.autoUpdate = !tactil; sol.shadow.needsUpdate = true;
+{ const l = tactil ? 58 : 85; Object.assign(sol.shadow.camera, { left: -l, right: l, top: l, bottom: -l, near: 10, far: 520 }); }
 E.add(sol, sol.target, hemi, cie);
 const faros = new T.SpotLight('#ffe9c0', 0, 75, .5, .6, 1.1); E.add(faros, faros.target);
 
@@ -81,10 +84,10 @@ async function completar(c, w, edi) {
   const dir = `/assets/vuelta-portena/circuitos/${c.id}/`, nada = () => {}, sigue = () => mundo === w;
   try {
     const lista = !tactil && R.capabilities.maxTextureSize >= 4096 ? c.fachadas : c.celu;
-    for (let i = 0; i < lista.length; i++) { const t = await fachada(await bajar(dir + lista[i], nada)), m = edi.userData.fotos[i]; if (!sigue() || !m) { t.dispose(); t.image.close?.(); continue; } R.initTexture(t); const v = m.map; m.map = t; v?.dispose(); v?.image?.close?.(); await new Promise(r => setTimeout(r, 120)); }
+    for (let i = 0; i < lista.length; i++) { const t = await fachada(await bajar(dir + lista[i], nada)), m = edi.userData.fotos[i]; if (!sigue() || !m) { t.dispose(); t.image.close?.(); continue; } const n = await subirDeAPoco(R, t.image, sigue); if (!n) return; const v = m.map; m.map = n; v?.dispose(); v?.image?.close?.(); await new Promise(r => setTimeout(r, 120)); }
     // los techos traban un instante: se arman cuando no se esta corriendo
     const te = filas(await abrirBulto(await bajar(dir + c.techos, nada))); while (sigue() && !['menu', 'carga', 'fin'].includes(estado)) await new Promise(r => setTimeout(r, 400));
-    if (!sigue()) return; const g = techos(te); w.add(g); quieto(g); recorte.sumar(g, tactil ? 1100 : 2000);
+    if (!sigue()) return; const g = techos(te); w.add(g); quieto(g, true); recorte.sumar(g, tactil ? 1100 : 2000); calor.sumar(g);
   } catch (e) { console.warn('El detalle del barrio no llegó', e); } // se juega igual con lo que hay
 }
 let mundo, circ, cargando = null, P, ciudad, bultos;
@@ -102,9 +105,9 @@ function cargarCircuito(id, avance) {
     if (mundo) soltar(mundo);
     ciudad = datos; P = new Pista(ciudad); circ = c; mundo = new T.Group();
     const mon = monumentos(c); for (const m of mon.children) if (m.isGroup) fundir(m); fundir(mon); mob = mobiliario(ciudad, P, c.guirnaldas);
-    const arb = arboles(ciudad, tactil), pub = publico(P), sal = largada(P, c.largada), edi = edificios(ciudad, at); fundir(sal);
-    mundo.add(piso(ciudad, P, c.carteles), edi, arb, mon, mob, pub, sal); const avi = avisos(P, c); mundo.add(avi); primerPortico = avi.userData.primero ?? c.largada; quieto(mundo); dirigible ||= new Dirigible(E); const rec = new Recorte(); rec.escala = recorte?.escala ?? 1; rec.sumar(arb, 800); rec.sumar(pub, tactil ? 190 : 380); rec.sumar(mob, tactil ? 420 : 800); rec.sumar(avi, tactil ? 330 : 520); rec.sumar(edi, tactil ? 1100 : 2000); recorte = rec;
-    bultos = new Bultos(mundo, P); ponerMates(); E.add(mundo); armarTomas(); ambientar(momento); mapa(); if (yo) yo.i = -1; cargando = null; avance?.(1); completar(c, mundo, edi);
+    const arb = arboles(ciudad, tactil), pub = publico(P), sal = largada(P, c.largada), edi = edificios(ciudad, at); fundir(sal); const pis = piso(ciudad, P, c.carteles);
+    mundo.add(pis, edi, arb, mon, mob, pub, sal); const avi = avisos(P, c); fundir(avi); mundo.add(avi); primerPortico = avi.userData.primero ?? c.largada; quieto(mundo); for (const g of [pis, edi, arb, pub, sal, avi]) quieto(g, true); dirigible ||= new Dirigible(E); const rec = new Recorte(); rec.escala = [1, .75, .55, .55][regula.alivio]; rec.sumar(pis, tactil ? 700 : 1600); rec.sumar(arb, 800); rec.sumar(pub, tactil ? 190 : 380); rec.sumar(mob, tactil ? 420 : 800); rec.sumar(avi, tactil ? 330 : 520); rec.sumar(edi, tactil ? 1100 : 2000); recorte = rec;
+    bultos = new Bultos(mundo, P); ponerMates(); E.add(mundo); calor.borrar(); calor.sumar(E); armarTomas(); ambientar(momento); mapa(); if (yo) yo.i = -1; cargando = null; avance?.(1); completar(c, mundo, edi);
   })();
   yoCarga.p.catch(() => { if (cargando === yoCarga) cargando = null; });
   return yoCarga.p;
@@ -121,7 +124,7 @@ const BRAVURA = { tranqui: .84, picante: .92, bravo: .99 }; let rivalidad = BRAV
 const cinta = new Cinta(), marcas = new Marcas(guardado, guardar); let diario = null, reto = null; // desafio del dia y marca que mando un amigo
 const otros = () => (red ? [...remotos.values()] : rivales);
 
-function nuevoAuto(cfg) { const m = auto(cfg); E.add(m); return m; }
+function nuevoAuto(cfg) { const m = auto(cfg); if (tactil) m.traverse(o => { o.castShadow = false; }); E.add(m); calor.sumar(m); return m; }
 function quitarAuto(m) { E.remove(m); m.traverse(o => { if (o.geometry && o.parent !== null) o.geometry.dispose(); }); }
 function crearYo(cfg = AUTOS[elegido]) {
   if (yo) quitarAuto(yo.m);
@@ -186,10 +189,10 @@ class Particulas {
     this.n = n; this.i = 0; this.p = new Float32Array(n * 3).fill(-99); this.v = new Float32Array(n * 3); this.t = new Float32Array(n); this.g = grav;
     const b = new T.BufferGeometry(); b.setAttribute('position', new T.BufferAttribute(this.p, 3));
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64);
-    this.o = new T.Points(b, new T.PointsMaterial({ color, size: tam, map: new T.CanvasTexture(c), transparent: true, depthWrite: false, opacity: aditivo ? 1 : .22, blending: aditivo ? T.AdditiveBlending : T.NormalBlending })); this.o.frustumCulled = false; E.add(this.o);
+    this.o = new T.Points(b, new T.PointsMaterial({ color, size: tam, map: new T.CanvasTexture(c), transparent: true, depthWrite: false, opacity: aditivo ? 1 : .22, blending: aditivo ? T.AdditiveBlending : T.NormalBlending })); this.o.frustumCulled = false; this.o.visible = false; this.vivas = 0; E.add(this.o);
   }
-  tirar(x, y, z, vx, vy, vz, t) { const i = this.i = (this.i + 1) % this.n; this.p.set([x, y, z], i * 3); this.v.set([vx, vy, vz], i * 3); this.t[i] = t; }
-  paso(dt) { for (let i = 0; i < this.n; i++) if (this.t[i] > 0) { this.t[i] -= dt; const k = i * 3; this.v[k + 1] -= this.g * dt; for (let j = 0; j < 3; j++) this.p[k + j] += this.v[k + j] * dt; if (this.t[i] <= 0) this.p[k + 1] = -99; } this.o.geometry.attributes.position.needsUpdate = true; }
+  tirar(x, y, z, vx, vy, vz, t) { this.vivas = Math.max(this.vivas, t); const i = this.i = (this.i + 1) % this.n; this.p.set([x, y, z], i * 3); this.v.set([vx, vy, vz], i * 3); this.t[i] = t; }
+  paso(dt) { this.o.visible = this.vivas > 0; if (this.vivas <= 0) return; this.vivas -= dt; for (let i = 0; i < this.n; i++) if (this.t[i] > 0) { this.t[i] -= dt; const k = i * 3; this.v[k + 1] -= this.g * dt; for (let j = 0; j < 3; j++) this.p[k + j] += this.v[k + j] * dt; if (this.t[i] <= 0) this.p[k + 1] = -99; } this.o.geometry.attributes.position.needsUpdate = true; }
 }
 
 // ---------------------------------------------------------------- celular: el telefono es el volante
@@ -253,6 +256,9 @@ function manejar(a, m, dt) {
   const p = P.proyectar(a.x, a.y, a.i); let ds = p.s - a.s; if (ds > P.L / 2) ds -= P.L; if (ds < -P.L / 2) ds += P.L;
   a.prog += ds; Object.assign(a, { i: p.i, s: p.s, d: p.d });
   const an = a.h - Math.atan2(p.ty, p.tx), u = a.m.userData, med = u.W / 2 * Math.abs(Math.cos(an)) + u.largo / 2 * Math.abs(Math.sin(an)), tope = p.w + .6 - med; a.roza = 0;
+  // clavado de trompa contra la defensa: casi sin velocidad no se puede doblar, asi que se acomoda solo hacia la pista
+  a.trabado = m.gas && !m.freno && !a.der && Math.abs(p.d) > tope - .25 && Math.hypot(a.vx, a.vy) < 5 ? (a.trabado || 0) + dt : 0;
+  if (a.trabado > .3 && Math.abs(an) > .06) { const e = corto(an - Math.sign(p.d) * .12), g = Math.min(Math.abs(e), 2.8 * dt); a.h -= Math.sign(e) * g; a.giro *= .9; }
   if (Math.abs(p.d) > tope) {
     const q = Math.sign(p.d), nx = -p.ty * q, ny = p.tx * q, ex = Math.abs(p.d) - tope; a.x += nx * ex; a.y += ny * ex; a.d = q * tope;
     const vn = a.vx * nx + a.vy * ny, V = Math.hypot(a.vx, a.vy); a.roza = V > 6 ? q : 0;
@@ -445,7 +451,7 @@ function pintarMapa() {
 
 // ---------------------------------------------------------------- cuadro
 function acomodar(a, dt, v) {
-  if (a !== yo) { const l = Math.hypot(a.x - yo.x, a.y - yo.y), f = l < (tactil ? 45 : 110); a.m.visible = l < 420; if (a.fino !== f) { a.fino = f; for (const o of a.m.userData.finos) o.visible = f; } }
+  if (a !== yo) { const l = Math.hypot(a.x - yo.x, a.y - yo.y), f = l < (tactil ? 28 : 110); a.m.visible = l < 420; if (a.fino !== f) { a.fino = f; for (const o of a.m.userData.finos) o.visible = f; for (const r of a.m.userData.ruedas) r.dir.visible = f; a.m.userData.lejos.visible = !f; } }
   const u = a.m.userData, s = u.sus ||= { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0 }; a.m.position.set(a.x, .05, -a.y); a.m.rotation.y = a.h + Math.PI / 2;
   for (const r of u.ruedas) { r.giro.rotation.x += v * dt / r.r; if (r.del) r.dir.rotation.y = -(a.dir || 0) * .42 + (a.der ? a.der * a.beta * .8 : (a.beta && !a.der ? -a.beta : 0)); }
   // suspension: resorte con golpe propio, para que cada choque mueva la carroceria
@@ -464,18 +470,19 @@ function estela(a, dt) { // humo, goma y chispas de cada auto que derrapa
   if ((a.dano > .5 || a.fl & 8) && Math.random() < dt * 22 * (a.dano || .7)) { const q2 = a.m.userData.largo * .38; polvo.tirar(a.x + Math.cos(a.h) * q2, a.m.userData.alto * .7, -(a.y + Math.sin(a.h) * q2), (a.vx || 0) * .4, 1.6, -(a.vy || 0) * .4, 1.1); }
   if (a.turbo || a.fl & 2) { const c = Math.cos(a.h), s = Math.sin(a.h), b = a.m.userData.largo / 2; for (let i = 0; i < 2; i++) chispas.tirar(a.x - c * b, .4, -(a.y - s * b), a.vx * .75 + (Math.random() - .5) * 3, Math.random() * 1.5, -a.vy * .75 + (Math.random() - .5) * 3, .16); }
 }
-let dirigible = null, nCuadro = 0, nivelCh = [], dtAcum = 0, ant = performance.now(), nHud = 0, vuelo = 0, lento = 0, cuadros = 0, tCal = 0, tListo = Infinity;
-const PASO = 1 / 120;
+let dirigible = null, nCuadro = 0, nivelCh = [], ant = performance.now(), nHud = 0, vuelo = 0, tListo = Infinity;
+const PASO = 1 / 120, aliviar = (n) => { if (recorte) recorte.escala = [1, .75, .55, .55][n]; sol.shadow.intensity = n > 2 ? 0 : 1; sol.shadow.autoUpdate = !tactil && n < 3; };
+let saltea = false;
 function cuadro(ahora) {
   requestAnimationFrame(cuadro);
-  let dt = Math.min(.05, (ahora - ant) / 1000); const real = ahora - ant; ant = ahora; if (estado === 'carga' || !P) return; if (repe) return cuadroRepe(dt);
+  const real = ahora - ant; if (tactil && real < 10 && (saltea = !saltea)) return; // pantallas de 120: 60 parejos gastan y calientan la mitad
+  ant = ahora; let dt = Math.min(.05, pulso.paso(real) / 1000); if (estado === 'carga' || !P) return; if (repe) return cuadroRepe(dt); const t0 = performance.now();
   if (lenta > 0) { lenta -= dt; dt *= .22; }
   if (estado !== 'pausa') { avanzar(dt); }
-  // si va lento bajamos resolucion y sombras, nunca la fluidez
-  if (real < 200 && performance.now() > tListo) { cuadros++; tCal += real; } if (tCal > 2500) { const m = tCal / cuadros; if (m > 24 && !document.hidden) { if (calidad > .75) { calidad = Math.max(.75, calidad - .25); medir(); } else if (++lento === 1) recorte.escala = .6; else if (lento === 2) sol.castShadow = false; } cuadros = tCal = 0; }
   if (dirigible) volarDirigible(dt);
   if (nCuadro++ % 5 === 0) recorte.paso(C.position.x, C.position.z);
-  R.render(E, C);
+  calor.antes(estado === 'carrera' ? 1 : 5); R.render(E, C); calor.despues();
+  if (t0 > tListo && !document.hidden && !calor.l.length) regula.cuadro(real, performance.now() - t0, estado !== 'carrera');
 }
 function avanzar(dt) {
   flamear(performance.now() / 1000); for (const p of [chispas, humo, polvo, ...nivelCh, ...fuegos, pedazos]) p.paso(dt);
@@ -485,8 +492,9 @@ function avanzar(dt) {
   if (estado === 'cuenta') { const a = Math.ceil(cuenta); cuenta = red ? (red.sala ? (red.sala.startAt - red.ahora) / 1000 : 0) : cuenta - dt; const b = Math.ceil(cuenta); if (b !== a || b <= 0) { if (b > 0) { if (b < 4) { mensaje(String(b), .95); son.bip(0); } } else { mensaje('¡Dale!', 1); son.bip(1); estado = 'carrera'; if (yo.salio === 2) premioLargada(); guardado.tut.manejo = (guardado.tut.manejo || 0) + 1; } } }
   const corre = estado === 'carrera' || estado === 'fin', md = mandos(); if (estado === 'cuenta' || estado === 'carrera') toqueLargada(md); if (espectro && estado !== 'fin') moverFantasma();
   if (corre) {
-    dtAcum += dt; const m = estado === 'fin' ? { dir: lim(yo.d * -.12 + ang(yo.h, P.en(yo.s + 12)) * -1.6, -1, 1), gas: yo.f < 14 ? .5 : 0, freno: yo.f > 24 ? .4 : 0 } : md; if (m.turbo && yo.nitro > 0 && !yo.usaMate) { yo.usaMate = 1; guardado.tut.mate = (guardado.tut.mate || 0) + 1; }
-    while (dtAcum >= PASO) { dtAcum -= PASO; reloj += PASO; manejar(yo, m, PASO); for (const r of rivales) correr(r, PASO); if (red) for (const r of remotos.values()) moverRemoto(r, PASO); contactos(); if (estado === 'carrera') { transito(PASO); vueltasYmates(PASO); } }
+    const m = estado === 'fin' ? { dir: lim(yo.d * -.12 + ang(yo.h, P.en(yo.s + 12)) * -1.6, -1, 1), gas: yo.f < 14 ? .5 : 0, freno: yo.f > 24 ? .4 : 0 } : md; if (m.turbo && yo.nitro > 0 && !yo.usaMate) { yo.usaMate = 1; guardado.tut.mate = (guardado.tut.mate || 0) + 1; }
+    // el cuadro se reparte justo en pasos iguales: si sobra tiempo, el auto tiembla contra la camara
+    const pasos = Math.max(1, Math.ceil(dt / PASO - .05)), h = dt / pasos; for (let i = 0; i < pasos; i++) { reloj += h; manejar(yo, m, h); for (const r of rivales) correr(r, h); if (red) for (const r of remotos.values()) moverRemoto(r, h); contactos(); if (estado === 'carrera') { transito(h); vueltasYmates(h); } }
     if (estado === 'carrera') cinta.grabar(reloj, yo, otros()); if (red) transmitir(dt); bultos.paso(dt, [yo, ...otros()], (a, b, v) => { if (a === yo) { son.golpe(1.5 + v * .06, 'cosa'); sacudon = Math.min(1, sacudon + .12); yo.vx *= .985; yo.vy *= .985; } });
     // contramano o trabado
     const t = P.en(yo.s), pv = yo.vx * t.tx + yo.vy * t.ty; sueltoT = pv < -3 && !yo.der && Math.abs(yo.giro) < 1 ? sueltoT + dt : 0; if (sueltoT > 1.2 && estado === 'carrera') mensaje('Contramano', .3);
@@ -501,10 +509,13 @@ function avanzar(dt) {
   if (++nHud % 3 === 0) hud();
 }
 const ang = (h, o) => corto(Math.atan2(o.ty, o.tx) - h);
-function luzSobre(x, y) { const q = 4; x = Math.round(x / q) * q; y = Math.round(y / q) * q; sol.target.position.set(x, 0, -y); sol.position.set(x, 0, -y).addScaledVector(dirSol, 260); }
+let luzX, luzY, luzN = 0;
+function luzSobre(x, y) {
+  const q = 4; x = Math.round(x / q) * q; y = Math.round(y / q) * q; if (tactil && (luzX !== x || luzY !== y || ++luzN > 40)) { sol.shadow.needsUpdate = regula.alivio < 3; luzN = 0; } luzX = x; luzY = y; // en el celu las sombras de la ciudad se rehacen cada cuatro metros, no en cada cuadro
+  sol.target.position.set(x, 0, -y); sol.position.set(x, 0, -y).addScaledVector(dirSol, 260); }
 let rolido = 0;
 function camara(dt) {
-  const v = Math.abs(yo.f || 0), al = yo.m.userData.alto, atras = [5.7 + al * .95, 10.5 + al, -.35][camModo], alto = [1.9 + al * .8, 4.4 + al * .6, al * .82][camModo];
+  const v = Math.abs(yo.f || 0), al = yo.m.userData.alto, atras = [(5.7 + al * .95) * (C.aspect < 1 ? 1.08 + al * .1 : 1), 10.5 + al, -.35][camModo], alto = [1.9 + al * .8, 4.4 + al * .6, al * .82][camModo];
   const vh = Math.hypot(yo.vx, yo.vy) > 5 && camModo < 2 ? Math.atan2(yo.vy, yo.vx) : yo.h, dh = corto(vh - yo.h), h = yo.h + lim(dh, -.9, .9) * (Math.abs(yo.giro) > 1.2 ? .95 : .62);
   v3.set(yo.x - Math.cos(h) * atras, alto, -(yo.y - Math.sin(h) * atras));
   if (camModo === 2) camP.copy(v3); else { const k = 1 - Math.exp(-dt * 9); camP.x += yo.vx * dt; camP.z -= yo.vy * dt; camP.lerp(v3, k); }
@@ -524,15 +535,16 @@ function volar(dt) {
   C.position.set(mez(a[0], b[0], q), mez(a[2], b[2], q), -mez(a[1], b[1], q)); C.lookAt(m[0], m[2], -m[1]); if (C.fov !== 58) { C.fov = 58; C.updateProjectionMatrix(); }
   luzSobre(mez(C.position.x, m[0], .45), -mez(C.position.z, -m[1], .45));
 }
+const pon = (id, campo, v) => { const e = $(id); v = String(v); if (e[campo] !== v) e[campo] = v; }; // reescribir lo mismo obliga a rearmar la pantalla
 function hud() {
-  const v = Math.abs(yo.f || 0); $('vel').textContent = Math.round(v * 3.6); $('aguja').style.strokeDashoffset = 264 * (1 - lim(v / 72, 0, 1) * .75);
-  if (tactil) $('volante').firstElementChild.style.left = 50 + yo.dir * 50 + '%';
+  const v = Math.abs(yo.f || 0); pon('vel', 'textContent', Math.round(v * 3.6)); $('aguja').style.strokeDashoffset = 264 * (1 - lim(v / 72, 0, 1) * .75);
+  if (tactil) $('volante').firstElementChild.style.left = Math.round(50 + yo.dir * 50) + '%';
   $('nitro').style.width = yo.nitro * 100 + '%'; $('veloz').style.opacity = lim((v - 44) / 30, 0, .5) + (yo.turbo ? .35 : 0) + (rebufo > .5 ? .2 : 0);
-  const comp = modo === 'carrera' || red, der = modo === 'derrape' && !red; $('puesto').textContent = comp ? puesto() : ''; $('de').textContent = comp ? `º de ${otros().length + 1}` : der ? `${miles(yo.pts)} pts` : prueba || diario ? 'Contra reloj' : 'Vuelta libre'; $('de').className = der ? 'pts' : '';
-  $('vuelta').textContent = modo !== 'libre' ? `Vuelta ${lim(yo.vuelta + 1, 1, vueltas)}/${vueltas}` : `Vuelta ${yo.vuelta + 1}`; $('crono').textContent = tiempo(yo.tv || .0001); $('record').textContent = prueba ? meta() : diario ? 'Desafío de hoy' : retoAca() ? `Reto ${marcaTxt(reto.tipo, reto.valor)}` : der ? `Récord ${miles(guardado.derrapes[circ.id] || 0)} pts` : `Récord ${tiempo(guardado.records[circ.id])}`;
-  const dif = estado === 'carrera' && modo !== 'derrape' && yo.tv > 2 ? marca.diferencia(yo.tv, yo.prog - yo.vuelta * P.L) : null; $('delta').textContent = dif == null || Math.abs(dif) > 60 ? '' : `${dif < 0 ? '−' : '+'}${Math.abs(dif).toFixed(1).replace('.', ',')}`; $('delta').className = dif < 0 ? 'mejor' : '';
-  if (yo.der || yo.linkT > 0) { if (yo.cadena > 60) { const n = nivelDe(yo.carga); $('derPts').textContent = miles(yo.cadena) + (yo.multi > 1 ? ` ×${yo.multi}` : ''); $('derTxt').textContent = yo.der ? ['Derrape', 'Envión', 'Envión doble', '¡Envión al mango!'][n] : 'Enganchá otro'; $('derrape').className = `ver n${n}`; } }
-  $('tDer').classList.toggle('on', !!yo.der); $('tMate').classList.toggle('on', !!yo.turbo); $('tMate').classList.toggle('listo', yo.nitro > .3); consejos(); cartel(); pintarMapa();
+  const comp = modo === 'carrera' || red, der = modo === 'derrape' && !red; pon('puesto', 'textContent', comp ? puesto() : ''); pon('de', 'textContent', comp ? `º de ${otros().length + 1}` : der ? `${miles(yo.pts)} pts` : prueba || diario ? 'Contra reloj' : 'Vuelta libre'); pon('de', 'className', der ? 'pts' : '');
+  pon('vuelta', 'textContent', modo !== 'libre' ? `Vuelta ${lim(yo.vuelta + 1, 1, vueltas)}/${vueltas}` : `Vuelta ${yo.vuelta + 1}`); pon('crono', 'textContent', tiempo(yo.tv || .0001)); pon('record', 'textContent', prueba ? meta() : diario ? 'Desafío de hoy' : retoAca() ? `Reto ${marcaTxt(reto.tipo, reto.valor)}` : der ? `Récord ${miles(guardado.derrapes[circ.id] || 0)} pts` : `Récord ${tiempo(guardado.records[circ.id])}`);
+  const dif = estado === 'carrera' && modo !== 'derrape' && yo.tv > 2 ? marca.diferencia(yo.tv, yo.prog - yo.vuelta * P.L) : null; pon('delta', 'textContent', dif == null || Math.abs(dif) > 60 ? '' : `${dif < 0 ? '−' : '+'}${Math.abs(dif).toFixed(1).replace('.', ',')}`); pon('delta', 'className', dif < 0 ? 'mejor' : '');
+  if (yo.der || yo.linkT > 0) { if (yo.cadena > 60) { const n = nivelDe(yo.carga); pon('derPts', 'textContent', miles(yo.cadena) + (yo.multi > 1 ? ` ×${yo.multi}` : '')); pon('derTxt', 'textContent', yo.der ? ['Derrape', 'Envión', 'Envión doble', '¡Envión al mango!'][n] : 'Enganchá otro'); pon('derrape', 'className', `ver n${n}`); } }
+  $('tDer').classList.toggle('on', !!yo.der); $('tMate').classList.toggle('on', !!yo.turbo); $('tMate').classList.toggle('listo', yo.nitro > .3); consejos(); cartel(); if (nHud % 2) pintarMapa();
 }
 
 // ---------------------------------------------------------------- niveles
@@ -586,7 +598,7 @@ async function largar() {
   crearYo(); grilla(); ubicar(modo === 'carrera' ? 5 : 0); empezar(); cuenta = 3.6;
 }
 const contar = (paso) => { try { navigator.sendBeacon('/api/hit', new Blob([JSON.stringify({ path: `/vuelta-portena/${paso}` })], { type: 'application/json' })); } catch { /* contar nunca molesta al juego */ } };
-function empezar() { contar(red ? 'carrera-con-amigos' : 'carrera'); calleAct = ''; msjT = 0; $('mensaje').className = $('derrape').className = $('aviso').className = ''; avisoT = 0; pulsado = true; estado = 'cuenta'; dtAcum = 0; sacudon = 0; rolido = 0; carreras++; repeVista = false; yo.m.visible = true; mostrar(''); hud(); document.activeElement?.blur(); }
+function empezar() { regula.no.clear(); contar(red ? 'carrera-con-amigos' : 'carrera'); calleAct = ''; msjT = 0; $('mensaje').className = $('derrape').className = $('aviso').className = ''; avisoT = 0; pulsado = true; estado = 'cuenta'; sacudon = 0; rolido = 0; carreras++; repeVista = false; yo.m.visible = true; mostrar(''); hud(); document.activeElement?.blur(); }
 function alMenu() {
   dejarRed(); dejarPrueba(); estado = 'menu'; for (const r of rivales) r.m.visible = false; if (yo) yo.m.visible = false; son.motor(0, 0, false, false, true); mostrar('menu'); pintarRecord(); $('largar').focus({ preventScroll: true });
 }
@@ -722,6 +734,9 @@ function cuadroRepe(dt) {
   luzSobre(yo.x, yo.y); if (faros.visible) { faros.position.set(yo.x + Math.cos(yo.h) * 2, 1.1, -(yo.y + Math.sin(yo.h) * 2)); faros.target.position.set(yo.x + Math.cos(yo.h) * 24, .2, -(yo.y + Math.sin(yo.h) * 24)); }
   if (!quieta) son.motor(Math.abs(yo.f || 0) / yo.cfg.vel * .8, .5, yo.patina, yo.turbo, false, false); if (nCuadro++ % 5 === 0) recorte.paso(C.position.x, C.position.z); R.render(E, C); repe.pintar();
 }
+
+// las rayas de velocidad: una imagen chica hecha de antemano, que despues solo cambia de opacidad
+{ const c = $('veloz'), x = c.getContext('2d'); c.width = 480; c.height = 270; x.translate(240, 124); x.scale(1, .5625); for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283 + Math.sin(i * 7) * .03, r = 150 + (i * 37 % 60), g = x.createLinearGradient(Math.cos(a) * r, Math.sin(a) * r, Math.cos(a) * 300, Math.sin(a) * 300); g.addColorStop(0, '#fff0'); g.addColorStop(1, '#ffffff70'); x.strokeStyle = g; x.lineWidth = 1 + i % 3 * .7; x.beginPath(); x.moveTo(Math.cos(a) * r, Math.sin(a) * r); x.lineTo(Math.cos(a) * 330, Math.sin(a) * 330); x.stroke(); } }
 
 async function iniciar() {
   requestAnimationFrame(cuadro); const pide = new URLSearchParams(location.search), invitado = pide.get('sala'), quiereC = [pide.get('barrio'), guardado.circuito].find(q => CIRCUITOS.some(c => c.id === q)) || 'centro'; // la portada manda ?barrio= y ?amigos

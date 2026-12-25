@@ -63,6 +63,19 @@ function superficie(e, n, tum, base, anillos = 38, gajos = 36) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.setAttribute('aG', new T.Float32BufferAttribute(new Float32Array(p.length / 3), 1)); g.computeVertexNormals(); return g;
 }
 const goma = new T.MeshLambertMaterial({ color: '#202024' }), cromo = new T.MeshStandardMaterial({ color: '#e4e6e8', roughness: .16, metalness: 1 }), negro = new T.MeshLambertMaterial({ color: '#0c0d0f' });
+// cromo, goma, plasticos y opticas en un solo material: el brillo viaja en cada vertice (metal, aspereza, luz)
+const adorno = new T.MeshStandardMaterial({ vertexColors: true }); adorno.onBeforeCompile = (s) => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aM; varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM = aM;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vM;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vM.y;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vM.x;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vM.z; diffuseColor.rgb *= 1. - vM.z;');
+};
+const mezclar = (lotes) => { // [[material, geometrias]] -> una geometria con color y brillo por vertice
+  const p = [], n = [], c = [], q = [];
+  for (const [m, l] of lotes) {
+    const v = m.isMeshBasicMaterial ? [0, 1, 1] : m.isMeshLambertMaterial ? [0, .95, 0] : [m.metalness, m.roughness, 0];
+    for (let o of l) { if (o.index) o = o.toNonIndexed(); const a = o.attributes; for (const x of a.position.array) p.push(x); for (const x of a.normal.array) n.push(x); for (let i = 0; i < a.position.count; i++) { c.push(m.color.r, m.color.g, m.color.b); q.push(...v); } }
+  }
+  const b = new T.BufferGeometry(); for (const [k, x] of [['position', p], ['normal', n], ['color', c], ['aM', q]]) b.setAttribute(k, new T.Float32BufferAttribute(x, 3)); return b;
+};
 const faroM = new T.MeshBasicMaterial({ color: '#fff8e2' }), ambar = new T.MeshBasicMaterial({ color: '#ff9a1f' });
 const f1 = (v) => Number(v).toFixed(4);
 // pintura: el shader recorta los pasarruedas y dibuja juntas de puertas, molduras y franjas
@@ -151,7 +164,8 @@ export function auto(cfg) {
     const at = suelto(new T.PlaneGeometry(1.5, .3), new T.MeshBasicMaterial({ map: textura(lienzo(512, 102, (x) => { x.fillStyle = '#0e2f63'; x.fillRect(0, 0, 512, 102); logo(x, 54, 51, 38); x.fillStyle = '#fff'; x.font = '900 58px Archivo, Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('MalkaDigital', 106, 54, 392); })) }), 0, 1.38, zt - .012); at.rotation.y = Math.PI;
     suelto(new T.BoxGeometry(1.5, .27, .1), new T.MeshBasicMaterial({ map: letrero('CENTRO', '#101216', '#ffb52e') }), 0, 2.66, 2.22);
   }
-  for (const [m, l] of lotes) { // una sola malla por material
+  const juntos = [...lotes].filter(([m]) => m !== frenos); suelto(mezclar(juntos), adorno); for (const [m] of juntos) lotes.delete(m);
+  for (const [m, l] of lotes) { // las luces de freno cambian de color: van aparte
     const p = [], n = []; for (const o of l) { for (const v of o.attributes.position.array) p.push(v); for (const v of o.attributes.normal.array) n.push(v); }
     const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(p, 3)); b.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); suelto(b, m);
   }
@@ -160,15 +174,16 @@ export function auto(cfg) {
   const cub = new T.LatheGeometry([[r * hondo, -a], [r * .9, -a], [r, -a * .72], [r, a * .72], [r * .9, a], [r * hondo, a]].map(q => new T.Vector2(...q)), 28).rotateZ(Math.PI / 2);
   const partes = [aro(r * hondo, .018).rotateY(Math.PI / 2), new T.SphereGeometry(r * .17, 12, 8).scale(.6, 1, 1).translate(a * .72, 0, 0), new T.CylinderGeometry(r * hondo, r * hondo, .02, 24).rotateZ(Math.PI / 2)].map((q, i) => i ? q : q.translate(a, 0, 0));
   const rayos = cfg.forma === 'coupe' ? 5 : bondi ? 8 : 10; for (let i = 0; i < rayos; i++) partes.push(new T.BoxGeometry(.035, r * (hondo - .08), cfg.forma === 'coupe' ? .075 : .03).translate(a * .5, r * hondo * .52, 0).rotateX(i / rayos * Math.PI * 2));
-  const lp = [], ln = []; for (let q of partes) { q = q.toNonIndexed(); lp.push(...q.attributes.position.array); ln.push(...q.attributes.normal.array); }
-  const lla = new T.BufferGeometry(); lla.setAttribute('position', new T.Float32BufferAttribute(lp, 3)); lla.setAttribute('normal', new T.Float32BufferAttribute(ln, 3));
+  const rueda = mezclar([[goma, [cub]], [cromo, partes]]);
   g.userData.ruedas = [];
   for (const z of f.ejes) for (const s of [-1, 1]) {
-    const p = new T.Group(), v = new T.Group(), giro = new T.Group(), c = new T.Mesh(cub, goma); c.castShadow = true; giro.add(c, new T.Mesh(lla, cromo)); v.rotation.y = s < 0 ? Math.PI : 0; v.add(giro); p.add(v); p.position.set(s * f.trocha, r, z); g.add(p);
+    const p = new T.Group(), v = new T.Group(), giro = new T.Group(), c = new T.Mesh(rueda, adorno); c.castShadow = true; giro.add(c); v.rotation.y = s < 0 ? Math.PI : 0; v.add(giro); p.add(v); p.position.set(s * f.trocha, r, z); g.add(p);
     g.userData.ruedas.push({ giro, dir: p, del: z > 0, r: r * s });
   }
-  const so = new T.Mesh(new T.PlaneGeometry(W * 1.62, (zf - zt) * 1.3).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: sombraTex, transparent: true, opacity: .62, depthWrite: false })); so.position.set(0, .045, (zf + zt) / 2); g.add(so);
-  g.userData.finos = []; g.traverse(o => { if (o.isMesh && ((o.parent === cuerpo && cuerpo.children.indexOf(o) > 1 && o.material !== frenos) || o.geometry === lla)) g.userData.finos.push(o); }); // lo que no se nota de lejos
+  // de lejos, las cuatro ruedas son una sola pieza
+  const lejos = g.userData.lejos = new T.Mesh(mezclar([[goma, f.ejes.flatMap(z => [-1, 1].map(s => cub.clone().translate(s * f.trocha, r, z)))], [cromo, f.ejes.flatMap(z => [-1, 1].map(s => new T.CylinderGeometry(r * hondo, r * hondo, .02, 10).rotateZ(Math.PI / 2).translate(s * (f.trocha + a), r, z)))]]), adorno); lejos.visible = false; g.add(lejos);
+  const so = new T.Mesh(new T.PlaneGeometry(W * 1.62, (zf - zt) * 1.3).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: sombraTex, transparent: true, opacity: .74, depthWrite: false })); so.position.set(0, .045, (zf + zt) / 2); g.add(so);
+  g.userData.finos = []; g.traverse(o => { if (o.isMesh && o.parent === cuerpo && cuerpo.children.indexOf(o) > 1 && o.material !== frenos) g.userData.finos.push(o); }); // lo que no se nota de lejos
   Object.assign(g.userData, { forma: cfg.forma, color: cfg.pintura, cuerpo, W, largo: zf - zt + .25, alto });
   return g;
 }

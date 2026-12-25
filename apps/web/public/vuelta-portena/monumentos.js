@@ -192,7 +192,7 @@ export function publico(pista) {
     ...[-1, 1].map(s => ({ geo: new T.CylinderGeometry(.075, .06, .82, 4, 1, true).translate(s * .095, .41, 0), color: '#30384a' })),
     { geo: new T.SphereGeometry(.125, 6, 5).scale(.9, 1.1, 1).translate(0, 1.63, 0), color: '#c99a78' }, { geo: new T.SphereGeometry(.14, 6, 2, 0, 7, 0, 1.5).translate(0, 1.66, -.015), color: '#2b1d16' },
   ]);
-  const mat = L('#fff', { vertexColors: true }); mat.onBeforeCompile = (s) => { s.uniforms.uT = salto; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', `#include <begin_vertex>
+  const mat = L('#fff', { vertexColors: true }); mat.onBeforeCompile = (s) => { s.uniforms.uT = salto; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\nif (min(color.r, min(color.g, color.b)) < .9) vColor.rgb = color.rgb;\n#endif').replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
       { float f = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.3, an = step(.45, fract(f * .37)); transformed.y += an * abs(sin(uT * (5. + fract(f) * 3.) + f)) * .2; if (position.y > .85 && position.y < 1.5 && abs(position.x) > .16) transformed.y += an * .22 * (position.x > 0. ? 1. : .4); }
       #endif`); };

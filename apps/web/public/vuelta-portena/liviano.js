@@ -19,7 +19,7 @@ export function fundir(g) {
     for (const p of partes) p.dispose(); for (const x of l) { x.removeFromParent(); x.geometry.dispose(); } g.add(o);
   }
 }
-export const quieto = (g) => { g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; }); };
+export const quieto = (g, clavado) => { g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; }); if (clavado) g.updateMatrixWorld = () => {}; }; // clavado: ni se recorre
 
 // Cada pieza se ve hasta cierta distancia; los arboles tienen ademas una version simple para lejos.
 export class Recorte {
