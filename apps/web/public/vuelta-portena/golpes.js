@@ -1,5 +1,5 @@
 // Todo lo que pasa en un choque: chapa abollada, pintura rayada, pedazos, conos por el aire y goma en el asfalto.
-import * as T from './lib/r188/three.module.js';
+import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { fusion } from './mundo.js';
 
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));

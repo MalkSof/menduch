@@ -292,7 +292,7 @@ onMounted(() => {
 
     <section class="race-ads mt-14">
       <img
-        src="/portada/cartel.webp"
+        src="/assets/portada-1/cartel.webp"
         :alt="t('race.adsAlt')"
         width="800"
         height="480"

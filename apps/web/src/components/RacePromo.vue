@@ -31,14 +31,23 @@ onMounted(() => {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   if (still || connection?.saveData) return;
-  clip.value = window.innerWidth < 800 ? '/portada/carrera-chico.mp4' : '/portada/carrera.mp4';
+  clip.value =
+    window.innerWidth < 800
+      ? '/assets/portada-1/carrera-chico.mp4'
+      : '/assets/portada-1/carrera.mp4';
 });
 </script>
 
 <template>
   <div class="race">
     <section class="race-hero">
-      <img src="/portada/inicio.webp" alt="" width="1280" height="720" fetchpriority="high" />
+      <img
+        src="/assets/portada-1/inicio.webp"
+        alt=""
+        width="1280"
+        height="720"
+        fetchpriority="high"
+      />
       <video
         v-if="clip"
         :src="clip"
@@ -67,7 +76,13 @@ onMounted(() => {
       <ul class="race-map">
         <li v-for="[id, name, km] in barrios" :key="id">
           <a :href="`/vuelta-portena/?barrio=${id}`">
-            <img :src="`/portada/${id}.webp`" alt="" width="560" height="350" loading="lazy" />
+            <img
+              :src="`/assets/portada-1/${id}.webp`"
+              alt=""
+              width="560"
+              height="350"
+              loading="lazy"
+            />
             <span
               ><b>{{ name }}</b> {{ km }} km</span
             >
@@ -78,7 +93,7 @@ onMounted(() => {
     <section class="race-band race-how">
       <img
         class="race-phone"
-        src="/portada/celu.webp"
+        src="/assets/portada-1/celu.webp"
         :alt="t('race.phoneAlt')"
         width="1000"
         height="462"

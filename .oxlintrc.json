@@ -14,6 +14,7 @@
     "**/dist/**",
     "**/coverage/**",
     "**/.turbo/**",
+    "apps/web/public/assets/**",
     "apps/web/public/vuelta-portena/**"
   ],
   "rules": {

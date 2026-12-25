@@ -1,5 +1,5 @@
 // Monumentos modelados a mano.
-import * as T from './lib/r188/three.module.js';
+import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { BARRIOS } from './barrios.js';
 import { lienzo, textura, fusion, instancias, noche } from './mundo.js';
 

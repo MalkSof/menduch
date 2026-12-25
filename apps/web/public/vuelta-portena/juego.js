@@ -1,4 +1,4 @@
-import * as T from './lib/r188/three.module.js';
+import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { NIVELES, CATEGORIAS, NOMBRES, objetivos, estrellas, min } from './niveles.js';
 import { avisos, probarAviso, Dirigible, apaisado, ANUNCIOS } from './avisos.js';
 import { fundir, quieto, Recorte } from './liviano.js';
@@ -77,7 +77,7 @@ function cargarCircuito(id, avance) {
   if (cargando?.id === id) return cargando.p;
   const c = CIRCUITOS.find(q => q.id === id), yoCarga = { id }; cargando = yoCarga;
   yoCarga.p = (async () => {
-    let van = 0; const suma = (b) => { van += b; if (cargando === yoCarga) avance?.(Math.min(.97, van / (tactil ? c.bytesCelu : c.bytes))); }, dir = `circuitos/${id}/`;
+    let van = 0; const suma = (b) => { van += b; if (cargando === yoCarga) avance?.(Math.min(.97, van / (tactil ? c.bytesCelu : c.bytes))); }, dir = `/assets/vuelta-portena/circuitos/${id}/`;
     const [j, ...f] = await Promise.all([c.ciudad, ...(tactil ? c.celu : c.fachadas)].map(n => bajar(dir + n, suma))); await fuentes; // los carteles se dibujan con estas letras
     const datos = await new Response(j.stream().pipeThrough(new DecompressionStream('gzip'))).json();
     const max = Math.min(R.capabilities.maxTextureSize, tactil ? 2048 : 4096);
@@ -552,20 +552,7 @@ async function elegirCircuito(id) {
   if (!cargando) { b.disabled = false; b.textContent = 'Largar'; pintarRecord(); }
 }
 
-function retratos() { // cada auto se fotografia con el mismo renderer
-  const w = 300, h = 170, r = new T.WebGLRenderTarget(w * 2, h * 2, { samples: 4, colorSpace: T.SRGBColorSpace }), e = new T.Scene(), c = new T.PerspectiveCamera(24, w / h, .1, 60), out = [];
-  e.environment = E.environment; e.environmentIntensity = .9; e.add(new T.HemisphereLight('#fff', '#998', 1.5)); const l = new T.DirectionalLight('#fff', 3.4); l.position.set(4, 7, 6); e.add(l);
-  const tm = R.toneMapping, buf = new Uint8Array(w * h * 16); R.toneMapping = T.NoToneMapping;
-  for (const a of AUTOS) {
-    const m = auto(a); m.rotation.y = .72; e.add(m); const q = m.userData.largo; c.position.set(0, 1 + q * .2, q * 1.2 + 1.55); c.lookAt(0, m.userData.alto * .46, 0);
-    R.setRenderTarget(r); R.setClearColor(0, 0); R.clear(); R.render(e, c); R.readRenderTargetPixels(r, 0, 0, w * 2, h * 2, buf); e.remove(m);
-    const k = document.createElement('canvas'); k.width = w * 2; k.height = h * 2; const x = k.getContext('2d'), d = x.createImageData(w * 2, h * 2);
-    for (let y = 0; y < h * 2; y++) d.data.set(buf.subarray((h * 2 - 1 - y) * w * 8, (h * 2 - y) * w * 8), y * w * 8);
-    
-    x.putImageData(d, 0, 0); out.push(k); quitarAuto(m);
-  }
-  R.setRenderTarget(null); R.toneMapping = tm; r.dispose(); return out;
-}
+const retrato = (a) => { const i = new Image(600, 340); i.src = `/assets/vuelta-portena/autos-1/${a.id}.webp`; i.alt = ''; i.className = 'foto'; return i; }; // hechas de antemano: dibujarlas al entrar trababa el celu
 
 
 // ---------------------------------------------------------------- jugar con amigos
@@ -614,12 +601,11 @@ const otraVez = () => { if (red) { dejarRed(); for (const r of rivales) r.m.visi
 async function iniciar() {
   requestAnimationFrame(cuadro); const pide = new URLSearchParams(location.search), invitado = pide.get('sala'), quiere = [pide.get('barrio'), guardado.circuito].find(q => CIRCUITOS.some(c => c.id === q)) || 'centro'; // la portada manda ?barrio= y ?amigos
   chispas = new Particulas(220, '#ffb64a', .34, true, 12); humo = new Particulas(220, '#dcd8d2', 2.6, false, -.6); polvo = new Particulas(140, '#8d8780', 2.2, false, -.8); nivelCh = ['#58b8ff', '#ffc53a', '#ff4a5e'].map(c => new Particulas(110, c, .42, true, 9)); fuegos = ['#ffd257', '#74c4ff', '#ff6f7d'].map(c => new Particulas(260, c, 1.1, true, 6)); pedazos = new Pedazos(E); huellas = new Huellas(E);
-  try { await cargarCircuito(quiere, (p) => { $('barra').style.width = lim(p * 100, 2, 100) + '%'; }); contar('listo'); } catch (e) { $('cargaTxt').textContent = 'No se pudo cargar la ciudad. Recargá la página.'; console.error(e); return; }
-  const ret = retratos();
+  try { await cargarCircuito(quiere, (p) => { $('barra').style.width = lim(p * 100, 2, 100) + '%'; }); } catch (e) { $('cargaTxt').textContent = 'No se pudo cargar la ciudad. Recargá la página.'; console.error(e); return; }
   opciones('circuitos', tarjetas(), circ.id, elegirCircuito); $('frase').textContent = circ.frase;
   opciones('autos', AUTOS.map((a, i) => { const n = document.createElement('b'), d = document.createElement('small'); n.textContent = a.nombre; d.textContent = a.detalle;
     const f = document.createElement('span'); f.className = 'ficha'; for (const [t, v] of [['Velocidad', (a.vel - 44) / 16], ['Agarre', (a.agarre - 17) / 13], ['Peso', Math.sqrt(MASA[a.forma] / 3.4)]]) { const l = document.createElement('span'), i = document.createElement('i'); l.textContent = t; i.style.setProperty('--v', lim(v, .1, 1)); f.append(l, i); }
-    return [i, '', [ret[i], n, d, f]]; }), elegido, (v) => { elegido = v; });
+    return [i, '', [retrato(a), n, d, f]]; }), elegido, (v) => { elegido = v; });
   const horas = [['tarde', 'Mediodía'], ['ocaso', 'Atardecer'], ['noche', 'Noche']]; opciones('momentos', horas, momento, ambientar);
   const alModo = (v) => { modo = v; $('gVueltas').hidden = v === 'libre'; $('gRival').hidden = v !== 'carrera'; pintarRecord(); }; opciones('modos', [['carrera', 'Carrera'], ['derrape', 'Derrape'], ['libre', 'Libre']], modo, alModo); alModo(modo);
   opciones('rivalidad', [['tranqui', 'Tranqui'], ['picante', 'Picante'], ['bravo', 'Bravo']], rivalidad, (v) => { rivalidad = guardado.rivalidad = v; guardar(); });
@@ -627,7 +613,7 @@ async function iniciar() {
   opciones('vueltas', [[1, '1'], [2, '2'], [3, '3']], vueltas, (v) => { vueltas = v; });
   opciones('sCirc', CIRCUITOS.map(c => [c.id, c.nombre]), circ.id, (v) => cambiarSala('circuit', v)); opciones('sHora', horas, momento, (v) => cambiarSala('time', v)); opciones('sVueltas', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], 2, (v) => cambiarSala('laps', v));
   opciones('sAutos', AUTOS.map((a, i) => [i, a.nombre]), elegido, (v) => { elegido = v; marcar('autos', v); guardado.auto = AUTOS[v].id; guardar(); if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });
-  crearYo(); R.compile(E, C); alMenu(); tListo = performance.now() + 4000;
+  crearYo(); await Promise.race([R.compileAsync(E, C).catch(() => {}), new Promise(r => setTimeout(r, 6000))]); alMenu(); contar('listo'); tListo = performance.now() + 4000;
   if (invitado) { $('codigoIn').value = invitado.slice(0, 8).toUpperCase(); abrirAmigos(); avisoSala('Te invitaron a correr. Poné tu nombre y entrá.'); } else if (pide.has('amigos')) abrirAmigos();
 }
 

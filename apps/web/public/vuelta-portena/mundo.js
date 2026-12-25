@@ -1,6 +1,6 @@
 // Construye la ciudad a partir de ciudad.bin (JSON con gzip) y los atlas de fachadas.
 // Mapa: x = este, y = norte (metros, origen en el Obelisco). Three: X = x, Y = altura, Z = -y.
-import * as T from './lib/r188/three.module.js';
+import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 
 export const lienzo = (w, h, f) => {
   const c = document.createElement('canvas');

@@ -3,3 +3,4 @@ coverage
 pnpm-lock.yaml
 .turbo
 apps/web/public/vuelta-portena
+apps/web/public/assets

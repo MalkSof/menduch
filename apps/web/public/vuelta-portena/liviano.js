@@ -1,5 +1,5 @@
 // Menos trabajo por cuadro: une piezas fijas que comparten material y esconde lo que esta lejos.
-import * as T from './lib/r188/three.module.js';
+import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 
 const firma = (m) => (Array.isArray(m) || m.onBeforeCompile !== T.Material.prototype.onBeforeCompile || m.transparent ? null : [m.type, m.color?.getHex(), m.emissive?.getHex(), m.userData.f, m.map?.uuid, m.emissiveMap?.uuid, m.side, m.roughness, m.metalness, m.vertexColors, m.flatShading, m.envMapIntensity, m.clearcoat].join());
 

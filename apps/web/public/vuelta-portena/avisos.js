@@ -1,6 +1,6 @@
 // La publicidad del juego: porticos sobre la avenida, carteles de vereda y el dirigible.
 // Para sumar un anunciante alcanza con agregarlo a ANUNCIOS.
-import * as T from './lib/r188/three.module.js';
+import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { lienzo, textura } from './mundo.js';
 
 export const ANUNCIOS = [
