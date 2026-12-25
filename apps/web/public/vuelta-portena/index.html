@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#7a1420"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta property="og:image" content="https://menduch.com/vuelta-portena/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <script src="/hit.js" defer></script>
-<link rel="modulepreload" href="/assets/vuelta-portena/three-r188/three.module.js"><link rel="modulepreload" href="/assets/vuelta-portena/three-r188/three.core.js"><link rel="modulepreload" href="juego.js"><link rel="modulepreload" href="autos.js"><link rel="modulepreload" href="avisos.js"><link rel="modulepreload" href="barrios.js"><link rel="modulepreload" href="circuitos.js"><link rel="modulepreload" href="golpes.js"><link rel="modulepreload" href="liviano.js"><link rel="modulepreload" href="monumentos.js"><link rel="modulepreload" href="mundo.js"><link rel="modulepreload" href="niveles.js"><link rel="modulepreload" href="sala.js"><link rel="modulepreload" href="sonido.js"><link rel="modulepreload" href="repeticion.js"><link rel="modulepreload" href="marcas.js">
+<link rel="modulepreload" href="/assets/vuelta-portena/three-r188/three.module.js"><link rel="modulepreload" href="/assets/vuelta-portena/three-r188/three.core.js"><link rel="modulepreload" href="juego.js"><link rel="modulepreload" href="autos.js"><link rel="modulepreload" href="avisos.js"><link rel="modulepreload" href="barrios.js"><link rel="modulepreload" href="circuitos.js"><link rel="modulepreload" href="golpes.js"><link rel="modulepreload" href="liviano.js"><link rel="modulepreload" href="monumentos.js"><link rel="modulepreload" href="mundo.js"><link rel="modulepreload" href="niveles.js"><link rel="modulepreload" href="sala.js"><link rel="modulepreload" href="sonido.js"><link rel="modulepreload" href="repeticion.js"><link rel="modulepreload" href="marcas.js"><link rel="modulepreload" href="fantasma.js">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%237a1420'/%3E%3Cpath d='M16 3l3 4 1 21h-8l1-21z' fill='%23fff3cf'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Grenze+Gotisch:wght@600;800&display=swap">
 <style>
@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .mate{position:absolute;bottom:0;left:22px;right:22px;display:grid;gap:2px;font-size:13px;font-weight:700;text-align:center}
 .mate i{display:block;height:9px;border-radius:6px;background:#14202ecc;overflow:hidden}.mate b{display:block;height:100%;background:#8fc44a}
 #mensaje{position:absolute;left:50%;top:27%;translate:-50% 0;font:800 clamp(64px,13vw,170px)/.9 "Grenze Gotisch",serif;white-space:nowrap;opacity:0;scale:.6;transition:opacity .2s,scale .25s cubic-bezier(.2,1.7,.4,1);text-shadow:0 3px 0 var(--oro),0 6px 0 #b5232f,0 10px 0 #4d0a12,0 18px 30px #000a}
-#mensaje.ver{opacity:1;scale:1}
+#mensaje.ver{opacity:1;scale:1}#aviso{position:absolute;left:50%;top:58%;translate:-50% 0;font-weight:900;font-size:clamp(20px,2.4vw,32px);color:#ffc53a;white-space:nowrap;opacity:0;transition:opacity .2s}#aviso.ver{opacity:1}@media(max-height:520px) and (orientation:landscape){#aviso{top:48%}}#delta{font-weight:800;font-size:18px;min-height:1.2em;color:#ffb3a8;font-variant-numeric:tabular-nums}#delta.mejor{color:#a6e88a}
 
 #fin,#pausa{align-items:safe center;justify-content:safe center;background:#1a0d1099;padding:16px;overflow:auto}
 .chapa{background:var(--bordo);border:4px solid var(--oro);box-shadow:inset 0 0 0 5px #4d0a12,0 24px 60px #000a;border-radius:20px;padding:28px 30px;width:min(480px,100%);display:grid;gap:16px}
@@ -211,13 +211,13 @@ body[data-giro] #tactil [data-k=mano]{left:18px;right:auto;bottom:24px;width:112
   <div id="veloz"></div><div id="golpe"></div>
   <div class="izq"><span id="puesto"></span><span id="de"></span></div>
   <div id="calle"></div>
-  <div class="der"><div id="vuelta"></div><div id="crono"></div><div id="record"></div><div class="bots"><button id="bSon" type="button">Música: sí</button><button id="bCam" type="button">Cámara</button><button id="bPausa" type="button">Pausa</button></div></div>
+  <div class="der"><div id="vuelta"></div><div id="crono"></div><div id="delta" aria-label="Diferencia con tu mejor vuelta"></div><div id="record"></div><div class="bots"><button id="bSon" type="button">Música: sí</button><button id="bCam" type="button">Cámara</button><button id="bPausa" type="button">Pausa</button></div></div>
   <canvas id="mapa" aria-hidden="true"></canvas>
   <div class="velo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" stroke="#14202ea8" stroke-dashoffset="66"/><circle id="aguja" cx="50" cy="50" r="42" stroke="#f2c14b" stroke-dashoffset="264"/></svg><div><b id="vel">0</b><span>km/h</span></div><div class="mate"><i><b id="nitro"></b></i>Mate</div></div>
   <div class="guia tec"><span id="tDer">Derrapar <kbd>Espacio</kbd></span><span id="tMate">Turbo <kbd>Shift</kbd></span></div>
   <div id="derrape"><b id="derPts"></b><span id="derTxt"></span></div>
   <div id="consejo" hidden></div><div id="girar">Girá el celu: en horizontal se maneja mejor</div><div id="volante"><i></i></div>
-  <div id="mensaje" role="status"></div>
+  <div id="aviso" role="status"></div><div id="mensaje" role="status"></div>
 </div>
 
 <div id="tactil" hidden>
