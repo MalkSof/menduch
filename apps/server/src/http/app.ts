@@ -5,6 +5,8 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { etag } from 'hono/etag';
+import { RateLimiter } from '../mcp/rate-limit.js';
+import { raceBoardInput, raceScoreInput } from '../services/race-scores.js';
 import { HTTPException } from 'hono/http-exception';
 import { z, ZodError } from 'zod';
 import { PERSONALITIES } from '@menduch/engines';
@@ -356,6 +358,21 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
   app.get('/api/admin/stats', async (c) => {
     if (!isAdmin(requireUser(c))) throw new AppError(403, 'forbidden', 'Admins only');
     return c.json(await services.stats.report(statsDays.parse(c.req.query('days'))));
+  });
+
+  // ---------- Vuelta Porteña: best marks ----------
+  const scoreLimiter = new RateLimiter(20, ctx.now);
+  app.get('/api/race/daily', async (c) =>
+    c.json(await services.raceScores.daily(c.req.query('player'))),
+  );
+  app.get('/api/race/scores', async (c) => {
+    const { circuit, player } = raceBoardInput.parse(c.req.query());
+    return c.json(await services.raceScores.circuit(circuit, player));
+  });
+  app.post('/api/race/scores', async (c) => {
+    const input = await body(c, raceScoreInput);
+    if (!scoreLimiter.take(clientIp(c))) throw new AppError(429, 'rate_limited', 'Too many scores');
+    return c.json(await services.raceScores.submit(input));
   });
 
   // ---------- web app (production, single origin) ----------

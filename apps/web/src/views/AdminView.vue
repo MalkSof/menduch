@@ -62,7 +62,17 @@ const hasData = computed(() =>
 const raceSteps = computed(() => {
   const rows = report.value?.race ?? [];
   const opened = rows[0]?.visitors ?? 0;
-  const labels = ['opened', 'loaded', 'raced', 'friends', 'finished', 'advertise'] as const;
+  const labels = [
+    'opened',
+    'loaded',
+    'raced',
+    'friends',
+    'finished',
+    'daily',
+    'shared',
+    'video',
+    'advertise',
+  ] as const;
   return rows.map((row, i) => ({
     ...row,
     label: t(`admin.race.${labels[i] ?? 'opened'}`),

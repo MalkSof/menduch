@@ -54,6 +54,9 @@ const RACE_STEPS = [
   '/vuelta-portena/carrera',
   '/vuelta-portena/carrera-con-amigos',
   '/vuelta-portena/llegada',
+  '/vuelta-portena/desafio-del-dia',
+  '/vuelta-portena/compartir',
+  '/vuelta-portena/video',
   '/vuelta-portena/publicitar',
 ];
 

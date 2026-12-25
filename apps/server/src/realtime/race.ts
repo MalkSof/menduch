@@ -22,7 +22,7 @@ const FINISH_GRACE_MS = 75_000;
 const MIN_LAP_MS = 45_000;
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
-const CIRCUITS = [
+export const CIRCUITS = [
   'centro',
   'palermo',
   'recoleta',
@@ -32,9 +32,9 @@ const CIRCUITS = [
   'nunez',
   'caballito',
 ] as const;
-const CARS = ['taxi', 'toro', 'fito', 'bondi'] as const;
+export const CARS = ['taxi', 'toro', 'fito', 'bondi'] as const;
 
-const nameSchema = z
+export const nameSchema = z
   .string()
   .max(60)
   // Control and direction-override characters could disguise a name.

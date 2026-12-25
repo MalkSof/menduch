@@ -248,3 +248,24 @@ export const pageView = pgTable(
   },
   (t) => [primaryKey({ columns: [t.day, t.visitor, t.path] })],
 );
+
+/**
+ * Best marks of Vuelta Porteña, one row per board and player. Nobody signs in to race: `player` is
+ * a random id the browser made up, never shown to others.
+ */
+export const raceScore = pgTable(
+  'race_score',
+  {
+    /** `vuelta:palermo` (ms), `derrape:palermo` (points) or `dia:2026-12-25`. */
+    board: text('board').notNull(),
+    player: text('player').notNull(),
+    name: text('name').notNull(),
+    car: text('car').notNull(),
+    score: integer('score').notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    primaryKey({ columns: [t.board, t.player] }),
+    index('race_score_board_idx').on(t.board, t.score),
+  ],
+);

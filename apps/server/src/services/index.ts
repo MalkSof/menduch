@@ -4,6 +4,7 @@ import { staticPageDirs } from '../http/web-shell.js';
 import { AgentService, RankingService } from './agents.js';
 import { CoachService } from './coach.js';
 import { MatchService } from './matches.js';
+import { RaceScoreService } from './race-scores.js';
 import { RoomService } from './rooms.js';
 import { StatsService } from './stats.js';
 import { TableTalkService } from './table-talk.js';
@@ -16,6 +17,7 @@ export interface Services {
   agents: AgentService;
   rankings: RankingService;
   stats: StatsService;
+  raceScores: RaceScoreService;
 }
 
 export function createServices(ctx: Ctx, env: Env): Services {
@@ -28,6 +30,7 @@ export function createServices(ctx: Ctx, env: Env): Services {
     talk: new TableTalkService(ctx, rooms, matches),
     agents: new AgentService(ctx),
     rankings: new RankingService(ctx),
+    raceScores: new RaceScoreService(ctx),
     stats: new StatsService(ctx, {
       secret: env.BETTER_AUTH_SECRET,
       siteHost: new URL(env.BETTER_AUTH_URL).hostname,

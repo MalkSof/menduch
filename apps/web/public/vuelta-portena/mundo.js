@@ -1,4 +1,4 @@
-// Construye la ciudad a partir de ciudad.bin (JSON con gzip) y los atlas de fachadas.
+// Construye la ciudad a partir de calle.bin y techos.bin (JSON con gzip) y los atlas de fachadas.
 // Mapa: x = este, y = norte (metros, origen en el Obelisco). Three: X = x, Y = altura, Z = -y.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 
@@ -13,12 +13,13 @@ export const textura = (c, rx = 1, ry = 1) => {
   t.repeat.set(rx, ry); t.anisotropy = 8;
   return t;
 };
+// Granulado: se dibuja una sola vez y despues se estampa (punto por punto trababa la entrada en el celu).
+let grano;
 const ruido = (g, w, h, n, a) => {
-  for (let i = 0; i < n; i++) {
-    const v = Math.random() * 255 | 0;
-    g.fillStyle = `rgba(${v},${v},${v},${a})`;
-    g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
-  }
+  grano ||= lienzo(256, 256, (x) => { for (let i = 0; i < 2500; i++) { const v = Math.random() * 255 | 0; x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2); } });
+  g.save(); g.globalAlpha = a; g.beginPath(); g.rect(0, 0, w, h); g.clip();
+  for (let q = Math.max(1, Math.round(n / (w * h) * 65536 / 2500)); q > 0; q--) { const ox = -Math.random() * 256, oy = -Math.random() * 256; for (let x = ox; x < w; x += 256) for (let y = oy; y < h; y += 256) g.drawImage(grano, x, y); }
+  g.restore();
 };
 
 // ---------------------------------------------------------------- recorrido
@@ -168,17 +169,23 @@ export function edificios(c, atlas) {
   }
   [lisa, med, clasica].forEach((m, i) => g.add(pl[i].mallas(conNoche(new T.MeshLambertMaterial({ map: m, vertexColors: true }), i === 2))));
 
+  g.userData.fotos = g.children.slice(0, atlas.length).map(q => q.children[0]?.material);
+  return g;
+}
+// Los techos llegan despues: manejando no se ven.
+export function techos(filas) {
   const te = new Trozos(320);
-  for (const q of c.roofs) {
+  for (const q of filas) {
     const t = te.de(q[0] / 20, q[1] / 20), n = t.p.length / 3, z = q[6] / 20;
     let p = [q[0], q[1], q[2], q[3], q[4], q[5]];
     if ((p[2] - p[0]) * (p[5] - p[1]) - (p[3] - p[1]) * (p[4] - p[0]) < 0) p = [p[0], p[1], p[4], p[5], p[2], p[3]];
     for (let i = 0; i < 3; i++) { t.p.push(p[i * 2] / 20, z, -p[i * 2 + 1] / 20); t.n.push(0, 1, 0); t.c.push(lin(q[7]), lin(q[8]), lin(q[9])); }
     t.i.push(n, n + 1, n + 2);
   }
-  g.add(te.mallas(new T.MeshLambertMaterial({ vertexColors: true }), false));
-  return g;
+  return te.mallas(new T.MeshLambertMaterial({ vertexColors: true }), false);
 }
+// Los archivos guardan columnas con diferencias; aca vuelven a ser filas.
+export const filas = (cols) => { const n = cols[0]?.length || 0, r = Array.from({ length: n }, () => new Array(cols.length)); cols.forEach((c, j) => { let v = 0; for (let i = 0; i < n; i++) r[i][j] = v += c[i]; }); return r; };
 
 // ---------------------------------------------------------------- piso
 function planos(lista, y, mat, escala) {

@@ -19,7 +19,7 @@ export function logo(x, cx, cy, r, disco = '#fff', oscuro = '#0b4a86', claro = '
   x.strokeStyle = oscuro; x.beginPath(); x.moveTo(-37, 40); x.lineTo(-37, -18); x.lineTo(0, 20); x.lineTo(39, -18); x.lineTo(39, 40); x.stroke();
   x.fillStyle = oscuro; for (const [a, b] of [[-37, -21], [0, -33], [39, -21]]) { x.beginPath(); x.arc(a, b, 9, 0, 7); x.fill(); } x.restore();
 }
-const entra = (x, t, peso, tam, ancho) => { do { x.font = `${peso} ${tam}px ${LETRA}`; tam -= 2; } while (x.measureText(t).width > ancho && tam > 12); return tam + 2; };
+const entra = (x, t, peso, tam, ancho) => { x.font = `${peso} ${tam}px ${LETRA}`; const w = x.measureText(t).width; if (w > ancho) { tam = Math.max(12, Math.floor(tam * ancho / w)); x.font = `${peso} ${tam}px ${LETRA}`; } return tam; };
 const renglones = (x, t, ancho) => { const l = []; let a = ''; for (const p of t.split(/\s+/)) { const b = a ? a + ' ' + p : p; if (a && x.measureText(b).width > ancho) { l.push(a); a = p; } else a = b; } return [...l, a]; };
 const fondo = (x, w, h, a) => { const g = x.createLinearGradient(0, 0, w, h); if (a.malka) { g.addColorStop(0, '#0a1230'); g.addColorStop(.6, '#0e2f63'); g.addColorStop(1, '#1763b8'); } else if (a.venta) { g.addColorStop(0, '#ffd75c'); g.addColorStop(1, '#f2ab1f'); } else { g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#ffe9b8'); } x.fillStyle = g; x.fillRect(0, 0, w, h); };
 
@@ -32,7 +32,7 @@ export function apaisado(x, w, h, a) {
 }
 export function parado(x, w, h, a) {
   const c = a.malka ? '#fff' : '#1a0d10', c2 = a.malka ? '#4fd4ff' : a.venta ? '#7a1420' : '#a3202c'; fondo(x, w, h, a); x.textAlign = 'center'; x.textBaseline = 'middle'; let y = h * .16;
-  if (a.malka) { logo(x, w / 2, h * .19, w * .19); y = h * .47; } else y = h * .36; let tam = w * .19, l; do { x.font = `900 ${tam}px ${LETRA}`; l = renglones(x, a.titulo, w * .86); tam -= 2; } while ((l.length > 3 || l.some(q => x.measureText(q).width > w * .88)) && tam > 14);
+  if (a.malka) { logo(x, w / 2, h * .19, w * .19); y = h * .47; } else y = h * .36; let tam = w * .19, l; do { x.font = `900 ${tam}px ${LETRA}`; l = renglones(x, a.titulo, w * .86); tam *= .92; } while ((l.length > 3 || l.some(q => x.measureText(q).width > w * .88)) && tam > 14);
   x.fillStyle = c; l.forEach((q, i) => x.fillText(q, w / 2, y + (i - (l.length - 1) / 2) * tam * 1.1)); y += l.length * tam * .55 + h * .05; if (a.bajada && !a.pie) { x.font = `600 ${w * .072}px ${LETRA}`; x.fillStyle = c2; renglones(x, a.bajada, w * .82).slice(0, 3).forEach((q, i) => x.fillText(q, w / 2, y + h * .025 + i * w * .09)); }
   x.fillStyle = a.malka ? '#fff' : c; const pie = a.malka ? WEB : a.pie || 'menduch.com'; entra(x, pie, 800, w * (a.pie ? .12 : .083), w * .8); x.fillText(pie, w / 2, h * .92);
 }
