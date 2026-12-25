@@ -392,6 +392,17 @@ export default {
     page: 'Página',
     source: 'Sitio',
     none: 'Todavía no hay datos.',
+    race: {
+      title: 'Vuelta Porteña, paso a paso',
+      intro: 'Cuántas personas llegan a cada paso, sobre las que abrieron el juego.',
+      opened: 'Abrieron el juego',
+      loaded: 'Les terminó de cargar',
+      raced: 'Largaron una carrera',
+      friends: 'Corrieron con amigos',
+      finished: 'Llegaron a la meta',
+      advertise: 'Miraron «Publicitá tu negocio»',
+      times: '{n} veces',
+    },
     forbidden: 'Esta página es solo para quien administra el sitio.',
   },
   notFound: {

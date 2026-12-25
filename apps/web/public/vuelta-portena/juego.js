@@ -1,4 +1,4 @@
-import * as T from './lib/three.module.js';
+import * as T from './lib/r188/three.module.js';
 import { NIVELES, CATEGORIAS, NOMBRES, objetivos, estrellas, min } from './niveles.js';
 import { avisos, probarAviso, Dirigible, apaisado, ANUNCIOS } from './avisos.js';
 import { fundir, quieto, Recorte } from './liviano.js';
@@ -69,6 +69,7 @@ async function bajar(n, avance) {
   for (;;) { const { done, value } = await l.read(); if (done) break; p.push(value); avance(value.length); }
   return new Blob(p);
 }
+const fuentes = Promise.race([Promise.allSettled([document.fonts.load('700 40px "Grenze Gotisch"'), document.fonts.load('800 20px Archivo')]), new Promise(r => setTimeout(r, 5000))]);
 let mundo, circ, cargando = null, P, ciudad, bultos;
 const soltar = (g) => { E.remove(g); g.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { for (const k of ['map', 'emissiveMap']) m[k]?.dispose(); m.dispose(); } o.dispose?.(); }); };
 function cargarCircuito(id, avance) {
@@ -76,8 +77,8 @@ function cargarCircuito(id, avance) {
   if (cargando?.id === id) return cargando.p;
   const c = CIRCUITOS.find(q => q.id === id), yoCarga = { id }; cargando = yoCarga;
   yoCarga.p = (async () => {
-    let van = 0; const suma = (b) => { van += b; if (cargando === yoCarga) avance?.(Math.min(.97, van / c.bytes)); }, dir = `circuitos/${id}/`;
-    const [j, ...f] = await Promise.all(['ciudad.bin', ...c.fachadas].map(n => bajar(dir + n, suma)));
+    let van = 0; const suma = (b) => { van += b; if (cargando === yoCarga) avance?.(Math.min(.97, van / (tactil ? c.bytesCelu : c.bytes))); }, dir = `circuitos/${id}/`;
+    const [j, ...f] = await Promise.all([c.ciudad, ...(tactil ? c.celu : c.fachadas)].map(n => bajar(dir + n, suma))); await fuentes; // los carteles se dibujan con estas letras
     const datos = await new Response(j.stream().pipeThrough(new DecompressionStream('gzip'))).json();
     const max = Math.min(R.capabilities.maxTextureSize, tactil ? 2048 : 4096);
     const at = await Promise.all(f.map(async (b) => { const i = await createImageBitmap(b, { imageOrientation: 'flipY', resizeWidth: max, resizeHeight: max, resizeQuality: 'high' }); const t = new T.Texture(i); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; }));
@@ -338,6 +339,7 @@ const alAzar = (l) => l[Math.random() * l.length | 0];
 function tablaDe(filas) { $('tabla').replaceChildren(...filas.map((f, i) => { const li = document.createElement('li'); if (f.yo) li.className = 'yo'; for (const t of [`${i + 1}`, f.n, f.t ? (i ? '+' + (f.t - filas[0].t).toFixed(2) : tiempo(f.t)) : f.fuera ? 'No llegó' : `a ${Math.max(1, Math.round((filas[0].g ?? yo.prog) - f.g))} m`]) { const s = document.createElement('span'); s.textContent = t; li.append(s); } return li; })); }
 const tituloPuesto = (p) => (p === 1 ? '¡Ganaste!' : p <= 3 ? `Podio: ${p}.º puesto` : `Llegaste ${p}.º`);
 function terminar() {
+  contar('llegada');
   if (yo.linkT > 0 || yo.der) { yo.der = 0; cobrarDerrape(yo); } yo.fin = reloj; const p = puesto(); fin = { p, t: reloj }; estado = 'fin'; $('derrape').className = '';
   const solo = modo !== 'carrera' && !red; son.fanfarria(solo ? 1 : p); if (solo || p <= 3) papelitos();
   let titulo = tituloPuesto(p), frase = alAzar(p === 1 ? FRASES.gana : p <= 3 ? FRASES.podio : FRASES.resto);
@@ -612,7 +614,7 @@ const otraVez = () => { if (red) { dejarRed(); for (const r of rivales) r.m.visi
 async function iniciar() {
   requestAnimationFrame(cuadro); const pide = new URLSearchParams(location.search), invitado = pide.get('sala'), quiere = [pide.get('barrio'), guardado.circuito].find(q => CIRCUITOS.some(c => c.id === q)) || 'centro'; // la portada manda ?barrio= y ?amigos
   chispas = new Particulas(220, '#ffb64a', .34, true, 12); humo = new Particulas(220, '#dcd8d2', 2.6, false, -.6); polvo = new Particulas(140, '#8d8780', 2.2, false, -.8); nivelCh = ['#58b8ff', '#ffc53a', '#ff4a5e'].map(c => new Particulas(110, c, .42, true, 9)); fuegos = ['#ffd257', '#74c4ff', '#ff6f7d'].map(c => new Particulas(260, c, 1.1, true, 6)); pedazos = new Pedazos(E); huellas = new Huellas(E);
-  try { await Promise.allSettled([document.fonts.load('700 40px "Grenze Gotisch"'), document.fonts.load('800 20px Archivo')]); await cargarCircuito(quiere, (p) => { $('barra').style.width = lim(p * 100, 2, 100) + '%'; }); } catch (e) { $('cargaTxt').textContent = 'No se pudo cargar la ciudad. Recargá la página.'; console.error(e); return; }
+  try { await cargarCircuito(quiere, (p) => { $('barra').style.width = lim(p * 100, 2, 100) + '%'; }); contar('listo'); } catch (e) { $('cargaTxt').textContent = 'No se pudo cargar la ciudad. Recargá la página.'; console.error(e); return; }
   const ret = retratos();
   opciones('circuitos', tarjetas(), circ.id, elegirCircuito); $('frase').textContent = circ.frase;
   opciones('autos', AUTOS.map((a, i) => { const n = document.createElement('b'), d = document.createElement('small'); n.textContent = a.nombre; d.textContent = a.detalle;

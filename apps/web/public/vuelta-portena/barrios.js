@@ -1,5 +1,5 @@
 // Monumentos de los barrios. Origen en el centro de cada uno, piso en y = 0, frente hacia +z.
-import * as T from './lib/three.module.js';
+import * as T from './lib/r188/three.module.js';
 import { lienzo, textura } from './mundo.js';
 import { L, piedra, caja, cil, torno, fronton, cupula, fachada, bandera } from './monumentos.js';
 

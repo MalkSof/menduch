@@ -36,6 +36,8 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'assets', 'app-abc123.js'), 'console.log(1)');
   mkdirSync(join(dir, 'vuelta-portena'));
   writeFileSync(join(dir, 'vuelta-portena', 'juego.js'), 'export {}');
+  mkdirSync(join(dir, 'vuelta-portena', 'circuitos', 'once'), { recursive: true });
+  writeFileSync(join(dir, 'vuelta-portena', 'circuitos', 'once', 'celu0.0a1b2c3d.webp'), 'x');
   const env = { ...TEST_ENV, WEB_DIST: dir };
   m = await createMenduch(env, {
     database: await connectPglite('memory'),
@@ -74,6 +76,12 @@ describe('single-origin production mode', () => {
     });
     expect(again.status).toBe(304);
     expect(await again.text()).toBe('');
+  });
+
+  it('lets the city files, named after their content, be cached forever', async () => {
+    const res = await m.app.request('/vuelta-portena/circuitos/once/celu0.0a1b2c3d.webp');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toContain('immutable');
   });
 
   it('never shadows API routes', async () => {

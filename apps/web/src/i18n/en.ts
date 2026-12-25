@@ -397,6 +397,17 @@ const en: typeof es = {
     page: 'Page',
     source: 'Site',
     none: 'No data yet.',
+    race: {
+      title: 'Vuelta Porteña, step by step',
+      intro: 'How many people reach each step, out of those who opened the game.',
+      opened: 'Opened the game',
+      loaded: 'It finished loading',
+      raced: 'Started a race',
+      friends: 'Raced with friends',
+      finished: 'Reached the finish line',
+      advertise: 'Looked at “Advertise here”',
+      times: '{n} times',
+    },
     forbidden: 'This page is only for whoever runs the site.',
   },
   notFound: {

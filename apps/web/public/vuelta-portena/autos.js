@@ -1,5 +1,5 @@
 // Autos porteños, extruidos desde su perfil. Frente hacia +Z local; origen en el piso.
-import * as T from './lib/three.module.js';
+import * as T from './lib/r188/three.module.js';
 import { lienzo, textura } from './mundo.js';
 import { logo } from './avisos.js';
 

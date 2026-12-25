@@ -60,6 +60,10 @@ const statsDays = z.coerce.number().int().min(1).max(90).default(30);
 const dial = z.union([z.literal(0), z.literal(1), z.literal(2)]);
 const playbookInput = z.object({ bluff: dial, aggression: dial, voice: z.enum(PERSONALITIES) });
 
+/** Racing game files named after their content or version: the city, its façades and three.js. */
+const RACE_FOREVER =
+  /^\/vuelta-portena\/(lib\/r\d+\/|circuitos\/\w+\/\w+\.[0-9a-f]{8}\.(bin|webp)$)/;
+
 export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env: Env }) {
   const { auth, services, ctx, env } = deps;
   const app = new Hono<{ Variables: Vars }>();
@@ -381,9 +385,21 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
     // or a deploy leaves them with old and new modules mixed; unchanged files answer 304.
     app.use('/vuelta-portena/*', async (c, next) => {
       await next();
-      if (c.res.status === 200) c.res.headers.set('Cache-Control', 'no-cache');
+      if (c.res.status !== 200) return;
+      const forever = RACE_FOREVER.test(c.req.path);
+      c.res.headers.set(
+        'Cache-Control',
+        forever ? 'public, max-age=31536000, immutable' : 'no-cache',
+      );
     });
     app.use('/vuelta-portena/*', etag());
+    // Home page pictures and clips keep their names: the CDN may hold them for a day.
+    app.use('/portada/*', async (c, next) => {
+      await next();
+      if (c.res.status === 200 || c.res.status === 206) {
+        c.res.headers.set('Cache-Control', 'public, max-age=86400');
+      }
+    });
     // One address per page: the guides end in a slash, and `/index.html` is the home page.
     const guides = staticPageDirs(env.WEB_DIST);
     app.get('/index.html', (c) => c.redirect('/', 301));

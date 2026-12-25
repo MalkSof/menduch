@@ -19,6 +19,7 @@ interface StatsReport {
   days: StatsDay[];
   pages: { path: string; views: number; visitors: number }[];
   referrers: { referrer: string; visitors: number }[];
+  race: { path: string; times: number; visitors: number }[];
   totals: { accounts: number; guests: number; matches: number };
 }
 
@@ -56,6 +57,18 @@ const cards = computed(() => [
 const hasData = computed(() =>
   days.value.some((d) => d.views > 0 || d.matches > 0 || d.guests > 0),
 );
+
+/** The racing game step by step, each one against the people who opened it. */
+const raceSteps = computed(() => {
+  const rows = report.value?.race ?? [];
+  const opened = rows[0]?.visitors ?? 0;
+  const labels = ['opened', 'loaded', 'raced', 'friends', 'finished', 'advertise'] as const;
+  return rows.map((row, i) => ({
+    ...row,
+    label: t(`admin.race.${labels[i] ?? 'opened'}`),
+    share: opened ? Math.min(100, Math.round((row.visitors / opened) * 100)) : 0,
+  }));
+});
 
 /** Zeros fade out so the days with activity stand out; `strong` marks the two key columns. */
 const tone = (n: number, strong = false) =>
@@ -104,6 +117,25 @@ const shortDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
           {{ report.totals.guests }} {{ t('admin.guests') }} · {{ report.totals.matches }}
           {{ t('admin.matches') }}
         </p>
+
+        <section class="panel p-5">
+          <h2 class="font-semibold">{{ t('admin.race.title') }}</h2>
+          <p class="mt-1 mb-4 text-sm text-stone-400">{{ t('admin.race.intro') }}</p>
+          <ul class="space-y-3">
+            <li v-for="s in raceSteps" :key="s.path" class="text-sm">
+              <div class="flex justify-between gap-4">
+                <span>{{ s.label }}</span>
+                <span class="text-right text-stone-400">
+                  <b class="text-amber-200">{{ s.visitors }}</b> · {{ s.share }}% ·
+                  {{ t('admin.race.times', { n: s.times }) }}
+                </span>
+              </div>
+              <div class="mt-1.5 h-2 rounded-full bg-white/5">
+                <div class="h-2 rounded-full bg-amber-400" :style="{ width: `${s.share}%` }" />
+              </div>
+            </li>
+          </ul>
+        </section>
 
         <section class="panel overflow-x-auto p-5">
           <p v-if="!hasData" class="text-sm text-stone-400">{{ t('admin.none') }}</p>

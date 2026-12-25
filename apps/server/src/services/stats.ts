@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { desc, gte, lt, ne, sql } from 'drizzle-orm';
+import { and, desc, gte, inArray, lt, ne, notInArray, sql } from 'drizzle-orm';
 import type { Ctx } from '../context.js';
 import { match, pageView, user } from '../db/schema/index.js';
 
@@ -33,6 +33,8 @@ export interface StatsReport {
   days: StatsDay[];
   pages: { path: string; views: number; visitors: number }[];
   referrers: { referrer: string; visitors: number }[];
+  /** The racing game step by step: opened, loaded, raced, finished; and advertiser interest. */
+  race: { path: string; times: number; visitors: number }[];
   /** Since the site opened. */
   totals: { accounts: number; guests: number; matches: number };
 }
@@ -46,11 +48,14 @@ export function statsDay(at: number): string {
 const APP_PAGES = new Set(['/rankings', '/login', '/agents', '/consent', '/admin']);
 
 /** What people do inside the racing game, which is one page: it reports each step as an address. */
-const RACE_STEPS = new Set([
+const RACE_PAGE = '/vuelta-portena/';
+const RACE_STEPS = [
+  '/vuelta-portena/listo',
   '/vuelta-portena/carrera',
   '/vuelta-portena/carrera-con-amigos',
+  '/vuelta-portena/llegada',
   '/vuelta-portena/publicitar',
-]);
+];
 
 /**
  * The page a view is filed under. Tables, invites and replays are grouped, so the report shows
@@ -64,7 +69,7 @@ export function pagePath(raw: string, guides: ReadonlySet<string> = new Set()): 
   if (/^\/r\/[^/]+$/.test(path)) return '/r/*';
   if (/^\/i\/[^/]+$/.test(path)) return '/i/*';
   if (/^\/m\/[^/]+\/replay$/.test(path)) return '/m/*/replay';
-  if (APP_PAGES.has(path) || RACE_STEPS.has(path)) return path;
+  if (APP_PAGES.has(path) || RACE_STEPS.includes(path)) return path;
   if (guides.has(path.slice(1))) return `${path}/`;
   return '(otra)';
 }
@@ -133,12 +138,13 @@ export class StatsService {
     const userDay = sql<string>`((${user.createdAt} at time zone 'UTC') at time zone ${TZ})::date::text`;
     const matchDay = sql<string>`(${match.startedAt} at time zone ${TZ})::date::text`;
 
-    const [views, users, matches, players, pages, referrers, userTotals, matchTotals] =
+    const [views, users, matches, players, pages, referrers, userTotals, matchTotals, race] =
       await Promise.all([
         db
           .select({
             day: pageView.day,
-            views: sql<number>`sum(${pageView.views})::int`,
+            // Steps inside the game are not pages.
+            views: sql<number>`coalesce(sum(${pageView.views}) filter (where ${notInArray(pageView.path, RACE_STEPS)}), 0)::int`,
             visitors: sql<number>`count(distinct ${pageView.visitor})::int`,
           })
           .from(pageView)
@@ -180,7 +186,7 @@ export class StatsService {
             visitors: sql<number>`count(distinct (${pageView.day}, ${pageView.visitor}))::int`,
           })
           .from(pageView)
-          .where(gte(pageView.day, from))
+          .where(and(gte(pageView.day, from), notInArray(pageView.path, RACE_STEPS)))
           .groupBy(pageView.path)
           .orderBy(desc(sql`3`))
           .limit(20),
@@ -201,6 +207,15 @@ export class StatsService {
           })
           .from(user),
         db.select({ matches: sql<number>`count(*)::int` }).from(match),
+        db
+          .select({
+            path: pageView.path,
+            times: sql<number>`sum(${pageView.views})::int`,
+            visitors: sql<number>`count(distinct (${pageView.day}, ${pageView.visitor}))::int`,
+          })
+          .from(pageView)
+          .where(and(gte(pageView.day, from), inArray(pageView.path, [RACE_PAGE, ...RACE_STEPS])))
+          .groupBy(pageView.path),
       ]);
 
     const v = byDay(views);
@@ -221,6 +236,10 @@ export class StatsService {
       })),
       pages,
       referrers,
+      race: [RACE_PAGE, ...RACE_STEPS].map((path) => {
+        const row = race.find((r) => r.path === path);
+        return { path, times: row?.times ?? 0, visitors: row?.visitors ?? 0 };
+      }),
       totals: {
         accounts: userTotals[0]?.accounts ?? 0,
         guests: userTotals[0]?.guests ?? 0,

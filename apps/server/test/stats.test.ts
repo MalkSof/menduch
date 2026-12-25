@@ -99,6 +99,21 @@ describe('counting visits', () => {
     expect(home.map((r) => r.referrer).toSorted()).toEqual(['l.instagram.com', 'youtube.com']);
   });
 
+  it('keeps the steps of the racing game apart from the pages', async () => {
+    const before = (await owner.get<StatsReport>('/api/admin/stats?days=7')).body;
+    await hit('/vuelta-portena/listo');
+    await hit('/vuelta-portena/carrera');
+    await hit('/vuelta-portena/carrera');
+    const { body } = await owner.get<StatsReport>('/api/admin/stats?days=7');
+    expect(body.days.at(-1)?.views).toBe(before.days.at(-1)?.views);
+    expect(body.pages).toEqual(before.pages);
+    expect(body.race.slice(0, 3)).toEqual([
+      { path: '/vuelta-portena/', times: 0, visitors: 0 },
+      { path: '/vuelta-portena/listo', times: 1, visitors: 1 },
+      { path: '/vuelta-portena/carrera', times: 2, visitors: 1 },
+    ]);
+  });
+
   it('ignores crawlers, scripts and the owner', async () => {
     const before = await m.ctx.db.select().from(pageView);
     await hit('/agents', { agent: 'Mozilla/5.0 (compatible; Googlebot/2.1)' });
