@@ -10,7 +10,12 @@
     "node": true,
     "es2024": true
   },
-  "ignorePatterns": ["**/dist/**", "**/coverage/**", "**/.turbo/**"],
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/coverage/**",
+    "**/.turbo/**",
+    "apps/web/public/vuelta-portena/**"
+  ],
   "rules": {
     "typescript/no-explicit-any": "error",
     "typescript/consistent-type-imports": "error",

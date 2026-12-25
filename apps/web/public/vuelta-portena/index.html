@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vuelta Porteña: carreras por Buenos Aires | Menduch</title>
+<meta name="description" content="Juego de carreras 3D gratis por Corrientes, el Obelisco, Plaza de Mayo, 9 de Julio, Avenida de Mayo y Congreso. Elegí tacho, coupé, bolita o bondi y largá. Sin registro.">
+<link rel="canonical" href="https://menduch.com/vuelta-portena/">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:url" content="https://menduch.com/vuelta-portena/">
+<meta property="og:title" content="Vuelta Porteña: carreras por Buenos Aires"><meta property="og:description" content="Seis kilómetros de circuito callejero en 3D por el Centro porteño. Gratis y sin registro.">
+<meta property="og:image" content="https://menduch.com/vuelta-portena/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%237a1420'/%3E%3Cpath d='M16 3l3 4 1 21h-8l1-21z' fill='%23fff3cf'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Grenze+Gotisch:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bordo:#7a1420;--oro:#f2c14b;--crema:#fff3cf;--cel:#74acdf;--tinta:#1a0d10;--chapa:#14202e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1420;color:var(--crema);font:500 16px/1.4 Archivo,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#escena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;line-height:.88;margin:0;color:var(--crema);text-shadow:0 2px 0 var(--oro),0 4px 0 #b5232f,0 7px 0 #4d0a12,0 12px 22px #0009}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--cel);outline-offset:3px}
+.pant{position:fixed;inset:0;display:flex;flex-direction:column}
+
+#carga{align-items:center;justify-content:center;gap:22px;background:var(--bordo);text-align:center;padding:20px}
+#carga h1{font-size:clamp(56px,12vw,120px)}
+.riel{width:min(380px,80vw);height:12px;border:2px solid var(--oro);border-radius:9px;overflow:hidden}
+#barra{height:100%;width:2%;background:var(--oro);transition:width .2s}
+
+#menu{justify-content:space-between;overflow-y:auto;background:linear-gradient(180deg,#1a0d10a6,#1a0d1000 34%,#1a0d1000 48%,#1a0d10e0 86%)}
+.tapa{padding:clamp(18px,4vh,44px) clamp(18px,4vw,60px) 10px}
+.tapa h1{font-size:clamp(58px,min(13vw,19vh),168px)}
+.tapa p{margin:18px 0 0;max-width:46ch;font-size:clamp(15px,1.5vw,18px);text-shadow:0 1px 8px #000c}
+.tablero{background:var(--bordo);border-top:4px solid var(--oro);box-shadow:inset 0 5px 0 #4d0a12;padding:18px clamp(18px,4vw,60px) max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px 34px;align-items:end}
+#autos{align-self:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#autos button{text-align:left;padding:0 12px 12px;border-radius:12px;background:#5c0d17;display:grid;align-content:end;transition:background .15s,transform .15s}
+#autos canvas{width:100%;height:auto;margin-top:-8px;transition:transform .2s}
+#autos b{font-weight:800;font-size:18px;font-stretch:88%}
+#autos small{font-size:13px;line-height:1.25;color:#f1cfb0}
+#autos button:hover canvas{transform:translateY(-4px)}
+#autos button[aria-pressed=true]{background:var(--crema);color:var(--tinta)}
+#autos button[aria-pressed=true] small{color:#6a3a32}
+.ops{display:grid;gap:10px}
+.op{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:10px;font-size:15px}
+.seg{display:flex;border-radius:10px;background:#5c0d17;padding:3px}
+.seg button{flex:1;min-height:40px;padding:0 8px;border-radius:8px;font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--crema);color:var(--tinta)}
+.boton{min-height:58px;padding:0 30px;border-radius:12px;background:var(--oro);color:var(--tinta);font-weight:900;font-size:22px;font-stretch:112%;box-shadow:0 5px 0 #9a6a10;transition:transform .08s,box-shadow .08s}
+.boton:hover{background:#ffd467}.boton:active{transform:translateY(4px);box-shadow:0 1px 0 #9a6a10}
+.boton.sec{background:#5c0d17;color:var(--crema);box-shadow:0 5px 0 #30060b;font-size:18px;font-weight:700}
+.larga{display:flex;align-items:center;gap:18px}.larga .boton{flex:1}
+#record2{font-size:14px;color:#f1cfb0;max-width:12ch;line-height:1.2}
+.pie a{color:var(--crema)}.pie{grid-column:1/-1;font-size:13px;color:#e9b9a0;display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:space-between}
+
+#hud{position:fixed;inset:0;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px #000b}
+#hud button{pointer-events:auto;text-shadow:none}
+.izq{position:absolute;left:clamp(14px,2.4vw,34px);top:clamp(12px,2.4vh,26px)}
+#puesto{font:800 clamp(58px,8vw,96px)/.8 "Grenze Gotisch",serif;text-shadow:0 2px 0 var(--oro),0 4px 0 #b5232f,0 8px 14px #000a}
+#de{font-weight:700;margin-left:6px}
+.der{position:absolute;right:clamp(14px,2.4vw,34px);top:clamp(12px,2.4vh,26px);text-align:right}
+#crono{font-weight:800;font-size:clamp(26px,3.4vw,40px);line-height:1;font-stretch:88%}
+#vuelta{font-weight:800;font-size:18px}#record{font-size:14px;opacity:.9}
+.bots{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+.bots button{min-height:36px;padding:0 12px;border-radius:8px;background:#14202eb8;font-size:13px;font-weight:600}
+#calle{position:absolute;left:50%;top:clamp(12px,2.4vh,24px);translate:-50% 0;background:var(--chapa);color:#fff;border:2px solid #fff;outline:3px solid var(--chapa);border-radius:5px;padding:5px 18px 6px;font-weight:700;font-size:clamp(15px,1.7vw,22px);white-space:nowrap;text-shadow:none}
+#calle.nuevo{animation:cae .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cae{from{transform:translateY(-90px) rotate(-5deg)}}
+#mapa{position:absolute;left:clamp(10px,2vw,28px);bottom:clamp(10px,2.4vh,24px);width:230px;height:118px;background:#14202ea8;border-radius:12px}
+.velo{position:absolute;right:clamp(12px,2.2vw,32px);bottom:clamp(10px,2.4vh,24px);width:172px;height:172px;display:grid;place-items:center}
+.velo svg{position:absolute;inset:0;rotate:135deg}
+.velo circle{fill:none;stroke-width:9;stroke-linecap:round;stroke-dasharray:264}
+#vel{font-weight:900;font-size:56px;line-height:.9;font-stretch:80%;text-align:center;display:block}
+.velo span{font-size:14px;font-weight:600;display:block;text-align:center}
+.mate{position:absolute;bottom:0;left:22px;right:22px;display:grid;gap:2px;font-size:13px;font-weight:700;text-align:center}
+.mate i{display:block;height:9px;border-radius:6px;background:#14202ecc;overflow:hidden}.mate b{display:block;height:100%;background:#8fc44a}
+#mensaje{position:absolute;left:50%;top:27%;translate:-50% 0;font:800 clamp(64px,13vw,170px)/.9 "Grenze Gotisch",serif;white-space:nowrap;opacity:0;scale:.6;transition:opacity .2s,scale .25s cubic-bezier(.2,1.7,.4,1);text-shadow:0 3px 0 var(--oro),0 6px 0 #b5232f,0 10px 0 #4d0a12,0 18px 30px #000a}
+#mensaje.ver{opacity:1;scale:1}
+
+#fin,#pausa{align-items:center;justify-content:center;background:#1a0d1099;padding:16px;overflow:auto}
+.chapa{background:var(--bordo);border:4px solid var(--oro);box-shadow:inset 0 0 0 5px #4d0a12,0 24px 60px #000a;border-radius:20px;padding:28px 30px;width:min(480px,100%);display:grid;gap:16px}
+.chapa h2{font-size:clamp(46px,8vw,68px)}.chapa p{margin:0}
+#tabla{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+#tabla li{display:grid;grid-template-columns:26px 1fr auto;padding:7px 10px;border-radius:8px;font-weight:600}#tabla li.yo{background:var(--crema);color:var(--tinta);font-weight:800}
+.fila{display:flex;gap:12px;flex-wrap:wrap}.fila .boton{flex:1;padding:0 16px}
+.ayuda{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:15px}.ayuda b{font-weight:800}
+
+#tactil{position:fixed;inset:auto 0 0;height:46%;pointer-events:none}
+#tactil button{position:absolute;pointer-events:auto;touch-action:none;width:84px;height:84px;border-radius:50%;background:#14202e99;border:2px solid #fff6;font-weight:800;font-size:14px}
+#tactil button.on{background:var(--oro);color:var(--tinta)}#tactil svg{width:34px;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+[data-k=izq]{left:18px;bottom:26px}[data-k=der]{left:118px;bottom:26px}[data-k=freno]{right:114px;bottom:26px}[data-k=mano]{right:18px;bottom:26px}[data-k=mate]{right:18px;bottom:122px}
+@media(pointer:coarse){#mapa{bottom:auto;top:116px;width:156px;height:80px}.velo{bottom:auto;top:120px;scale:.68;transform-origin:top right;translate:20px 0}#bSon{display:none}}
+@media(max-width:900px){.tablero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){#autos{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}#calle{top:88px}.tapa p{font-size:15px}.pie span:first-child{display:none}#hud .velo{top:200px}#hud #mapa{top:200px}#calle{top:148px}#tactil button{width:70px;height:70px;font-size:13px}#tactil [data-k=izq]{left:12px}#tactil [data-k=der]{left:92px}#tactil [data-k=mano]{right:12px}#tactil [data-k=freno]{right:92px}#tactil [data-k=mate]{right:12px;bottom:108px}}
+@media(max-height:720px) and (min-width:901px){#autos small{display:none}.tapa h1{font-size:clamp(50px,17vh,120px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="escena" aria-label="Circuito 3D por el Centro de Buenos Aires"></canvas>
+
+<section id="carga" class="pant"><h1>Vuelta Porteña</h1><div class="riel"><div id="barra"></div></div><p id="cargaTxt">Armando la ciudad</p></section>
+
+<section id="menu" class="pant" hidden>
+  <div class="tapa"><h1>Vuelta Porteña</h1><p>Seis kilómetros de circuito callejero: Corrientes, Obelisco, Plaza de Mayo, 9 de Julio, Avenida de Mayo, Congreso y Callao.</p></div>
+  <div class="tablero">
+    <div id="autos" role="group" aria-label="Auto"></div>
+    <div class="ops">
+      <div class="op"><span>Modo</span><div class="seg" id="modos" role="group" aria-label="Modo"></div></div>
+      <div class="op"><span>Hora</span><div class="seg" id="momentos" role="group" aria-label="Hora del día"></div></div>
+      <div class="op" id="gVueltas"><span>Vueltas</span><div class="seg" id="vueltas" role="group" aria-label="Vueltas"></div></div>
+      <div class="larga"><button class="boton" id="largar" type="button">Largar</button><span id="record2"></span></div>
+    </div>
+    <div class="pie"><span>Flechas o WASD para manejar, espacio freno de mano, Shift toma un mate (turbo), C cámara, R volver a pista</span><span>Datos: Gobierno de la Ciudad de Buenos Aires (CC BY). <a href="/">Más juegos en Menduch</a></span></div>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div class="izq"><span id="puesto"></span><span id="de"></span></div>
+  <div id="calle"></div>
+  <div class="der"><div id="vuelta"></div><div id="crono"></div><div id="record"></div><div class="bots"><button id="bSon" type="button">Música: sí</button><button id="bCam" type="button">Cámara</button><button id="bPausa" type="button">Pausa</button></div></div>
+  <canvas id="mapa" aria-hidden="true"></canvas>
+  <div class="velo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" stroke="#14202ea8" stroke-dashoffset="66"/><circle id="aguja" cx="50" cy="50" r="42" stroke="#f2c14b" stroke-dashoffset="264"/></svg><div><b id="vel">0</b><span>km/h</span></div><div class="mate"><i><b id="nitro"></b></i>Mate</div></div>
+  <div id="mensaje" role="status"></div>
+</div>
+
+<div id="tactil" hidden>
+  <button data-k="izq" type="button" aria-label="Izquierda"><svg viewBox="0 0 40 40"><path d="M25 7 12 20l13 13"/></svg></button><button data-k="der" type="button" aria-label="Derecha"><svg viewBox="0 0 40 40"><path d="m15 7 13 13-13 13"/></svg></button>
+  <button data-k="freno" type="button">Freno</button><button data-k="mano" type="button">Derrape</button><button data-k="mate" type="button">Mate</button>
+</div>
+
+<section id="pausa" class="pant" hidden><div class="chapa"><h2>En pausa</h2><div class="ayuda"><b>Flechas / WASD</b><span>Manejar</span><b>Espacio</b><span>Freno de mano, para derrapar</span><b>Shift</b><span>Mate: turbo mientras quede</span><b>C, M, R</b><span>Cámara, música, volver a pista</span></div><div class="fila"><button class="boton" id="seguir" type="button">Seguir</button><button class="boton sec" id="salir" type="button">Salir al menú</button></div></div></section>
+<section id="fin" class="pant" hidden><div class="chapa"><h2 id="finTitulo"></h2><p id="finFrase"></p><ol id="tabla"></ol><p id="finMejor"></p><div class="fila"><button class="boton" id="otra" type="button">Revancha</button><button class="boton sec" id="volver" type="button">Menú</button></div></div></section>
+<script type="module" src="juego.js"></script>
+</body>
+</html>

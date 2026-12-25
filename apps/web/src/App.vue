@@ -18,6 +18,7 @@ const guides = [
   ['/como-se-cuenta-el-envido/', 'Cómo se cuenta el envido'],
   ['/truco-con-inteligencia-artificial/', 'Truco con IA'],
   ['/truco-con-chatgpt-y-claude/', 'Truco con ChatGPT o Claude'],
+  ['/vuelta-portena/', 'Carreras: Vuelta Porteña'],
   ['/acerca/', 'Acerca de Menduch'],
 ] as const;
 

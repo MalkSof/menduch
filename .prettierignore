@@ -2,3 +2,4 @@ dist
 coverage
 pnpm-lock.yaml
 .turbo
+apps/web/public/vuelta-portena

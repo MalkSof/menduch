@@ -1,0 +1,42 @@
+// Todo sintetizado: motor, gomas, golpes y un tango electronico de fondo.
+export class Sonido {
+  arrancar() {
+    if (this.c) { this.c.resume(); this.silencio(false); return; }
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const c = this.c = new C(), m = this.m = c.createGain(); m.gain.value = .5; const k = c.createDynamicsCompressor(); m.connect(k).connect(c.destination);
+    const f = this.f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; this.gm = c.createGain(); this.gm.gain.value = 0; f.connect(this.gm).connect(m);
+    this.os = [[1, 'sawtooth', .34], [.5, 'square', .26], [1.505, 'sawtooth', .12]].map(([r, t, g]) => { const o = c.createOscillator(), a = c.createGain(); o.type = t; a.gain.value = g; o.connect(a).connect(f); o.start(); return [o, r]; });
+    const n = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.ru = n;
+    const lazo = (tipo, fr, q) => { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = n; s.loop = true; b.type = tipo; b.frequency.value = fr; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(m); s.start(); return g; };
+    this.go = lazo('bandpass', 1150, 5); this.vi = lazo('lowpass', 700, .3); this.tu = lazo('highpass', 2600, .5);
+    this.gt = c.createGain(); this.gt.gain.value = .3; this.gt.connect(m); this.suena = true; this.paso = 0; this.prox = c.currentTime + .1; this.reloj = setInterval(() => this.tango(), 60);
+  }
+  silencio(v) { if (this.c) v ? this.c.suspend() : this.c.resume(); }
+  musica() { if (!this.c) return false; this.suena = !this.suena; this.gt.gain.setTargetAtTime(this.suena ? .3 : 0, this.c.currentTime, .1); return this.suena; }
+  motor(v, gas, patina, turbo, off) {
+    if (!this.c) return; const t = this.c.currentTime, cam = [0, .16, .32, .52, .76, 1.4]; let i = 0; while (v > cam[i + 1] && i < 4) i++;
+    const rpm = .32 + .68 * Math.min(1, (v - cam[i] * .55) / (cam[i + 1] - cam[i] * .55)), hz = 42 + rpm * 118;
+    for (const [o, r] of this.os) o.frequency.setTargetAtTime(hz * r, t, .035);
+    this.f.frequency.setTargetAtTime(260 + rpm * 900 + gas * 900, t, .05); this.gm.gain.setTargetAtTime(off ? 0 : .1 + gas * .11, t, .06);
+    this.go.gain.setTargetAtTime(patina && !off ? .16 : 0, t, .05); this.vi.gain.setTargetAtTime(off ? 0 : v * v * .22, t, .1); this.tu.gain.setTargetAtTime(turbo && !off ? .07 : 0, t, .05);
+  }
+  nota(f, t, d, g, tipo = 'sawtooth', corte = 1800, dest = this.gt) { const c = this.c, o = c.createOscillator(), a = c.createGain(), b = c.createBiquadFilter(); o.type = tipo; o.frequency.value = f; b.type = 'lowpass'; b.frequency.value = corte; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .015); a.gain.setTargetAtTime(0, t + d * .6, d * .22); o.connect(b).connect(a).connect(dest); o.start(t); o.stop(t + d * 2); }
+  soplo(t, d, g, fr, dest = this.gt) { const c = this.c, s = c.createBufferSource(), b = c.createBiquadFilter(), a = c.createGain(); s.buffer = this.ru; b.type = 'bandpass'; b.frequency.value = fr; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(b).connect(a).connect(dest); s.start(t, Math.random() * .5, d); }
+  golpe(f) { if (!this.c) return; const t = this.c.currentTime; if (t - (this.ug || 0) < .09) return; this.ug = t; const g = Math.min(.7, .08 + f * .04); this.soplo(t, .22, g, 420, this.m); this.nota(70, t, .12, g * .8, 'sine', 400, this.m); }
+  bip(v) { if (this.c) this.nota(v ? 880 : 440, this.c.currentTime, v ? .5 : .18, .25, 'square', 2500, this.m); }
+  mate() { if (this.c) [660, 880, 1320].forEach((f, i) => this.nota(f, this.c.currentTime + i * .06, .14, .16, 'triangle', 4000, this.m)); }
+  fanfarria(p) { if (this.c) (p <= 3 ? [440, 554, 659, 880] : [440, 415, 392, 330]).forEach((f, i) => this.nota(f, this.c.currentTime + i * .16, .4, .2, 'sawtooth', 2400, this.m)); }
+  tango() { // marcato en cuatro, La menor, con sincopa y bandoneon
+    const c = this.c; if (c.state !== 'running') return; const s = 60 / 124 / 2; if (this.prox < c.currentTime - .3) this.prox = c.currentTime + .05;
+    const ac = [[57, 60, 64], [57, 60, 64], [50, 57, 65], [50, 57, 65], [52, 56, 62], [52, 56, 62], [57, 60, 64], [52, 56, 62]], hz = (n) => 440 * 2 ** ((n - 69) / 12);
+    const mel = [76, 0, 75, 76, 0, 72, 69, 0, 0, 72, 71, 69, 68, 0, 69, 0, 77, 0, 76, 77, 0, 74, 69, 0, 0, 74, 72, 71, 69, 0, 74, 0, 76, 0, 74, 72, 71, 0, 68, 0, 0, 71, 72, 74, 76, 0, 68, 0, 69, 0, 72, 76, 81, 0, 80, 0, 76, 0, 74, 0, 71, 0, 68, 0];
+    while (this.prox < c.currentTime + .25) {
+      const p = this.paso % 64, a = ac[p >> 3], t = this.prox, q = p % 8, forma = (this.paso >> 6) % 3;
+      if (q % 2 === 0) { this.nota(hz(a[q % 4 ? 2 : 0] - 24), t, s * 1.3, .5, 'triangle', 600); if (this.paso > 63) this.soplo(t, .05, .12, 90 + 60 * (q % 4)); }
+      if (q === 0 || q === 3 || q === 6) for (const n of a) this.nota(hz(n), t, s * .8, .075, 'sawtooth', 1500);
+      if (this.paso > 63) this.soplo(t, .03, q % 2 ? .09 : .04, 7000);
+      if (forma !== 0 && mel[p]) { this.nota(hz(mel[p]), t, s * 1.5, .1, 'sawtooth', 2300); this.nota(hz(mel[p]) * 1.006, t, s * 1.5, .07, 'square', 1800); }
+      this.paso++; this.prox += s;
+    }
+  }
+}
