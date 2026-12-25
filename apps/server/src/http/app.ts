@@ -3,6 +3,7 @@ import { join, relative } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
+import { etag } from 'hono/etag';
 import { HTTPException } from 'hono/http-exception';
 import { z, ZodError } from 'zod';
 import { PERSONALITIES } from '@menduch/engines';
@@ -338,6 +339,13 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
         c.res.headers.set('Cache-Control', 'no-cache');
       }
     });
+    // The racing game ships plain modules with fixed names. Browsers must check each one,
+    // or a deploy leaves them with old and new modules mixed; unchanged files answer 304.
+    app.use('/vuelta-portena/*', async (c, next) => {
+      await next();
+      if (c.res.status === 200) c.res.headers.set('Cache-Control', 'no-cache');
+    });
+    app.use('/vuelta-portena/*', etag());
     // One address per page: the guides end in a slash, and `/index.html` is the home page.
     const guides = staticPageDirs(env.WEB_DIST);
     app.get('/index.html', (c) => c.redirect('/', 301));

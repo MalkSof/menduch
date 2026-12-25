@@ -34,6 +34,8 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'index.html'), INDEX_HTML);
   writeFileSync(join(dir, 'como-jugar-al-truco', 'index.html'), '<h1>Cómo jugar al truco</h1>');
   writeFileSync(join(dir, 'assets', 'app-abc123.js'), 'console.log(1)');
+  mkdirSync(join(dir, 'vuelta-portena'));
+  writeFileSync(join(dir, 'vuelta-portena', 'juego.js'), 'export {}');
   const env = { ...TEST_ENV, WEB_DIST: dir };
   m = await createMenduch(env, {
     database: await connectPglite('memory'),
@@ -59,6 +61,19 @@ describe('single-origin production mode', () => {
     const res = await m.app.request('/assets/app-abc123.js');
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toContain('immutable');
+  });
+
+  it('revalidates the racing game files, so a deploy never mixes old and new modules', async () => {
+    const first = await m.app.request('/vuelta-portena/juego.js');
+    expect(first.status).toBe(200);
+    expect(first.headers.get('cache-control')).toBe('no-cache');
+    const tag = first.headers.get('etag');
+    expect(tag).toBeTruthy();
+    const again = await m.app.request('/vuelta-portena/juego.js', {
+      headers: { 'If-None-Match': tag! },
+    });
+    expect(again.status).toBe(304);
+    expect(await again.text()).toBe('');
   });
 
   it('never shadows API routes', async () => {

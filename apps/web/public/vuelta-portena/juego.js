@@ -554,7 +554,7 @@ function retratos() { // cada auto se fotografia con el mismo renderer
   e.environment = E.environment; e.environmentIntensity = .9; e.add(new T.HemisphereLight('#fff', '#998', 1.5)); const l = new T.DirectionalLight('#fff', 3.4); l.position.set(4, 7, 6); e.add(l);
   const tm = R.toneMapping, buf = new Uint8Array(w * h * 16); R.toneMapping = T.NoToneMapping;
   for (const a of AUTOS) {
-    const m = auto(a); m.rotation.y = .72; e.add(m); const q = m.userData.largo; c.position.set(0, 1 + q * .2, q * 1.45 + 1.5); c.lookAt(0, m.userData.alto * .46, 0);
+    const m = auto(a); m.rotation.y = .72; e.add(m); const q = m.userData.largo; c.position.set(0, 1 + q * .2, q * 1.2 + 1.55); c.lookAt(0, m.userData.alto * .46, 0);
     R.setRenderTarget(r); R.setClearColor(0, 0); R.clear(); R.render(e, c); R.readRenderTargetPixels(r, 0, 0, w * 2, h * 2, buf); e.remove(m);
     const k = document.createElement('canvas'); k.width = w * 2; k.height = h * 2; const x = k.getContext('2d'), d = x.createImageData(w * 2, h * 2);
     for (let y = 0; y < h * 2; y++) d.data.set(buf.subarray((h * 2 - 1 - y) * w * 8, (h * 2 - y) * w * 8), y * w * 8);
@@ -614,7 +614,9 @@ async function iniciar() {
   try { await Promise.allSettled([document.fonts.load('700 40px "Grenze Gotisch"'), document.fonts.load('800 20px Archivo')]); await cargarCircuito(quiere, (p) => { $('barra').style.width = lim(p * 100, 2, 100) + '%'; }); } catch (e) { $('cargaTxt').textContent = 'No se pudo cargar la ciudad. Recargá la página.'; console.error(e); return; }
   const ret = retratos();
   opciones('circuitos', tarjetas(), circ.id, elegirCircuito); $('frase').textContent = circ.frase;
-  opciones('autos', AUTOS.map((a, i) => { const n = document.createElement('b'), d = document.createElement('small'); n.textContent = a.nombre; d.textContent = a.detalle; return [i, '', [ret[i], n, d]]; }), elegido, (v) => { elegido = v; });
+  opciones('autos', AUTOS.map((a, i) => { const n = document.createElement('b'), d = document.createElement('small'); n.textContent = a.nombre; d.textContent = a.detalle;
+    const f = document.createElement('span'); f.className = 'ficha'; for (const [t, v] of [['Velocidad', (a.vel - 44) / 16], ['Agarre', (a.agarre - 17) / 13], ['Peso', Math.sqrt(MASA[a.forma] / 3.4)]]) { const l = document.createElement('span'), i = document.createElement('i'); l.textContent = t; i.style.setProperty('--v', lim(v, .1, 1)); f.append(l, i); }
+    return [i, '', [ret[i], n, d, f]]; }), elegido, (v) => { elegido = v; });
   const horas = [['tarde', 'Mediodía'], ['ocaso', 'Atardecer'], ['noche', 'Noche']]; opciones('momentos', horas, momento, ambientar);
   const alModo = (v) => { modo = v; $('gVueltas').hidden = v === 'libre'; $('gRival').hidden = v !== 'carrera'; pintarRecord(); }; opciones('modos', [['carrera', 'Carrera'], ['derrape', 'Derrape'], ['libre', 'Libre']], modo, alModo); alModo(modo);
   opciones('rivalidad', [['tranqui', 'Tranqui'], ['picante', 'Picante'], ['bravo', 'Bravo']], rivalidad, (v) => { rivalidad = guardado.rivalidad = v; guardar(); });
