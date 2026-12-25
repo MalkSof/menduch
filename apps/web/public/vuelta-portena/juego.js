@@ -154,7 +154,7 @@ function ubicar(k, desde, lado = 0) {
 function grilla() {
   for (const r of rivales) quitarAuto(r.m); rivales = [];
   if (modo === 'carrera' && !red) for (let i = 0; i < (prueba?.rivales ?? 5); i++) {
-    const [s, d] = lugar(i), nivel = [1, .975, .955, .935, .915][i] * (prueba?.bravura ?? BRAVURA[rivalidad] * (guardado.nuevo ? .88 : 1)), cfg = rival(i);
+    const [s, d] = lugar(i), nivel = [1, .975, .955, .935, .915][i] * (prueba?.bravura ?? BRAVURA[rivalidad] * (guardado.nuevo ? .95 : 1) * (ayuda ? 1.1 : 1)), cfg = rival(i);
     rivales.push({ m: nuevoAuto(cfg), masa: MASA[cfg.forma], s, d, dq: d, v: 0, prog: s - circ.largada, perfil: perfilVel(23 * nivel ** 2, 53.5 * nivel, 13), acel: 13.5 + 2 * nivel, fase: i * 1.7, golpe: 0, gir: 0, vg: 0, vl: 0, beta: 0, dano: 0, nombre: ['La Milonga', 'Tacho 1100', 'El Polaco', 'Bolita Verde', 'La Morocha'][i] });
   }
   ponerFantasma(); rebufo = 0; reloj = 0; fin = null; lenta = 0; cinta.borrar(); for (const m of mates) m.t = 0; bultos.reponer(); huellas.limpiar();
@@ -222,6 +222,27 @@ async function prepararCelu() { // tiene que salir de un toque: iPhone pide perm
   pintarGiro();
 }
 
+// ---------------------------------------------------------------- ayuda al volante
+// En el celular se acelera solo: esto levanta antes de la curva, acompaña la calle y esquiva al de adelante. Lo que hace el jugador siempre pesa mas.
+let ayuda = guardado.ayuda ?? tactil; const oAy = {};
+function ayudar(a, m) {
+  const v = Math.max(0, a.f || 0), i = Math.max(0, a.i), borde = P.w[i] - 1.5; let u = m.dir, tope = 99;
+  if (Math.abs(u) > .12 || m.mano || m.turbo) a.toco = reloj; else if (reloj - (a.toco || 0) > 6) tope = 41; // solo, el auto pasea
+  // hacia la defensa o hacia el auto de al lado se dobla menos
+  if (a.d * u > 0 && Math.abs(a.d) > borde - .8 || otros().some(r => r.d != null && Math.abs(r.prog - a.prog) < 7 && (r.d - a.d) * u > 0 && Math.abs(r.d - a.d) < 4.4)) u *= .35;
+  if (Math.abs(u) > .12 || a.carril == null) a.carril = a.d; a.carril = lim(a.carril, -borde, borde); let va = a.carril;
+  const suelto = a.der || m.mano, agarre = a.cfg.agarre * (suelto ? 1.2 : .86), sin = a.cfg.agarre * .34; // derrapando se entra mas rapido; si no doblas vos, la curva va despacio
+  for (let q = 0, n = Math.ceil((v * v / 34 + 12) / P.paso); q < n; q++) { const c = P.k[(i + q) % P.n], k = Math.abs(c); if (k > .004) tope = Math.min(tope, Math.sqrt((suelto || -u * Math.sign(c) > .12 || q * P.paso > 16 + v * .35 ? agarre : sin) / k + 34 * Math.max(0, q * P.paso - 4))); }
+  let cerca = 1e9; for (const o of otros()) { // el que va adelante y mas lento
+    if (o.d == null) continue; const ad = o.prog - a.prog, gana = v - Math.max(0, o.v || 0); if (ad < 1 || ad > 9 + Math.max(0, gana) * 1.8 || ad > cerca || Math.abs(o.d - va) > 2.9) continue; cerca = ad;
+    const libre = (d) => Math.abs(d) <= borde && !otros().some(r => r !== o && r.d != null && Math.abs(r.prog - o.prog) < 9 && Math.abs(r.d - d) < 2.6), l = [o.d - 3.5, o.d + 3.5].filter(libre).sort((x, y) => Math.abs(x - a.d) - Math.abs(y - a.d));
+    if (l.length) va = l[0]; if (ad < 14 && Math.abs(o.d - a.d) < 2.2) tope = Math.min(tope, Math.max(6, (o.v || 0) + (ad - 5) * (l.length ? 1.6 : .7)));
+  }
+  const p = P.en(a.s + 7 + v * .42, va, oAy), rumbo = a.der ? Math.atan2(a.vy, a.vx) : a.h, quiere = lim(-corto(Math.atan2(p.y - a.y, p.x - a.x) - rumbo) * 2.8, -1, 1);
+  let dir = lim(u * .8 + quiere * (1 - .45 * Math.abs(u)), -1, 1); if (m.mano && !a.der && Math.abs(dir) < .35) { const k = P.k[(i + Math.round(v * .2 / P.paso)) % P.n]; if (Math.abs(k) > .009) dir = -Math.sign(k) * .5; }
+  const pasa = v - tope; return { ...m, dir, gas: pasa > 0 ? 0 : m.gas, freno: Math.max(m.freno, pasa > .8 ? lim(pasa / 6, .15, 1) : 0), turbo: m.turbo && pasa < -2 };
+}
+
 // ---------------------------------------------------------------- fisica del jugador
 const mandos = () => {
   const g = navigator.getGamepads?.()[0], e = (a) => a.some(k => tecla[k]);
@@ -276,7 +297,7 @@ function manejar(a, m, dt) {
       a.vx -= nx * vn * 1.28; a.vy -= ny * vn * 1.28; const roce = Math.max(.72, 1 - Math.abs(vn) * .016); a.vx *= roce; a.vy *= roce;
       const lado = Math.sign(Math.cos(an)) || 1, e = Math.sin(an);
       if (a.der) { a.h -= e * .3; if (vn < -3) perderDerrape(a); }
-      a.h -= e * Math.min(1, Math.abs(vn) * .028) * lado * .8; if (vn < -5) a.giro -= e * lado * lim(Math.abs(vn) * .16, 0, 2.6);
+      a.h -= e * Math.min(1, Math.abs(vn) * .028) * lado * .8; if (vn < -5) a.giro -= e * lado * lim(Math.abs(vn) * .16, 0, 2.6) * (ayuda && a === yo ? .4 : 1);
       if (vn < -1.5) { // punta de la caja que toca primero
         const cx = Math.cos(a.h), cy = Math.sin(a.h), sf = Math.sign(-(cx * nx + cy * ny)) || 1, sr = Math.sign(-(cy * nx - cx * ny)) || 1, lf = sf * u.largo / 2, lr = sr * u.W / 2;
         impacto(a, a.x + cx * lf + cy * lr, a.y + cy * lf - cx * lr, nx, ny, -vn, 'pared');
@@ -332,7 +353,7 @@ function chocar(a, b, t) { // a: yo o un rival; b: rival o remoto
   const mover = (o, k) => { if (o === yo) { o.x += nx * k; o.y += ny * k; } else if (!o.remoto) { o.d += (nx * o.o.ty - ny * o.o.tx) * k; const s = (nx * o.o.tx + ny * o.o.ty) * k; o.s += s; o.prog += s; o.x += nx * k; o.y += ny * k; } };
   mover(a, c.prof * (b.remoto ? 1 : pa)); mover(b, -c.prof * (1 - pa));
   const vn = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (vn >= 0) return; const f = -vn, j = 1.3 * f / (1 / ma + 1 / mb), jx = nx * j, jy = ny * j;
-  if (a === yo) { a.vx += jx / ma; a.vy += jy / ma; if (f > 2.5) { a.giro = lim(a.giro + torcer(a, c.x, c.y, jx, jy, ma), -5, 5); if (a.der && f > 5) perderDerrape(a); } } else empujarRival(a, jx / ma, jy / ma, c.x, c.y, f * pa);
+  if (a === yo) { a.vx += jx / ma; a.vy += jy / ma; if (f > 2.5) { a.giro = lim(a.giro + torcer(a, c.x, c.y, jx, jy, ma) * (ayuda ? .4 : 1), -5, 5); if (a.der && f > 5) perderDerrape(a); } } else empujarRival(a, jx / ma, jy / ma, c.x, c.y, f * pa);
   if (b.remoto) { b.toque = t; if (f > 1.5 && !(t - b.aviso < 300)) { b.aviso = t; const cb = Math.cos(b.h), sb = Math.sin(b.h), dx = c.x - b.x, dy = c.y - b.y; red.golpear({ to: b.id, j: [lim(-jx / mb, -60, 60), lim(-jy / mb, -60, 60)], at: [lim(dx * cb + dy * sb, -6, 6), lim(dx * sb - dy * cb, -6, 6)] }); } } else empujarRival(b, -jx / mb, -jy / mb, c.x, c.y, f * (1 - pa));
   if (f > 1.3) { impacto(a, c.x, c.y, nx, ny, f * 2 * pa ** .6 * .75, 'auto'); impacto(b, c.x, c.y, -nx, -ny, f * 2 * (1 - pa) ** .6 * .75, 'auto'); }
 }
@@ -349,6 +370,7 @@ function correr(r, dt) {
   const k = P.k[(i + 7) % P.n], w = P.w[i], ap = w - (r.m.userData.W > 2 ? 1.4 : 1.1), al = ap - 1.1;
   r.dq = lim(-Math.sign(k) * Math.min(1, Math.abs(k) * 45) * al * .75 + Math.sin(reloj * .23 + r.fase) * 2.6, -al, al);
   for (const o of [...rivales, yo]) if (o !== r) { const a = o.prog - r.prog; if (a > 0 && a < 15 && Math.abs(o.d - r.d) < 2.5) { r.dq = lim(o.d + (o.d > 0 ? -3.3 : 3.3), -al, al); const vo = o === yo ? Math.max(0, yo.f || 0) : o.v; if (a < 7.5) vq = Math.min(vq, vo + 1); } }
+  if (Math.abs(dif) < 6.5) { const l = yo.d - r.d; if (Math.abs(l) < 3.2 && Math.abs(l) > 1.2 && Math.sign(r.dq - r.d) === Math.sign(l)) r.dq = r.d; } // no se tiran encima del que tienen al lado
   r.golpe = Math.max(0, r.golpe - dt); if (r.golpe) vq = Math.min(vq, 6);
   r.v += lim(vq - r.v, (r.golpe ? -11 : -24) * dt, r.golpe ? 0 : r.acel * (1 - (r.v / 64) ** 2) * dt);
   const vd = r.golpe ? 0 : lim(r.dq - r.d, -3.4, 3.4) * Math.min(1, r.v / 9); r.vl *= Math.exp(-dt * 2.4); r.d += (vd + r.vl) * dt; r.vd = vd;
@@ -433,7 +455,7 @@ let consejoAct = '';
 const K = (t) => { const k = document.createElement('kbd'); k.textContent = t; return k; };
 function consejo(id, partes) { if (consejoAct === id) return; consejoAct = id; const e = $('consejo'); e.hidden = !id; if (id) e.replaceChildren(...partes); }
 function consejos() {
-  const g = guardado.tut; if (estado === 'cuenta' && (g.manejo || 0) < 3) return tactil ? (giro.anda ? consejo('incli', ['Incliná el celu para doblar. Acelera solo']) : consejo('flechas', ['Doblá con ', K('←'), ' ', K('→'), '. Acelera solo'])) : consejo('teclas', [K('↑'), ' acelera, ', K('←'), ' ', K('→'), ' doblan']);
+  const g = guardado.tut; if (estado === 'cuenta' && (g.manejo || 0) < 3) return tactil ? (giro.anda ? consejo('incli', ['Incliná el celu para doblar. ' + (ayuda ? 'Acelera y frena solo' : 'Acelera solo')]) : consejo('flechas', ['Doblá con ', K('←'), ' ', K('→'), '. ' + (ayuda ? 'Acelera y frena solo' : 'Acelera solo')])) : consejo('teclas', [K('↑'), ' acelera, ', K('←'), ' ', K('→'), ' doblan']);
   if (estado === 'cuenta' && (g.larga || 0) < 3) return consejo('larga', ['Tocá ', K(tactil ? 'Mate' : 'Shift'), ' justo en el ¡Dale! y salís con envión']);
   if (estado !== 'carrera' || (yo.fin)) return consejo('');
   if (Math.abs(yo.f) < 4 && reloj > 1.5 && !tactil) return consejo('gas', [K('↑'), ' o ', K('W'), ' para acelerar']);
@@ -505,7 +527,7 @@ function avanzar(dt) {
   if (estado === 'cuenta') { const a = Math.ceil(cuenta); cuenta = red ? (red.sala ? (red.sala.startAt - red.ahora) / 1000 : 0) : cuenta - dt; const b = Math.ceil(cuenta); if (b !== a || b <= 0) { if (b > 0) { if (b < 4) { mensaje(String(b), .95); son.bip(0); } } else { mensaje('¡Dale!', 1); son.bip(1); estado = 'carrera'; if (enDuelo && guia.salida.v > 8) { const v = guia.salida.v; yo.vx = Math.cos(yo.h) * v; yo.vy = Math.sin(yo.h) * v; son.envion(1); } if (yo.salio === 2) premioLargada(); guardado.tut.manejo = (guardado.tut.manejo || 0) + 1; } } }
   const corre = estado === 'carrera' || estado === 'fin', md = mandos(); if (estado === 'cuenta' || estado === 'carrera') toqueLargada(md); if (espectro && estado !== 'fin') moverFantasma();
   if (corre) {
-    const m = estado === 'fin' ? { dir: lim(yo.d * -.12 + ang(yo.h, P.en(yo.s + 12)) * -1.6, -1, 1), gas: yo.f < 14 ? .5 : 0, freno: yo.f > 24 ? .4 : 0 } : md; if (m.turbo && yo.nitro > 0 && !yo.usaMate) { yo.usaMate = 1; guardado.tut.mate = (guardado.tut.mate || 0) + 1; }
+    const m = estado === 'fin' ? { dir: lim(yo.d * -.12 + ang(yo.h, P.en(yo.s + 12)) * -1.6, -1, 1), gas: yo.f < 14 ? .5 : 0, freno: yo.f > 24 ? .4 : 0 } : ayuda && estado === 'carrera' ? ayudar(yo, md) : md; if (m.turbo && yo.nitro > 0 && !yo.usaMate) { yo.usaMate = 1; guardado.tut.mate = (guardado.tut.mate || 0) + 1; }
     // el cuadro se reparte justo en pasos iguales: si sobra tiempo, el auto tiembla contra la camara
     const pasos = Math.max(1, Math.ceil(dt / PASO - .05)), h = dt / pasos; for (let i = 0; i < pasos; i++) { reloj += h; manejar(yo, m, h); for (const r of rivales) correr(r, h); if (red) for (const r of remotos.values()) moverRemoto(r, h); contactos(); if (estado === 'carrera') { transito(h); vueltasYmates(h); } }
     if (estado === 'carrera') cinta.grabar(reloj, yo, otros()); if (red) transmitir(dt); bultos.paso(dt, [yo, ...otros()], (a, b, v) => { if (a === yo) { son.golpe(1.5 + v * .06, 'cosa'); sacudon = Math.min(1, sacudon + .12); yo.vx *= .985; yo.vy *= .985; } });
@@ -793,6 +815,7 @@ async function iniciar() {
   opciones('recBarrios', [['barrios', 'Barrios'], ['hoy', 'Hoy'], ...CIRCUITOS.map(c => [c.id, c.nombre])], 'hoy', verRecords);
   opciones('rivalidad', [['tranqui', 'Tranqui'], ['picante', 'Picante'], ['bravo', 'Bravo']], rivalidad, (v) => { rivalidad = guardado.rivalidad = v; guardar(); });
   opciones('giros', [['inclinar', 'Inclinando'], ['botones', 'Con botones']], doblar, (v) => { doblar = guardado.doblar = v; guardar(); if (v === 'inclinar') prepararCelu(); pintarGiro(); });
+  opciones('ayudas', [['si', 'Con ayuda'], ['no', 'Sin ayuda']], ayuda ? 'si' : 'no', (v) => { ayuda = guardado.ayuda = v === 'si'; guardar(); });
   opciones('vueltas', [[0, 'Corta'], [1, '1'], [2, '2'], [3, '3']], vueltas, (v) => { vueltas = guardado.vueltas = v; guardar(); pintarRecord(); }); marcar('vueltas', vueltas);
   opciones('sCirc', CIRCUITOS.map(c => [c.id, c.nombre]), circ.id, (v) => cambiarSala('circuit', v)); opciones('sHora', horas, momento, (v) => cambiarSala('time', v)); opciones('sVueltas', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], 2, (v) => cambiarSala('laps', v));
   opciones('sAutos', AUTOS.map((a, i) => [i, a.nombre]), elegido, (v) => { elegido = v; marcar('autos', v); guardado.auto = AUTOS[v].id; guardar(); if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });
@@ -823,5 +846,5 @@ clic({ bDesafio: correrDiario, bRecords: () => verRecords(circ.id), iniRecords: 
   async copiar() { try { await navigator.clipboard.writeText(linkSala()); } catch { $('linkSala').select(); document.execCommand('copy'); } $('copiar').textContent = 'Copiado'; setTimeout(() => { $('copiar').textContent = 'Copiar link'; }, 1600); }, wsp() { open(`https://wa.me/?text=${encodeURIComponent(`Te corro una en Vuelta Porteña. Entrá: ${linkSala()}&r=w`)}`, '_blank', 'noopener'); }, irse() { sala?.salir(); alMenu(); } });
 $('codigoIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('unirse').click(); }); $('nombre').addEventListener('change', () => { if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });
 // ganchos para las pruebas automaticas
-window.__juego = { get marca() { return marca; }, get espectro() { return espectro; }, get guia() { return guia; }, get duelo() { return duelo; }, get envio() { return envio; }, get vueltas() { return vueltas; }, get arcoCorto() { return arcoCorto; }, get rebufo() { return rebufo; }, cinta, verRepe, get repe() { return repe; }, get video() { return videoListo; }, terminar, T, E, C, R, son, guardado, remotos, get P() { return P; }, get yo() { return yo; }, get rivales() { return rivales; }, get estado() { return estado; }, get reloj() { return reloj; }, get circ() { return circ; }, get sala() { return sala; }, tecla, avanzar, ambientar, NIVELES, jugarNivel, verNiveles, perfilVel, get prueba() { return prueba; }, fijaToma, camP, camO, impacto, cargarCircuito, ir(s, d = 0) { const o = P.en(s, d); Object.assign(yo, { x: o.x, y: o.y, h: Math.atan2(o.ty, o.tx), vx: 0, vy: 0, i: -1, s: ((s % P.L) + P.L) % P.L, d }); camP.set(o.x - o.tx * 9, 3, -(o.y - o.ty * 9)); camO.set(o.x + o.tx * 9, 1.4, -(o.y + o.ty * 9)); } };
+window.__juego = { giro, get ayuda() { return ayuda; }, set ayuda(v) { ayuda = v; }, get tope() { return ayudar(yo, { dir: 0, gas: 1, freno: 0 }); }, get marca() { return marca; }, get espectro() { return espectro; }, get guia() { return guia; }, get duelo() { return duelo; }, get envio() { return envio; }, get vueltas() { return vueltas; }, get arcoCorto() { return arcoCorto; }, get rebufo() { return rebufo; }, cinta, verRepe, get repe() { return repe; }, get video() { return videoListo; }, terminar, T, E, C, R, son, guardado, remotos, get P() { return P; }, get yo() { return yo; }, get rivales() { return rivales; }, get estado() { return estado; }, get reloj() { return reloj; }, get circ() { return circ; }, get sala() { return sala; }, tecla, avanzar, ambientar, NIVELES, jugarNivel, verNiveles, perfilVel, get prueba() { return prueba; }, fijaToma, camP, camO, impacto, cargarCircuito, ir(s, d = 0) { const o = P.en(s, d); Object.assign(yo, { x: o.x, y: o.y, h: Math.atan2(o.ty, o.tx), vx: 0, vy: 0, i: -1, s: ((s % P.L) + P.L) % P.L, d }); camP.set(o.x - o.tx * 9, 3, -(o.y - o.ty * 9)); camO.set(o.x + o.tx * 9, 1.4, -(o.y + o.ty * 9)); } };
 iniciar();
