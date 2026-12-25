@@ -5,7 +5,7 @@ import { lienzo, textura } from './mundo.js';
 
 export const ANUNCIOS = [
   { malka: 1, titulo: 'IA a tu medida', bajada: 'Asistentes que trabajan para tu negocio' },
-  { venta: 1, titulo: 'Publicitá tu negocio acá', bajada: 'Tu marca, en toda la pista' },
+  { venta: 1, titulo: 'Publicitá tu negocio acá', bajada: 'Llamanos: 11 4917-5002', pie: '11 4917-5002' },
   { malka: 1, titulo: 'Sistemas a medida', bajada: 'Automatizá tu negocio y ganá tiempo' },
   { malka: 1, titulo: 'Tiendas online', bajada: 'A medida y listas para vender' },
   { malka: 1, titulo: 'Sitios web', bajada: 'Que convierten visitas en clientes' },
@@ -33,8 +33,8 @@ export function apaisado(x, w, h, a) {
 export function parado(x, w, h, a) {
   const c = a.malka ? '#fff' : '#1a0d10', c2 = a.malka ? '#4fd4ff' : a.venta ? '#7a1420' : '#a3202c'; fondo(x, w, h, a); x.textAlign = 'center'; x.textBaseline = 'middle'; let y = h * .16;
   if (a.malka) { logo(x, w / 2, h * .19, w * .19); y = h * .47; } else y = h * .36; let tam = w * .19, l; do { x.font = `900 ${tam}px ${LETRA}`; l = renglones(x, a.titulo, w * .86); tam -= 2; } while ((l.length > 3 || l.some(q => x.measureText(q).width > w * .88)) && tam > 14);
-  x.fillStyle = c; l.forEach((q, i) => x.fillText(q, w / 2, y + (i - (l.length - 1) / 2) * tam * 1.1)); y += l.length * tam * .55 + h * .05; if (a.bajada) { x.font = `600 ${w * .072}px ${LETRA}`; x.fillStyle = c2; renglones(x, a.bajada, w * .82).slice(0, 3).forEach((q, i) => x.fillText(q, w / 2, y + h * .025 + i * w * .09)); }
-  x.fillStyle = a.malka ? '#fff' : c; entra(x, a.malka ? WEB : 'menduch.com', 800, w * .083, w * .8); x.fillText(a.malka ? WEB : 'menduch.com', w / 2, h * .92);
+  x.fillStyle = c; l.forEach((q, i) => x.fillText(q, w / 2, y + (i - (l.length - 1) / 2) * tam * 1.1)); y += l.length * tam * .55 + h * .05; if (a.bajada && !a.pie) { x.font = `600 ${w * .072}px ${LETRA}`; x.fillStyle = c2; renglones(x, a.bajada, w * .82).slice(0, 3).forEach((q, i) => x.fillText(q, w / 2, y + h * .025 + i * w * .09)); }
+  x.fillStyle = a.malka ? '#fff' : c; const pie = a.malka ? WEB : a.pie || 'menduch.com'; entra(x, pie, 800, w * (a.pie ? .12 : .083), w * .8); x.fillText(pie, w / 2, h * .92);
 }
 const arte = (a, tipo) => (tipo === 'alto' ? textura(lienzo(384, 560, (x, w, h) => parado(x, w, h, a))) : textura(lienzo(1280, 256, (x, w, h) => apaisado(x, w, h, a))));
 
