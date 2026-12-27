@@ -11,6 +11,7 @@ import {
   barrioFinishInput,
   raceBoardInput,
   raceGhostInput,
+  raceRankInput,
   raceScoreInput,
 } from '../services/race-scores.js';
 import { HTTPException } from 'hono/http-exception';
@@ -386,6 +387,9 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
     const { circuit, player } = raceBoardInput.parse(c.req.query());
     return c.json(await services.raceScores.circuit(circuit, player));
   });
+  app.get('/api/race/rank', async (c) =>
+    c.json(await services.raceScores.rank(raceRankInput.parse(c.req.query()))),
+  );
   app.post('/api/race/scores', async (c) => {
     const input = await body(c, raceScoreInput);
     if (!scoreLimiter.take(clientIp(c))) throw new AppError(429, 'rate_limited', 'Too many scores');

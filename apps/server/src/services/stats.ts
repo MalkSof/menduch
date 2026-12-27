@@ -70,6 +70,7 @@ const RACE_STEPS = [
   '/vuelta-portena/salio-al-menu',
   '/vuelta-portena/reto-abierto',
   '/vuelta-portena/reto-corrido',
+  '/vuelta-portena/anotado',
   '/vuelta-portena/barrio-elegido',
   '/vuelta-portena/barrio-compartido',
 ];

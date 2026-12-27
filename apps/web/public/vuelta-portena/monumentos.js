@@ -178,12 +178,12 @@ export function mobiliario(c, pista, guirnaldas = []) {
 }
 
 // gente mirando detras de las defensas
-export function publico(pista) {
+export function publico(pista, ocupado = []) {
   const g = new T.Group(), rem = ['#74acdf', '#ffffff', '#f2b32e', '#c93636', '#2b4d86', '#3a3d44', '#e58fa5', '#4f8a57', '#d9d2c2'].map(c => new T.Color(c)), o = {}, l = [];
   let q = 7; const az = () => (q = (q * 16807) % 2147483647) / 2147483647;
   for (let s = 0; s < pista.L; s += 1.15) for (const d of [-1, 1]) {
     const grupo = Math.sin(s * .047 + d) + Math.sin(s * .013 + d * 2); if (grupo < .25 || az() > .5) continue;
-    pista.en(s, 0, o); if (Math.abs(o.k) > .02) continue; pista.en(s, d * (o.w + 1.95 + az() * 1.1), o);
+    pista.en(s, 0, o); if (Math.abs(o.k) > .02) continue; pista.en(s, d * (o.w + 1.95 + az() * 1.1), o); if (ocupado.some(([x, y, r]) => (x - o.x) ** 2 + (y - o.y) ** 2 < r * r)) continue;
     l.push({ x: o.x, y: o.y, z: .15, rot: Math.atan2(o.ty, o.tx) + (d > 0 ? Math.PI : 0) + (az() - .5) * .9, e: .93 + az() * .14, color: rem[az() * rem.length | 0] });
   }
   const cuerpo = fusion([

@@ -39,8 +39,16 @@ export const raceScoreInput = z.object({
   car: z.enum(CARS),
   circuit: z.enum(CIRCUITS),
   lap: lapMs.optional(),
+  /** The 45-second race, from the grid to the short finish line. */
+  short: lapMs.optional(),
   drift: driftPoints.optional(),
   daily: z.object({ day: z.iso.date(), score: z.number().int().min(1).max(1_800_000) }).optional(),
+});
+/** Where a mark would stand, before the player gives a name. */
+export const raceRankInput = z.object({
+  circuit: z.enum(CIRCUITS),
+  board: z.enum(['vuelta', 'corta', 'derrape', 'dia']),
+  score: z.coerce.number().int().min(1).max(1_800_000),
 });
 export const raceBoardInput = z.object({
   circuit: z.enum(CIRCUITS),
@@ -197,6 +205,8 @@ export function publicName(name: string): string {
 
 const possible = (circuit: Circuit, kind: Kind, score: number) =>
   kind === 'derrape' ? score <= 100_000 : score >= PAR[circuit] * 0.75;
+/** The short finish line is 43 seconds away for a good driver, in every circuit. */
+const MIN_SHORT = 30_000;
 
 export class RaceScoreService {
   constructor(private readonly ctx: Ctx) {}
@@ -210,7 +220,9 @@ export class RaceScoreService {
     const { circuit, player, car } = input;
     const name = publicName(input.name);
     const place = async (board: string, kind: Kind, score: number | undefined) => {
-      if (score === undefined || !possible(circuit, kind, score)) return null;
+      const short = board.startsWith('corta:');
+      if (score === undefined) return null;
+      if (short ? score < MIN_SHORT : !possible(circuit, kind, score)) return null;
       const better =
         kind === 'derrape'
           ? sql`excluded.score > ${raceScore.score}`
@@ -235,6 +247,7 @@ export class RaceScoreService {
     const race = day === undefined ? null : dailyRace(day);
     return {
       lap: await place(`vuelta:${circuit}`, 'vuelta', input.lap),
+      short: await place(`corta:${circuit}`, 'vuelta', input.short),
       drift: await place(`derrape:${circuit}`, 'derrape', input.drift),
       daily:
         race?.circuit === circuit && race.car === car
@@ -244,11 +257,32 @@ export class RaceScoreService {
   }
 
   async circuit(circuit: Circuit, player?: string) {
-    const [lap, drift] = await Promise.all([
+    const [lap, short, drift] = await Promise.all([
       this.board(`vuelta:${circuit}`, 'vuelta', player),
+      this.board(`corta:${circuit}`, 'vuelta', player),
       this.board(`derrape:${circuit}`, 'derrape', player),
     ]);
-    return { circuit, lap, drift };
+    return { circuit, lap, short, drift };
+  }
+
+  /** The place a mark would take, and who holds the next one up. Nothing is saved. */
+  async rank({ circuit, board, score }: z.infer<typeof raceRankInput>) {
+    const race = this.today();
+    const kind: Kind = board === 'derrape' ? 'derrape' : board === 'dia' ? race.kind : 'vuelta';
+    const here = eq(raceScore.board, board === 'dia' ? `dia:${race.day}` : `${board}:${circuit}`);
+    const drift = kind === 'derrape';
+    const ahead = and(here, drift ? gt(raceScore.score, score) : lt(raceScore.score, score));
+    const [[all], [before], [next]] = await Promise.all([
+      this.ctx.db.select({ n: count() }).from(raceScore).where(here),
+      this.ctx.db.select({ n: count() }).from(raceScore).where(ahead),
+      this.ctx.db
+        .select({ name: raceScore.name, score: raceScore.score })
+        .from(raceScore)
+        .where(ahead)
+        .orderBy(drift ? asc(raceScore.score) : desc(raceScore.score))
+        .limit(1),
+    ]);
+    return { rank: (before?.n ?? 0) + 1, total: (all?.n ?? 0) + 1, above: next ?? null };
   }
 
   async daily(player?: string) {

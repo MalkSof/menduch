@@ -413,6 +413,7 @@ export default {
       leftToMenu: 'Abandonaron y volvieron al menú',
       dareOpened: 'Abrieron el reto de un amigo',
       dareRaced: 'Corrieron contra el auto del amigo',
+      signed: 'Se anotaron en la tabla de récords',
       barrio: 'Eligieron su barrio',
       barrioShared: 'Mandaron la tabla de barrios',
       sources: 'De dónde llegan y hasta dónde llegan',

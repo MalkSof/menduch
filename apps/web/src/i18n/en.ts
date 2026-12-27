@@ -418,6 +418,7 @@ const en: typeof es = {
       leftToMenu: 'Quit the race to the menu',
       dareOpened: 'Opened a friend’s challenge',
       dareRaced: 'Raced against the friend’s car',
+      signed: 'Signed up for the records table',
       barrio: 'Picked a neighbourhood',
       barrioShared: 'Shared the neighbourhood table',
       sources: 'Where they come from and how far they get',

@@ -4,6 +4,7 @@ import { avisos, probarAviso, Dirigible, apaisado, ANUNCIOS } from './avisos.js'
 import { fundir, quieto, Recorte } from './liviano.js';
 import { lienzo, textura, ajuste, fusion, Pista, edificios, techos, filas, piso, arboles, cielo } from './mundo.js';
 import { monumentos, mobiliario, publico, largada, iluminar, flamear } from './monumentos.js';
+import { detalles } from './detalles.js';
 import { AUTOS, auto, rival } from './autos.js';
 import { MASA, abollar, rayar, Pedazos, Bultos, Huellas } from './golpes.js';
 import { CIRCUITOS } from './circuitos.js';
@@ -80,6 +81,17 @@ async function bajar(n, avance) {
 const fuentes = Promise.race([Promise.allSettled([document.fonts.load('700 40px "Grenze Gotisch"'), document.fonts.load('800 20px Archivo')]), new Promise(r => setTimeout(r, 5000))]);
 const abrirBulto = (b) => new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).json();
 async function fachada(b) { const i = await createImageBitmap(b, { imageOrientation: 'flipY' }), t = new T.Texture(i); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; }
+// Con el menu ya abierto se viste la calle, unos milisegundos por cuadro: la entrada no espera.
+async function vestir(c, w, macizos) {
+  const g = new T.Group(), sigue = () => mundo === w, t0 = performance.now(); let t = t0; w.add(g); quieto(g, true);
+  const tope = () => (['menu', 'carga', 'fin'].includes(estado) ? 22 : 3.5), turno = () => new Promise(ok => { const m = setTimeout(ok, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(m); ok(); })); });
+  const respiro = async () => { if (performance.now() - t < tope()) return false; await turno(); t = performance.now(); return !sigue(); };
+  const poner = (o) => { o.matrixAutoUpdate = false; g.add(o); recorte.sumar(o, tactil ? 230 : 420); calor.sumar(o); };
+  try {
+    const d = await detalles(ciudad, P, tactil, macizos, P.en(c.largada, 0, {}), respiro, poner); if (!d || !sigue()) return;
+    const pub = publico(P, d.ocupado); w.add(pub); quieto(pub, true); recorte.sumar(pub, tactil ? 190 : 380); calor.sumar(pub); w.userData.det = { ...d.cuenta, ms: Math.round(performance.now() - t0) };
+  } catch (e) { console.warn('La calle quedó sin vestir', e); }
+}
 // Con el juego ya abierto llega el resto: fachadas nitidas de a una y techos (estos, nunca en plena carrera).
 async function completar(c, w, edi) {
   const dir = `/assets/vuelta-portena/circuitos/${c.id}/`, nada = () => {}, sigue = () => mundo === w;
@@ -114,9 +126,10 @@ function cargarCircuito(id, avance) {
     if (mundo) soltar(mundo);
     ciudad = datos; P = new Pista(ciudad); circ = c; mundo = new T.Group();
     const mon = monumentos(c); for (const m of mon.children) if (m.isGroup) fundir(m); fundir(mon); mob = mobiliario(ciudad, P, c.guirnaldas);
-    const arb = arboles(ciudad, tactil), pub = publico(P), sal = largada(P, c.largada), edi = edificios(ciudad, at); fundir(sal); const pis = piso(ciudad, P, c.carteles);
-    mundo.add(pis, edi, arb, mon, mob, pub, sal); const avi = avisos(P, c); fundir(avi); mundo.add(avi); primerPortico = avi.userData.primero ?? c.largada; P.corta = metaCorta(avi.userData.porticos || []); arcoCorto = largada(P, c.largada + P.corta, 'Llegada'); fundir(arcoCorto); mundo.add(arcoCorto); quieto(mundo); for (const g of [pis, edi, arb, pub, sal, avi, arcoCorto]) quieto(g, true); dirigible ||= new Dirigible(E); const rec = new Recorte(); rec.escala = [1, .75, .55, .55][regula.alivio]; rec.sumar(pis, tactil ? 700 : 1600); rec.sumar(arb, 800); rec.sumar(pub, tactil ? 190 : 380); rec.sumar(mob, tactil ? 420 : 800); rec.sumar(avi, tactil ? 330 : 520); rec.sumar(edi, tactil ? 1100 : 2000); recorte = rec;
-    bultos = new Bultos(mundo, P); ponerMates(); E.add(mundo); calor.borrar(); calor.sumar(E); armarTomas(); ambientar(momento); mapa(); if (yo) yo.i = -1; cargando = null; avance?.(1); completar(c, mundo, edi);
+    const macizos = mon.children.map((m) => { const b = new T.Box3().setFromObject(m), v = b.getSize(new T.Vector3()); return [(b.min.x + b.max.x) / 2, -(b.min.z + b.max.z) / 2, Math.hypot(v.x, v.z) / 2]; }).filter(q => q[2] < 90);
+    const arb = arboles(ciudad, tactil),  sal = largada(P, c.largada), edi = edificios(ciudad, at); fundir(sal); const pis = piso(ciudad, P, c.carteles);
+    mundo.add(pis, edi, arb, mon, mob, sal); const avi = avisos(P, c); fundir(avi); mundo.add(avi); primerPortico = avi.userData.primero ?? c.largada; P.corta = metaCorta(avi.userData.porticos || []); arcoCorto = largada(P, c.largada + P.corta, 'Llegada'); fundir(arcoCorto); mundo.add(arcoCorto); quieto(mundo); for (const g of [pis, edi, arb, sal, avi, arcoCorto]) quieto(g, true); dirigible ||= new Dirigible(E); const rec = new Recorte(); rec.escala = [1, .75, .55, .55][regula.alivio]; rec.sumar(pis, tactil ? 700 : 1600); rec.sumar(arb, 800); rec.sumar(mob, tactil ? 420 : 800); rec.sumar(avi, tactil ? 330 : 520); rec.sumar(edi, tactil ? 1100 : 2000); recorte = rec;
+    bultos = new Bultos(mundo, P); ponerMates(); E.add(mundo); calor.borrar(); calor.sumar(E); armarTomas(); ambientar(momento); mapa(); if (yo) yo.i = -1; cargando = null; avance?.(1); vestir(c, mundo, macizos).then(() => completar(c, mundo, edi));
   })();
   yoCarga.p.catch(() => { if (cargando === yoCarga) cargando = null; });
   return yoCarga.p;
@@ -741,13 +754,28 @@ async function correrDiario() {
     antes ||= { modo, vueltas, momento }; prueba = null; diario = d; modo = d.kind === 'derrape' ? 'derrape' : 'reloj'; vueltas = 1; ambientar(d.time); crearYo(AUTOS.find(a => a.id === d.car)); grilla(); ubicar(0); empezar(); cuenta = 3.6; contar('desafio-del-dia');
   } catch (e) { console.warn(e); b.textContent = 'Sin conexión'; setTimeout(() => { b.textContent = era; }, 2200); return; } finally { b.disabled = false; } b.textContent = era;
 }
+// Al llegar: que puesto hiciste, a cuanto quedaste del de arriba y la invitacion a dejar tu nombre
 function anotarMarca() {
-  const e = $('finRank'), m = { car: yo.cfg.id, circuit: circ.id }; if (isFinite(yo.mejor)) m.lap = Math.round(yo.mejor * 1000); if (yo.mejorDer >= 90) m.drift = Math.min(1e5, Math.round(yo.mejorDer)); if (diario) { const s = Math.round(diario.kind === 'derrape' ? yo.pts : reloj * 1000); if (s > 0) m.daily = { day: diario.day, score: s }; }
-  const lugar = circ.nombre, mia = ++anotarMarca.n; e.replaceChildren(); const algo = m.lap || m.drift || m.daily; if (!algo && guardado.nombre) return;
-  const enlace = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'enlace'; b.textContent = 'Ver la tabla'; b.onclick = () => verRecords(m.daily ? 'hoy' : m.circuit); return b; };
-  const mandar = async () => { e.textContent = 'Buscando tu puesto'; try { const r = await marcas.anotar(m); if (mia !== anotarMarca.n) return; const t = (n, q) => q && `${n}: ${q.rank}.º de ${q.total}`, l = [t('Desafío de hoy', r.daily), t(`Vuelta en ${lugar}`, r.lap), t('Derrape', r.drift)].filter(Boolean); e.replaceChildren(l.slice(0, 2).join(' · '), ' ', enlace()); } catch { if (mia === anotarMarca.n) e.textContent = 'Sin conexión: esta marca no entró en la tabla.'; } };
-  if (guardado.nombre) return void mandar(); const f = document.createElement('form'), i = document.createElement('input'), b = document.createElement('button'); i.maxLength = 14; i.placeholder = 'Tu nombre'; i.setAttribute('aria-label', 'Tu nombre para la tabla de récords'); i.autocomplete = 'nickname'; b.className = 'boton sec'; b.textContent = algo ? 'Entrar en la tabla' : 'Firmar el reto';
-  f.append(i, b); f.onsubmit = (ev) => { ev.preventDefault(); const n = i.value.trim(); if (!n) return i.focus(); guardado.nombre = n; guardar(); prepararCompartir(); if (algo) mandar(); else e.textContent = `Listo, ${n}: tus retos salen con tu nombre.`; }; e.append(f);
+  const e = $('finRank'), m = { car: yo.cfg.id, circuit: circ.id }; if (isFinite(yo.mejor)) m.lap = Math.round(yo.mejor * 1000); if (esCorta() && yo.tramo) m.short = Math.round(yo.tramo * 1000); if (yo.mejorDer >= 90) m.drift = Math.min(1e5, Math.round(yo.mejorDer)); if (diario) { const s = Math.round(diario.kind === 'derrape' ? yo.pts : reloj * 1000); if (s > 0) m.daily = { day: diario.day, score: s }; }
+  const lugar = circ.nombre, mia = ++anotarMarca.n; e.replaceChildren(); e.className = ''; const algo = m.lap || m.short || m.drift || m.daily; if (!algo && guardado.nombre) return;
+  const der = m.daily ? diario.kind === 'derrape' : modo === 'derrape' && m.drift || !m.lap && !m.short, tabla = m.daily ? 'dia' : der ? 'derrape' : m.lap ? 'vuelta' : 'corta', que = der ? (m.daily ? 'Tus puntos' : 'Tu derrape') : 'Tu tiempo', donde = m.daily ? 'de hoy' : `de ${lugar}`, son1 = der && m.daily ? 'son los' : 'es el';
+  const el = (n, t, c) => { const x = document.createElement(n); if (t) x.textContent = t; if (c) x.className = c; return x; }, sigue = () => mia === anotarMarca.n;
+  const enlace = () => { const b = el('button', 'Ver la tabla', 'enlace'); b.type = 'button'; b.onclick = () => verRecords(m.daily ? 'hoy' : m.circuit); return b; };
+  const falta = (r, s) => { if (!r.above) return r.rank > 1 ? '' : 'Nadie hizo una marca mejor.'; const q = Math.abs(r.above.score - s), c = der ? `${miles(q + 1)} ${q ? 'puntos' : 'punto'}` : `${(Math.max(10, q) / 1000).toFixed(2).replace('.', ',')} segundos`; return `Te faltan ${c} para pasar a ${r.above.name}.`; };
+  const cabeza = (r) => el('b', r.rank === 1 ? `¡${que} ${son1} récord ${donde}!`.replace('son los', 'son el') : `¡${que} ${son1} ${r.rank}.º ${donde}!`.replace('son los', 'están en el'), 'lugar');
+  const mandar = async (nuevo) => {
+    e.className = 'anota'; e.textContent = 'Buscando tu puesto';
+    try {
+      const r = await marcas.anotar(m); if (!sigue()) return; const q = m.daily ? r.daily : der ? r.drift : r.lap || r.short; if (!q) { e.className = ''; e.replaceChildren(enlace()); return; }
+      const arriba = q.rank > 1 ? await marcas.puesto(circ.id, tabla, q.score).catch(() => null) : null; if (!sigue()) return;
+      const p = el('p', `${nuevo ? `Listo, ${guardado.nombre}: ya estás en la tabla. ` : ''}${q.rank}.º de ${q.total}. ${arriba?.above ? falta(arriba, q.score) : q.rank === 1 ? 'Sos la marca a vencer.' : ''} `); p.append(enlace()); e.replaceChildren(cabeza(q), p);
+    } catch { if (sigue()) { e.className = ''; e.textContent = 'Sin conexión: esta marca no entró en la tabla.'; } }
+  };
+  if (guardado.nombre) return void mandar();
+  const f = el('form'), i = el('input'), b = el('button', algo ? 'Anotarme' : 'Firmar el reto', 'boton'), t = el('div'); i.maxLength = 14; i.placeholder = 'Tu nombre'; i.setAttribute('aria-label', 'Tu nombre para la tabla de récords'); i.autocomplete = 'nickname'; i.enterKeyHint = 'done';
+  f.append(i, b); f.onsubmit = (ev) => { ev.preventDefault(); const n = i.value.trim(); if (!n) return i.focus(); guardado.nombre = n; guardar(); prepararCompartir(); if (algo) { contar('anotado'); mandar(true); } else e.textContent = `Listo, ${n}: tus retos salen con tu nombre.`; }; e.className = 'anota'; e.append(t, f); if (!algo) return;
+  const v = m.daily?.score ?? (der ? m.drift : m.lap || m.short); t.append(el('b', '¿Entrás en la tabla de récords?', 'lugar'), el('p', 'Poné tu nombre y guardá tu marca.'));
+  marcas.puesto(circ.id, tabla, v).then(r => { if (sigue() && !guardado.nombre) t.replaceChildren(cabeza(r), el('p', `${falta(r, v)} Anotate y tu marca queda en la tabla.`.trim())); }).catch(() => {});
 }
 anotarMarca.n = 0;
 // ---------------------------------------------------------------- barrio contra barrio
@@ -777,7 +805,7 @@ function lista(titulo, t) {
 async function verRecords(id) {
   if (!$('records').hidden) { /* cambia de barrio */ } else volverDe = estado === 'fin' ? 'fin' : !$('carga').hidden ? 'carga' : 'menu'; mostrar('records'); $('menu').hidden = true; marcar('recBarrios', id); $('recBarrios').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); const e = $('recListas'), mia = verRecords.n = (verRecords.n || 0) + 1; e.replaceChildren('Buscando las marcas'); $('recCorrer').hidden = true; $('recNota').textContent = '';
   try {
-    if (id === 'barrios') { const d = await marcas.equipos(guardado.equipo); if (mia !== verRecords.n) return; e.replaceChildren(...tablaBarrios(d)); $('recNota').textContent = 'Cada carrera que terminás suma para tu barrio: 10 por llegar, 15 por podio y 20 por ganar. Empieza de cero cada lunes.'; } else if (id === 'hoy') { const d = await traerDia(); if (mia !== verRecords.n) return; e.replaceChildren(lista(d.kind === 'derrape' ? 'Más puntos derrapando' : 'Mejor tiempo', d.board)); $('recNota').textContent = `Una vuelta a ${barrioDe(d.circuit)}, igual para todos. Auto: ${AUTOS.find(a => a.id === d.car).nombre}. Cambia a la medianoche.`; $('recCorrer').hidden = !!red; } else { const d = await marcas.barrio(id); if (mia !== verRecords.n) return; e.replaceChildren(lista('Vuelta más rápida', d.lap), lista('Mejor derrape', d.drift)); }
+    if (id === 'barrios') { const d = await marcas.equipos(guardado.equipo); if (mia !== verRecords.n) return; e.replaceChildren(...tablaBarrios(d)); $('recNota').textContent = 'Cada carrera que terminás suma para tu barrio: 10 por llegar, 15 por podio y 20 por ganar. Empieza de cero cada lunes.'; } else if (id === 'hoy') { const d = await traerDia(); if (mia !== verRecords.n) return; e.replaceChildren(lista(d.kind === 'derrape' ? 'Más puntos derrapando' : 'Mejor tiempo', d.board)); $('recNota').textContent = `Una vuelta a ${barrioDe(d.circuit)}, igual para todos. Auto: ${AUTOS.find(a => a.id === d.car).nombre}. Cambia a la medianoche.`; $('recCorrer').hidden = !!red; } else { const d = await marcas.barrio(id); if (mia !== verRecords.n) return; e.replaceChildren(lista('Vuelta más rápida', d.lap), ...(d.short ? [lista('Carrera corta', d.short)] : []), lista('Mejor derrape', d.drift)); }
   } catch (x) { console.warn(x); if (mia === verRecords.n) e.replaceChildren('No se pudo traer la tabla. Revisá la conexión.'); }
 }
 
@@ -846,5 +874,5 @@ clic({ bDesafio: correrDiario, bRecords: () => verRecords(circ.id), iniRecords: 
   async copiar() { try { await navigator.clipboard.writeText(linkSala()); } catch { $('linkSala').select(); document.execCommand('copy'); } $('copiar').textContent = 'Copiado'; setTimeout(() => { $('copiar').textContent = 'Copiar link'; }, 1600); }, wsp() { open(`https://wa.me/?text=${encodeURIComponent(`Te corro una en Vuelta Porteña. Entrá: ${linkSala()}&r=w`)}`, '_blank', 'noopener'); }, irse() { sala?.salir(); alMenu(); } });
 $('codigoIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('unirse').click(); }); $('nombre').addEventListener('change', () => { if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });
 // ganchos para las pruebas automaticas
-window.__juego = { giro, get ayuda() { return ayuda; }, set ayuda(v) { ayuda = v; }, get tope() { return ayudar(yo, { dir: 0, gas: 1, freno: 0 }); }, get marca() { return marca; }, get espectro() { return espectro; }, get guia() { return guia; }, get duelo() { return duelo; }, get envio() { return envio; }, get vueltas() { return vueltas; }, get arcoCorto() { return arcoCorto; }, get rebufo() { return rebufo; }, cinta, verRepe, get repe() { return repe; }, get video() { return videoListo; }, terminar, T, E, C, R, son, guardado, remotos, get P() { return P; }, get yo() { return yo; }, get rivales() { return rivales; }, get estado() { return estado; }, get reloj() { return reloj; }, get circ() { return circ; }, get sala() { return sala; }, tecla, avanzar, ambientar, NIVELES, jugarNivel, verNiveles, perfilVel, get prueba() { return prueba; }, fijaToma, camP, camO, impacto, cargarCircuito, ir(s, d = 0) { const o = P.en(s, d); Object.assign(yo, { x: o.x, y: o.y, h: Math.atan2(o.ty, o.tx), vx: 0, vy: 0, i: -1, s: ((s % P.L) + P.L) % P.L, d }); camP.set(o.x - o.tx * 9, 3, -(o.y - o.ty * 9)); camO.set(o.x + o.tx * 9, 1.4, -(o.y + o.ty * 9)); } };
+window.__juego = { giro, get detalle() { return mundo.userData.det; }, get ayuda() { return ayuda; }, set ayuda(v) { ayuda = v; }, get tope() { return ayudar(yo, { dir: 0, gas: 1, freno: 0 }); }, get marca() { return marca; }, get espectro() { return espectro; }, get guia() { return guia; }, get duelo() { return duelo; }, get envio() { return envio; }, get vueltas() { return vueltas; }, get arcoCorto() { return arcoCorto; }, get rebufo() { return rebufo; }, cinta, verRepe, get repe() { return repe; }, get video() { return videoListo; }, terminar, T, E, C, R, son, guardado, remotos, get P() { return P; }, get yo() { return yo; }, get rivales() { return rivales; }, get estado() { return estado; }, get reloj() { return reloj; }, get circ() { return circ; }, get sala() { return sala; }, tecla, avanzar, ambientar, NIVELES, jugarNivel, verNiveles, perfilVel, get prueba() { return prueba; }, fijaToma, camP, camO, impacto, cargarCircuito, ir(s, d = 0) { const o = P.en(s, d); Object.assign(yo, { x: o.x, y: o.y, h: Math.atan2(o.ty, o.tx), vx: 0, vy: 0, i: -1, s: ((s % P.L) + P.L) % P.L, d }); camP.set(o.x - o.tx * 9, 3, -(o.y - o.ty * 9)); camO.set(o.x + o.tx * 9, 1.4, -(o.y + o.ty * 9)); } };
 iniciar();

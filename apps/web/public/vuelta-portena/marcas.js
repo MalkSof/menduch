@@ -6,6 +6,7 @@ export class Marcas {
   constructor(guardado, guardar) { this.g = guardado; if (!guardado.jugador) { guardado.jugador = azar(); guardar(); } }
   desafio() { return pedir(`/api/race/daily?player=${this.g.jugador}`); }
   barrio(id) { return pedir(`/api/race/scores?circuit=${id}&player=${this.g.jugador}`); }
+  puesto(circuit, board, score) { return pedir(`/api/race/rank?circuit=${circuit}&board=${board}&score=${score}`); } // que lugar tendria, sin guardar nada
   auto(id) { return pedir(`/api/race/ghosts/${encodeURIComponent(id)}`); }
   // sigue subiendo aunque se abra WhatsApp encima; si no llega, el reto sale igual con el tiempo solo
   mandarAuto(m) { return fetch('/api/race/ghosts', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ player: this.g.jugador, name: this.g.nombre || '', ...m }) }).catch(() => {}); }

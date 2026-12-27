@@ -256,7 +256,7 @@ export const pageView = pgTable(
 export const raceScore = pgTable(
   'race_score',
   {
-    /** `vuelta:palermo` (ms), `derrape:palermo` (points) or `dia:2026-12-25`. */
+    /** `vuelta:palermo` or `corta:palermo` (ms), `derrape:palermo` (points) or `dia:2026-12-25`. */
     board: text('board').notNull(),
     player: text('player').notNull(),
     name: text('name').notNull(),

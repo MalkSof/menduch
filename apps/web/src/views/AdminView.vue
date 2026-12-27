@@ -75,6 +75,7 @@ const RACE_STEPS = [
   ['compartir', 'shared'],
   ['reto-abierto', 'dareOpened'],
   ['reto-corrido', 'dareRaced'],
+  ['anotado', 'signed'],
   ['barrio-elegido', 'barrio'],
   ['barrio-compartido', 'barrioShared'],
   ['carrera-con-amigos', 'friends'],

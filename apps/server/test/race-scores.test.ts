@@ -17,7 +17,7 @@ import { TEST_ENV } from './helpers.js';
 let m: Menduch;
 let ip = 0;
 type Place = { kind: string; rank: number; score: number; total: number } | null;
-type Placed = { lap: Place; drift: Place; daily: Place };
+type Placed = { lap: Place; short: Place; drift: Place; daily: Place };
 const send = async (data: Record<string, unknown>) => {
   const res = await m.app.request('/api/race/scores', {
     method: 'POST',
@@ -61,6 +61,27 @@ describe('race scores', () => {
     expect(board.lap.mine).toEqual({ rank: 2, score: 120_000 });
     // The browser's id would let anybody overwrite the row.
     expect(JSON.stringify(board)).not.toContain(beto);
+  });
+
+  it('ranks the short race on its own and tells the place before signing up', async () => {
+    const ask = (q: string) =>
+      get<{ rank: number; total: number; above: { name: string; score: number } | null }>(
+        `/api/race/rank?circuit=once&${q}`,
+      );
+    expect(await ask('board=corta&score=50000')).toEqual({ rank: 1, total: 1, above: null });
+    const { body } = await send({ player: ana, name: 'Ana', circuit: 'once', short: 48_000 });
+    expect(body.short).toMatchObject({ rank: 1, total: 1 });
+    expect(await ask('board=corta&score=50000')).toEqual({
+      rank: 2,
+      total: 2,
+      above: { name: 'Ana', score: 48_000 },
+    });
+    // Asking saves nothing, and an impossible time never gets in.
+    const cheat = await send({ player: beto, name: 'Beto', circuit: 'once', short: 9000 });
+    expect(cheat.body.short).toBeNull();
+    const board = await get<{ short: RaceBoard }>('/api/race/scores?circuit=once');
+    expect(board.short.total).toBe(1);
+    expect((await m.app.request('/api/race/rank?circuit=once&board=x&score=1')).status).toBe(400);
   });
 
   it('ignores impossible marks and rejects malformed ones', async () => {

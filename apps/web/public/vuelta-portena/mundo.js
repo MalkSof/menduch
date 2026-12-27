@@ -97,7 +97,7 @@ const lin = (v) => Math.pow(v / 255, 2.2);
 
 export const noche = { value: 0 };
 // De noche: las partes oscuras de la foto (vidrios) se encienden y los carteles brillan.
-const conNoche = (mat, carteles, piso = .75) => {
+export const conNoche = (mat, carteles, piso = .75) => {
   mat.onBeforeCompile = (s) => {
     s.uniforms.uNoche = noche;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;')
@@ -137,7 +137,19 @@ export function edificios(c, atlas) {
   tr.forEach((t, i) => g.add(t.mallas(conNoche(new T.MeshLambertMaterial({ map: atlas[i], vertexColors: true }), true))));
 
   // medianeras: revoque con manchas y alguna ventanita suelta, como corresponde
-  const med = textura(lienzo(512, 512, (x, w, h) => {
+  const med = textura(lienzo(1024, 1024, (x, w, h) => { // contrafrentes: cuatro pisos por cuatro ventanas, con persianas, aires y caños
+    x.fillStyle = '#f1efea'; x.fillRect(0, 0, w, h); ruido(x, w, h, 14000, .05);
+    for (let i = 0; i < 4; i++) { x.fillStyle = 'rgba(60,50,40,.16)'; x.fillRect(0, i * 256 + 250, w, 5); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(0, i * 256 + 255, w, 2); }
+    for (let i = 0; i < 16; i++) {
+      const a = i % 4 * 256 + 74, b = (i >> 2) * 256 + 66, an = i % 4 === 2 ? 70 : 108, al = i % 4 === 2 ? 84 : 128, baja = [0, .35, .7, .2, 1, .5, 0, .15][(i * 5 + (i >> 2)) % 8];
+      const gr = x.createLinearGradient(0, b + al, 0, b + al + 110); gr.addColorStop(0, 'rgba(70,55,40,.2)'); gr.addColorStop(1, 'rgba(70,55,40,0)'); x.fillStyle = gr; x.fillRect(a, b + al, an, 110);
+      x.fillStyle = '#fbfaf5'; x.fillRect(a - 8, b - 8, an + 16, al + 16); x.fillStyle = '#26303a'; x.fillRect(a, b, an, al); x.fillStyle = 'rgba(150,185,205,.28)'; x.beginPath(); x.moveTo(a, b); x.lineTo(a + an * .6, b); x.lineTo(a, b + al * .8); x.fill();
+      x.fillStyle = '#e9e5da'; x.fillRect(a + an / 2 - 3, b, 6, al); if (baja) { x.fillStyle = ['#d8cfbd', '#b9b2a4', '#e6e0d2', '#9aa79b'][i % 4]; x.fillRect(a, b, an, al * baja); x.fillStyle = 'rgba(0,0,0,.14)'; for (let j = 0; j < al * baja; j += 7) x.fillRect(a, b + j, an, 2); }
+      x.fillStyle = '#c9c2b4'; x.fillRect(a - 13, b + al + 6, an + 26, 9); if (i * 7 % 5 < 2) { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(a + 14, b + al + 26, 72, 48); x.fillStyle = '#e4e1d8'; x.fillRect(a + 10, b + al + 20, 72, 46); x.fillStyle = '#7d8183'; x.beginPath(); x.arc(a + 34, b + al + 43, 17, 0, 7); x.fill(); }
+    }
+    for (const px of [30, 542]) { x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(px + 9, 0, 5, h); x.fillStyle = '#d5d0c4'; x.fillRect(px, 0, 9, h); }
+  }));
+  const lisa = textura(lienzo(512, 512, (x, w, h) => { // paredon: revoque con manchas y grietas
     x.fillStyle = '#f1efea'; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 40; i++) {
       const px = Math.random() * w, py = Math.random() * h, gr = x.createLinearGradient(0, py, 0, py + 160);
@@ -145,9 +157,9 @@ export function edificios(c, atlas) {
       x.fillStyle = gr; x.fillRect(px, py, 6 + Math.random() * 40, 160);
     }
     ruido(x, w, h, 5000, .05);
-    for (const [a, b] of [[90, 70], [90, 330], [360, 200]]) { x.fillStyle = '#4b5057'; x.fillRect(a, b, 26, 38); x.fillStyle = '#cfcac0'; x.fillRect(a - 3, b + 38, 32, 5); }
+    x.strokeStyle = 'rgba(70,60,50,.22)'; for (let i = 0; i < 5; i++) { let a = Math.random() * w, b = Math.random() * h; x.beginPath(); x.moveTo(a, b); for (let j = 0; j < 9; j++) x.lineTo(a += (Math.random() - .5) * 26, b += 8 + Math.random() * 12); x.stroke(); }
+    for (let i = 0; i < 6; i++) { x.fillStyle = `rgba(${i % 2 ? '255,252,244' : '150,132,112'},.13)`; x.fillRect(Math.random() * w, Math.random() * h, 60 + Math.random() * 90, 40 + Math.random() * 70); }
   }));
-  const lisa = textura(lienzo(256, 256, (x, w, h) => { x.fillStyle = '#f3f1ed'; x.fillRect(0, 0, w, h); ruido(x, w, h, 3000, .06); }));
   const clasica = textura(lienzo(256, 256, (x, w, h) => {
     x.fillStyle = '#f5f2ec'; x.fillRect(0, 0, w, h); ruido(x, w, h, 2500, .05);
     x.fillStyle = 'rgba(60,45,30,.35)'; x.fillRect(0, 0, w, 7); x.fillStyle = '#fffdf6'; x.fillRect(0, 7, w, 12);
@@ -157,18 +169,19 @@ export function edificios(c, atlas) {
       x.fillStyle = '#efe9dc'; x.fillRect(px + 24, 50, 4, 156); x.fillRect(px, 120, 52, 4); x.fillRect(px - 12, 206, 76, 10);
     }
   }));
-  const pl = [lisa, med, clasica].map(() => new Trozos()), esc = [6, 13, 7];
-  for (const [a0, b0, a1, b1, h0, h1, r, gg, b, tipo] of c.plain) {
+  const pl = [lisa, med, clasica].map(() => new Trozos()), esc = [11, 13, 7];
+  for (let [a0, b0, a1, b1, h0, h1, r, gg, b, tipo] of c.plain) {
     const x0 = a0 / 20, y0 = b0 / 20, x1 = a1 / 20, y1 = b1 / 20, z0 = h0 / 20, z1 = h1 / 20;
-    const t = pl[tipo].de(x0, y0), n = t.p.length / 3, l = Math.hypot(x1 - x0, y1 - y0) || 1;
-    const nx = (y1 - y0) / l, ny = -(x1 - x0) / l, e = esc[tipo], o = tipo === 2 ? 0 : (x0 * .37 + y0 * .71) % 1;
-    const lu = tipo === 2 ? Math.max(1, Math.round(l / e)) : l / e;
+    const l = Math.hypot(x1 - x0, y1 - y0) || 1, suerte = Math.abs(Math.sin(a0 * .37 + b0 * .91) * 43.7) % 1; if (tipo < 2) tipo = l > 5 && z1 - z0 > 5 && suerte < .9 ? 1 : 0; // con ventanas o paredon
+    const t = pl[tipo].de(x0, y0), n = t.p.length / 3;
+    const nx = (y1 - y0) / l, ny = -(x1 - x0) / l, e = esc[tipo], o = tipo === 2 ? 0 : tipo ? Math.floor(suerte * 40) % 4 / 4 : (x0 * .37 + y0 * .71) % 1;
+    const lu = tipo === 2 ? Math.max(1, Math.round(l / e)) : tipo ? Math.max(1, Math.round(l / 3.25)) / 4 : l / e;
     t.p.push(x0, z0, -y0, x1, z0, -y1, x1, z1, -y1, x0, z1, -y0);
     t.u.push(o, z0 / e, o + lu, z0 / e, o + lu, z1 / e, o, z1 / e);
     for (let i = 0; i < 4; i++) { t.n.push(nx, 0, -ny); t.c.push(lin(r), lin(gg), lin(b)); }
     t.i.push(n, n + 1, n + 2, n, n + 2, n + 3);
   }
-  [lisa, med, clasica].forEach((m, i) => g.add(pl[i].mallas(conNoche(new T.MeshLambertMaterial({ map: m, vertexColors: true }), i === 2))));
+  [lisa, med, clasica].forEach((m, i) => g.add(pl[i].mallas(conNoche(new T.MeshLambertMaterial({ map: m, vertexColors: true }), i > 0))));
 
   g.userData.fotos = g.children.slice(0, atlas.length).map(q => q.children[0]?.material);
   return g;
