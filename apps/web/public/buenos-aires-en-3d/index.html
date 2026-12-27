@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cómo hicimos Buenos Aires en 3D con datos abiertos | Menduch</title>
+    <meta
+      name="description"
+      content="Ocho barrios porteños en el navegador: qué datos abiertos de la Ciudad usamos, cómo los convertimos en 3D con three.js y cómo logramos que ande en un celular."
+    />
+    <link rel="canonical" href="https://menduch.com/buenos-aires-en-3d/" />
+    <meta name="robots" content="max-image-preview:large" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Menduch" />
+    <meta property="og:title" content="Cómo hicimos Buenos Aires en 3D con datos abiertos" />
+    <meta
+      property="og:description"
+      content="Ocho barrios porteños en el navegador: qué datos abiertos de la Ciudad usamos, cómo los convertimos en 3D con three.js y cómo logramos que ande en un celular."
+    />
+    <meta property="og:url" content="https://menduch.com/buenos-aires-en-3d/" />
+    <meta property="og:image" content="https://menduch.com/vuelta-portena/og.jpg?v=2" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Un taxi porteño derrapando por una avenida de Buenos Aires en Vuelta Porteña"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/guia.css" />
+    <script src="/hit.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "@id": "https://menduch.com/buenos-aires-en-3d/#article",
+            "mainEntityOfPage": "https://menduch.com/buenos-aires-en-3d/",
+            "headline": "Cómo hicimos Buenos Aires en 3D con datos abiertos",
+            "inLanguage": "es-AR",
+            "image": [
+              "https://menduch.com/vuelta-portena/og.jpg",
+              "https://menduch.com/assets/portada-2/inicio.webp"
+            ],
+            "datePublished": "2026-12-27",
+            "dateModified": "2026-12-27",
+            "author": {
+              "@type": "Organization",
+              "@id": "https://malkadigital.com/#organization",
+              "name": "MalkaDigital",
+              "url": "https://malkadigital.com/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "@id": "https://malkadigital.com/#organization",
+              "name": "MalkaDigital",
+              "url": "https://malkadigital.com/"
+            },
+            "isPartOf": {
+              "@type": "WebSite",
+              "@id": "https://menduch.com/#website",
+              "name": "Menduch",
+              "url": "https://menduch.com/"
+            },
+            "about": {
+              "@id": "https://menduch.com/vuelta-portena/#game"
+            }
+          },
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "@id": "https://menduch.com/vuelta-portena/#game",
+            "name": "Vuelta Porteña",
+            "url": "https://menduch.com/vuelta-portena/",
+            "description": "Juego de carreras 3D gratis por ocho barrios de Buenos Aires, con derrapes, 24 niveles, tabla de récords y salas online para jugar con amigos. Se juega en el navegador, sin descargar.",
+            "genre": ["Carreras", "Arcade"],
+            "gamePlatform": ["Navegador web", "Celular", "Computadora"],
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Cualquiera con navegador web",
+            "playMode": ["SinglePlayer", "MultiPlayer"],
+            "numberOfPlayers": {
+              "@type": "QuantitativeValue",
+              "minValue": 1,
+              "maxValue": 8
+            },
+            "inLanguage": "es-AR",
+            "image": ["https://menduch.com/vuelta-portena/og.jpg"],
+            "screenshot": [
+              "https://menduch.com/assets/portada-2/centro.webp",
+              "https://menduch.com/assets/portada-2/palermo.webp",
+              "https://menduch.com/assets/portada-2/recoleta.webp",
+              "https://menduch.com/assets/portada-2/once.webp"
+            ],
+            "isAccessibleForFree": true,
+            "datePublished": "2026-12-24",
+            "dateModified": "2026-12-27",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "ARS",
+              "availability": "https://schema.org/InStock",
+              "url": "https://menduch.com/vuelta-portena/"
+            },
+            "author": {
+              "@type": "Organization",
+              "@id": "https://malkadigital.com/#organization",
+              "name": "MalkaDigital",
+              "url": "https://malkadigital.com/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "@id": "https://malkadigital.com/#organization",
+              "name": "MalkaDigital",
+              "url": "https://malkadigital.com/"
+            },
+            "gameLocation": {
+              "@type": "City",
+              "name": "Buenos Aires",
+              "address": {
+                "@type": "PostalAddress",
+                "addressCountry": "AR"
+              }
+            },
+            "subjectOf": [
+              {
+                "@id": "https://menduch.com/juego-de-carreras-buenos-aires/#article"
+              },
+              {
+                "@id": "https://menduch.com/buenos-aires-en-3d/#article"
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Menduch",
+                "item": "https://menduch.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Vuelta Porteña",
+                "item": "https://menduch.com/vuelta-portena/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Cómo hicimos Buenos Aires en 3D",
+                "item": "https://menduch.com/buenos-aires-en-3d/"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/"><img src="/favicon.svg" width="28" height="28" alt="" /> Menduch</a>
+      <a class="cta" href="/vuelta-portena/">Correr ahora</a>
+    </header>
+    <main class="ancho">
+      <h1>Cómo hicimos Buenos Aires en 3D con datos abiertos</h1>
+      <p class="byline">Por MalkaDigital · Actualizado el 27 de diciembre de 2026</p>
+      <p class="lead">
+        <a href="/vuelta-portena/">Vuelta Porteña</a> es un juego de carreras que se abre con un
+        link y te deja manejar por ocho barrios de Buenos Aires. Las avenidas, los edificios y los
+        árboles salen de datos públicos de la Ciudad. Acá contamos cómo lo armamos.
+      </p>
+      <img
+        src="/assets/portada-2/inicio.webp"
+        width="1280"
+        height="720"
+        alt="Una avenida de Buenos Aires reconstruida en 3D dentro de Vuelta Porteña"
+      />
+
+      <h2>De dónde salen los datos</h2>
+      <p>
+        El Gobierno de la Ciudad publica en
+        <a href="https://data.buenosaires.gob.ar/" rel="noopener">Buenos Aires Data</a>
+        información que cualquiera puede usar citando la fuente. Usamos cuatro cosas:
+      </p>
+      <ul>
+        <li>
+          <strong>Las calles,</strong> con su nombre y su trazado, para dibujar los circuitos.
+        </li>
+        <li><strong>Las manzanas y las veredas,</strong> para saber dónde está cada cordón.</li>
+        <li><strong>La altura de los edificios,</strong> para levantar cada volumen como es.</li>
+        <li>
+          <strong>El arbolado,</strong> con la ubicación, la especie y la altura de cada árbol.
+        </li>
+      </ul>
+      <p>
+        Los frentes que dan a la pista llevan fotos reales, corregidas de color para que convivan
+        entre sí. Los paredones sin foto, los locales, los kioscos y los autos estacionados son
+        dibujados: son decorado y no reproducen un comercio en particular.
+      </p>
+
+      <h2>Los números de cada circuito</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Barrio</th>
+            <th>Largo</th>
+            <th>Árboles</th>
+            <th>Calles alrededor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="/vuelta-portena/?barrio=centro">Centro</a></td>
+            <td>5,9 km</td>
+            <td>4.745</td>
+            <td>74</td>
+          </tr>
+          <tr>
+            <td><a href="/vuelta-portena/?barrio=palermo">Palermo</a></td>
+            <td>5,5 km</td>
+            <td>3.933</td>
+            <td>69</td>
+          </tr>
+          <tr>
+            <td><a href="/vuelta-portena/?barrio=recoleta">Recoleta</a></td>
+            <td>5,9 km</td>
+            <td>3.817</td>
+            <td>85</td>
+          </tr>
+          <tr>
+            <td><a href="/vuelta-portena/?barrio=once">Once</a></td>
+            <td>4,3 km</td>
+            <td>6.091</td>
+            <td>58</td>
+          </tr>
+          <tr>
+            <td><a href="/vuelta-portena/?barrio=santelmo">San Telmo</a></td>
+            <td>5,1 km</td>
+            <td>7.767</td>
+            <td>68</td>
+          </tr>
+          <tr>
+            <td><a href="/vuelta-portena/?barrio=belgrano">Belgrano</a></td>
+            <td>4,8 km</td>
+            <td>3.858</td>
+            <td>50</td>
+          </tr>
+          <tr>
+            <td><a href="/vuelta-portena/?barrio=nunez">Núñez</a></td>
+            <td>6,1 km</td>
+            <td>4.646</td>
+            <td>80</td>
+          </tr>
+          <tr>
+            <td><a href="/vuelta-portena/?barrio=caballito">Caballito</a></td>
+            <td>4,7 km</td>
+            <td>5.210</td>
+            <td>107</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>En total son 42 kilómetros de pista y unos 40.000 árboles.</p>
+
+      <h2>Cómo pasa de una planilla a una avenida</h2>
+      <p>
+        Un programa toma los datos una sola vez, recorta lo que se ve desde la pista y lo guarda en
+        un archivo comprimido por barrio. Cuando abrís el juego, tu navegador baja nada más que el
+        barrio que elegiste y lo levanta en 3D con
+        <a href="https://threejs.org/" rel="noopener">three.js</a>.
+      </p>
+      <p>
+        Lo que da vida a la calle se calcula en el momento. En cada cruce real va una senda
+        peatonal, un semáforo y la chapa con el nombre de la calle que corta. Contra cada cordón van
+        autos, paradas de colectivo y kioscos. Sobre cada frente, toldos y carteles.
+      </p>
+
+      <h2>Cómo anda en un celular</h2>
+      <ul>
+        <li>
+          <strong>Se junta todo por tramos.</strong> Miles de objetos se dibujan como unas pocas
+          piezas grandes.
+        </li>
+        <li>
+          <strong>Lo que está lejos no se dibuja,</strong> y los árboles del fondo son más simples.
+        </li>
+        <li>
+          <strong>La calle se viste mientras elegís el auto,</strong> así el menú aparece enseguida.
+        </li>
+        <li>
+          <strong>La calidad se acomoda sola.</strong> Si el teléfono no llega, el juego baja la
+          definición y no la fluidez.
+        </li>
+      </ul>
+
+      <h2>Qué nos tomamos con libertad</h2>
+      <p>
+        Es un juego, no un mapa. Las avenidas son un poco más anchas para que entren seis autos, hay
+        defensas donde en la realidad hay esquinas y los monumentos están simplificados. Los datos
+        tienen su fecha, así que puede haber edificios nuevos que todavía no están.
+      </p>
+
+      <h2>Usá esta nota</h2>
+      <p>
+        Si escribís sobre datos abiertos, videojuegos argentinos o Buenos Aires, podés citar esta
+        página y usar las imágenes con un link a menduch.com. El código de Menduch es público y está
+        en
+        <a href="https://github.com/MalkSof/menduch">GitHub</a>.
+      </p>
+      <p class="fuente">
+        Fuente de los datos: Gobierno de la Ciudad de Buenos Aires, Buenos Aires Data (CC BY).
+      </p>
+
+      <div class="box">
+        <h2 style="margin-top: 0">Recorrelo manejando</h2>
+        <p>Buscá tu cuadra. Gratis y sin descargar nada.</p>
+        <a class="cta" href="/vuelta-portena/">Abrir Vuelta Porteña</a>
+      </div>
+
+      <nav class="rel">
+        Seguí leyendo:
+        <a href="/juego-de-carreras-buenos-aires/">Juego de carreras por Buenos Aires</a> ·
+        <a href="/">Truco online con IA</a> ·
+        <a href="/como-jugar-al-truco/">Cómo jugar al truco</a> ·
+        <a href="/acerca/">Acerca de Menduch</a>
+      </nav>
+    </main>
+    <footer>
+      Hecho con 🧉 por
+      <a
+        href="https://malkadigital.com/?utm_source=menduch&utm_medium=guia&utm_campaign=vuelta-portena"
+        >MalkaDigital</a
+      >
+      · Software a medida e IA para empresas
+    </footer>
+  </body>
+</html>

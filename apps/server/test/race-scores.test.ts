@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { connectPglite } from '../src/db/client.js';
 import { MemoryLiveStore } from '../src/live/memory-store.js';
 import { createMenduch, type Menduch } from '../src/server.js';
-import { renderRaceInvite } from '../src/http/web-shell.js';
+import { renderRaceInvite, renderRaceRecords } from '../src/http/web-shell.js';
 import {
   BARRIOS,
   type BarrioBoard,
@@ -82,6 +82,14 @@ describe('race scores', () => {
     const board = await get<{ short: RaceBoard }>('/api/race/scores?circuit=once');
     expect(board.short.total).toBe(1);
     expect((await m.app.request('/api/race/rank?circuit=once&board=x&score=1')).status).toBe(400);
+  });
+
+  it('lists the best lap of each circuit for the page about the game', async () => {
+    const records = await m.services.raceScores.records();
+    expect(records).toContainEqual({ circuit: 'palermo', name: 'Beto', score: 110_000 });
+    const html = renderRaceRecords([{ circuit: 'centro', name: '<b>Uri</b>', score: 120_941 }]);
+    expect(html).toContain('>Centro</a></td><td>&lt;b&gt;Uri&lt;/b&gt;</td><td>2:00,94</td>');
+    expect(renderRaceRecords([])).toBe('');
   });
 
   it('ignores impossible marks and rejects malformed ones', async () => {

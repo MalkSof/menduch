@@ -33,8 +33,8 @@ onMounted(() => {
   if (still || connection?.saveData) return;
   clip.value =
     window.innerWidth < 800
-      ? '/assets/portada-1/carrera-chico.mp4'
-      : '/assets/portada-1/carrera.mp4';
+      ? '/assets/portada-2/carrera-chico.mp4'
+      : '/assets/portada-2/carrera.mp4';
 });
 </script>
 
@@ -42,7 +42,7 @@ onMounted(() => {
   <div class="race">
     <section class="race-hero">
       <img
-        src="/assets/portada-1/inicio.webp"
+        src="/assets/portada-2/inicio.webp"
         alt=""
         width="1280"
         height="720"
@@ -77,7 +77,7 @@ onMounted(() => {
         <li v-for="[id, name, km] in barrios" :key="id">
           <a :href="`/vuelta-portena/?barrio=${id}`">
             <img
-              :src="`/assets/portada-1/${id}.webp`"
+              :src="`/assets/portada-2/${id}.webp`"
               alt=""
               width="560"
               height="350"
@@ -93,7 +93,7 @@ onMounted(() => {
     <section class="race-band race-how">
       <img
         class="race-phone"
-        src="/assets/portada-1/celu.webp"
+        src="/assets/portada-2/celu.webp"
         :alt="t('race.phoneAlt')"
         width="1000"
         height="462"

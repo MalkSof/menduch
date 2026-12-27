@@ -285,6 +285,22 @@ export class RaceScoreService {
     return { rank: (before?.n ?? 0) + 1, total: (all?.n ?? 0) + 1, above: next ?? null };
   }
 
+  /** The fastest lap of every circuit somebody has raced. */
+  async records() {
+    const best = await Promise.all(
+      CIRCUITS.map(async (circuit) => {
+        const [row] = await this.ctx.db
+          .select({ name: raceScore.name, score: raceScore.score })
+          .from(raceScore)
+          .where(eq(raceScore.board, `vuelta:${circuit}`))
+          .orderBy(asc(raceScore.score), asc(raceScore.createdAt))
+          .limit(1);
+        return row ? [{ circuit, ...row }] : [];
+      }),
+    );
+    return best.flat();
+  }
+
   async daily(player?: string) {
     const race = this.today();
     return { ...race, board: await this.board(`dia:${race.day}`, race.kind, player) };

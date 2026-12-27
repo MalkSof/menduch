@@ -31,6 +31,7 @@ import { PERSONAL_TOKEN_PREFIX } from '../auth.js';
 import {
   classifyPath,
   renderRaceInvite,
+  renderRaceRecords,
   renderShell,
   staticPageDirs,
   withoutTrailingSlash,
@@ -449,6 +450,14 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
     app.get('/vuelta-portena/', async (c, next) => {
       const invite = renderRaceInvite(raceHtml, (key) => c.req.query(key));
       return invite === null ? next() : c.html(invite);
+    });
+    // The page about the game shows today's records, also to search engines.
+    const aboutRace = join(env.WEB_DIST, 'juego-de-carreras-buenos-aires', 'index.html');
+    const aboutRaceHtml = existsSync(aboutRace) ? readFileSync(aboutRace, 'utf8') : '';
+    app.get('/juego-de-carreras-buenos-aires/', async (c, next) => {
+      if (!aboutRaceHtml) return next();
+      const table = renderRaceRecords(await services.raceScores.records().catch(() => []));
+      return c.html(aboutRaceHtml.replace('<!--records-->', () => table));
     });
     // One address per page: the guides end in a slash, and `/index.html` is the home page.
     const guides = staticPageDirs(env.WEB_DIST);

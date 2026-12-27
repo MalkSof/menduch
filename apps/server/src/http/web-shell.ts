@@ -142,6 +142,22 @@ export function renderRaceInvite(
     'Corré contra su auto por las calles de Buenos Aires. Gratis, en el celu o la compu.';
   return setMeta(setMeta(html, 'property', 'og:title', title), 'property', 'og:description', text);
 }
+
+/** The best lap of each circuit as a table for the page about the game. Empty without any lap. */
+export function renderRaceRecords(rows: { circuit: string; name: string; score: number }[]) {
+  if (!rows.length) return '';
+  const cells = rows.map(({ circuit, name, score }) => {
+    const rest = ((score / 1000) % 60).toFixed(2).padStart(5, '0').replace('.', ',');
+    const time = `${Math.floor(score / 60_000)}:${rest}`;
+    const place = CIRCUIT_NAMES[circuit]?.replace(/^el /, '') ?? circuit;
+    const link = `<a href="/vuelta-portena/?barrio=${circuit}">${place}</a>`;
+    return `<tr><td>${link}</td><td>${escapeHtml(name)}</td><td>${time}</td></tr>`;
+  });
+  return `<h2>Los récords de cada barrio</h2>
+<p>La vuelta más rápida que marcó alguien en cada circuito, al día de hoy.</p>
+<table><thead><tr><th>Barrio</th><th>Récord de</th><th>Tiempo</th></tr></thead>
+<tbody>${cells.join('')}</tbody></table>`;
+}
 const CIRCUIT_NAMES: Partial<Record<string, string>> = {
   centro: 'el Centro',
   palermo: 'Palermo',

@@ -19,6 +19,8 @@ const guides = [
   ['/truco-con-inteligencia-artificial/', 'Truco con IA'],
   ['/truco-con-chatgpt-y-claude/', 'Truco con ChatGPT o Claude'],
   ['/vuelta-portena/', 'Carreras: Vuelta Porteña'],
+  ['/juego-de-carreras-buenos-aires/', 'Juego de carreras por Buenos Aires'],
+  ['/buenos-aires-en-3d/', 'Cómo hicimos Buenos Aires en 3D'],
   ['/acerca/', 'Acerca de Menduch'],
 ] as const;
 

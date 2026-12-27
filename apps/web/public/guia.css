@@ -129,3 +129,36 @@ footer a {
 code {
   overflow-wrap: anywhere;
 }
+
+/* Vuelta Porteña pages: pictures of the circuits. */
+main img,
+main video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  margin: 18px 0;
+}
+.barrios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 26px 22px;
+}
+.barrios img {
+  margin: 0;
+}
+.barrios h3 {
+  margin: 0.6em 0 0.2em;
+}
+.barrios h3 small {
+  color: #a8a29e;
+  font-weight: 400;
+}
+.barrios p {
+  margin: 0.3em 0;
+}
+.calles,
+.fuente {
+  color: #a8a29e;
+  font-size: 14px;
+}

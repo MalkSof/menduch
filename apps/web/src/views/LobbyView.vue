@@ -35,6 +35,8 @@ const guides = [
   ['/truco-con-inteligencia-artificial/', 'Truco con inteligencia artificial'],
   ['/truco-con-chatgpt-y-claude/', 'Truco con ChatGPT o Claude'],
   ['/vuelta-portena/', 'Carreras: Vuelta Porteña'],
+  ['/juego-de-carreras-buenos-aires/', 'Juego de carreras por Buenos Aires'],
+  ['/buenos-aires-en-3d/', 'Cómo hicimos Buenos Aires en 3D'],
 ] as const;
 const adsWhatsapp =
   'https://wa.me/5491169014504?text=Hola%20MalkaDigital%2C%20vengo%20de%20Menduch%20y%20quiero%20publicitar%20mi%20negocio%20en%20Vuelta%20Porte%C3%B1a.';
@@ -292,7 +294,7 @@ onMounted(() => {
 
     <section class="race-ads mt-14">
       <img
-        src="/assets/portada-1/cartel.webp"
+        src="/assets/portada-2/cartel.webp"
         :alt="t('race.adsAlt')"
         width="800"
         height="480"
