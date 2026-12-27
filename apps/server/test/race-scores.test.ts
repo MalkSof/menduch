@@ -166,6 +166,17 @@ describe('challenge laps', () => {
     expect((await m.app.request('/api/race/ghosts/0000000000000000')).status).toBe(404);
   });
 
+  it('links a record to the lap behind it, so anyone can race that car', async () => {
+    const mark = { player: 'dora-0000-1111-2222', name: 'Dora', car: 'fito' };
+    await send({ ...mark, circuit: 'nunez', short: 41_000 });
+    const top = async () =>
+      (await get<{ short: RaceBoard }>('/api/race/scores?circuit=nunez')).short.top[0];
+    expect(await top()).toMatchObject({ name: 'Dora', ghost: null });
+    const id = 'dora567890abcdef';
+    await post('/api/race/ghosts', { ...lap, ...mark, id, circuit: 'nunez', score: 41_000 });
+    expect(await top()).toMatchObject({ name: 'Dora', ghost: id });
+  });
+
   it('rejects laps that are not laps', async () => {
     expect((await post('/api/race/ghosts', { ...lap, track: [1, 2, 3] })).status).toBe(400);
     expect((await post('/api/race/ghosts', { ...lap, track: ['x'] })).status).toBe(400);

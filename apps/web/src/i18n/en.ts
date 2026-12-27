@@ -414,6 +414,8 @@ const en: typeof es = {
       threeQuarters: 'Got through three quarters',
       photo: 'Made a photo to share',
       paint: 'Opened the paint shop',
+      recordDuel: 'Raced against a record holder',
+      install: 'Added it to their phone',
       smooth: 'Phones: ran smoothly',
       fair: 'Phones: ran so-so',
       choppy: 'Phones: ran choppy',

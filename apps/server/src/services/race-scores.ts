@@ -167,6 +167,8 @@ export interface RaceRow {
   car: string;
   score: number;
   you: boolean;
+  /** The recorded lap behind the mark, to race against it. */
+  ghost: string | null;
 }
 export interface RaceBoard {
   kind: Kind;
@@ -382,8 +384,28 @@ export class RaceScoreService {
   }
 
   private async board(board: string, kind: Kind, player?: string): Promise<RaceBoard> {
+    const [type, circuit] = board.split(':');
+    const lap = type === 'vuelta' || type === 'corta';
+    const ghost = this.ctx.db
+      .select({ id: raceGhost.id })
+      .from(raceGhost)
+      .where(
+        and(
+          eq(raceGhost.player, raceScore.player),
+          eq(raceGhost.circuit, circuit ?? ''),
+          eq(raceGhost.kind, type ?? ''),
+          eq(raceGhost.score, raceScore.score),
+        ),
+      )
+      .limit(1);
     const rows = await this.ctx.db
-      .select()
+      .select({
+        player: raceScore.player,
+        name: raceScore.name,
+        car: raceScore.car,
+        score: raceScore.score,
+        ghost: lap ? sql<string | null>`(${ghost})` : sql<string | null>`null`,
+      })
       .from(raceScore)
       .where(eq(raceScore.board, board))
       .orderBy(
@@ -398,6 +420,7 @@ export class RaceScoreService {
         car: r.car,
         score: r.score,
         you: r.player === player,
+        ghost: r.ghost,
       })),
       ...(await this.standing(board, kind, player)),
     };

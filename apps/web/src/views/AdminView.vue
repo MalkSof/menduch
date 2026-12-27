@@ -83,6 +83,8 @@ const RACE_STEPS = [
   ['video', 'video'],
   ['foto', 'photo'],
   ['taller', 'paint'],
+  ['contra-record', 'recordDuel'],
+  ['instalar', 'install'],
   ['celu-fluido', 'smooth'],
   ['celu-justo', 'fair'],
   ['celu-trabado', 'choppy'],

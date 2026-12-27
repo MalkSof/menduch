@@ -409,6 +409,8 @@ export default {
       threeQuarters: 'Pasaron tres cuartos',
       photo: 'Hicieron la foto',
       paint: 'Abrieron el taller',
+      recordDuel: 'Corrieron contra un récord',
+      install: 'Lo instalaron en el celular',
       smooth: 'Celulares: fluido',
       fair: 'Celulares: más o menos',
       choppy: 'Celulares: se trababa',

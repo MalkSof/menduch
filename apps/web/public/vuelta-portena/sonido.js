@@ -38,6 +38,7 @@ export class Sonido {
     const tribuna = () => { this.soplo(t, 2.6, .1, 720, m); for (const [i, d] of [0, .5, 1, 1.25, 1.5].entries()) this.nota(58, t + d, .12, .16 - i * .01, 'sine', 300, m); }, campana = () => { for (const d of [0, .34]) for (const [k, g] of [[1, .06], [2.4, .03], [4.1, .014]]) this.nota(820 * k, t + d, .5, g, 'sine', 9000, m); };
     ({ palermo: hora === 'noche' ? bocina : pajaros, recoleta: pajaros, nunez: tribuna, caballito: r() < .5 ? campana : bocina, belgrano: r() < .5 ? pajaros : bocina }[id] || bocina)();
   }
+  aleteo() { if (this.c) for (let i = 0; i < 9; i++) this.soplo(this.c.currentTime + i * .055 + Math.random() * .03, .05, .1 - i * .008, 900 + Math.random() * 700, this.m); }
   envion(n) { if (!this.c) return; const t = this.c.currentTime; this.soplo(t, .35 + n * .12, .22 + n * .06, 1500 + n * 500, this.m); [0, 4, 7, 12].slice(0, n + 1).forEach((k, i) => this.nota(392 * 2 ** (k / 12), t + i * .045, .12, .13, 'triangle', 4000, this.m)); }
   estallido() { if (!this.c || this.c.state !== 'running') return; const t = this.c.currentTime + .25; this.soplo(t, .5, .1, 260, this.m); this.soplo(t + .15, .6, .035, 4200, this.m); }
   bip(v) { if (this.c) this.nota(v ? 880 : 440, this.c.currentTime, v ? .5 : .18, .25, 'square', 2500, this.m); }
