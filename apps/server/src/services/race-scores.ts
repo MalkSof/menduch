@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, gte, inArray, lt, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, inArray, lt, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Ctx } from '../context.js';
 import { raceBarrio, raceGhost, raceScore } from '../db/schema/index.js';
@@ -156,6 +156,8 @@ export interface BarrioBoard {
   /** Monday the count started. */
   since: string;
   top: BarrioRow[];
+  /** Who won last week. */
+  champion: BarrioRow | null;
   /** The asked neighbourhood, with the one right above it. */
   mine: (BarrioRow & { rank: number; above: BarrioRow | null }) | null;
 }
@@ -353,21 +355,28 @@ export class RaceScoreService {
     const midnight = Date.parse(`${today}T00:00:00Z`);
     const sinceMonday = (new Date(midnight).getUTCDay() + 6) % 7;
     const since = new Date(midnight - sinceMonday * DAY_MS).toISOString().slice(0, 10);
-    const rows = await this.ctx.db
-      .select({
-        barrio: raceBarrio.barrio,
-        points: sql<number>`sum(${raceBarrio.points})::int`,
-        players: sql<number>`count(distinct ${raceBarrio.player})::int`,
-      })
-      .from(raceBarrio)
-      .where(gte(raceBarrio.day, since))
-      .groupBy(raceBarrio.barrio)
-      .orderBy(desc(sql`2`), asc(raceBarrio.barrio));
+    const before = new Date(midnight - (sinceMonday + 7) * DAY_MS).toISOString().slice(0, 10);
+    const table = (when: SQL | undefined) =>
+      this.ctx.db
+        .select({
+          barrio: raceBarrio.barrio,
+          points: sql<number>`sum(${raceBarrio.points})::int`,
+          players: sql<number>`count(distinct ${raceBarrio.player})::int`,
+        })
+        .from(raceBarrio)
+        .where(when)
+        .groupBy(raceBarrio.barrio)
+        .orderBy(desc(sql`2`), asc(raceBarrio.barrio));
+    const [rows, [champion]] = await Promise.all([
+      table(gte(raceBarrio.day, since)),
+      table(and(gte(raceBarrio.day, before), lt(raceBarrio.day, since))).limit(1),
+    ]);
     const at = rows.findIndex((r) => r.barrio === barrio);
     const own = rows[at];
     return {
       since,
       top: rows.slice(0, TOP),
+      champion: champion ?? null,
       mine: own ? { ...own, rank: at + 1, above: rows[at - 1] ?? null } : null,
     };
   }

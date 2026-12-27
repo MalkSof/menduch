@@ -73,6 +73,12 @@ const RACE_STEPS = [
   '/vuelta-portena/anotado',
   '/vuelta-portena/barrio-elegido',
   '/vuelta-portena/barrio-compartido',
+  '/vuelta-portena/taller',
+  '/vuelta-portena/foto',
+  // How smoothly the race ran on phones: 48 frames a second or more, 30 or more, and less.
+  '/vuelta-portena/celu-fluido',
+  '/vuelta-portena/celu-justo',
+  '/vuelta-portena/celu-trabado',
 ];
 const RACED = ['/vuelta-portena/carrera', '/vuelta-portena/carrera-con-amigos'];
 const FINISHED = '/vuelta-portena/llegada';

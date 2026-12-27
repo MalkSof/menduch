@@ -9,7 +9,7 @@ export class Sonido {
     const n = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.ru = n;
     const lazo = (tipo, fr, q) => { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = n; s.loop = true; b.type = tipo; b.frequency.value = fr; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(m); s.start(); return g; };
     this.go = lazo('bandpass', 1150, 5); this.ra = lazo('bandpass', 2100, 1.2); this.vi = lazo('lowpass', 700, .3); this.tu = lazo('highpass', 2600, .5);
-    this.gt = c.createGain(); this.gt.gain.value = .3; this.gt.connect(m); this.suena = true; this.paso = 0; this.prox = c.currentTime + .1; this.reloj = setInterval(() => this.tango(), 60);
+    this.gt = c.createGain(); this.gt.gain.value = .3; this.gt.connect(m); this.suena = true; this.paso = 0; this.prox = c.currentTime + .1; this.reloj = setInterval(() => this.tango(), 60); if (this.moja) this.llover(true);
   }
   salida() { if (!this.c?.createMediaStreamDestination) return null; if (this.sal) this.k.disconnect(this.sal); const d = this.sal = this.c.createMediaStreamDestination(); this.k.connect(d); return d.stream; } // para grabar el video
   silencio(v) { if (this.c) v ? this.c.suspend() : this.c.resume(); }
@@ -29,6 +29,14 @@ export class Sonido {
     this.soplo(t, .1 + f * .016, g, contra === 'pared' ? 330 : 620, m); this.nota(contra === 'pared' ? 52 : 68, t, .1 + f * .01, g, 'sine', 400, m);
     if (contra === 'auto' || f > 6) for (const h of [311, 487, 733, 1190]) this.nota(h * (.94 + Math.random() * .12), t + Math.random() * .02, .05 + f * .006, g * .13, 'square', 3200, m); // chapa
     if (f > 9) { this.soplo(t + .03, .5, g * .5, 5200, m); for (let i = 0; i < 7; i++) this.nota(2600 + Math.random() * 3800, t + .05 + Math.random() * .4, .03, .05, 'triangle', 9000, m); } // vidrios
+  }
+  llover(v) { this.moja = v; if (!this.c) return; if (v && !this.lm) { const c = this.c, s = c.createBufferSource(), b = c.createBiquadFilter(), g = this.lm = c.createGain(); s.buffer = this.ru; s.loop = true; b.type = 'highpass'; b.frequency.value = 1400; g.gain.value = 0; s.connect(b).connect(g).connect(this.m); s.start(); } this.lm?.gain.setTargetAtTime(v ? .055 : 0, this.c.currentTime, .4); }
+  // cada barrio suena distinto: pajaros en los bosques, bocinas en el centro, la tribuna en Nunez y la campana del tranvia en Caballito
+  barrio(id, dt, hora) {
+    if (!this.c || (this.eb = (this.eb ?? 3) - dt) > 0) return; this.eb = 3.5 + Math.random() * 5; const t = this.c.currentTime, m = this.m, r = Math.random;
+    const pajaros = () => { const b = 2600 + r() * 1200; for (let i = 0; i < 4 + r() * 4; i++) this.nota(b * (1 + .16 * (i % 2)) + r() * 200, t + i * .11, .04, .028, 'sine', 9000, m); }, bocina = () => { const f = 330 + r() * 130, n = 1 + (r() * 2.4 | 0); for (let i = 0; i < n; i++) for (const k of [1, 1.26]) this.nota(f * k, t + i * .24, .15, .032, 'square', 1500, m); };
+    const tribuna = () => { this.soplo(t, 2.6, .1, 720, m); for (const [i, d] of [0, .5, 1, 1.25, 1.5].entries()) this.nota(58, t + d, .12, .16 - i * .01, 'sine', 300, m); }, campana = () => { for (const d of [0, .34]) for (const [k, g] of [[1, .06], [2.4, .03], [4.1, .014]]) this.nota(820 * k, t + d, .5, g, 'sine', 9000, m); };
+    ({ palermo: hora === 'noche' ? bocina : pajaros, recoleta: pajaros, nunez: tribuna, caballito: r() < .5 ? campana : bocina, belgrano: r() < .5 ? pajaros : bocina }[id] || bocina)();
   }
   envion(n) { if (!this.c) return; const t = this.c.currentTime; this.soplo(t, .35 + n * .12, .22 + n * .06, 1500 + n * 500, this.m); [0, 4, 7, 12].slice(0, n + 1).forEach((k, i) => this.nota(392 * 2 ** (k / 12), t + i * .045, .12, .13, 'triangle', 4000, this.m)); }
   estallido() { if (!this.c || this.c.state !== 'running') return; const t = this.c.currentTime + .25; this.soplo(t, .5, .1, 260, this.m); this.soplo(t + .15, .6, .035, 4200, this.m); }

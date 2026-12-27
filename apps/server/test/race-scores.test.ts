@@ -12,6 +12,7 @@ import {
   type DailyRace,
   type RaceBoard,
 } from '../src/services/race-scores.js';
+import { raceBarrio } from '../src/db/schema/index.js';
 import { TEST_ENV } from './helpers.js';
 
 let m: Menduch;
@@ -82,6 +83,19 @@ describe('race scores', () => {
     const board = await get<{ short: RaceBoard }>('/api/race/scores?circuit=once');
     expect(board.short.total).toBe(1);
     expect((await m.app.request('/api/race/rank?circuit=once&board=x&score=1')).status).toBe(400);
+  });
+
+  it('names the neighbourhood that won last week', async () => {
+    const { since } = await m.services.raceScores.barrios();
+    const day = (back: number) =>
+      new Date(Date.parse(`${since}T00:00:00Z`) - back * 86_400_000).toISOString().slice(0, 10);
+    await m.database.db.insert(raceBarrio).values([
+      { day: day(1), player: 'semana-pasada-0001', barrio: 'boedo', points: 40 },
+      { day: day(7), player: 'semana-pasada-0002', barrio: 'flores', points: 60 },
+      { day: day(8), player: 'semana-pasada-0003', barrio: 'boedo', points: 90 },
+    ]);
+    const { champion } = await m.services.raceScores.barrios();
+    expect(champion).toEqual({ barrio: 'flores', points: 60, players: 1 });
   });
 
   it('lists the best lap of each circuit for the page about the game', async () => {

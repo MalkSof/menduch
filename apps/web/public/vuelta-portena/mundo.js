@@ -266,7 +266,7 @@ export function piso(c, pista, carteles) {
     x.fillStyle = '#f0c433'; x.fillRect(0, h * .028, w, 9); x.fillRect(0, h * .966, w, 9);
   }));
   const mc = conNoche(new T.MeshLambertMaterial({ map: calle, side: T.DoubleSide }), false, .5);
-  cinta(w => -w - .7, w => w + .7, .05, .05, mc, 12);
+  g.userData.calle = cinta(w => -w - .7, w => w + .7, .05, .05, mc, 12);
   // defensas New Jersey pintadas
   const AV = { MALKADIGITAL: ['#0e2f63', '#ffffff'], 'IA A TU MEDIDA': ['#0e2f63', '#4fd4ff'], 'TU MARCA ACÁ': ['#f2b32e', '#4d0a12'] }; // paños de publicidad
   const def = (c1, c2, txt) => textura(lienzo(txt ? 2048 : 1024, 64, (x, w, h) => {

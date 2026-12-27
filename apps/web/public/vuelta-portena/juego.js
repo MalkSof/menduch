@@ -14,6 +14,9 @@ import { Cinta, Repeticion } from './repeticion.js';
 import { Marcas, nuevoId } from './marcas.js';
 import { EQUIPOS, elegirEquipo, comoVa } from './equipos.js';
 import { Fantasma } from './fantasma.js';
+import { Taller, PINTURAS } from './taller.js';
+import { sacarFoto, rotular } from './afiche.js';
+import { Lluvia } from './clima.js';
 import { Pulso, Calentador, Regulador, subirDeAPoco } from './fluidez.js';
 
 const $ = (i) => document.getElementById(i);
@@ -36,7 +39,7 @@ const regula = new Regulador({ px: Math.min(densidad, vis.px || (tactil ? 1.5 : 
 const E = new T.Scene(), C = new T.PerspectiveCamera(62, 1, .3, 2000);
 const encuadrar = () => { const m = document.body.dataset.p === 'menu' && innerWidth > 620; if (m) C.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .17, innerWidth, innerHeight); else C.clearViewOffset(); };
 const medir = () => { if (repe) return; const w = innerWidth, h = innerHeight; R.setPixelRatio(regula.px); R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); };
-addEventListener('resize', () => { medir(); encuadrar(); }); medir();
+addEventListener('resize', () => { medir(); encuadrar(); if (estado === 'menu') ubicarLlave(); }); medir();
 
 const sol = new T.DirectionalLight('#fff', 3), hemi = new T.HemisphereLight('#fff', '#777', 1), cie = cielo();
 sol.castShadow = true; sol.shadow.mapSize.set(tactil ? 1024 : 2048, tactil ? 1024 : 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .12; sol.shadow.autoUpdate = !tactil; sol.shadow.needsUpdate = true;
@@ -48,9 +51,11 @@ const MOMENTOS = {
   tarde: { alto: '#3f7fc4', bajo: '#cfe2ee', sol: [-.35, .72, .5], csol: '#fff0d0', luz: '#fff1d8', il: 3.3, cs: '#d6e6f5', cp: '#8d8574', ih: 1.55, niebla: '#c9dbe6', nd: .00095, exp: .92, noche: 0, est: 0, nub: '#ffffff' },
   ocaso: { alto: '#35508f', bajo: '#f7b27a', sol: [-.8, .3, .38], csol: '#ffb066', luz: '#ffb473', il: 3.7, cs: '#c3c6e2', cp: '#a08068', ih: 2.3, niebla: '#eab08a', nd: .0015, exp: 1.08, noche: .2, est: 0, nub: '#f2a58c' },
   noche: { alto: '#070b1c', bajo: '#33305a', sol: [-.4, .7, .35], csol: '#3b4468', luz: '#8fa4e0', il: .5, cs: '#6673b0', cp: '#6b5240', ih: 1.7, niebla: '#1f2038', nd: .0017, exp: 1.12, noche: 1, est: 1, nub: '#2a2b4c' },
+  lluvia: { alto: '#5d6a7a', bajo: '#a9b3bb', sol: [-.3, .8, .4], csol: '#aab4bd', luz: '#cfd9e4', il: .9, cs: '#b9c6d6', cp: '#6d6a66', ih: 1.75, niebla: '#97a3ad', nd: .0032, exp: .95, noche: .35, est: 0, nub: '#79848f' },
 };
 let primerPortico = 0, recorte = null, momento = MOMENTOS[guardado.momento] ? guardado.momento : 'ocaso', mob;
-const dirSol = new T.Vector3();
+const dirSol = new T.Vector3(), lluvia = new Lluvia(E, tactil);
+function mojar() { const m = mundo?.userData.calle; if (!m) return; const si = momento === 'lluvia'; m.seco ||= m.material; if (si && !m.mojado) { m.mojado = m.seco.clone(); if (!tactil) { m.mojado = new T.MeshStandardMaterial({ map: m.seco.map, side: T.DoubleSide, roughness: .22, metalness: .25, envMapIntensity: 1.5 }); } m.mojado.color.set(tactil ? '#b4bac2' : '#7d828a'); } m.material = si ? m.mojado : m.seco; }
 // los autos reflejan este mismo cielo, con una linea de edificios alrededor
 const pm = new T.PMREMGenerator(R), escRef = new T.Scene(), cieRef = cielo(), muroRef = new T.MeshBasicMaterial({ side: T.DoubleSide }), pisoRef = new T.MeshBasicMaterial();
 cieRef.material = cie.material; escRef.add(cieRef);
@@ -62,7 +67,7 @@ function reflejos(m) {
   const r = pm.fromScene(escRef, .02, .1, 100); E.environment = r.texture; E.environmentIntensity = m.noche > .5 ? 1.6 : .8; refAnt?.dispose(); refAnt = r;
 }
 function ambientar(k) {
-  momento = k; const m = MOMENTOS[k], u = cie.material.uniforms;
+  momento = k; const m = MOMENTOS[k], u = cie.material.uniforms; lluvia.o.visible = k === 'lluvia'; son?.llover(k === 'lluvia'); mojar();
   u.alto.value.set(m.alto); u.bajo.value.set(m.bajo); u.csol.value.set(m.csol); u.nub.value.set(m.nub); u.est.value = m.est;
   dirSol.set(...m.sol).normalize(); u.sol.value.copy(dirSol);
   sol.color.set(m.luz); sol.intensity = m.il; hemi.color.set(m.cs); hemi.groundColor.set(m.cp); hemi.intensity = m.ih;
@@ -125,10 +130,10 @@ function cargarCircuito(id, avance) {
     if (cargando !== yoCarga) { for (const t of at) t.dispose(); return cargando?.p; } // eligieron otro mientras bajaba
     if (mundo) soltar(mundo);
     ciudad = datos; P = new Pista(ciudad); circ = c; mundo = new T.Group();
-    const mon = monumentos(c); for (const m of mon.children) if (m.isGroup) fundir(m); fundir(mon); mob = mobiliario(ciudad, P, c.guirnaldas);
+    const mon = monumentos(c); for (const m of mon.children) if (m.isGroup) fundir(m); mob = mobiliario(ciudad, P, c.guirnaldas);
     const macizos = mon.children.map((m) => { const b = new T.Box3().setFromObject(m), v = b.getSize(new T.Vector3()); return [(b.min.x + b.max.x) / 2, -(b.min.z + b.max.z) / 2, Math.hypot(v.x, v.z) / 2]; }).filter(q => q[2] < 90);
     const arb = arboles(ciudad, tactil),  sal = largada(P, c.largada), edi = edificios(ciudad, at); fundir(sal); const pis = piso(ciudad, P, c.carteles);
-    mundo.add(pis, edi, arb, mon, mob, sal); const avi = avisos(P, c); fundir(avi); mundo.add(avi); primerPortico = avi.userData.primero ?? c.largada; P.corta = metaCorta(avi.userData.porticos || []); arcoCorto = largada(P, c.largada + P.corta, 'Llegada'); fundir(arcoCorto); mundo.add(arcoCorto); quieto(mundo); for (const g of [pis, edi, arb, sal, avi, arcoCorto]) quieto(g, true); dirigible ||= new Dirigible(E); const rec = new Recorte(); rec.escala = [1, .75, .55, .55][regula.alivio]; rec.sumar(pis, tactil ? 700 : 1600); rec.sumar(arb, 800); rec.sumar(mob, tactil ? 420 : 800); rec.sumar(avi, tactil ? 330 : 520); rec.sumar(edi, tactil ? 1100 : 2000); recorte = rec;
+    mundo.userData.calle = pis.userData.calle; mundo.add(pis, edi, arb, mon, mob, sal); const avi = avisos(P, c); fundir(avi); mundo.add(avi); primerPortico = avi.userData.primero ?? c.largada; P.corta = metaCorta(avi.userData.porticos || []); arcoCorto = largada(P, c.largada + P.corta, 'Llegada'); fundir(arcoCorto); mundo.add(arcoCorto); quieto(mundo); for (const g of [pis, edi, arb, sal, avi, arcoCorto]) quieto(g, true); dirigible ||= new Dirigible(E); const rec = new Recorte(); rec.escala = [1, .75, .55, .55][regula.alivio]; rec.sumar(pis, tactil ? 700 : 1600); rec.sumar(arb, 800); rec.sumar(mon, tactil ? 1000 : 1800); rec.sumar(mob, tactil ? 420 : 800); rec.sumar(avi, tactil ? 330 : 520); rec.sumar(edi, tactil ? 1100 : 2000); recorte = rec;
     bultos = new Bultos(mundo, P); ponerMates(); E.add(mundo); calor.borrar(); calor.sumar(E); armarTomas(); ambientar(momento); mapa(); if (yo) yo.i = -1; cargando = null; avance?.(1); vestir(c, mundo, macizos).then(() => completar(c, mundo, edi));
   })();
   yoCarga.p.catch(() => { if (cargando === yoCarga) cargando = null; });
@@ -143,12 +148,13 @@ const camP = new T.Vector3(), camO = new T.Vector3(), v3 = new T.Vector3();
 let red = null; const remotos = new Map(); // carrera online en curso
 let prueba = null, antes = null, ganadas = 0; // nivel de la campaña en juego
 const BRAVURA = { tranqui: .84, picante: .92, bravo: .99 }; let rivalidad = BRAVURA[guardado.rivalidad] ? guardado.rivalidad : 'tranqui';
-const cinta = new Cinta(), marcas = new Marcas(guardado, guardar); let diario = null, reto = null; // desafio del dia y marca que mando un amigo
+const taller = new Taller(guardado), cinta = new Cinta(), marcas = new Marcas(guardado, guardar); let diario = null, reto = null; // desafio del dia y marca que mando un amigo
 const otros = () => (red ? [...remotos.values()] : rivales);
 
 function nuevoAuto(cfg) { const m = auto(cfg); if (tactil) m.traverse(o => { o.castShadow = false; }); E.add(m); calor.sumar(m); return m; }
 function quitarAuto(m) { E.remove(m); m.traverse(o => { if (o.geometry && o.parent !== null) o.geometry.dispose(); }); }
-function crearYo(cfg = AUTOS[elegido]) {
+function crearYo(base = AUTOS[elegido]) {
+  const cfg = taller.pintar(base);
   if (yo) quitarAuto(yo.m);
   yo = { cfg, masa: MASA[cfg.forma], m: nuevoAuto(cfg), x: 0, y: 0, h: 0, vx: 0, vy: 0, f: 0, dir: 0, i: -1, s: 0, d: 0, prog: 0, vuelta: 0, tv: 0, mejor: Infinity, nitro: .35, rumbo: 0, giro: 0, der: 0, beta: 0, carga: 0, imp: 0, dano: 0, golpes: 0, pts: 0, cadena: 0, multi: 1, linkT: 0, mejorDer: 0 };
 }
@@ -167,7 +173,7 @@ function ubicar(k, desde, lado = 0) {
 function grilla() {
   for (const r of rivales) quitarAuto(r.m); rivales = [];
   if (modo === 'carrera' && !red) for (let i = 0; i < (prueba?.rivales ?? 5); i++) {
-    const [s, d] = lugar(i), nivel = [1, .975, .955, .935, .915][i] * (prueba?.bravura ?? BRAVURA[rivalidad] * (guardado.nuevo ? .95 : 1) * (ayuda ? 1.1 : 1)), cfg = rival(i);
+    const [s, d] = lugar(i), nivel = [1, .975, .955, .935, .915][i] * (prueba?.bravura ?? BRAVURA[rivalidad] * (guardado.nuevo ? .95 : 1) * (ayuda ? (rivalidad === 'tranqui' ? 1.03 : 1.1) : 1)), cfg = rival(i);
     rivales.push({ m: nuevoAuto(cfg), masa: MASA[cfg.forma], s, d, dq: d, v: 0, prog: s - circ.largada, perfil: perfilVel(23 * nivel ** 2, 53.5 * nivel, 13), acel: 13.5 + 2 * nivel, fase: i * 1.7, golpe: 0, gir: 0, vg: 0, vl: 0, beta: 0, dano: 0, nombre: ['La Milonga', 'Tacho 1100', 'El Polaco', 'Bolita Verde', 'La Morocha'][i] });
   }
   ponerFantasma(); rebufo = 0; reloj = 0; fin = null; lenta = 0; cinta.borrar(); for (const m of mates) m.t = 0; bultos.reponer(); huellas.limpiar();
@@ -379,7 +385,7 @@ function contactos() {
 // ---------------------------------------------------------------- rivales sobre su linea
 function correr(r, dt) {
   const i = Math.floor(((r.s % P.L) + P.L) % P.L / P.paso) % P.n, dif = r.prog - yo.prog;
-  let vq = r.perfil[i] * (fin ? .8 : lim(1 - dif * .0007, .9, 1.09)) * (1 - .06 * r.dano);
+  let vq = r.perfil[i] * (fin ? .8 : guardado.nuevo && !red ? lim(1 - dif * .0022, .74, 1.01) : lim(1 - dif * .0007, .9, 1.09)) * (1 - .06 * r.dano);
   const k = P.k[(i + 7) % P.n], w = P.w[i], ap = w - (r.m.userData.W > 2 ? 1.4 : 1.1), al = ap - 1.1;
   r.dq = lim(-Math.sign(k) * Math.min(1, Math.abs(k) * 45) * al * .75 + Math.sin(reloj * .23 + r.fase) * 2.6, -al, al);
   for (const o of [...rivales, yo]) if (o !== r) { const a = o.prog - r.prog; if (a > 0 && a < 15 && Math.abs(o.d - r.d) < 2.5) { r.dq = lim(o.d + (o.d > 0 ? -3.3 : 3.3), -al, al); const vo = o === yo ? Math.max(0, yo.f || 0) : o.v; if (a < 7.5) vq = Math.min(vq, vo + 1); } }
@@ -436,7 +442,7 @@ const alAzar = (l) => l[Math.random() * l.length | 0];
 function tablaDe(filas) { $('tabla').replaceChildren(...filas.map((f, i) => { const li = document.createElement('li'); if (f.yo) li.className = 'yo'; for (const t of [`${i + 1}`, f.n, f.t ? (i ? '+' + (f.t - filas[0].t).toFixed(2) : tiempo(f.t)) : f.fuera ? 'No llegó' : `a ${Math.max(1, Math.round((filas[0].g ?? yo.prog) - f.g))} m`]) { const s = document.createElement('span'); s.textContent = t; li.append(s); } return li; })); }
 const tituloPuesto = (p) => (p === 1 ? '¡Ganaste!' : p <= 3 ? `Podio: ${p}.º puesto` : `Llegaste ${p}.º`);
 function terminar() {
-  contar('llegada');
+  contar('llegada'); contarFluidez(); const teniaP = taller.abiertas();
   if (yo.linkT > 0 || yo.der) { yo.der = 0; cobrarDerrape(yo); } yo.fin = reloj; const p = puesto(); fin = { p, t: reloj }; estado = 'fin'; $('derrape').className = '';
   const solo = modo !== 'carrera' && !red; son.fanfarria(solo ? 1 : p); if (solo || p <= 3) papelitos();
   let titulo = tituloPuesto(p), frase = alAzar(p === 1 ? FRASES.gana : p <= 3 ? FRASES.podio : FRASES.resto);
@@ -449,7 +455,7 @@ function terminar() {
   if (diario) { titulo = diario.kind === 'derrape' ? `${miles(yo.pts)} puntos` : tiempo(reloj); frase = 'Desafío de hoy completo. Podés mejorarlo hasta la medianoche.'; }
   const vsReto = contraReto(); if (vsReto) { titulo = vsReto.gano ? `¡Le ganaste a ${reto.de}!` : titulo; frase = vsReto.frase; }
   if (enDuelo && !vsReto?.gano) titulo = vsReto?.igual ? '¡Empate!' : `Te ganó ${reto.de}`; const primera = guardado.nuevo; delete guardado.nuevo;
-  avisoFinal(); guardar(); anotarMarca(); prepararCompartir(); sumarBarrio(vsReto?.gano ? 1 : solo ? undefined : p); $('finTitulo').textContent = titulo; $('finFrase').textContent = frase; $('tabla').hidden = solo;
+  premios(teniaP); avisoFinal(); guardar(); anotarMarca(); prepararCompartir(); sumarBarrio(vsReto?.gano ? 1 : solo ? undefined : p); $('finTitulo').textContent = titulo; $('finFrase').textContent = frase; $('tabla').hidden = solo;
   if (red) { red.pedir('finish', { best: isFinite(yo.mejor) ? Math.round(yo.mejor * 1000) / 1000 : null }).catch(() => {}); resultadosRed(); } else tablaDe([...rivales.map(r => ({ n: r.nombre, t: r.fin ?? null, g: r.prog })), { n: 'Vos', t: yo.fin, g: yo.prog, yo: 1 }].sort((a, b) => (a.t ?? 1e9) - (b.t ?? 1e9) || b.g - a.g));
   const datos = [esCorta() ? ['Tu tiempo', tiempo(yo.tramo)] : ['Mejor vuelta', tiempo(yo.mejor)], ['Récord acá', tiempo(guardado.records[claveRec()])], ['Mejor derrape', `${miles(yo.mejorDer)} pts`], ['El chapista', yo.golpes ? `$ ${miles(Math.round((yo.golpes * 38 + yo.dano * 900) * yo.masa) * 1000)}` : 'Ni un rayón']];
   $('finDatos').replaceChildren(...datos.map(([a, b]) => { const d = document.createElement('div'), x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = a; y.textContent = b; d.append(x, y); return d; }));
@@ -466,7 +472,7 @@ function cartel() {
 // ---------------------------------------------------------------- consejos en carrera: aparecen cuando sirven y se van cuando los hiciste
 let consejoAct = '';
 const K = (t) => { const k = document.createElement('kbd'); k.textContent = t; return k; };
-function consejo(id, partes) { if (consejoAct === id) return; consejoAct = id; const e = $('consejo'); e.hidden = !id; if (id) e.replaceChildren(...partes); }
+function consejo(id, partes) { if (consejoAct === id) return; consejoAct = id; const late = /^derrapa|^aguanta/.test(id) ? 'mano' : id === 'mate' || id === 'larga' ? 'mate' : ''; for (const b of document.querySelectorAll('#tactil [data-k]')) b.classList.toggle('late', b.dataset.k === late); const e = $('consejo'); e.hidden = !id; if (id) e.replaceChildren(...partes); }
 function consejos() {
   const g = guardado.tut; if (estado === 'cuenta' && (g.manejo || 0) < 3) return tactil ? (giro.anda ? consejo('incli', ['Incliná el celu para doblar. ' + (ayuda ? 'Acelera y frena solo' : 'Acelera solo')]) : consejo('flechas', ['Doblá con ', K('←'), ' ', K('→'), '. ' + (ayuda ? 'Acelera y frena solo' : 'Acelera solo')])) : consejo('teclas', [K('↑'), ' acelera, ', K('←'), ' ', K('→'), ' doblan']);
   if (estado === 'cuenta' && (g.larga || 0) < 3) return consejo('larga', ['Tocá ', K(tactil ? 'Mate' : 'Shift'), ' justo en el ¡Dale! y salís con envión']);
@@ -499,7 +505,7 @@ function pintarMapa() {
 
 // ---------------------------------------------------------------- cuadro
 function acomodar(a, dt, v) {
-  if (a !== yo) { const l = Math.hypot(a.x - yo.x, a.y - yo.y), f = l < (tactil ? 28 : 110); a.m.visible = l < 420; if (a.fino !== f) { a.fino = f; for (const o of a.m.userData.finos) o.visible = f; for (const r of a.m.userData.ruedas) r.dir.visible = f; a.m.userData.lejos.visible = !f; } }
+  if (a !== yo) { const l = Math.hypot(a.x - yo.x, a.y - yo.y), f = l < (tactil ? 20 : 110); a.m.visible = l < 420; if (a.fino !== f) { a.fino = f; for (const o of a.m.userData.finos) o.visible = f; for (const r of a.m.userData.ruedas) r.dir.visible = f; a.m.userData.lejos.visible = !f; } }
   const u = a.m.userData, s = u.sus ||= { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0 }; a.m.position.set(a.x, .05, -a.y); a.m.rotation.y = a.h + Math.PI / 2;
   for (const r of u.ruedas) { r.giro.rotation.x += v * dt / r.r; if (r.del) r.dir.rotation.y = -(a.dir || 0) * .42 + (a.der ? a.der * a.beta * .8 : (a.beta && !a.der ? -a.beta : 0)); }
   // suspension: resorte con golpe propio, para que cada choque mueva la carroceria
@@ -513,6 +519,7 @@ function estela(a, dt) { // humo, goma y chispas de cada auto que derrapa
   for (const r of a.m.userData.ruedas) {
     if (r.del) continue; q++; const c = Math.cos(a.h), s = Math.sin(a.h), f = r.dir.position.z, l = r.dir.position.x, x = a.x + c * f - s * l, y = a.y + s * f + c * l; huellas.marcar(a.m.id * 4 + q, x, -y, si);
     if (si && Math.random() < dt * (mio ? 48 : 24)) humo.tirar(x, .3, -y, a.vx * .22 + (Math.random() - .5) * 2, .8 + Math.random() * 1.3, -a.vy * .22 + (Math.random() - .5) * 2, .75 + Math.random() * .45);
+    if (momento === 'lluvia' && v > 14 && Math.random() < dt * (mio ? 26 : 10)) humo.tirar(x, .25, -y, a.vx * .55 + (Math.random() - .5) * 2.5, 1.2 + Math.random() * 1.6, -a.vy * .55 + (Math.random() - .5) * 2.5, .4 + Math.random() * .25);
     if (n) for (let j = 0; j < 2; j++) if (Math.random() < dt * 60) nivelCh[n - 1].tirar(x, .12, -y, a.vx * .55 + (Math.random() - .5) * 5, 1 + Math.random() * 3.4, -a.vy * .55 + (Math.random() - .5) * 5, .18 + Math.random() * .2);
   }
   if ((a.dano > .5 || a.fl & 8) && Math.random() < dt * 22 * (a.dano || .7)) { const q2 = a.m.userData.largo * .38; polvo.tirar(a.x + Math.cos(a.h) * q2, a.m.userData.alto * .7, -(a.y + Math.sin(a.h) * q2), (a.vx || 0) * .4, 1.6, -(a.vy || 0) * .4, 1.1); }
@@ -527,8 +534,9 @@ function cuadro(ahora) {
   ant = ahora; let dt = Math.min(.05, pulso.paso(real) / 1000); if (estado === 'carga' || !P) return; if (repe) return cuadroRepe(dt); const t0 = performance.now();
   if (lenta > 0) { lenta -= dt; dt *= .22; }
   if (estado !== 'pausa') { avanzar(dt); }
-  if (dirigible) volarDirigible(dt);
+  if (dirigible) volarDirigible(dt); if (yo) lluvia.paso(dt, C, estado === 'menu' ? 0 : yo.vx, estado === 'menu' ? 0 : -yo.vy);
   if (nCuadro++ % 5 === 0) recorte.paso(C.position.x, C.position.z);
+  if (estado === 'carrera' && real < 400) { flu.n++; flu.t += real; }
   calor.antes(estado === 'carrera' ? 1 : 5); R.render(E, C); calor.despues();
   if (t0 > tListo && !document.hidden && !calor.l.length) regula.cuadro(real, performance.now() - t0, estado !== 'carrera');
 }
@@ -554,12 +562,13 @@ function avanzar(dt) {
   camara(dt); luzSobre(yo.x + Math.cos(yo.h) * 38, yo.y + Math.sin(yo.h) * 38);
   if (faros.visible) { faros.position.set(yo.x + Math.cos(yo.h) * 2, 1.1, -(yo.y + Math.sin(yo.h) * 2)); faros.target.position.set(yo.x + Math.cos(yo.h) * 24, .2, -(yo.y + Math.sin(yo.h) * 24)); }
   if (msjT > 0 && (msjT -= dt) <= 0) $('mensaje').className = '';
+  if (estado === 'carrera') son.barrio(circ.id, dt, momento);
   if (++nHud % 3 === 0) hud();
 }
 const ang = (h, o) => corto(Math.atan2(o.ty, o.tx) - h);
 let luzX, luzY, luzN = 0;
 function luzSobre(x, y) {
-  const q = 4; x = Math.round(x / q) * q; y = Math.round(y / q) * q; if (tactil && (luzX !== x || luzY !== y || ++luzN > 40)) { sol.shadow.needsUpdate = regula.alivio < 3; luzN = 0; } luzX = x; luzY = y; // en el celu las sombras de la ciudad se rehacen cada cuatro metros, no en cada cuadro
+  const q = tactil ? 12 : 4; x = Math.round(x / q) * q; y = Math.round(y / q) * q; if (tactil && (luzX !== x || luzY !== y || ++luzN > 120)) { sol.shadow.needsUpdate = regula.alivio < 3; luzN = 0; } luzX = x; luzY = y; // en el celu las sombras de la ciudad se rehacen cada cuatro metros, no en cada cuadro
   sol.target.position.set(x, 0, -y); sol.position.set(x, 0, -y).addScaledVector(dirSol, 260); }
 let rolido = 0;
 function camara(dt) {
@@ -579,6 +588,7 @@ function armarTomas() {
   for (let i = 0; i < n; i++) { const s = circ.largada + (i + .3) * P.L / n, a = P.en(s, -4), b = P.en(s + 170, 5), c = P.en(s + 420, 0); TOMAS.push([[a.x, a.y, 10 + i * 5], [b.x, b.y, 20 + i * 6], [c.x, c.y, 9]]); } vuelo = 0;
 }
 function volar(dt) {
+  if (!$('taller').hidden && yo) return posar(dt);
   vuelo += dt / 13; const [a, b, m] = TOMAS[fijaToma.v >= 0 ? fijaToma.v : Math.floor(vuelo) % TOMAS.length], t = vuelo % 1, q = t * t * (3 - 2 * t);
   C.position.set(mez(a[0], b[0], q), mez(a[2], b[2], q), -mez(a[1], b[1], q)); C.lookAt(m[0], m[2], -m[1]); if (C.fov !== 58) { C.fov = 58; C.updateProjectionMatrix(); }
   luzSobre(mez(C.position.x, m[0], .45), -mez(C.position.z, -m[1], .45));
@@ -636,8 +646,64 @@ function volarDirigible(dt) {
   const o = P.en(yo.s + 215, 30 + Math.sin(reloj * .07) * 12, dirigible.o ||= {}); dirigible.paso(dt, o.x, 57, -o.y, C.position, estado === 'cuenta' && cuenta > 3.4);
 }
 
-const PANT = ['records', 'repe', 'publi', 'carga', 'menu', 'fin', 'pausa', 'ayuda', 'amigos', 'niveles'];
-function mostrar(k) { for (const i of PANT) $(i).hidden = i !== k && !(i === 'menu' && k === 'ayuda' && estado === 'menu'); $('hud').hidden = estado === 'menu' || k === 'carga' || k === 'repe'; $('tactil').hidden = !(tactil && !k); document.body.dataset.p = k === 'carga' ? 'inicio' : estado === 'menu' ? 'menu' : k || 'juego'; encuadrar(); if (k !== '') consejo(''); }
+// ---------------------------------------------------------------- taller: las pinturas que ganaste, sobre tu auto en la calle
+let vueltaT = 0;
+function posar(dt) {
+  vueltaT += dt * .35; const ancho = innerWidth > innerHeight, r = (5.4 + yo.m.userData.largo * .55) * (ancho ? 1 : 1.4), a = yo.h + .7 + vueltaT; C.position.set(yo.x + Math.cos(a) * r, 1.5 + yo.m.userData.alto * .55, -(yo.y + Math.sin(a) * r));
+  C.lookAt(yo.x, yo.m.userData.alto * .45, -yo.y); if (C.fov !== 50) { C.fov = 50; C.updateProjectionMatrix(); } if (ancho) C.setViewOffset(innerWidth, innerHeight, innerWidth * -.2, 0, innerWidth, innerHeight); else C.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .24, innerWidth, innerHeight); luzSobre(yo.x, yo.y);
+}
+function ponerEnPose() { crearYo(); ubicar(0); yo.i = -1; for (const r of rivales) r.m.visible = false; yo.m.visible = true; acomodar(yo, .016, 0); }
+function verTaller(auto) {
+  if (cargando || red) return; if (estado !== 'menu') alMenu(); if (auto != null && auto !== elegido) { elegido = auto; marcar('autos', auto); ubicarLlave(); } mostrar('taller'); $('menu').hidden = true; contar('taller'); ponerEnPose(); pintarTaller(); $('tallerVolver').focus({ preventScroll: true });
+}
+function pintarTaller() {
+  const id = AUTOS[elegido].id, act = taller.de(id).id, r = taller.racha(); marcar('tAutos', elegido);
+  $('pinturas').replaceChildren(...PINTURAS.map(p => {
+    const b = document.createElement('button'), i = document.createElement('i'), n = document.createElement('b'), s = document.createElement('small'), si = taller.abierta(p), c = p.pintura ? p : AUTOS[elegido]; b.type = 'button'; b.setAttribute('aria-pressed', p.id === act); b.disabled = !si;
+    i.style.background = `linear-gradient(135deg, ${c.pintura} 0 48%, ${c.banda || c.techo} 48% 62%, ${c.techo} 62%)`; n.textContent = p.nombre; s.textContent = si ? (p.id === act ? 'Puesta' : 'Es tuya') : taller.pide(p); b.append(i, n, s);
+    b.onclick = () => { taller.elegir(id, p.id); guardar(); ponerEnPose(); pintarTaller(); pintarLlave(); }; return b;
+  }));
+  $('tallerNota').textContent = `Tenés ${taller.estrellas} de 72 estrellas${r > 1 ? ` y corriste ${r} días seguidos` : ''}. ${taller.proxima()}`;
+}
+// el boton va al pie de la tarjeta del auto elegido
+function ubicarLlave() { const c = $('autos').querySelector('[aria-pressed=true]'), b = $('bTaller'); if (!c) return; b.style.left = `${c.offsetLeft + 8}px`; b.style.width = `${c.offsetWidth - 16}px`; b.style.top = `${c.offsetTop + c.offsetHeight - b.offsetHeight - 8}px`; }
+function pintarLlave() { const c = taller.pintar(AUTOS[elegido]); $('llaveMuestra').style.background = `linear-gradient(135deg, ${c.pintura} 0 52%, ${c.techo} 52%)`; ubicarLlave(); }
+
+// ---------------------------------------------------------------- noticias en el menu: te pasaron, sumaste un dia
+let espera = 0;
+const callar = () => { clearTimeout(espera); $('noticia').hidden = true; };
+function noticia(texto, boton, hacer) { $('notTxt').textContent = texto; $('notBot').textContent = boton; $('notBot').onclick = () => { callar(); hacer(); }; $('noticia').hidden = false; clearTimeout(espera); espera = setTimeout(callar, 14000); }
+function anotarPuesto(tabla, id, rank, score) { const l = guardado.puestos ||= {}; if (tabla !== 'dia') { l[`${tabla}:${id}`] = { r: rank, s: score, t: Date.now() }; guardar(); } }
+async function novedades() {
+  const l = Object.entries(guardado.puestos || {}).sort((a, b) => b[1].t - a[1].t).slice(0, 4);
+  for (const [k, v] of l) {
+    const [tabla, id] = k.split(':'); let r; try { r = await marcas.puesto(id, tabla, v.s); } catch { return; } if (r.rank <= v.r || !r.above) { v.r = r.rank; continue; }
+    v.r = r.rank; guardar(); if (estado !== 'menu' || $('menu').hidden) return;
+    return noticia(`${r.above.name} te bajó al ${r.rank}.º puesto en ${barrioDe(id)}.`, 'Revancha', async () => { const m = tabla === 'derrape' ? 'derrape' : 'carrera'; $('modos').querySelector(`[data-v="${m}"]`)?.click(); $('vueltas').querySelector(`[data-v="${tabla === 'corta' ? 0 : 1}"]`)?.click(); if (circ.id !== id) { marcar('circuitos', id); await elegirCircuito(id); } if (circ.id === id) largar(); });
+  }
+  const n = taller.racha(); if (n && !taller.corrioHoy() && estado === 'menu' && !$('menu').hidden) noticia(`Venís corriendo ${n === 1 ? 'desde ayer' : `${n} días seguidos`}. Una hoy y sumás otro.`, 'Desafío de hoy', correrDiario);
+}
+// lo que ganaste al terminar: un dia mas o una pintura
+function premios(antesP) {
+  const e = $('finPremio'), n = taller.sumarDia(), nuevas = PINTURAS.filter(p => taller.abierta(p) && !antesP.includes(p.id)); e.replaceChildren(); e.hidden = !nuevas.length && n < 2; if (e.hidden) return;
+  const t = document.createElement('span'); t.textContent = nuevas.length ? `Ganaste la pintura ${nuevas.map(p => p.nombre).join(' y ')}.` : `${n} días seguidos corriendo. ${n < 3 ? 'Al tercero ganás la pintura Celeste y blanco.' : n < 7 ? 'A los siete ganás la pintura Medianoche.' : 'Tremendo.'}`; e.append(t);
+  if (nuevas.length && !red) { const b = document.createElement('button'); b.type = 'button'; b.className = 'enlace'; b.textContent = 'Ponésela al auto'; b.onclick = () => { taller.elegir(AUTOS[elegido].id, nuevas.at(-1).id); guardar(); verTaller(); }; e.append(' ', b); }
+}
+
+// ---------------------------------------------------------------- foto para historias
+let fotoLista = null;
+async function compartirFoto() {
+  const b = $('finFoto'), era = 'Foto para historias'; if (b.disabled || estado !== 'fin') return; b.disabled = true;
+  try {
+    contar('foto'); const l = document.createElement('canvas'), der = modo === 'derrape', p = fin.p, comp = modo === 'carrera' && !red;
+    sacarFoto({ R, E, C, yo, lienzo: l, dibujar: (x) => rotular(x, { grande: der ? miles(yo.pts) : tiempo(esCorta() ? yo.tramo : isFinite(yo.mejor) ? yo.mejor : reloj), chico: der ? 'puntos derrapando' : enDuelo ? 'contra un amigo' : comp ? (p === 1 ? 'Gané la carrera' : `Llegué ${p}.º de ${rivales.length + 1}`) : esCorta() ? 'carrera corta' : 'mejor vuelta', lugar: `${circ.nombre}, Buenos Aires`, nombre: guardado.nombre }) }); medir(); encuadrar();
+    const blob = await new Promise(r => l.toBlob(r, 'image/jpeg', .9)); fotoLista = new File([blob], 'vuelta-portena.jpg', { type: 'image/jpeg' });
+    if (tactil && navigator.canShare?.({ files: [fotoLista] })) { try { await navigator.share({ files: [fotoLista], text: `Corré contra mí en Vuelta Porteña 🏁 ${location.origin}${location.pathname}?r=ig` }); } catch (e) { if (e.name !== 'AbortError') throw e; } } else { const a = document.createElement('a'); a.href = URL.createObjectURL(fotoLista); a.download = fotoLista.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); b.textContent = 'Foto guardada'; setTimeout(() => { b.textContent = era; }, 2500); }
+  } catch (e) { console.warn(e); b.textContent = 'No se pudo'; setTimeout(() => { b.textContent = era; }, 2500); } finally { b.disabled = false; }
+}
+
+const PANT = ['taller', 'records', 'repe', 'publi', 'carga', 'menu', 'fin', 'pausa', 'ayuda', 'amigos', 'niveles'];
+function mostrar(k) { for (const i of PANT) $(i).hidden = i !== k && !(i === 'menu' && k === 'ayuda' && estado === 'menu'); if (k !== 'menu') callar(); $('hud').hidden = estado === 'menu' || k === 'carga' || k === 'repe'; $('tactil').hidden = !(tactil && !k); document.body.dataset.p = k === 'carga' ? 'inicio' : estado === 'menu' ? 'menu' : k || 'juego'; encuadrar(); if (k !== '') consejo(''); }
 let trasAyuda = null;
 function verAyuda(luego) { trasAyuda = luego; mostrar('ayuda'); $('entendi').focus(); }
 async function largar() {
@@ -646,10 +712,13 @@ async function largar() {
   crearYo(); grilla(); ubicar(modo === 'carrera' ? 5 : 0); empezar(); cuenta = 3.6;
 }
 let tramosHechos = 0, yaLlego = false, seFue = false, envio = null, sigueEntera = false;
+// como se movio el juego en los celulares: una vez por visita, para saber si hay que aliviarlo mas
+const flu = { n: 0, t: 0, dicho: false };
+function contarFluidez() { if (!tactil || flu.dicho || flu.t < 8000) return; flu.dicho = true; const f = flu.n * 1000 / flu.t; contar(f >= 48 ? 'celu-fluido' : f >= 30 ? 'celu-justo' : 'celu-trabado'); }
 const contar = (paso) => { try { navigator.sendBeacon('/api/hit', new Blob([JSON.stringify({ path: `/vuelta-portena/${paso}` })], { type: 'application/json' })); } catch { /* contar nunca molesta al juego */ } };
-function empezar() { regula.no.clear(); contar(red ? 'carrera-con-amigos' : 'carrera'); if (carreras) contar('otra-carrera'); tramosHechos = 0; yaLlego = seFue = sigueEntera = false; envio = null; calleAct = ''; msjT = 0; $('mensaje').className = $('derrape').className = $('aviso').className = ''; avisoT = 0; pulsado = true; estado = 'cuenta'; sacudon = 0; rolido = 0; carreras++; repeVista = false; yo.m.visible = true; mostrar(''); hud(); document.activeElement?.blur(); }
+function empezar() { regula.no.clear(); contar(red ? 'carrera-con-amigos' : 'carrera'); if (carreras) contar('otra-carrera'); tramosHechos = 0; yaLlego = seFue = sigueEntera = false; envio = null; calleAct = ''; msjT = 0; $('mensaje').className = $('derrape').className = $('aviso').className = ''; avisoT = 0; pulsado = true; estado = 'cuenta'; sacudon = 0; rolido = 0; carreras++; repeVista = false; yo.m.visible = true; if (guardado.nuevo) yo.nitro = .85; mostrar(''); hud(); document.activeElement?.blur(); }
 function alMenu() {
-  dejarRed(); dejarPrueba(); estado = 'menu'; for (const r of rivales) r.m.visible = false; if (yo) yo.m.visible = false; son.motor(0, 0, false, false, true); mostrar('menu'); pintarRecord(); $('largar').focus({ preventScroll: true });
+  dejarRed(); dejarPrueba(); estado = 'menu'; for (const r of rivales) r.m.visible = false; if (yo) yo.m.visible = false; son.motor(0, 0, false, false, true); mostrar('menu'); pintarLlave(); pintarRecord(); $('largar').focus({ preventScroll: true });
 }
 function pintarRecord() { const r = circ && guardado.records[claveRec()], d = guardado.derrapes[circ?.id]; $('record2').textContent = modo === 'derrape' ? (d ? `Tu récord: ${miles(d)} pts` : 'Todavía no hay récord') : r ? `Tu récord: ${tiempo(r)}` : 'Todavía no hay récord'; }
 function pausar(v) { if (v && (estado === 'carrera' || estado === 'cuenta')) { if (red) { $('pausaT').textContent = 'La carrera sigue'; } else { $('pausaT').textContent = 'En pausa'; pausar.de = estado; estado = 'pausa'; son.silencio(true); } mostrar('pausa'); $('seguir').focus(); } else if (!v) { if (estado === 'pausa') { estado = pausar.de; son.silencio(false); } if (estado !== 'menu') mostrar(''); } }
@@ -767,7 +836,7 @@ function anotarMarca() {
     e.className = 'anota'; e.textContent = 'Buscando tu puesto';
     try {
       const r = await marcas.anotar(m); if (!sigue()) return; const q = m.daily ? r.daily : der ? r.drift : r.lap || r.short; if (!q) { e.className = ''; e.replaceChildren(enlace()); return; }
-      const arriba = q.rank > 1 ? await marcas.puesto(circ.id, tabla, q.score).catch(() => null) : null; if (!sigue()) return;
+      anotarPuesto(tabla, circ.id, q.rank, q.score); const arriba = q.rank > 1 ? await marcas.puesto(circ.id, tabla, q.score).catch(() => null) : null; if (!sigue()) return;
       const p = el('p', `${nuevo ? `Listo, ${guardado.nombre}: ya estás en la tabla. ` : ''}${q.rank}.º de ${q.total}. ${arriba?.above ? falta(arriba, q.score) : q.rank === 1 ? 'Sos la marca a vencer.' : ''} `); p.append(enlace()); e.replaceChildren(cabeza(q), p);
     } catch { if (sigue()) { e.className = ''; e.textContent = 'Sin conexión: esta marca no entró en la tabla.'; } }
   };
@@ -788,7 +857,7 @@ async function sumarBarrio(p) {
 anotarMarca.b = 0;
 function convocar(m) { const a = document.createElement('a'); a.className = 'enlace'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Sumar gente'; a.href = `https://wa.me/?text=${encodeURIComponent(`${comoVa(m)} en Vuelta Porteña 🏁 Corré una y sumá: ${location.origin}${location.pathname}?por=${m.barrio}&r=w`)}`; a.onclick = () => contar('barrio-compartido'); return a; }
 function tablaBarrios(d) {
-  const c = document.createElement('div'), h = document.createElement('h3'), o = document.createElement('ol'), l = document.createElement('div'), n = document.createElement('p'); h.textContent = 'Esta semana'; o.className = 'marcas';
+  const c = document.createElement('div'), h = document.createElement('h3'), o = document.createElement('ol'), l = document.createElement('div'), n = document.createElement('p'); h.textContent = 'Esta semana'; o.className = 'marcas'; if (d.champion) { const g = document.createElement('p'); g.className = 'campeon'; g.textContent = `🏆 ${EQUIPOS.get(d.champion.barrio)} ganó la semana pasada con ${miles(d.champion.points)} puntos.`; c.append(g); }
   const fila = (r, i) => { const li = document.createElement('li'); if (r.barrio === guardado.equipo) li.className = 'yo'; for (const t of [i, `${EQUIPOS.get(r.barrio)} (${r.players})`, `${miles(r.points)} pts`]) { const s = document.createElement('span'); s.textContent = t; li.append(s); } return li; };
   o.append(...d.top.map((r, i) => fila(r, i + 1))); if (d.mine && d.mine.rank > d.top.length) o.append(fila(d.mine, d.mine.rank)); c.append(h, d.top.length ? o : 'Nadie sumó todavía. Tu barrio puede ser el primero.');
   l.className = 'miBarrio'; n.textContent = d.mine ? `${comoVa(d.mine)}.` : guardado.equipo ? `${EQUIPOS.get(guardado.equipo)} todavía no sumó esta semana. Terminá una carrera y arranca.` : 'Elegí para quién corrés.';
@@ -837,8 +906,9 @@ async function iniciar() {
   await conAuto; opciones('circuitos', tarjetas(), circ.id, elegirCircuito); $('frase').textContent = circ.frase;
   opciones('autos', AUTOS.map((a, i) => { const n = document.createElement('b'), d = document.createElement('small'); n.textContent = a.nombre; d.textContent = a.detalle;
     const f = document.createElement('span'); f.className = 'ficha'; for (const [t, v] of [['Velocidad', (a.vel - 44) / 16], ['Agarre', (a.agarre - 17) / 13], ['Peso', Math.sqrt(MASA[a.forma] / 3.4)]]) { const l = document.createElement('span'), i = document.createElement('i'); l.textContent = t; i.style.setProperty('--v', lim(v, .1, 1)); f.append(l, i); }
-    return [i, '', [retrato(a), n, d, f]]; }), elegido, (v) => { elegido = v; });
-  const horas = [['tarde', 'Mediodía'], ['ocaso', 'Atardecer'], ['noche', 'Noche']]; opciones('momentos', horas, momento, ambientar);
+    return [i, '', [retrato(a), n, d, f]]; }), elegido, (v) => { elegido = v; pintarLlave(); });
+  opciones('tAutos', AUTOS.map((a, i) => [i, a.nombre]), elegido, (v) => { elegido = v; marcar('autos', v); pintarLlave(); ponerEnPose(); pintarTaller(); });
+  const horas = [['tarde', 'Día'], ['ocaso', 'Tarde'], ['noche', 'Noche']]; opciones('momentos', [...horas, ['lluvia', 'Lluvia']], momento, ambientar);
   const alModo = (v) => { modo = v; $('gVueltas').hidden = v === 'libre'; $('gRival').hidden = v !== 'carrera'; pintarRecord(); }; opciones('modos', [['carrera', 'Carrera'], ['derrape', 'Derrape'], ['libre', 'Libre']], modo, alModo); alModo(modo);
   opciones('recBarrios', [['barrios', 'Barrios'], ['hoy', 'Hoy'], ...CIRCUITOS.map(c => [c.id, c.nombre])], 'hoy', verRecords);
   opciones('rivalidad', [['tranqui', 'Tranqui'], ['picante', 'Picante'], ['bravo', 'Bravo']], rivalidad, (v) => { rivalidad = guardado.rivalidad = v; guardar(); });
@@ -848,7 +918,7 @@ async function iniciar() {
   opciones('sCirc', CIRCUITOS.map(c => [c.id, c.nombre]), circ.id, (v) => cambiarSala('circuit', v)); opciones('sHora', horas, momento, (v) => cambiarSala('time', v)); opciones('sVueltas', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], 2, (v) => cambiarSala('laps', v));
   opciones('sAutos', AUTOS.map((a, i) => [i, a.nombre]), elegido, (v) => { elegido = v; marcar('autos', v); guardado.auto = AUTOS[v].id; guardar(); if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });
   crearYo(); await Promise.race([R.compileAsync(E, C).catch(() => {}), new Promise(r => setTimeout(r, 6000))]); estado = 'menu'; yo.m.visible = false; contar('listo'); tListo = performance.now() + 4000; $('carga').classList.add('lista');
-  if (invitado) { alMenu(); $('codigoIn').value = invitado.slice(0, 8).toUpperCase(); abrirAmigos(); avisoSala('Te invitaron a correr. Poné tu nombre y entrá.'); } else if (pide.has('amigos')) { alMenu(); abrirAmigos(); } else if (quiero) DESDE_INICIO[quiero](); else if (!reto && !retoDiario) alMenu(); else if ($('records').hidden) { mostrar('carga'); $('correrYa').focus({ preventScroll: true }); }
+  if (invitado) { alMenu(); $('codigoIn').value = invitado.slice(0, 8).toUpperCase(); abrirAmigos(); avisoSala('Te invitaron a correr. Poné tu nombre y entrá.'); } else if (pide.has('amigos')) { alMenu(); abrirAmigos(); } else if (quiero) DESDE_INICIO[quiero](); else if (!reto && !retoDiario) { alMenu(); if (!guardado.nuevo) novedades(); } else if ($('records').hidden) { mostrar('carga'); $('correrYa').focus({ preventScroll: true }); }
 }
 
 // ---------------------------------------------------------------- entrada
@@ -867,12 +937,12 @@ for (const a of document.querySelectorAll('[data-malka]')) a.href = LINK(a.datas
 $('finAviso').href = LINK('resultado'); for (const i of ['pubNombre', 'pubRubro']) $(i).addEventListener('input', pintarAviso);
 for (const k of Object.keys(DESDE_INICIO)) $(k).onclick = () => elegirInicio(k); $('finWsp').addEventListener('click', () => { contar('compartir'); if (envio && !envio.salio) { envio.salio = true; const { salio, ...m } = envio; marcas.mandarAuto(m); } });
 // donde se van: el celular a veces no avisa el cierre, pero si que la pagina quedo tapada
-addEventListener('visibilitychange', () => { if (!document.hidden || seFue) return; const corria = ['cuenta', 'carrera', 'pausa'].includes(estado); if (estado === 'carga' || corria) { seFue = true; contar(corria ? 'se-fue-corriendo' : 'se-fue-cargando'); } });
-clic({ bDesafio: correrDiario, bRecords: () => verRecords(circ.id), iniRecords: () => verRecords('hoy'), recCorrer: correrDiario, recVolver: () => { if (volverDe === 'menu') alMenu(); else mostrar(volverDe); }, finVideo: verRepe, repeGuardar: guardarVideo, repeOtra() { cerrarRepe(); verRepe(); }, repeVolver: cerrarRepe, bPubli: verPubli, bPubli2: verPubli, pubProbar: probarEnCalle, pubVolver: () => alMenu(), largar, otra: otraVez, volver() { if (prueba) return verNiveles(prueba.n); sala?.salir(); alMenu(); }, bNiveles: () => verNiveles(), jugarN: () => jugarNivel(mirado), nivVolver: () => alMenu(), salir: () => { contar('salio-al-menu'); sala?.salir(); alMenu(); }, seguir: () => pausar(false), bPausa: () => pausar(true), bCam() { camModo = (camModo + 1) % 3; $('bCam').blur(); }, bSon() { const v = son.musica(); $('bSon').textContent = v ? 'Música: sí' : 'Música: no'; $('bSon').blur(); },
+addEventListener('visibilitychange', () => { if (!document.hidden || seFue) return; const corria = ['cuenta', 'carrera', 'pausa'].includes(estado); if (corria) contarFluidez(); if (estado === 'carga' || corria) { seFue = true; contar(corria ? 'se-fue-corriendo' : 'se-fue-cargando'); } });
+clic({ bTaller: () => verTaller(), tallerVolver: () => alMenu(), finFoto: compartirFoto, notCerrar: callar, bDesafio: correrDiario, bRecords: () => verRecords(circ.id), iniRecords: () => verRecords('hoy'), recCorrer: correrDiario, recVolver: () => { if (volverDe === 'menu') alMenu(); else mostrar(volverDe); }, finVideo: verRepe, repeGuardar: guardarVideo, repeOtra() { cerrarRepe(); verRepe(); }, repeVolver: cerrarRepe, bPubli: verPubli, bPubli2: verPubli, pubProbar: probarEnCalle, pubVolver: () => alMenu(), largar, otra: otraVez, volver() { if (prueba) return verNiveles(prueba.n); sala?.salir(); alMenu(); }, bNiveles: () => verNiveles(), jugarN: () => jugarNivel(mirado), nivVolver: () => alMenu(), salir: () => { contar('salio-al-menu'); sala?.salir(); alMenu(); }, seguir: () => pausar(false), bPausa: () => pausar(true), bCam() { camModo = (camModo + 1) % 3; $('bCam').blur(); }, bSon() { const v = son.musica(); $('bSon').textContent = v ? 'Música: sí' : 'Música: no'; $('bSon').blur(); },
   bAyuda: () => verAyuda(null), pAyuda: () => verAyuda(() => { mostrar('pausa'); $('seguir').focus(); }), entendi() { const f = trasAyuda; trasAyuda = null; if (f) f(); else mostrar('menu'); },
-  bAmigos: abrirAmigos, crear: () => entrarSala('create', { options: { circuit: circ.id, time: momento, laps: vueltas || 1 } }), unirse() { const c = $('codigoIn').value.trim(); if (c.length < 5) return avisoSala('El código tiene 5 letras.', 1); entrarSala('join', { code: c }); }, sLargar: () => sala.pedir('start').catch(e => avisoSala(e.message, 1)),
+  bAmigos: abrirAmigos, crear: () => entrarSala('create', { options: { circuit: circ.id, time: momento === 'lluvia' ? 'ocaso' : momento, laps: vueltas || 1 } }), unirse() { const c = $('codigoIn').value.trim(); if (c.length < 5) return avisoSala('El código tiene 5 letras.', 1); entrarSala('join', { code: c }); }, sLargar: () => sala.pedir('start').catch(e => avisoSala(e.message, 1)),
   async copiar() { try { await navigator.clipboard.writeText(linkSala()); } catch { $('linkSala').select(); document.execCommand('copy'); } $('copiar').textContent = 'Copiado'; setTimeout(() => { $('copiar').textContent = 'Copiar link'; }, 1600); }, wsp() { open(`https://wa.me/?text=${encodeURIComponent(`Te corro una en Vuelta Porteña. Entrá: ${linkSala()}&r=w`)}`, '_blank', 'noopener'); }, irse() { sala?.salir(); alMenu(); } });
 $('codigoIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('unirse').click(); }); $('nombre').addEventListener('change', () => { if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });
 // ganchos para las pruebas automaticas
-window.__juego = { giro, get detalle() { return mundo.userData.det; }, get ayuda() { return ayuda; }, set ayuda(v) { ayuda = v; }, get tope() { return ayudar(yo, { dir: 0, gas: 1, freno: 0 }); }, get marca() { return marca; }, get espectro() { return espectro; }, get guia() { return guia; }, get duelo() { return duelo; }, get envio() { return envio; }, get vueltas() { return vueltas; }, get arcoCorto() { return arcoCorto; }, get rebufo() { return rebufo; }, cinta, verRepe, get repe() { return repe; }, get video() { return videoListo; }, terminar, T, E, C, R, son, guardado, remotos, get P() { return P; }, get yo() { return yo; }, get rivales() { return rivales; }, get estado() { return estado; }, get reloj() { return reloj; }, get circ() { return circ; }, get sala() { return sala; }, tecla, avanzar, ambientar, NIVELES, jugarNivel, verNiveles, perfilVel, get prueba() { return prueba; }, fijaToma, camP, camO, impacto, cargarCircuito, ir(s, d = 0) { const o = P.en(s, d); Object.assign(yo, { x: o.x, y: o.y, h: Math.atan2(o.ty, o.tx), vx: 0, vy: 0, i: -1, s: ((s % P.L) + P.L) % P.L, d }); camP.set(o.x - o.tx * 9, 3, -(o.y - o.ty * 9)); camO.set(o.x + o.tx * 9, 1.4, -(o.y + o.ty * 9)); } };
+window.__juego = { giro, taller, noticia, novedades, verTaller, compartirFoto, get foto() { return fotoLista; }, get flu() { return flu; }, lluvia, get detalle() { return mundo.userData.det; }, get ayuda() { return ayuda; }, set ayuda(v) { ayuda = v; }, get tope() { return ayudar(yo, { dir: 0, gas: 1, freno: 0 }); }, get marca() { return marca; }, get espectro() { return espectro; }, get guia() { return guia; }, get duelo() { return duelo; }, get envio() { return envio; }, get vueltas() { return vueltas; }, get arcoCorto() { return arcoCorto; }, get rebufo() { return rebufo; }, cinta, verRepe, get repe() { return repe; }, get video() { return videoListo; }, terminar, T, E, C, R, son, guardado, remotos, get P() { return P; }, get yo() { return yo; }, get rivales() { return rivales; }, get estado() { return estado; }, get reloj() { return reloj; }, get circ() { return circ; }, get sala() { return sala; }, tecla, avanzar, ambientar, NIVELES, jugarNivel, verNiveles, perfilVel, get prueba() { return prueba; }, fijaToma, camP, camO, impacto, cargarCircuito, ir(s, d = 0) { const o = P.en(s, d); Object.assign(yo, { x: o.x, y: o.y, h: Math.atan2(o.ty, o.tx), vx: 0, vy: 0, i: -1, s: ((s % P.L) + P.L) % P.L, d }); camP.set(o.x - o.tx * 9, 3, -(o.y - o.ty * 9)); camO.set(o.x + o.tx * 9, 1.4, -(o.y + o.ty * 9)); } };
 iniciar();

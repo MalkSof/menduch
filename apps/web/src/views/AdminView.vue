@@ -81,6 +81,11 @@ const RACE_STEPS = [
   ['carrera-con-amigos', 'friends'],
   ['desafio-del-dia', 'daily'],
   ['video', 'video'],
+  ['foto', 'photo'],
+  ['taller', 'paint'],
+  ['celu-fluido', 'smooth'],
+  ['celu-justo', 'fair'],
+  ['celu-trabado', 'choppy'],
   ['publicitar', 'advertise'],
 ] as const;
 
