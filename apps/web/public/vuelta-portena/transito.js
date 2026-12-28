@@ -3,6 +3,7 @@
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { lienzo, textura } from './mundo.js';
 import { piezas } from './autos.js';
+import { pasoVuelo } from './golpes.js';
 
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const TIPOS = {
@@ -63,24 +64,25 @@ export class Transito {
     for (let k = 0; k < 14; k++) {
       const carril = c.contra ? 0 : c.linea >= 0 ? 3 : Math.floor(this.azar() * (CARRILES - (this.nivel.contra ? 1 : 0))) + (this.nivel.contra ? 1 : 0), p = prog + k * 11, cerca = this.l.filter(o => o !== c && Math.abs(o.prog - p) < 13 + (o.t.largo + c.t.largo) / 2);
       if (cerca.some(o => o.carril === carril) || cerca.length > 1 || (c.linea >= 0 && cerca.length)) continue;
-      Object.assign(c, { carril, u: carril / (CARRILES - 1) * 2 - 1, prog: p, v: (c.contra ? -1 : 1) * c.t.vel * (.88 + this.azar() * .24), corr: 0, vl: 0, vg: 0, gir: 0, golpe: 0, dano: 0, antes: undefined, toco: false }); c.vq = c.v; c.s = this.largada + p; c.d = this.ancho(0, p, c.u); this.poner(c); return true;
+      Object.assign(c, { carril, u: carril / (CARRILES - 1) * 2 - 1, prog: p, v: (c.contra ? -1 : 1) * c.t.vel * (.88 + this.azar() * .24), corr: 0, vl: 0, vg: 0, gir: 0, golpe: 0, dano: 0, antes: undefined, toco: false, vu: null, lanzado: 0, mio: false }); c.vq = c.v; c.s = this.largada + p; c.d = this.ancho(0, p, c.u); this.poner(c); return true;
     }
-    c.prog = prog + 170; c.v = c.vq = c.t.vel; c.carril = 3; c.u = 1; c.corr = c.vl = c.vg = c.gir = c.golpe = 0; c.contra = false; c.antes = undefined; c.s = this.largada + c.prog; c.d = this.ancho(0, c.prog, 1); this.poner(c); return false;
+    c.prog = prog + 170; c.v = c.vq = c.t.vel; c.carril = 3; c.u = 1; c.corr = c.vl = c.vg = c.gir = c.golpe = 0; c.contra = false; c.vu = null; c.lanzado = 0; c.mio = false; c.antes = undefined; c.s = this.largada + c.prog; c.d = this.ancho(0, c.prog, 1); this.poner(c); return false;
   }
   poner(c) { const o = this.P.en(c.s, c.d, c.o); c.x = o.x; c.y = o.y; c.vx = o.tx * c.v + o.ty * c.vl; c.vy = o.ty * c.v - o.tx * c.vl; c.h = Math.atan2(o.ty, o.tx) + (c.contra ? Math.PI : 0) + c.gir; }
 
   // corren: el jugador y sus rivales, para que nadie les frene encima
-  paso(dt, corren, alFrenar) {
+  paso(dt, corren, alFrenar, alCaer) {
     if (!this.activo) return; const yo = corren[0], punta = Math.max(...corren.map(a => a.prog)), cola = Math.min(yo.prog, ...corren.slice(1).filter(a => yo.prog - a.prog < 160).map(a => a.prog));
     for (const c of this.l) {
       if (c.prog < cola - ATRAS) { const p = Math.max(yo.prog + ADELANTE - 60, Math.min(punta + 60, yo.prog + ADELANTE)); this.pintar(c); this.acomodarEn(c, p + this.azar() * 90); continue; }
+      const cae = pasoVuelo(c, dt), aire = c.vu?.y > .3; if (cae) alCaer?.(c, cae); if (c.vu) c.golpe = Math.max(c.golpe, 1); c.lanzado = Math.max(0, c.lanzado - dt);
       c.golpe = Math.max(0, c.golpe - dt); let vq = c.golpe ? 0 : c.vq, juntos = 0; const sg = c.contra ? -1 : 1;
       for (const o of this.l) {
         if (o === c) continue; const a = (o.prog - c.prog) * sg, hueco = a - (o.t.largo + c.t.largo) / 2; if (a <= 0 || hueco > 26) continue;
         if (Math.abs(o.d - c.d) < (o.t.W + c.t.W) / 2 + .3) vq = sg * Math.min(Math.abs(vq), Math.max(0, o.v * sg + (hueco - 5) * .7)); else if (!c.contra && !o.contra && hueco < 9 && ++juntos > 1) vq = Math.min(vq, Math.max(4, o.v - 2)); // dos adelante: este espera, asi queda por donde pasar
       }
       if (!c.golpe) for (const a of corren) { const q = (a.prog - c.prog) * sg, hueco = q - c.t.largo / 2 - 2.3; if (q > 0 && hueco < 24 && Math.abs(a.d - c.d) < c.t.W / 2 + 1.2) { const va = (a.v ?? a.f ?? 0) * sg, w = Math.max(0, va + (hueco - 4) * .8); if (w < Math.abs(vq)) { vq = sg * w; if (a === yo && w < 6 && !c.boci) { c.boci = 1; alFrenar?.(c); } } } }
-      c.v += lim(vq - c.v, -9 * dt, 9 * dt); c.vl *= Math.exp(-dt * 2.2); c.corr = lim(c.corr + c.vl * dt, -16, 16);
+      const fr = (aire ? 1 : c.vu ? 13 : 9) * dt; c.v += lim(vq - c.v, -fr, fr); c.vl *= Math.exp(-dt * (aire ? .4 : 2.2)); c.corr = lim(c.corr + c.vl * dt, -16, 16);
       if (!c.golpe && Math.abs(c.corr) > .02) c.corr -= lim(c.corr, -1.4, 1.4) * Math.min(1, Math.abs(c.v) / 6) * dt; // vuelve a su carril
       c.vg *= Math.exp(-dt * 1.6); c.gir += c.vg * dt; if (Math.abs(c.vg) < 1.2 && !c.golpe) { const t = Math.round(c.gir / (2 * Math.PI)) * 2 * Math.PI; c.gir = t + (c.gir - t) * Math.exp(-dt * 2.2); }
       c.prog += c.v * dt; c.s = this.largada + c.prog; const w = this.P.en(c.s, 0, this.q ||= {}).w, tope = w + .4 - c.t.W / 2; c.d = c.u * (w - 1.75) + c.corr; if (Math.abs(c.d) > tope) { const e = Math.sign(c.d); c.d = e * tope; c.corr = c.d - c.u * (w - 1.75); if (c.vl * e > 0) c.vl *= -.3; }
@@ -91,12 +93,12 @@ export class Transito {
   corrido(c) { const w = this.P.en(c.s, 0, this.q ||= {}).w; c.corr = c.d - c.u * (w - 1.75); }
 
   dibujar(x, y, cx = 0, cy = 0) { // (x, y): la camara; (cx, cy): hacia donde mira
-    if (!this.o?.visible) return; const M = this.M ||= new T.Matrix4(), Q = this.Q ||= new T.Quaternion(), V = this.V ||= new T.Vector3(), U = this.U ||= new T.Vector3(1, 1, 1), up = this.up ||= new T.Vector3(0, 1, 0), S = this.S ||= new T.Vector3(); let ns = 0, nt = 0, nn = 0; for (const t of Object.values(this.tipos)) t.n = 0;
+    if (!this.o?.visible) return; const M = this.M ||= new T.Matrix4(), N = this.N ||= new T.Matrix4(), B = this.B ||= new T.Matrix4(), Q = this.Q ||= new T.Quaternion(), V = this.V ||= new T.Vector3(), U = this.U ||= new T.Vector3(1, 1, 1), up = this.up ||= new T.Vector3(0, 1, 0), S = this.S ||= new T.Vector3(); let ns = 0, nt = 0, nn = 0; for (const t of Object.values(this.tipos)) t.n = 0;
     for (const c of this.l) {
       const dx = c.x - x, dy = c.y - y, l2 = dx * dx + dy * dy; if (l2 > 2.2e5 || (l2 > 200 && dx * cx + dy * cy < 0)) continue; const t = c.t, i = t.n; if (i >= TOPE) continue; t.n++;
-      Q.setFromAxisAngle(up, c.h + Math.PI / 2); M.compose(V.set(c.x, .05, -c.y), Q, U); for (const m of t.m) m.setMatrixAt(i, M); t.m[0].setColorAt(i, c.c1); t.m[1].setColorAt(i, c.c2);
+      Q.setFromAxisAngle(up, c.h + Math.PI / 2); M.compose(V.set(c.x, .05, -c.y), Q, U); const u = c.vu; if (u) { M.compose(V.set(c.x, .05 + u.y + t.alto / 2, -c.y), Q, U).multiply(u.eje === 'x' ? N.makeRotationX(u.r) : N.makeRotationZ(u.r)).multiply(N.makeTranslation(0, -t.alto / 2, 0)); B.copy(M); } for (const m of t.m) m.setMatrixAt(i, M); t.m[0].setColorAt(i, c.c1); t.m[1].setColorAt(i, c.c2);
       const f = Math.cos(c.h), g = Math.sin(c.h);
-      if (c.taxi && nt < TOPE) this.taxi.setMatrixAt(nt++, M.compose(V.set(c.x - f * .2, t.alto + .13, -(c.y - g * .2)), Q, U));
+      if (c.taxi && nt < TOPE) this.taxi.setMatrixAt(nt++, u ? B.multiply(N.makeTranslation(0, t.alto + .08, -.2)) : M.compose(V.set(c.x - f * .2, t.alto + .13, -(c.y - g * .2)), Q, U));
       if (c.linea >= 0 && nn < TOPE * 2 - 1) for (const q of [1, -1]) { const e = t.largo / 2 * .985 + (q > 0 ? -.16 : .03); this.fila.setX(nn, c.linea); this.num.setMatrixAt(nn++, M.compose(V.set(c.x + f * e * q, q > 0 ? 2.62 : 2.42, -(c.y + g * e * q)), Q.setFromAxisAngle(up, c.h + (q > 0 ? Math.PI / 2 : -Math.PI / 2)), U)); }
       if (ns < this.som.instanceMatrix.count && l2 < 4e4) { Q.setFromAxisAngle(up, c.h + Math.PI / 2); this.som.setMatrixAt(ns++, M.compose(V.set(c.x, .1, -c.y), Q, S.set(t.W * 1.62, 1, t.largo * 1.28))); }
     }

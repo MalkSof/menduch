@@ -6,7 +6,7 @@ import { lienzo, textura, ajuste, fusion, Pista, edificios, techos, filas, piso,
 import { monumentos, mobiliario, publico, largada, iluminar, flamear } from './monumentos.js';
 import { detalles } from './detalles.js';
 import { AUTOS, auto, rival } from './autos.js';
-import { MASA, abollar, rayar, Pedazos, Bultos, Huellas } from './golpes.js';
+import { MASA, abollar, rayar, Pedazos, Bultos, Huellas, lanzar, pasoVuelo } from './golpes.js';
 import { CIRCUITOS } from './circuitos.js';
 import { Sala } from './sala.js';
 import { Sonido } from './sonido.js';
@@ -144,7 +144,7 @@ function cargarCircuito(id, avance) {
 
 // ---------------------------------------------------------------- estado
 let yo, rivales = [], mates = [], estado = 'carga', modo = guardado.modo || 'carrera', vueltas = guardado.vueltas ?? (guardado.nuevo ? 0 : 1), elegido = Math.max(0, AUTOS.findIndex(a => a.id === guardado.auto));
-let reloj = 0, cuenta = 0, camModo = 0, sacudon = 0, fin = null, chispas, humo, polvo, fuegos = [], pedazos, huellas, son = new Sonido(), sueltoT = 0, lenta = 0, carreras = 0;
+let reloj = 0, cuenta = 0, camModo = 0, sacudon = 0, fin = null, chispas, humo, polvo, fuegos = [], pedazos, huellas, son = new Sonido(), sueltoT = 0, lenta = 0, quieta = 0, carreras = 0;
 const tecla = {}, dedo = {};
 const camP = new T.Vector3(), camO = new T.Vector3(), v3 = new T.Vector3();
 let red = null; const remotos = new Map(); // carrera online en curso
@@ -168,6 +168,9 @@ const perfilVel = (alat, vmax, frena) => {
   return v;
 };
 if (tactil) document.body.dataset.t = '1';
+// con quien se corre la picada: i es su auto; n, cuanto anda
+const BRAVOS = { polaco: { nombre: 'El Polaco', i: 2, n: 1 }, morocha: { nombre: 'La Morocha', i: 4, n: 1.02 }, turco: { nombre: 'El Turco', i: 0, n: .99 }, tano: { nombre: 'El Tano', i: 3, n: .985 }, bondi: { nombre: 'El Bondi', i: 5, n: .97 } };
+let contrario = BRAVOS[guardado.contrario] ? guardado.contrario : 'sorpresa', bravo = 'polaco'; // el elegido y el que toco
 const lugar = (k) => (enPicada() ? [circ.largada - 9, (k % 2 ? 1 : -1) * 2.4] : [circ.largada - 9 - k * 8.5, (k % 2 ? 1 : -1) * 3.1]); // en la picada salen a la par
 function ubicar(k, desde, lado = 0) {
   const [s, d] = desde == null ? lugar(k) : [desde, lado], o = P.en(s, d), a = Math.atan2(o.ty, o.tx);
@@ -175,13 +178,13 @@ function ubicar(k, desde, lado = 0) {
   camP.set(o.x - Math.cos(a) * 16, 6, -(o.y - Math.sin(a) * 16)); camO.set(o.x, 1, -o.y);
 }
 function grilla() {
-  for (const r of rivales) quitarAuto(r.m); rivales = [];
+  for (const r of rivales) quitarAuto(r.m); rivales = []; bravo = retoAca()?.con || (contrario === 'sorpresa' ? Object.keys(BRAVOS)[carreras % 5] : contrario); const guapo = modo === 'picada' && BRAVOS[bravo];
   if (compite() && !red) for (let i = 0; i < (enPicada() ? 1 : prueba?.rivales ?? 5); i++) {
-    const [s, d] = lugar(i), nivel = [1, .975, .955, .935, .915][i] * (prueba?.bravura ?? BRAVURA[rivalidad] * (guardado.nuevo ? .95 : 1) * (ayuda ? (rivalidad === 'tranqui' ? 1.03 : 1.1) : 1)), cfg = rival(modo === 'picada' ? [2, 4, 0][carreras % 3] : i);
-    rivales.push({ m: nuevoAuto(cfg), masa: MASA[cfg.forma], s, d, dq: d, v: 0, prog: s - circ.largada, perfil: perfilVel(23 * nivel ** 2, 53.5 * nivel, 13), acel: 13.5 + 2 * nivel, fase: i * 1.7, golpe: 0, gir: 0, vg: 0, vl: 0, beta: 0, dano: 0, nombre: modo === 'picada' ? ['El Polaco', 'La Morocha', 'El Turco'][carreras % 3] : ['La Milonga', 'Tacho 1100', 'El Polaco', 'Bolita Verde', 'La Morocha'][i] });
+    const [s, d] = lugar(i), nivel = [1, .975, .955, .935, .915][i] * (prueba?.bravura ?? BRAVURA[rivalidad] * (guardado.nuevo ? .95 : 1) * (ayuda ? (rivalidad === 'tranqui' ? 1.03 : 1.1) : 1)) * (guapo ? guapo.n : 1), cfg = rival(guapo ? guapo.i : i);
+    rivales.push({ m: nuevoAuto(cfg), masa: MASA[cfg.forma], s, d, dq: d, v: 0, prog: s - circ.largada, perfil: perfilVel(23 * nivel ** 2, 53.5 * nivel, 13), acel: 13.5 + 2 * nivel, fase: i * 1.7, golpe: 0, gir: 0, vg: 0, vl: 0, beta: 0, dano: 0, nombre: guapo ? guapo.nombre : ['La Milonga', 'Tacho 1100', 'El Polaco', 'Bolita Verde', 'La Morocha'][i] });
   }
-  Object.assign(pic, { n: 0, finitos: 0, racha: 0, pts: 0, t: 0, mejor: 0 }); if (enPicada()) { semilla = retoAca()?.sem || 1 + Math.floor(Math.random() * 9999); tra.largar(P, circ.largada, densa, semilla); contar('picada'); if (!tra.listo) { tra.listo = true; calor.sumar(tra.o); } } else tra.soltar();
-  ponerFantasma(); rebufo = 0; reloj = 0; fin = null; lenta = 0; cinta.borrar(); for (const m of mates) m.t = 0; bultos.reponer(); huellas.limpiar();
+  Object.assign(pic, { n: 0, finitos: 0, racha: 0, pts: 0, t: 0, mejor: 0, volados: 0 }); if (enPicada()) { semilla = retoAca()?.sem || 1 + Math.floor(Math.random() * 9999); tra.largar(P, circ.largada, densa, semilla); contar('picada'); if (!tra.listo) { tra.listo = true; calor.sumar(tra.o); } } else tra.soltar();
+  ponerFantasma(); rebufo = 0; reloj = 0; fin = null; lenta = quieta = golpazo = 0; yo.vu = null; yo.tVuelo = 0; cinta.borrar(); for (const m of mates) m.t = 0; bultos.reponer(); huellas.limpiar();
 }
 // el fantasma de la mejor vuelta corre cuando no hay rivales; la diferencia de tiempo se ve siempre
 let marca = null, espectro = null, guia = null; // guia: la vuelta contra la que se corre, tuya o de un amigo
@@ -354,18 +357,40 @@ function perderDerrape(a) { const habia = a.cadena > 150; a.der = 0; a.beta = 0;
 
 // ---------------------------------------------------------------- choques
 // (x, y) punto de contacto, (nx, ny) hacia donde sale despedido el auto a, f en m/s
+// un golpe fuerte de verdad: el auto sale por el aire. Los que corren siempre caen parados; los del transito, a veces no
+let tGrande = 0, golpazo = 0;
+const PUM = ['¡Pum!', '¡Crash!', '¡Zas!', '¡Tomá!', '¡Paf!'];
+function despegar(a, f, nxl, nz) {
+  const ahora = performance.now(), de = Math.abs(nz) > Math.abs(nxl), eje = de ? 'x' : 'z', q = de ? Math.sign(nz) || 1 : -Math.sign(nxl) || 1;
+  if (a.vu?.y > .6) return false;
+  if (a.transito) {
+    if (f < 8) return false; if (a.masa > 3 || f < 13) { lanzar(a, Math.min(3.6, f * .17), 0, a.vu?.eje || eje); return false; }
+    const k = f > 27 ? (Math.random() < .55 ? 2 : 3) : Math.random() < .5 ? 1 : 2; lanzar(a, lim(4.6 + f * .12, 5.5, 9.6) + (de ? .8 : 0), k * q, eje); return true;
+  }
+  if (a.masa > 3 || f < (a === yo ? 30 : 18) || (a === yo && camModo === 2) || ahora - (a.tVuelo || 0) < 7000) return false;
+  a.tVuelo = ahora; lanzar(a, de ? 7.4 : 6.2, 2 * q, eje); return true;
+}
+function caida(a, v) { // vuelve al piso: chispas, tierra y otro golpe
+  const l = Math.hypot(a.x - yo.x, a.y - yo.y); if (l > 90) return; for (let i = 0; i < 10; i++) { chispas.tirar(a.x + (Math.random() - .5) * 2, .2, -a.y + (Math.random() - .5) * 2, a.vx * .6 + (Math.random() - .5) * 9, 1 + Math.random() * 3, -a.vy * .6 + (Math.random() - .5) * 9, .3 + Math.random() * .4); if (i < 6) polvo.tirar(a.x + (Math.random() - .5) * 2, .3, -a.y + (Math.random() - .5) * 2, (Math.random() - .5) * 6, 1 + Math.random(), (Math.random() - .5) * 6, .9); }
+  son.golpe(v * 1.5 / (1 + l * .05), 'pared'); if (l < 25) sacudon = Math.min(1.6, sacudon + v * .05);
+}
+function grande(f) { // el choque que merece camara lenta, sin que canse
+  const ahora = performance.now(); golpazo = Math.max(golpazo, Math.min(1, f / 30)); if (red || ahora - tGrande < 4500) return; tGrande = ahora; quieta = .06; lenta = .85; mensaje(PUM[Math.floor(Math.random() * PUM.length)], .32); if (Math.random() < .45) son.alarma();
+}
 function impacto(a, x, y, nx, ny, f, contra) {
   const mio = a === yo, u = a.m.userData, c = Math.cos(a.h), s = Math.sin(a.h), dx = x - a.x, dy = y - a.y;
   const lz = dx * c + dy * s, lx = -(dx * s - dy * c), nz = nx * c + ny * s, nxl = -(nx * s - ny * c), sus = u.sus;
   if (sus) { sus.vx += nz * f * .1; sus.vz -= nxl * f * .13; sus.vy += Math.min(2.4, f * .11); }
+  const volo = contra === 'auto' && despegar(a, f, nxl, nz); if (volo) a.volado = true;
   const cerca = mio || (x - yo.x) ** 2 + (y - yo.y) ** 2 < 6400; if (!cerca) return;
   const vx = (a.vx || 0), vy = (a.vy || 0), ch = Math.min(26, 3 + f * 1.5);
   for (let i = 0; i < ch; i++) chispas.tirar(x, .4 + Math.random() * .5, -y, vx * .5 + (Math.random() - .5) * (7 + f), 1 + Math.random() * (3 + f * .3), -vy * .5 + (Math.random() - .5) * (7 + f), .25 + Math.random() * .45);
   if (f > 3.2 && !a.transito) { abollar(a.m, lx, lz, nxl, nz, f); a.dano = Math.min(1, (a.dano || 0) + f * .013 / Math.sqrt(a.masa)); }
+  if (volo && !mio) pedazos.rueda(x, y, yo.vx, yo.vy, f);
   if (f > 5) { pedazos.tirar(x, y, vx, vy, f, u.color); for (let i = 0; i < 5 + f * .4; i++) polvo.tirar(x + (Math.random() - .5), .5, -y + (Math.random() - .5), vx * .25 + (Math.random() - .5) * 4, 1 + Math.random() * 2, -vy * .25 + (Math.random() - .5) * 4, .8 + Math.random() * .5); }
   const lejos = mio ? 1 : 1 / (1 + Math.hypot(x - yo.x, y - yo.y) * .07); son.golpe(f * lejos, contra);
   if (mio) {
-    sacudon = Math.min(1.6, sacudon + f * .065); if (f > 4) { a.golpes++; if (pic.racha) { cerrarRacha(); avisar('Se cortó la racha', 1); } } if (f > 11 && !red) lenta = Math.min(.3, .1 + f * .008);
+    sacudon = Math.min(1.6, sacudon + f * .065); if (f > 4) { a.golpes++; if (pic.racha) { cerrarRacha(); avisar('Se cortó la racha', 1); } } if (f > 11 && !red) lenta = Math.max(lenta, Math.min(.3, .1 + f * .008)); if (volo) grande(f);
     if (f > 6) { const e = $('golpe'); e.classList.remove('ver'); void e.offsetWidth; e.style.setProperty('--f', lim(f / 22, .25, .9)); e.classList.add('ver'); }
     navigator.vibrate?.(Math.min(180, f * 9)); navigator.getGamepads?.()[0]?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 80 + f * 12, strongMagnitude: lim(f / 18, .1, 1), weakMagnitude: lim(f / 10, .1, 1) })?.catch?.(() => {});
   }
@@ -387,18 +412,22 @@ function empujarRival(r, dvx, dvy, x, y, f) { // el rival va sobre su linea: el 
   const { tx, ty } = r.o; r.v += dvx * tx + dvy * ty; if (!r.transito) r.v = Math.max(0, r.v); r.vl += dvx * ty - dvy * tx; r.vg += torcer(r, x, y, dvx * r.masa, dvy * r.masa, r.masa); if (f / r.masa > 9) { r.vg = (Math.sign(r.vg) || 1) * 6.4; r.golpe = r.transito ? 5 : 1.3; } else if (r.transito && f > 3) r.golpe = Math.max(r.golpe, 1.6);
 }
 function chocar(a, b, t) { // a: yo o un rival; b: rival o remoto
+  if (a.vu?.y > 1.3 || b.vu?.y > 1.3) return; // pasa por abajo del que va volando
   const c = tocar(a, b); if (!c) return; const { nx, ny } = c, ma = a.masa, mb = b.masa, pa = mb / (ma + mb);
   const mover = (o, k) => { if (o === yo) { o.x += nx * k; o.y += ny * k; } else if (!o.remoto) { o.d += (nx * o.o.ty - ny * o.o.tx) * k; const s = (nx * o.o.tx + ny * o.o.ty) * k; o.s += s; o.prog += s; o.x += nx * k; o.y += ny * k; if (o.transito) tra.corrido(o); } };
   mover(a, c.prof * (b.remoto ? 1 : pa)); mover(b, -c.prof * (1 - pa));
   const vn = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (vn >= 0) return; const f = -vn, j = 1.3 * f / (1 / ma + 1 / mb), jx = nx * j, jy = ny * j;
-  if (a === yo) { a.vx += jx / ma; a.vy += jy / ma; if (f > 2.5) { a.giro = lim(a.giro + torcer(a, c.x, c.y, jx, jy, ma) * (ayuda ? .4 : 1), -5, 5); if (a.der && f > 5) perderDerrape(a); } } else empujarRival(a, jx / ma, jy / ma, c.x, c.y, f * pa);
+  const pasa = b.transito && mb < 3 ? .68 : 1; // un auto del transito no te clava: sale volando y vos seguis
+  if (a === yo) { a.vx += jx / ma * pasa; a.vy += jy / ma * pasa; if (f > 2.5) { a.giro = lim(a.giro + torcer(a, c.x, c.y, jx, jy, ma) * (ayuda ? .4 : 1), -5, 5); if (a.der && f > 5) perderDerrape(a); } } else empujarRival(a, jx / ma, jy / ma, c.x, c.y, f * pa);
   if (b.remoto) { b.toque = t; if (f > 1.5 && !(t - b.aviso < 300)) { b.aviso = t; const cb = Math.cos(b.h), sb = Math.sin(b.h), dx = c.x - b.x, dy = c.y - b.y; red.golpear({ to: b.id, j: [lim(-jx / mb, -60, 60), lim(-jy / mb, -60, 60)], at: [lim(dx * cb + dy * sb, -6, 6), lim(dx * sb - dy * cb, -6, 6)] }); } } else empujarRival(b, -jx / mb, -jy / mb, c.x, c.y, f * (1 - pa));
-  if (f > 1.3) { impacto(a, c.x, c.y, nx, ny, f * 2 * pa ** .6 * .75, 'auto'); impacto(b, c.x, c.y, -nx, -ny, f * 2 * (1 - pa) ** .6 * .75, 'auto'); }
+  if (f > 1.3) { impacto(a, c.x, c.y, nx, ny, f * 2 * pa ** .6 * .75, 'auto'); b.volado = false; impacto(b, c.x, c.y, -nx, -ny, f * 2 * (1 - pa) ** .6 * .75, 'auto');
+    if (b.transito && f > 5) b.lanzado = a.transito ? a.lanzado : 2.5; if (a.transito && f > 5) a.lanzado = Math.max(a.lanzado, 1); if (a === yo && b.transito) b.mio = f > 5 || b.mio;
+    if (b.volado) { b.volado = false; if (a === yo) { pic.volados++; grande(f); avisar('¡Lo hiciste volar!', 1.2); } else if (a.transito && a.mio) { b.mio = true; pic.volados++; avisar('¡Carambola!', 1.4); } } }
 }
 function contactos() {
   const l = otros(), t = performance.now();
   for (const r of l) if ((r.x - yo.x) ** 2 + (r.y - yo.y) ** 2 < 70 && !(r.remoto && t - r.recibido < 350)) chocar(yo, r, t);
-  if (tra.activo) for (const a of [yo, ...l]) for (const r of tra.l) if ((r.x - a.x) ** 2 + (r.y - a.y) ** 2 < 95) chocar(a, r, t);
+  if (tra.activo) { for (const a of [yo, ...l]) for (const r of tra.l) if ((r.x - a.x) ** 2 + (r.y - a.y) ** 2 < 95) chocar(a, r, t); for (const a of tra.l) if (a.lanzado > 0) for (const r of tra.l) if (r !== a && (r.x - a.x) ** 2 + (r.y - a.y) ** 2 < 95) chocar(a, r, t); } // el que sale despedido se lleva puesto a otro
   if (!red) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if ((l[i].x - l[j].x) ** 2 + (l[i].y - l[j].y) ** 2 < 70) chocar(l[i], l[j], t);
 }
 
@@ -467,7 +496,7 @@ function terminar() {
   if (yo.linkT > 0 || yo.der) { yo.der = 0; cobrarDerrape(yo); } yo.fin = reloj; const p = puesto(); fin = { p, t: reloj }; estado = 'fin'; $('derrape').className = '';
   const solo = !compite() && !red; if (pic.racha) cerrarRacha(); son.fanfarria(solo ? 1 : p); if (solo || p <= 3) papelitos();
   let titulo = tituloPuesto(p), frase = alAzar(p === 1 ? FRASES.gana : p <= 3 ? FRASES.podio : FRASES.resto);
-  if (enPicada()) { titulo = p === 1 ? '¡Ganaste la picada!' : `Te ganó ${rivales[0].nombre}`; frase = `Pasaste ${pic.n} ${pic.n === 1 ? 'auto' : 'autos'}, ${pic.finitos} ${pic.finitos === 1 ? 'finito' : 'finitos'}. ${pic.mejor ? `Tu mejor racha: ${miles(pic.mejor)} puntos.` : 'Pasá bien cerca sin tocar: suma puntos y carga el mate.'}`; }
+  if (enPicada()) { const g = guardado.ganadas ||= {}; if (p === 1) { g[bravo] = (g[bravo] || 0) + 1; guardar(); } titulo = p === 1 ? '¡Ganaste la picada!' : `Te ganó ${rivales[0].nombre}`; frase = `${p === 1 && g[bravo] > 1 ? `${rivales[0].nombre}: ya le ganaste ${g[bravo]} veces. ` : ''}Pasaste ${pic.n} ${pic.n === 1 ? 'auto' : 'autos'}, ${pic.finitos} ${pic.finitos === 1 ? 'finito' : 'finitos'}${pic.volados ? ` y ${pic.volados} ${pic.volados === 1 ? 'voló' : 'volaron'} por el aire` : ''}. ${pic.mejor ? `Tu mejor racha: ${miles(pic.mejor)} puntos.` : 'Pasá bien cerca sin tocar: suma puntos y carga el mate.'}`; }
   if (modo === 'derrape' && !red) { const a = guardado.derrapes[circ.id] || 0, nuevo = yo.pts > a; if (nuevo) guardado.derrapes[circ.id] = Math.round(yo.pts); titulo = `${miles(yo.pts)} puntos`; frase = nuevo && a ? `Nuevo récord de derrape. El anterior era ${miles(a)}.` : nuevo ? 'Primer récord de derrape en este circuito.' : `Tu récord acá es ${miles(a)}.`; }
   $('finEst').hidden = !prueba; if (prueba) {
     const v = prueba, r1 = rivales[0], falta = r1 && !r1.fin ? (vueltas * P.L - r1.prog) / Math.max(18, r1.v) : 0; ganadas = estrellas(v, { puesto: p, ventaja: falta, puntos: yo.pts, tiempo: reloj }); const era = guardado.niveles[v.n] || 0; if (ganadas > era) guardado.niveles[v.n] = ganadas;
@@ -526,9 +555,13 @@ function pintarMapa() {
 }
 
 // ---------------------------------------------------------------- cuadro
+function voltear(a, dt) { // la vuelta en el aire de un auto que corre: gira sobre su centro y siempre cae parado
+  const cae = pasoVuelo(a, dt), m = a.m, u = a.vu, r = m.rotation; if (cae) caida(a, cae); r.order = 'YXZ'; r.x = r.z = 0; if (!a.vu) return;
+  const h = m.userData.alto / 2, s = Math.sin(u.r) * h, c = Math.cos(u.r) * h, q = r.y; m.position.y += u.y + h - c; if (u.eje === 'x') { r.x = u.r; m.position.x -= Math.sin(q) * s; m.position.z -= Math.cos(q) * s; } else { r.z = u.r; m.position.x += Math.cos(q) * s; m.position.z -= Math.sin(q) * s; }
+}
 function acomodar(a, dt, v) {
   if (a !== yo) { const l = Math.hypot(a.x - yo.x, a.y - yo.y), f = l < (tactil ? 20 : 110); a.m.visible = l < 420; if (a.fino !== f) { a.fino = f; for (const o of a.m.userData.finos) o.visible = f; for (const r of a.m.userData.ruedas) r.dir.visible = f; a.m.userData.lejos.visible = !f; } }
-  const u = a.m.userData, s = u.sus ||= { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0 }; a.m.position.set(a.x, .05, -a.y); a.m.rotation.y = a.h + Math.PI / 2;
+  const u = a.m.userData, s = u.sus ||= { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0 }; a.m.position.set(a.x, .05, -a.y); a.m.rotation.y = a.h + Math.PI / 2; if (a.vu || a.volo) { voltear(a, dt); a.volo = !!a.vu; }
   for (const r of u.ruedas) { r.giro.rotation.x += v * dt / r.r; if (r.del) r.dir.rotation.y = -(a.dir || 0) * .42 + (a.der ? a.der * a.beta * .8 : (a.beta && !a.der ? -a.beta : 0)); }
   // suspension: resorte con golpe propio, para que cada choque mueva la carroceria
   const tz = lim((a.rumbo || (a.beta || 0) * .9) * (v || 0) * -.0026, -.09, .09), tx = lim(-(a.ac || 0) * .0018, -.035, .05), h = Math.min(dt, .033), k = 120, am = 11;
@@ -554,7 +587,7 @@ function cuadro(ahora) {
   requestAnimationFrame(cuadro);
   const real = ahora - ant; if (tactil && real < 10 && (saltea = !saltea)) return; // pantallas de 120: 60 parejos gastan y calientan la mitad
   ant = ahora; let dt = Math.min(.05, pulso.paso(real) / 1000); if (estado === 'carga' || !P) return; if (repe) return cuadroRepe(dt); const t0 = performance.now();
-  if (lenta > 0) { lenta -= dt; dt *= .22; }
+  if (quieta > 0) { quieta -= dt; dt *= .04; } else if (lenta > 0) { lenta -= dt; dt *= .26; }
   if (estado !== 'pausa') { avanzar(dt); }
   if (dirigible) volarDirigible(dt); if (yo) lluvia.paso(dt, C, estado === 'menu' ? 0 : yo.vx, estado === 'menu' ? 0 : -yo.vy);
   if (nCuadro++ % 5 === 0) recorte.paso(C.position.x, C.position.z);
@@ -572,7 +605,7 @@ function avanzar(dt) {
   if (corre) {
     const m = estado === 'fin' ? { dir: lim(yo.d * -.12 + ang(yo.h, P.en(yo.s + 12)) * -1.6, -1, 1), gas: yo.f < 14 ? .5 : 0, freno: yo.f > 24 ? .4 : 0 } : ayuda && estado === 'carrera' ? ayudar(yo, md) : md; if (m.turbo && yo.nitro > 0 && !yo.usaMate) { yo.usaMate = 1; guardado.tut.mate = (guardado.tut.mate || 0) + 1; }
     // el cuadro se reparte justo en pasos iguales: si sobra tiempo, el auto tiembla contra la camara
-    const pasos = Math.max(1, Math.ceil(dt / PASO - .05)), h = dt / pasos; for (let i = 0; i < pasos; i++) { reloj += h; manejar(yo, m, h); for (const r of rivales) correr(r, h); if (red) for (const r of remotos.values()) moverRemoto(r, h); if (tra.activo) tra.paso(h, [yo, ...rivales], (c) => son.bocinazo(c.t.id === 'colectivo')); contactos(); if (estado === 'carrera') { transito(h); vueltasYmates(h); } }
+    const pasos = Math.max(1, Math.ceil(dt / PASO - .05)), h = dt / pasos; for (let i = 0; i < pasos; i++) { reloj += h; manejar(yo, m, h); for (const r of rivales) correr(r, h); if (red) for (const r of remotos.values()) moverRemoto(r, h); if (tra.activo) tra.paso(h, [yo, ...rivales], (c) => son.bocinazo(c.t.id === 'colectivo'), caida); contactos(); if (estado === 'carrera') { transito(h); vueltasYmates(h); } }
     if (estado === 'carrera') cinta.grabar(reloj, yo, otros()); if (red) transmitir(dt); bultos.paso(dt, [yo, ...otros()], (a, b, v) => { if (a === yo) { son.golpe(1.5 + v * .06, 'cosa'); sacudon = Math.min(1, sacudon + .12); yo.vx *= .985; yo.vy *= .985; } });
     // contramano o trabado
     const t = P.en(yo.s), pv = yo.vx * t.tx + yo.vy * t.ty; sueltoT = pv < -3 && !yo.der && Math.abs(yo.giro) < 1 ? sueltoT + dt : 0; if (sueltoT > 1.2 && estado === 'carrera') mensaje('Contramano', .3);
@@ -581,6 +614,7 @@ function avanzar(dt) {
   yo.frena = tecla.ArrowDown || tecla.KeyS || dedo.freno; acomodar(yo, dt, yo.f || 0); estela(yo, dt); for (const r of otros()) { acomodar(r, dt, r.v); estela(r, dt); }
   for (const a of [yo, ...otros()]) for (const l of a.m.userData.freno) l.color.set((a === yo ? yo.frena : a.fl & 1) ? '#ff2a20' : momento === 'tarde' ? '#7a0d10' : '#b81814');
   son.motor(Math.abs(yo.f || 0) / yo.cfg.vel, estado === 'cuenta' ? .3 : md.gas, yo.patina, yo.turbo, false, !!yo.roza);
+  if (tra.activo && nCuadro % 6 === 0) for (const c of tra.l) if (c.vu?.quieto && (c.x - yo.x) ** 2 + (c.y - yo.y) ** 2 < 6400) humo.tirar(c.x, 1.2, -c.y, .4, 1.6 + Math.random(), .3, 1.3); // humean los que quedaron dados vuelta
   camara(dt); if (tra.activo) { C.getWorldDirection(v3); tra.dibujar(C.position.x, -C.position.z, v3.x, -v3.z); }
   luzSobre(yo.x + Math.cos(yo.h) * 38, yo.y + Math.sin(yo.h) * 38);
   if (faros.visible) { faros.position.set(yo.x + Math.cos(yo.h) * 2, 1.1, -(yo.y + Math.sin(yo.h) * 2)); faros.target.position.set(yo.x + Math.cos(yo.h) * 24, .2, -(yo.y + Math.sin(yo.h) * 24)); }
@@ -601,8 +635,8 @@ function camara(dt) {
   if (camModo === 2) camP.copy(v3); else { const k = 1 - Math.exp(-dt * 9); camP.x += yo.vx * dt; camP.z -= yo.vy * dt; camP.lerp(v3, k); }
   const m = camModo === 2 ? yo.h : yo.h + dh * .35; v3.set(yo.x + Math.cos(m) * 9, camModo === 2 ? al * .8 : al * .75 + .35, -(yo.y + Math.sin(m) * 9)); camO.x += yo.vx * dt; camO.z -= yo.vy * dt; camO.lerp(v3, camModo === 2 ? 1 : 1 - Math.exp(-dt * 13));
   C.position.copy(camP); sacudon *= Math.exp(-dt * 6); if (sacudon > .01) { C.position.x += (Math.random() - .5) * sacudon * .5; C.position.y += (Math.random() - .5) * sacudon * .4; }
-  C.lookAt(camO); rolido = mez(rolido, yo.der ? -yo.der * yo.beta * .085 : 0, 1 - Math.exp(-dt * 5)); C.rotateZ(rolido);
-  const fov = (C.aspect < 1 ? 76 : 60) + v * .2 + (yo.turbo ? 8 : 0) + (yo.der ? 4 : 0); if (Math.abs(C.fov - fov) > .05) { C.fov = mez(C.fov, fov, 1 - Math.exp(-dt * 5)); C.updateProjectionMatrix(); }
+  C.lookAt(camO); rolido = mez(rolido, yo.der ? -yo.der * yo.beta * .085 : 0, 1 - Math.exp(-dt * 5)); C.rotateZ(rolido + (sacudon > .05 ? (Math.random() - .5) * sacudon * .05 : 0)); golpazo *= Math.exp(-dt * 3.5);
+  const fov = (C.aspect < 1 ? 76 : 60) + v * .2 + (yo.turbo ? 8 : 0) + (yo.der ? 4 : 0) + golpazo * 13; if (Math.abs(C.fov - fov) > .05) { C.fov = mez(C.fov, fov, 1 - Math.exp(-dt * 5)); C.updateProjectionMatrix(); }
 }
 // paseo de helicoptero detras del menu
 let TOMAS = []; const fijaToma = { v: -1 };
@@ -821,7 +855,7 @@ const marcaTxt = (tipo, v) => (tipo === 'derrape' ? `${miles(v)} pts` : tiempo(v
 const retoAca = () => reto && !diario && !red && !prueba && circ?.id === reto.circ && ['derrape', 'picada'].every(t => (reto.tipo === t) === (modo === t)) && (reto.tipo === 'derrape' || (reto.tipo === 'picada' ? !!reto.corta : reto.tipo === 'corta') === esCorta()) && reto;
 function leerReto(pide, id) {
   const v = Math.round(Number(pide.get('reto'))), de = (pide.get('de') || '').replace(/[\p{C}<>]/gu, '').trim().slice(0, 14) || 'tu amigo', De = de[0].toUpperCase() + de.slice(1); if (pide.has('desafio')) { retoDiario = true; $('correrYa').textContent = 'Correr el desafío'; $('iniDesafio').hidden = true; $('iniReto').textContent = 'Desafío de hoy: la misma carrera para todos.'; }
-  if (!(v > 0 && v < 1.8e6) || !pide.has('barrio')) return null; const tipo = ['derrape', 'corta', 'picada'].find(t => t === pide.get('modo')) || 'vuelta', cuantas = Number(pide.get('v') ?? 2); reto = { valor: v, de, tipo, circ: id, corta: !cuantas, sem: Number(pide.get('s')) || 0 }; contar('reto-abierto'); if (tipo === 'picada' && NIVEL_TRANSITO[pide.get('t')]) densa = pide.get('t');
+  if (!(v > 0 && v < 1.8e6) || !pide.has('barrio')) return null; const tipo = ['derrape', 'corta', 'picada'].find(t => t === pide.get('modo')) || 'vuelta', cuantas = Number(pide.get('v') ?? 2); reto = { valor: v, de, tipo, circ: id, corta: !cuantas, sem: Number(pide.get('s')) || 0, con: BRAVOS[pide.get('vs')] ? pide.get('vs') : null }; contar('reto-abierto'); if (tipo === 'picada' && NIVEL_TRANSITO[pide.get('t')]) densa = pide.get('t');
   const sinAuto = () => { modo = tipo === 'derrape' || tipo === 'picada' ? tipo : 'carrera'; vueltas = tipo === 'corta' ? 0 : [0, 1, 2, 3].includes(cuantas) ? cuantas : 2; };
   $('iniReto').textContent = tipo === 'derrape' ? `${De} sumó ${marcaTxt(tipo, v)} derrapando en ${barrioDe(id)}. ¿Le ganás?` : tipo === 'picada' ? `${De} corrió una picada en ${barrioDe(id)} y clavó ${marcaTxt(tipo, v)}. ¿Le ganás?` : tipo === 'corta' ? `${De} hizo la carrera corta de ${barrioDe(id)} en ${marcaTxt(tipo, v)}. ¿Le ganás?` : `${De} hizo la vuelta de ${barrioDe(id)} en ${marcaTxt(tipo, v)}. ¿Le ganás?`; $('correrYa').textContent = pide.has('f') ? `Correr contra ${de}` : 'Aceptar el reto';
   if (!pide.has('f') || tipo === 'derrape' || tipo === 'picada') return sinAuto(); // baja junto con la ciudad; si no llega, queda el tiempo a batir
@@ -841,7 +875,7 @@ function contraReto() {
 }
 function prepararCompartir() {
   const q = new URLSearchParams(), a = $('finWsp'), der = modo === 'derrape' || (diario?.kind === 'derrape'), v = diario ? (der ? Math.round(yo.pts) : Math.round(reloj * 1000)) : der ? Math.round(yo.pts) : Math.round((esCorta() ? yo.tramo : yo.mejor) * 1000); $('finReto').hidden = !(v > 0 && isFinite(v)); $('finVideo').hidden = !cinta.toma || !!red; if ($('finReto').hidden) return;
-  if (!diario) { q.set('barrio', circ.id); q.set('reto', v); if (der) { q.set('modo', 'derrape'); q.set('v', vueltas); } else if (enPicada()) { q.set('modo', 'picada'); q.set('v', vueltas); q.set('t', densa); q.set('s', semilla); } else { if (esCorta()) q.set('modo', 'corta'); const track = marca.paraMandar(); if (track?.length >= 80) { envio ||= { id: nuevoId(), car: yo.cfg.id, circuit: circ.id, kind: esCorta() ? 'corta' : 'vuelta', score: v, track }; q.set('f', envio.id); } } if (guardado.nombre) q.set('de', guardado.nombre); }
+  if (!diario) { q.set('barrio', circ.id); q.set('reto', v); if (der) { q.set('modo', 'derrape'); q.set('v', vueltas); } else if (enPicada()) { q.set('modo', 'picada'); q.set('v', vueltas); q.set('t', densa); q.set('s', semilla); q.set('vs', bravo); } else { if (esCorta()) q.set('modo', 'corta'); const track = marca.paraMandar(); if (track?.length >= 80) { envio ||= { id: nuevoId(), car: yo.cfg.id, circuit: circ.id, kind: esCorta() ? 'corta' : 'vuelta', score: v, track }; q.set('f', envio.id); } } if (guardado.nombre) q.set('de', guardado.nombre); }
   const gane = retoAca() && contraReto()?.gano, link = `${location.origin}${location.pathname}?${diario ? 'desafio' : q}&r=w`, m = marcaTxt(der ? 'derrape' : 'vuelta', v);
   $('finRetoQue').textContent = `${der ? 'Tus puntos' : 'Tu tiempo'} ${diario ? 'en el desafío de hoy' : `en ${circ.nombre}`}`; $('finRetoM').textContent = m; a.textContent = gane ? `Mandáselo a ${reto.de}` : retoAca() ? 'Retá a otro amigo' : 'Retá a un amigo'; $('finRetoTxt').textContent = q.has('f') ? 'Va a correr contra tu auto.' : enPicada() ? 'Sale entre el mismo tránsito que vos.' : 'A ver si te gana.'; $('finCopiar').dataset.link = link.replace('&r=w', '');
   a.href = `https://wa.me/?text=${encodeURIComponent(diario ? `Hice ${m} en el desafío de hoy de Vuelta Porteña 🏁 ¿Me ganás? ${link}` : der ? `Sumé ${m} derrapando en ${circ.nombre}, en Vuelta Porteña 🏁 ¿Me ganás? ${link}` : enPicada() ? `Corrí una picada en ${circ.nombre} entre el tránsito y clavé ${m} 🏁 ¿Me ganás? ${link}` : gane ? `Te gané 🏁 Hice ${m} en ${circ.nombre}. Corré contra mi auto: ${link}` : `Hice ${m} en ${circ.nombre}, en Vuelta Porteña 🏁 Corré contra mi auto: ${link}`)}`;
@@ -943,8 +977,9 @@ async function iniciar() {
     return [i, '', [retrato(a), n, d, f]]; }), elegido, (v) => { elegido = v; pintarLlave(); });
   opciones('tAutos', AUTOS.map((a, i) => [i, a.nombre]), elegido, (v) => { elegido = v; marcar('autos', v); pintarLlave(); ponerEnPose(); pintarTaller(); });
   const horas = [['tarde', 'Día'], ['ocaso', 'Tarde'], ['noche', 'Noche']]; opciones('momentos', [...horas, ['lluvia', 'Lluvia']], momento, ambientar);
-  const alModo = (v) => { modo = v; $('gVueltas').hidden = v === 'libre'; $('gRival').hidden = v !== 'carrera' && v !== 'picada'; $('gTransito').hidden = $('ayPicada').hidden = v !== 'picada'; pintarRecord(); }; opciones('modos', [['carrera', 'Carrera'], ['picada', 'Picada'], ['derrape', 'Derrape'], ['libre', 'Libre']], modo, alModo); alModo(modo);
+  const alModo = (v) => { modo = v; $('gVueltas').hidden = v === 'libre'; $('gRival').hidden = v !== 'carrera' && v !== 'picada'; $('gTransito').hidden = $('gContra').hidden = $('ayPicada').hidden = v !== 'picada'; $('gRival').firstElementChild.textContent = v === 'picada' ? 'Nivel' : 'Rivales'; pintarRecord(); }; opciones('modos', [['carrera', 'Carrera'], ['picada', 'Picada'], ['derrape', 'Derrape'], ['libre', 'Libre']], modo, alModo); alModo(modo);
   opciones('recBarrios', [['barrios', 'Barrios'], ['hoy', 'Hoy'], ...CIRCUITOS.map(c => [c.id, c.nombre])], 'hoy', verRecords);
+  opciones('contra', [['sorpresa', 'Sorpresa'], ...Object.entries(BRAVOS).map(([k, b]) => [k, b.nombre])], contrario, (v) => { contrario = guardado.contrario = v; guardar(); });
   opciones('transito', [['tranqui', 'Poco'], ['normal', 'Normal'], ['pico', 'Hora pico']], densa, (v) => { densa = guardado.transito = v; guardar(); });
   opciones('rivalidad', [['tranqui', 'Tranqui'], ['picante', 'Picante'], ['bravo', 'Bravo']], rivalidad, (v) => { rivalidad = guardado.rivalidad = v; guardar(); });
   opciones('giros', [['inclinar', 'Inclinando'], ['botones', 'Con botones']], doblar, (v) => { doblar = guardado.doblar = v; guardar(); if (v === 'inclinar') prepararCelu(); pintarGiro(); });

@@ -30,6 +30,7 @@ export class Sonido {
     if (contra === 'auto' || f > 6) for (const h of [311, 487, 733, 1190]) this.nota(h * (.94 + Math.random() * .12), t + Math.random() * .02, .05 + f * .006, g * .13, 'square', 3200, m); // chapa
     if (f > 9) { this.soplo(t + .03, .5, g * .5, 5200, m); for (let i = 0; i < 7; i++) this.nota(2600 + Math.random() * 3800, t + .05 + Math.random() * .4, .03, .05, 'triangle', 9000, m); } // vidrios
   }
+  alarma() { if (!this.c) return; const t = this.c.currentTime + .5; for (let i = 0; i < 10; i++) this.nota(i % 2 ? 690 : 980, t + i * .19, .15, .045, 'square', 2400, this.m); } // la alarma del auto chocado
   llover(v) { this.moja = v; if (!this.c) return; if (v && !this.lm) { const c = this.c, s = c.createBufferSource(), b = c.createBiquadFilter(), g = this.lm = c.createGain(); s.buffer = this.ru; s.loop = true; b.type = 'highpass'; b.frequency.value = 1400; g.gain.value = 0; s.connect(b).connect(g).connect(this.m); s.start(); } this.lm?.gain.setTargetAtTime(v ? .055 : 0, this.c.currentTime, .4); }
   // cada barrio suena distinto: pajaros en los bosques, bocinas en el centro, la tribuna en Nunez y la campana del tranvia en Caballito
   barrio(id, dt, hora) {

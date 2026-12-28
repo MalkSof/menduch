@@ -32,12 +32,29 @@ export function rayar(m, x, k) {
   for (const o of m.userData.cuerpo.children) { const g = o.geometry?.attributes.aG; if (!g) continue; const p = o.geometry.attributes.position.array; let t = false; for (let i = 0; i < g.count; i++) if (p[i * 3] * x > 0 && Math.abs(p[i * 3]) > Math.abs(x) * .86 && p[i * 3 + 1] < 1.05) { g.array[i] = Math.min(.62, g.array[i] + k * az(i, 1, 2)); t = true; } if (t) g.needsUpdate = true; }
 }
 
+// ---------------------------------------------------------------- autos por el aire
+// Un golpe fuerte levanta el auto y lo hace girar medias vueltas (k) sobre su largo ('z') o su ancho ('x').
+// Con k impar queda patas para arriba. Es solo la figura: por la calle sigue yendo como siempre.
+const G = 14;
+export function lanzar(o, vy, k, eje) {
+  const r = o.vu ? o.vu.r : 0; if (o.vu && o.vu.eje !== eje) eje = o.vu.eje;
+  o.vu = { t: 0, T: 2 * vy / G, vy, r, r0: r, fin: (Math.round(r / Math.PI) + k) * Math.PI, eje, y: 0, bote: 0, quieto: false };
+}
+export function pasoVuelo(o, dt) { // devuelve la fuerza de la caida en el instante en que toca el piso
+  const u = o.vu; if (!u || u.quieto) return 0; u.t += dt;
+  if (u.t < u.T) { u.y = Math.max(0, u.vy * u.t - G / 2 * u.t * u.t); u.r = u.r0 + (u.fin - u.r0) * u.t / u.T; return 0; }
+  const v = u.vy; u.y = 0; u.r = u.r0 = u.fin; if (u.bote++ < 2 && v > 2) { u.t = 0; u.vy = v * .3; u.T = 2 * u.vy / G; return v; }
+  if (Math.round(u.fin / Math.PI) % 2) u.quieto = true; else o.vu = null; return v;
+}
+
 // ---------------------------------------------------------------- pedazos sueltos
 const M = new T.Matrix4(), Q = new T.Quaternion(), EU = new T.Euler(), V = new T.Vector3(), ESC = new T.Vector3();
 export class Pedazos {
   constructor(E, n = 110) {
     this.n = n; this.i = 0; this.l = Array.from({ length: n }, () => ({ t: 0 }));
     this.o = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ roughness: .4, metalness: .25 }), n); this.o.frustumCulled = false; this.o.castShadow = false;
+    this.go = Array.from({ length: 5 }, () => ({ t: 0 })); this.gi = 0; // ruedas que se van picando solas
+    this.rg = new T.InstancedMesh(new T.CylinderGeometry(.33, .33, .22, 14).rotateZ(Math.PI / 2), [new T.MeshLambertMaterial({ color: '#17181a' }), new T.MeshLambertMaterial({ color: '#b9bdc2' }), new T.MeshLambertMaterial({ color: '#b9bdc2' })], 5); this.rg.frustumCulled = false; this.rg.visible = false; E.add(this.rg);
     M.makeScale(0, 0, 0); for (let i = 0; i < n; i++) { this.o.setMatrixAt(i, M); this.o.setColorAt(i, new T.Color('#fff')); } E.add(this.o);
   }
   tirar(x, y, vx, vy, f, color) {
@@ -49,8 +66,19 @@ export class Pedazos {
     }
     this.o.instanceColor.needsUpdate = true;
   }
-  paso(dt) {
+  rueda(x, y, vx, vy, f) {
+    const g = this.go[this.gi = (this.gi + 1) % 5], v = Math.max(9, Math.hypot(vx, vy) * 1.1), a = Math.atan2(vy, vx) + (Math.random() - .5) * .9; Object.assign(g, { t: 4, x, y: .9, z: -y, vx: Math.cos(a) * v, vz: -Math.sin(a) * v, vy: 4 + Math.min(5, f * .15), a: 0 });
+  }
+  rodar(dt) {
     let hay = false;
+    for (let i = 0; i < 5; i++) {
+      const g = this.go[i]; if (g.t > 0) { hay = true; g.t -= dt; g.vy -= 14 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; if (g.y < .38) { g.y = .38; g.vy = g.vy < -1.5 ? -g.vy * .62 : 0; g.vx *= .94; g.vz *= .94; } g.a += Math.hypot(g.vx, g.vz) * dt / .33; }
+      const k = g.t > 0 ? Math.min(1, g.t * 2) : 0; M.compose(V.set(g.x || 0, g.y || 0, g.z || 0), Q.setFromEuler(EU.set(g.a || 0, Math.atan2(g.vx || 0, g.vz || 1), 0, 'YXZ')), ESC.set(k, k, k)); this.rg.setMatrixAt(i, M);
+    }
+    EU.order = 'XYZ'; if (hay || this.rg.visible) this.rg.instanceMatrix.needsUpdate = true; this.rg.visible = hay;
+  }
+  paso(dt) {
+    this.rodar(dt); let hay = false;
     for (let i = 0; i < this.n; i++) {
       const p = this.l[i]; if (p.t <= 0) continue; hay = true; p.t -= dt; p.vy -= 13 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.a += p.wa * dt; p.b += p.wb * dt;
       if (p.y < .08) { p.y = .08; p.vy = Math.abs(p.vy) > 1 ? -p.vy * .38 : 0; p.vx *= .72; p.vz *= .72; p.wa *= .5; p.wb *= .5; if (!p.vy) { p.a = Math.round(p.a / Math.PI) * Math.PI; } }
