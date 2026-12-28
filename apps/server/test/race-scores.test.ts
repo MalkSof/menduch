@@ -4,6 +4,7 @@ import { connectPglite } from '../src/db/client.js';
 import { MemoryLiveStore } from '../src/live/memory-store.js';
 import { createMenduch, type Menduch } from '../src/server.js';
 import { renderRaceInvite, renderRaceRecords } from '../src/http/web-shell.js';
+import { CIRCUITS } from '../src/realtime/race.js';
 import {
   BARRIOS,
   type BarrioBoard,
@@ -126,7 +127,7 @@ describe('race scores', () => {
     const month = Array.from({ length: 30 }, (_, i) =>
       dailyRace(`2027-01-${String(i + 1).padStart(2, '0')}`),
     );
-    expect(new Set(month.map((r) => r.circuit)).size).toBe(8);
+    expect(new Set(month.map((r) => r.circuit)).size).toBe(CIRCUITS.length);
     expect(new Set(month.map((r) => r.car)).size).toBe(4);
     expect(new Set(month.map((r) => r.kind)).size).toBe(2);
   });

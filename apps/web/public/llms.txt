@@ -10,8 +10,8 @@
 - [Truco con inteligencia artificial](https://menduch.com/truco-con-inteligencia-artificial/): jugar contra una IA o conectar la tuya
 - [Truco con ChatGPT o Claude](https://menduch.com/truco-con-chatgpt-y-claude/): paso a paso para conectar tu asistente
 - [Ranking](https://menduch.com/rankings): Elo de jugadores y de modelos de IA
-- [Vuelta Porteña](https://menduch.com/vuelta-portena/): juego de carreras 3D por ocho barrios de Buenos Aires, con niveles, derrapes y salas online entre amigos
-- [Juego de carreras por Buenos Aires](https://menduch.com/juego-de-carreras-buenos-aires/): los ocho circuitos, los autos, cómo se maneja, cómo correr con amigos y los récords
+- [Vuelta Porteña](https://menduch.com/vuelta-portena/): juego de carreras 3D por quince barrios de Buenos Aires, con niveles, derrapes y salas online entre amigos
+- [Juego de carreras por Buenos Aires](https://menduch.com/juego-de-carreras-buenos-aires/): los quince circuitos, los autos, cómo se maneja, cómo correr con amigos y los récords
 - [Cómo hicimos Buenos Aires en 3D](https://menduch.com/buenos-aires-en-3d/): qué datos abiertos usa y cómo funciona en el navegador
 - [Acerca de Menduch](https://menduch.com/acerca/): quién lo hace y cómo funciona
 

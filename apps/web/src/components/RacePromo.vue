@@ -16,6 +16,13 @@ const barrios = [
   ['belgrano', 'Belgrano', '4,8'],
   ['nunez', 'Núñez', '6,1'],
   ['caballito', 'Caballito', '4,7'],
+  ['flores', 'Flores', '3,7'],
+  ['devoto', 'Villa Devoto', '4,1'],
+  ['delparque', 'Villa del Parque', '4,4'],
+  ['paternal', 'Paternal', '3,3'],
+  ['retiro', 'Retiro', '3,7'],
+  ['barracas', 'Barracas', '5,0'],
+  ['villacrespo', 'Villa Crespo', '5,7'],
 ] as const;
 const features = computed(() =>
   [0, 1, 2, 3].map((i) => ({

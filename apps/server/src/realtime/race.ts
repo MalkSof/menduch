@@ -31,6 +31,13 @@ export const CIRCUITS = [
   'belgrano',
   'nunez',
   'caballito',
+  'flores',
+  'devoto',
+  'delparque',
+  'paternal',
+  'retiro',
+  'barracas',
+  'villacrespo',
 ] as const;
 export const CARS = ['taxi', 'toro', 'fito', 'bondi'] as const;
 

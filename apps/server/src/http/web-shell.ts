@@ -133,13 +133,17 @@ export function renderRaceInvite(
   const who = publicName(nameSchema.catch('Piloto').parse(query('de')?.trim() || 'Tu amigo'));
   const seconds = score / 1000;
   const rest = (seconds % 60).toFixed(2).padStart(5, '0').replace('.', ',');
+  const time = `${Math.floor(seconds / 60)}:${rest}`;
   const mark =
     query('modo') === 'derrape'
       ? `sumó ${score.toLocaleString('es-AR')} puntos derrapando en ${circuit}`
-      : `hizo ${Math.floor(seconds / 60)}:${rest} en ${circuit}`;
+      : query('modo') === 'picada'
+        ? `corrió una picada en ${circuit} y clavó ${time}`
+        : `hizo ${time} en ${circuit}`;
   const title = `${who} ${mark}. ¿Le ganás?`;
-  const text =
-    'Corré contra su auto por las calles de Buenos Aires. Gratis, en el celu o la compu.';
+  const text = `${
+    query('modo') === 'picada' ? 'Esquivá el tránsito' : 'Corré contra su auto'
+  } por las calles de Buenos Aires. Gratis, en el celu o la compu.`;
   return setMeta(setMeta(html, 'property', 'og:title', title), 'property', 'og:description', text);
 }
 
@@ -167,4 +171,11 @@ const CIRCUIT_NAMES: Partial<Record<string, string>> = {
   belgrano: 'Belgrano',
   nunez: 'Núñez',
   caballito: 'Caballito',
+  flores: 'Flores',
+  devoto: 'Villa Devoto',
+  delparque: 'Villa del Parque',
+  paternal: 'La Paternal',
+  retiro: 'Retiro',
+  barracas: 'Barracas',
+  villacrespo: 'Villa Crespo',
 };

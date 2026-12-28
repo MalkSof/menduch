@@ -39,7 +39,63 @@ const F = {
     k: { n: 5.5, t: .07, base: 1.45, e: [[-3.8, 1.04, 1.7], [-3.72, 1.13, 2.45], [-3.5, 1.165, 2.76], [-2.8, 1.17, 2.86], [1.5, 1.17, 2.86], [2.05, 1.16, 2.8], [2.28, 1.13, 2.62], [2.5, 1.1, 2.1], [2.62, 1.06, 1.6]] },
     vid: [-3.62, 2.12, 1.66], par: [-3.3, -2.35, -1.4, -.45, .5, 1.45], pue: [1.4, 2.04, 2.04], optica: [.66, .98, .16],
   },
+  // ---- los del transito: autos de hoy
+  hatch: {
+    r: .32, ejes: [-1.22, 1.28], trocha: .74,
+    c: { n: 3.6, t: .12, e: [[-1.98, .6, .46, .84], [-1.93, .76, .34, .98], [-1.7, .85, .27, 1.02], [-1.2, .875, .23, 1.02], [0, .88, .22, .99], [1, .87, .23, .95], [1.5, .84, .26, .88], [1.82, .76, .3, .8], [1.96, .58, .4, .68]] },
+    k: { n: 4, t: .2, base: .88, e: [[-1.86, .7, .99], [-1.72, .75, 1.26], [-1.3, .775, 1.44], [-.5, .785, 1.49], [0, .785, 1.47], [.35, .775, 1.36], [.8, .75, 1.13], [1.16, .7, .93]] },
+    vid: [-1.3, .1, 1.02], par: [-1.02, -.22, .8], pue: [-1.08, -.2, .84], optica: [.6, .72, .1],
+  },
+  moderno: {
+    r: .33, ejes: [-1.3, 1.36], trocha: .76,
+    c: { n: 3.8, t: .12, e: [[-2.24, .64, .48, .88], [-2.18, .8, .36, 1.02], [-1.95, .87, .28, 1.05], [-1.3, .895, .24, 1.03], [0, .9, .23, .99], [1.1, .885, .24, .95], [1.7, .85, .27, .87], [2.08, .76, .32, .78], [2.22, .58, .42, .67]] },
+    k: { n: 4.2, t: .22, base: .88, e: [[-1.86, .72, .99], [-1.5, .76, 1.18], [-1, .79, 1.4], [-.4, .8, 1.46], [.1, .795, 1.43], [.5, .78, 1.28], [.95, .75, 1.06], [1.24, .71, .93]] },
+    vid: [-1.05, .2, 1.03], par: [-1, -.22, .84], pue: [-1.1, -.2, .9], optica: [.62, .72, .1],
+  },
+  suv: {
+    r: .37, ejes: [-1.3, 1.36], trocha: .8,
+    c: { n: 4.4, t: .1, e: [[-2.16, .7, .52, 1], [-2.1, .84, .42, 1.12], [-1.85, .91, .34, 1.15], [-1.3, .93, .3, 1.15], [0, .935, .29, 1.12], [1.1, .925, .3, 1.09], [1.7, .89, .33, 1.02], [2.06, .82, .38, .93], [2.18, .68, .48, .82]] },
+    k: { n: 4.6, t: .17, base: 1, e: [[-2.04, .76, 1.12], [-1.9, .8, 1.42], [-1.5, .825, 1.62], [-.6, .835, 1.68], [.1, .83, 1.66], [.45, .82, 1.52], [.85, .79, 1.28], [1.16, .75, 1.06]] },
+    vid: [-1.5, .22, 1.15], par: [-1.08, -.24, .84], pue: [-1.12, -.22, .88], optica: [.66, .88, .1],
+  },
+  pickup: {
+    r: .39, ejes: [-1.52, 1.6], trocha: .8,
+    c: { n: 4.6, t: .08, e: [[-2.62, .76, .56, 1.02], [-2.57, .88, .46, 1.1], [-2.3, .925, .38, 1.12], [-1.5, .935, .34, 1.12], [0, .935, .33, 1.12], [1.3, .925, .34, 1.1], [2, .89, .37, 1.04], [2.44, .83, .42, .97], [2.58, .7, .52, .86]] },
+    k: { n: 4.8, t: .17, base: 1, e: [[-.98, .8, 1.1], [-.9, .81, 1.5], [-.7, .815, 1.7], [-.2, .82, 1.74], [.4, .815, 1.72], [.75, .805, 1.55], [1.15, .78, 1.28], [1.46, .75, 1.08]] },
+    vid: [-.72, .5, 1.16], par: [-.62, .16, 1.1], pue: [-.74, .14, 1.12], optica: [.68, .9, .11],
+  },
+  furgon: {
+    r: .33, ejes: [-1.34, 1.36], trocha: .76,
+    c: { n: 5, t: .06, e: [[-2.12, .78, .46, 1.05], [-2.08, .88, .36, 1.1], [-1.8, .905, .28, 1.12], [0, .905, .25, 1.1], [1.1, .9, .26, 1.06], [1.7, .865, .28, .98], [2, .78, .33, .88], [2.14, .62, .43, .74]] },
+    k: { n: 6, t: .09, base: 1, e: [[-2.1, .8, 1.1], [-2.04, .84, 1.7], [-1.8, .85, 1.82], [-.6, .85, 1.85], [.3, .845, 1.83], [.62, .835, 1.7], [1.05, .81, 1.38], [1.42, .77, 1.04]] },
+    vid: [-1.98, .5, 1.14], par: [-1.9, -1.4, -.9, -.4, .12, 1], pue: [-1.1, .04, 1.02], optica: [.64, .8, .11], ciego: -.3,
+  },
+  colectivo: {
+    r: .47, ejes: [-2.5, 2.6], trocha: 1.04,
+    c: { n: 8, t: .01, e: [[-4.7, 1.12, .5, 1.5], [-4.64, 1.2, .4, 1.62], [-4.4, 1.225, .34, 1.64], [0, 1.225, .33, 1.64], [4.3, 1.225, .34, 1.64], [4.58, 1.19, .4, 1.6], [4.68, 1.08, .52, 1.48]] },
+    k: { n: 8, t: .04, base: 1.45, e: [[-4.68, 1.1, 1.7], [-4.62, 1.17, 2.7], [-4.35, 1.19, 2.96], [0, 1.195, 2.98], [4.1, 1.19, 2.96], [4.45, 1.16, 2.72], [4.62, 1.1, 1.7]] },
+    vid: [-4.3, 4.2, 1.6], par: [-3.6, -2.4, -1.2, 0, 1.2, 2.4, 3.5], pue: [.2, 1.3, 3.8], optica: [.84, .8, .14],
+  },
 };
+// Lo que hace falta para dibujar muchos iguales de una sola vez: carroceria, cabina y todo lo demas en una pieza.
+export function piezas(forma) {
+  const f = F[forma], cfg = { forma, pintura: '#fff', techo: '#fff' }, e = f.c.e, zf = e.at(-1)[0], zt = e[0][0], W = 2 * Math.max(...e.map(p => p[1])), alto = Math.max(...f.k.e.map(p => p[2])), gr = forma === 'colectivo', lotes = [], poner = (m, geo, x = 0, y = 0, z = 0) => lotes.push([m, [geo.translate(x, y, z)]]), a = gr ? .15 : .11, r = f.r;
+  const zEn = (x, l) => { let z = l > 0 ? zf : zt; for (let i = 0; i < 90 && interp(e, z, 1) * .95 < Math.abs(x); i++) z -= l * .01; return z; };
+  poner(negro, new T.BoxGeometry((f.trocha - .2) * 2, .36, zf - zt - .5), 0, r + .16, (zf + zt) / 2);
+  const [ox, oy, or] = f.optica, rojo = new T.MeshBasicMaterial({ color: '#c01a1c' });
+  for (const s of [-1, 1]) {
+    poner(faroM, new T.BoxGeometry(or * 2.6, or * 1.15, .1).rotateY(s * .3), s * ox, oy, zEn(ox + or, 1) - .045); poner(rojo, new T.BoxGeometry(gr ? .16 : .24, gr ? .5 : .17, .08).rotateY(s * -.25), s * (W / 2 - (gr ? .2 : .25)), gr ? 1.1 : oy + .16, zEn(W / 2 - .2, -1) + .045);
+    poner(negro, new T.BoxGeometry(.13, gr ? .34 : .11, .09), s * (W / 2 + (gr ? .1 : -.015)), gr ? 2.3 : f.k.base + .07, f.k.e.at(-1)[0] - (gr ? 0 : .36));
+  }
+  poner(negro, new T.BoxGeometry(W * .52, gr ? .2 : .13, .06), 0, gr ? .62 : oy - .2, zf - .01); poner(negro, new T.BoxGeometry(W * .7, .12, .1), 0, e[1][2] + .06, zt + .02); poner(cromo, new T.BoxGeometry(.13, .06, .04), 0, oy, zf + .01);
+  for (const [z, q] of [[zf + .035, 0], [zt - .02, Math.PI]]) poner(new T.MeshLambertMaterial({ color: '#eceef0' }), new T.BoxGeometry(.42, .13, .02).rotateY(q), 0, e[1][2] + (q ? .3 : .05), z);
+  if (forma === 'pickup') poner(negro, new T.BoxGeometry(1.5, .04, 1.42), 0, 1.115, -1.78);
+  for (const z of f.ejes) for (const s of [-1, 1]) {
+    poner(goma, new T.CylinderGeometry(r, r, a * 2, 18).rotateZ(Math.PI / 2), s * f.trocha, r, z); poner(cromo, new T.CylinderGeometry(r * .66, r * .66, .02, 14).rotateZ(Math.PI / 2), s * (f.trocha + a), r, z);
+    for (let i = 0; i < 5; i++) { const q = i * Math.PI * .4 + .3; poner(negro, new T.BoxGeometry(.012, r * .3, r * .24).rotateX(q), s * (f.trocha + a + .012), r + Math.cos(q) * r * .4, z + Math.sin(q) * r * .4); }
+  }
+  return { f, W, largo: zf - zt + .1, alto, lote: [[superficie(e, f.c.n, f.c.t, undefined, 20, 20), pintura(cfg, f, false)], [superficie(f.k.e, f.k.n, f.k.t, f.k.base, 16, 20), pintura(cfg, f, true)], [mezclar(lotes), adorno]] };
+}
 const interp = (e, z, c) => { // Catmull-Rom sobre las estaciones
   let i = 0; while (i < e.length - 2 && z > e[i + 1][0]) i++;
   const a = e[i], b = e[i + 1], p = e[i - 1] || a, q = e[i + 2] || b, h = b[0] - a[0], t = Math.min(1, Math.max(0, (z - a[0]) / h));
@@ -81,7 +137,7 @@ const f1 = (v) => Number(v).toFixed(4);
 // pintura: el shader recorta los pasarruedas y dibuja juntas de puertas, molduras y franjas
 function pintura(cfg, f, cabina) {
   const m = new T.MeshPhysicalMaterial({ color: cabina ? cfg.techo : cfg.pintura, roughness: .34, metalness: .1, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.1 });
-  const bondi = cfg.forma === 'bondi', R = f.r * 1.2, [v0, v1, vy] = f.vid, franja = cfg.banda && cfg.forma === 'coupe';
+  const bondi = cfg.forma === 'bondi' || cfg.forma === 'colectivo', R = f.r * 1.2, [v0, v1, vy] = f.vid, franja = cfg.banda && cfg.forma === 'coupe';
   const c = new T.Color(cfg.banda || '#fff'), rgb = `vec3(${f1(c.r)}, ${f1(c.g)}, ${f1(c.b)})`;
   const junta = (z, g) => `smoothstep(${g}, ${g} * .4, abs(vL.z - (${f1(z)})))`;
   const cod = cabina ? `
@@ -89,6 +145,7 @@ function pintura(cfg, f, cabina) {
       float ty = ${bondi ? 'step(vL.y, 2.42)' : `step(vL.y, ${f1(Math.max(...f.k.e.map(q => q[2])) - .075)})`};
       float v = lado * alto * ty * step(${f1(f.k.e[0][0] + (bondi ? .3 : .42))}, vL.z) * step(vL.z, ${f1(f.k.e.at(-1)[0] - (bondi ? .5 : .24))});
       ${f.par.slice(0, -1).concat(bondi ? [f.par.at(-1)] : []).map(z => `v *= 1. - ${junta(z, bondi ? '.07' : '.05')};`).join(' ')}
+      ${f.ciego !== undefined ? `v *= step(${f1(f.ciego)}, vL.z);` : ''}
       float pt = (1. - smoothstep(.3, .42, abs(vN.x))) * step(${f1(vy + (bondi ? .06 : .015))}, vL.y) * step(vN.y, ${bondi ? '.45' : '.985'});
       pt *= max(step(${f1(v1 + .06)}, vL.z), step(vL.z, ${f1(v0 - .06)})); ${bondi ? 'pt *= step(vL.y, 2.5);' : ''}
       vidrio = max(v, pt); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012, .018, .026), vidrio);`

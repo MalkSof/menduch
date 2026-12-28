@@ -21,6 +21,13 @@ const PAR: Record<Circuit, number> = {
   belgrano: 99_300,
   nunez: 127_300,
   caballito: 96_900,
+  flores: 78_000,
+  devoto: 91_900,
+  delparque: 88_900,
+  paternal: 71_500,
+  retiro: 80_700,
+  barracas: 107_300,
+  villacrespo: 110_700,
 };
 const HOURS = ['tarde', 'ocaso', 'noche'] as const;
 /** Names shown to everybody: these become "Piloto". */
@@ -190,11 +197,11 @@ export function dailyRace(day: string): DailyRace {
   const n = Math.round(Date.parse(`${day}T00:00:00Z`) / DAY_MS);
   return {
     day,
-    circuit: CIRCUITS[(n * 3) % CIRCUITS.length] ?? 'centro',
+    circuit: CIRCUITS[(n * 7 + 10) % CIRCUITS.length] ?? 'centro',
     time: HOURS[n % HOURS.length] ?? 'ocaso',
     car: CARS[(n * 3 + 1) % CARS.length] ?? 'taxi',
-    // Shifts every eight days, so each circuit gets both kinds.
-    kind: (n + Math.floor(n / CIRCUITS.length)) % 2 ? 'derrape' : 'vuelta',
+    // There is an odd number of circuits, so each one gets both kinds.
+    kind: n % 2 ? 'vuelta' : 'derrape',
   };
 }
 

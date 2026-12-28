@@ -36,7 +36,11 @@ export class Sonido {
     if (!this.c || (this.eb = (this.eb ?? 3) - dt) > 0) return; this.eb = 3.5 + Math.random() * 5; const t = this.c.currentTime, m = this.m, r = Math.random;
     const pajaros = () => { const b = 2600 + r() * 1200; for (let i = 0; i < 4 + r() * 4; i++) this.nota(b * (1 + .16 * (i % 2)) + r() * 200, t + i * .11, .04, .028, 'sine', 9000, m); }, bocina = () => { const f = 330 + r() * 130, n = 1 + (r() * 2.4 | 0); for (let i = 0; i < n; i++) for (const k of [1, 1.26]) this.nota(f * k, t + i * .24, .15, .032, 'square', 1500, m); };
     const tribuna = () => { this.soplo(t, 2.6, .1, 720, m); for (const [i, d] of [0, .5, 1, 1.25, 1.5].entries()) this.nota(58, t + d, .12, .16 - i * .01, 'sine', 300, m); }, campana = () => { for (const d of [0, .34]) for (const [k, g] of [[1, .06], [2.4, .03], [4.1, .014]]) this.nota(820 * k, t + d, .5, g, 'sine', 9000, m); };
-    ({ palermo: hora === 'noche' ? bocina : pajaros, recoleta: pajaros, nunez: tribuna, caballito: r() < .5 ? campana : bocina, belgrano: r() < .5 ? pajaros : bocina }[id] || bocina)();
+    ({ palermo: hora === 'noche' ? bocina : pajaros, recoleta: pajaros, nunez: tribuna, caballito: r() < .5 ? campana : bocina, belgrano: r() < .5 ? pajaros : bocina, devoto: pajaros, delparque: r() < .6 ? pajaros : bocina, paternal: tribuna, retiro: r() < .3 ? campana : bocina }[id] || bocina)();
+  }
+  bocinazo(grave) { if (!this.c) return; const t = this.c.currentTime; if (t - (this.ub || -9) < .5) return; this.ub = t; for (const f of grave ? [196, 247] : [392, 494]) this.nota(f, t, .34, .11, 'square', 1500, this.m); }
+  pasada(lado, bocina) { // el viento del que pasa pegado, y a veces la puteada
+    if (!this.c) return; const t = this.c.currentTime; this.soplo(t, .28, .3, 520, this.m); this.soplo(t + .05, .3, .16, 1500, this.m); if (bocina || Math.random() < .35) this.bocinazo(bocina);
   }
   aleteo() { if (this.c) for (let i = 0; i < 9; i++) this.soplo(this.c.currentTime + i * .055 + Math.random() * .03, .05, .1 - i * .008, 900 + Math.random() * 700, this.m); }
   envion(n) { if (!this.c) return; const t = this.c.currentTime; this.soplo(t, .35 + n * .12, .22 + n * .06, 1500 + n * 500, this.m); [0, 4, 7, 12].slice(0, n + 1).forEach((k, i) => this.nota(392 * 2 ** (k / 12), t + i * .045, .12, .13, 'triangle', 4000, this.m)); }
