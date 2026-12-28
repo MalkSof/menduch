@@ -6,7 +6,7 @@ import { startTestServer } from './helpers.js';
 
 let server: RunningServer;
 const sockets: Socket[] = [];
-const options = { circuit: 'centro', time: 'ocaso', laps: 1 };
+const options = { circuit: 'centro', time: 'ocaso', laps: 1, mode: 'carrera', traffic: 'normal' };
 type Res<T> = { ok: true; data: T } | { ok: false; error: string };
 interface Entered {
   me: string;
@@ -90,6 +90,30 @@ describe('race rooms', () => {
     expect((await ask(a, 'options', { ...options, circuit: 'monza' })).ok).toBe(false);
     await data(ask(a, 'start'));
     expect((await ask(a, 'finish', { best: 10 })).ok).toBe(false);
+  });
+
+  it('runs picadas: options reach everybody and a crash in the traffic is relayed', async () => {
+    const [a, b] = [client(), client()];
+    const { room } = await create(a);
+    expect(room.options).toMatchObject({ mode: 'carrera', traffic: 'normal' });
+    await data(join(b, room.code));
+    const update = next<RoomView>(b, 'room');
+    await data(ask(a, 'options', { ...options, laps: 0, mode: 'picada', traffic: 'pico' }));
+    expect((await update).options).toMatchObject({ laps: 0, mode: 'picada', traffic: 'pico' });
+    await data(ask(a, 'start'));
+    const seen = next<[number, number[]]>(b, 'traffic');
+    a.emit('traffic', [3, [1, 2]]);
+    a.emit('traffic', [7, [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]]);
+    expect(await seen).toEqual([7, [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]]);
+    expect((await ask(a, 'finish', { best: null })).ok).toBe(false);
+  });
+
+  it('accepts rooms from pages that do not know about picadas', async () => {
+    const old = { circuit: 'centro', time: 'ocaso', laps: 1 };
+    const r = await data(
+      ask<Entered>(client(), 'create', { name: 'A', car: 'taxi', options: old }),
+    );
+    expect(r.room.options).toMatchObject({ ...old, mode: 'carrera', traffic: 'normal' });
   });
 
   it('caps the players and forgets empty rooms', async () => {

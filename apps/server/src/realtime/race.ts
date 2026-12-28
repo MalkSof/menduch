@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import type { Namespace, Server, Socket } from 'socket.io';
 import { z } from 'zod';
 import { RateLimiter } from '../mcp/rate-limit.js';
+import { clientIp } from './client-ip.js';
 
 /**
  * Online rooms for Vuelta Porteña (`/vuelta-portena/`), on the `/race` namespace.
@@ -20,6 +21,8 @@ export const START_DELAY_MS = 5200;
 const FINISH_GRACE_MS = 75_000;
 /** No circuit can be lapped faster than this, whatever a client says. */
 const MIN_LAP_MS = 45_000;
+/** The short race (`laps: 0`) is a stretch of about 45 seconds, never a full lap. */
+const MIN_SHORT_MS = 20_000;
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 export const CIRCUITS = [
@@ -56,7 +59,11 @@ const playerSchema = z.object({ name: nameSchema, car: z.enum(CARS) });
 const optionsSchema = z.object({
   circuit: z.enum(CIRCUITS),
   time: z.enum(['tarde', 'ocaso', 'noche']),
-  laps: z.number().int().min(1).max(5),
+  /** 0 is the short race: a stretch instead of whole laps. */
+  laps: z.number().int().min(0).max(5),
+  /** Pages loaded before picadas went online send neither of these. */
+  mode: z.enum(['carrera', 'picada']).default('carrera'),
+  traffic: z.enum(['tranqui', 'normal', 'pico']).default('normal'),
 });
 const createSchema = playerSchema.extend({ options: optionsSchema });
 const joinSchema = playerSchema.extend({ code: z.string().max(12) });
@@ -78,6 +85,14 @@ const hitSchema = z.object({
   j: z.tuple([z.number().min(-60).max(60), z.number().min(-60).max(60)]),
   at: z.tuple([z.number().min(-6).max(6), z.number().min(-6).max(6)]),
 });
+/**
+ * A traffic car somebody hit. Every client moves the traffic by the shared clock, so only the
+ * ones knocked off their course travel: which car, then how far from its course and how it moves.
+ */
+const trafficSchema = z.tuple([
+  z.number().int().min(0).max(999),
+  z.array(z.number().min(-500).max(500)).length(10),
+]);
 const finishSchema = z.object({ best: z.number().min(0).max(3600).nullable() });
 
 export type RaceOptions = z.infer<typeof optionsSchema>;
@@ -130,6 +145,7 @@ export class RaceRooms {
   private readonly ns: Namespace<Events, Events, Events, RaceSocketData>;
   private readonly actions = new RateLimiter(90);
   private readonly states = new RateLimiter(60 * 30);
+  private readonly crashes = new RateLimiter(300);
   private readonly creations = new RateLimiter(12);
   private readonly perIp = new Map<string, number>();
 
@@ -249,7 +265,8 @@ export class RaceRooms {
       const me = room.players.get(socket.id);
       const time = this.now() - room.startAt;
       if (!me?.racing || me.finish !== null || room.phase !== 'racing') return;
-      if (time < room.options.laps * MIN_LAP_MS) throw new RaceError('Ese tiempo no puede ser.');
+      if (time < (room.options.laps * MIN_LAP_MS || MIN_SHORT_MS))
+        throw new RaceError('Ese tiempo no puede ser.');
       me.finish = time;
       me.best = best;
       room.timer ??= setTimeout(() => {
@@ -265,6 +282,17 @@ export class RaceRooms {
         this.ns.to(to).emit('hit' as never, { from: socket.id, j, at });
       }
     });
+
+    socket.on(
+      'traffic' as never,
+      ((payload: unknown) => {
+        const { code } = socket.data;
+        if (!code || !this.crashes.take(socket.id)) return;
+        const crash = trafficSchema.safeParse(payload);
+        if (crash.success)
+          socket.to(code).emit('traffic' as never, ...(crash.data as unknown as never[]));
+      }) as never,
+    );
 
     // Positions: many per second, no answer, dropped instead of queued.
     socket.on(
@@ -351,11 +379,4 @@ export class RaceRooms {
       if (!this.rooms.has(code)) return code;
     }
   }
-}
-
-/** Behind CloudFront the viewer is the first address of x-forwarded-for. */
-function clientIp(socket: RaceSocket): string {
-  const forwarded = socket.handshake.headers['x-forwarded-for'];
-  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim();
-  return first || socket.handshake.address;
 }

@@ -12,6 +12,7 @@ export class Sala {
       this.s.on('end', (r) => { this.sala = r; this.a.final(r); });
       this.s.on('s', (id, t, e) => this.a.estado(id, t, e));
       this.s.on('hit', (g) => this.a.golpe(g));
+      this.s.on('traffic', (i, d) => this.a.choqueTransito(i, d));
       this.s.on('disconnect', () => { if (this.sala) { this.sala = null; this.a.corte(); } });
     }
     this.s.connect();
@@ -24,6 +25,7 @@ export class Sala {
   async entrar(ev, d) { await this.conectar(); const r = await this.pedir(ev, d); this.yo = r.me; this.sala = r.room; this.a.sala(r.room); return r.room; }
   salir() { this.sala = null; if (this.s?.connected) this.s.emit('leave', null); }
   mandar(e) { this.s?.volatile.emit('s', e); }
+  chocarTransito([i, d]) { this.s?.emit('traffic', [i, d]); }
   golpear(g) { this.s?.emit('hit', g); }
   get anfitrion() { return !!this.sala && this.sala.host === this.yo; }
 }

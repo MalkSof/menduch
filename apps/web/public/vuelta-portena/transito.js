@@ -3,7 +3,7 @@
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { lienzo, textura } from './mundo.js';
 import { piezas } from './autos.js';
-import { pasoVuelo } from './golpes.js';
+import { lanzar, pasoVuelo } from './golpes.js';
 
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const TIPOS = {
@@ -21,7 +21,7 @@ export const NIVEL_TRANSITO = { tranqui: { n: 11, contra: 0 }, normal: { n: 19, 
 const TOPE = 30, ATRAS = 70, ADELANTE = 430, CARRILES = 4;
 
 export class Transito {
-  constructor(E, tactil) { this.E = E; this.tactil = tactil; this.l = []; this.o = null; this.activo = false; }
+  constructor(E, tactil) { this.E = E; this.tactil = tactil; this.l = []; this.o = null; this.activo = false; this.hora = null; }
 
   armar() { // recien cuando se corre la primera picada
     if (this.o) return; const g = this.o = new T.Group(), sombra = TOPE; this.tipos = {};
@@ -43,12 +43,31 @@ export class Transito {
 
   // P: la pista; prog: por donde van los que corren; nivel: tranqui, normal o pico
   largar(P, largada, nivel, semilla = 1) {
-    this.armar(); this.P = P; this.largada = largada; this.az = semilla * 7919 % 2147483647 || 1; this.nivel = NIVEL_TRANSITO[nivel] || NIVEL_TRANSITO.normal; this.activo = true; this.o.visible = true; this.l = [];
+    this.armar(); this.hora = null; this.P = P; this.largada = largada; this.az = semilla * 7919 % 2147483647 || 1; this.nivel = NIVEL_TRANSITO[nivel] || NIVEL_TRANSITO.normal; this.activo = true; this.o.visible = true; this.l = [];
     const total = this.nivel.n, mazo = Object.entries(TIPOS).flatMap(([id, t]) => Array(t.cuantos).fill(id));
     for (let i = 0; i < total; i++) { const c = this.nuevo(mazo[Math.floor(this.azar() * mazo.length)], i < this.nivel.contra); this.l.push(c); this.acomodarEn(c, 95 + (i + .3 + this.azar() * .5) * (ADELANTE - 95) / total); }
     this.dibujar(0, 0);
   }
-  soltar() { this.activo = false; this.l = []; if (this.o) this.o.visible = false; }
+  // Con amigos: el transito da vueltas a todo el circuito y cada auto sale de la hora comun, asi todos ven los mismos en el
+  // mismo lugar sin mandar nada. Solo viajan los que alguien choco; despues, de a poco, vuelven a su horario.
+  largarJuntos(P, largada, nivel, semilla, hora) {
+    this.largar(P, largada, nivel, semilla); this.l = []; this.hora = hora; this.todos = []; const n = Math.round(P.L * this.nivel.n / 500), cada = this.nivel.contra ? Math.round(this.nivel.n / this.nivel.contra) : 0, mazo = Object.entries(TIPOS).flatMap(([id, t]) => Array(t.cuantos).fill(id));
+    for (let i = 0; i < n; i++) { const c = this.nuevo(mazo[Math.floor(this.azar() * mazo.length)], cada > 0 && i % cada === 2); if (!this.acomodarEn(c, 110 + (i + .3 + this.azar() * .5) * (P.L - 180) / n) || c.prog > P.L - 60) continue; c.i = this.todos.length; c.p0 = c.prog; c.v0 = c.contra ? -12.5 : 12.5; this.todos.push(c); this.l.push(c); }
+    this.l = []; this.mirar(0);
+  }
+  base(c, cerca) { const b = c.p0 + c.v0 * Math.max(0, this.hora()), L = this.P.L; return b + Math.round((cerca - b) / L) * L; }
+  entrar(c, prog) { Object.assign(c, { act: true, prog, v: c.v0, vq: c.v0, corr: 0, vl: 0, vg: 0, gir: 0, golpe: 0, antes: undefined, vu: null, lanzado: 0, mio: false, boci: 0 }); c.s = this.largada + prog; c.d = this.ancho(0, prog, c.u); this.poner(c); }
+  mirar(prog) { // solo se mueven los que estan cerca tuyo
+    let cambio = false; for (const c of this.todos) {
+      if (c.act) { if (c.prog - prog < -75 || c.prog - prog > 470) { c.act = false; cambio = true; c.fuera = Math.abs(c.prog - this.base(c, c.prog)) > 8; } continue; }
+      const q = this.base(c, prog + 190) - prog; if (c.fuera && (q < -70 || q > 300)) c.fuera = false; if (c.fuera || q < -70 || q > 450) continue; this.entrar(c, prog + q); cambio = true;
+    }
+    if (cambio) this.l = this.todos.filter(c => c.act);
+  }
+  // lo que se cuenta de un auto chocado, y como lo recibe el resto
+  contar(c) { const u = c.vu, r = (v) => Math.round(lim(v, -499, 499) * 100) / 100, sube = u && !u.bote && u.t < .12; return [c.i, [c.prog - this.base(c, c.prog), c.corr, c.v, c.vl, c.vg, c.gir, c.golpe, sube ? u.vy : 0, sube ? Math.round(u.fin / Math.PI) - Math.round(u.r0 / Math.PI) : 0, u?.eje === 'z' ? 1 : 0].map(r)]; }
+  recibir(i, [off, corr, v, vl, vg, gir, golpe, vy, k, z]) { const c = this.todos?.[i]; if (!this.activo || !c?.act) return null; Object.assign(c, { prog: this.base(c, c.prog) + off, corr, v, vl, vg, gir, golpe, lanzado: 0, mio: false }); c.s = this.largada + c.prog; c.d = this.ancho(0, c.prog, c.u) + corr; if (vy > 0) lanzar(c, vy, k, z ? 'z' : 'x'); this.poner(c); return c; }
+  soltar() { this.activo = false; this.hora = null; this.l = []; if (this.o) this.o.visible = false; }
   azar() { this.az = this.az * 48271 % 2147483647; return this.az / 2147483647; }
 
   nuevo(id, contra) {
@@ -72,9 +91,9 @@ export class Transito {
 
   // corren: el jugador y sus rivales, para que nadie les frene encima
   paso(dt, corren, alFrenar, alCaer) {
-    if (!this.activo) return; const yo = corren[0], punta = Math.max(...corren.map(a => a.prog)), cola = Math.min(yo.prog, ...corren.slice(1).filter(a => yo.prog - a.prog < 160).map(a => a.prog));
+    if (!this.activo) return; if (this.hora) this.mirar(corren[0].prog); const yo = corren[0], punta = Math.max(...corren.map(a => a.prog)), cola = Math.min(yo.prog, ...corren.slice(1).filter(a => yo.prog - a.prog < 160).map(a => a.prog));
     for (const c of this.l) {
-      if (c.prog < cola - ATRAS) { const p = Math.max(yo.prog + ADELANTE - 60, Math.min(punta + 60, yo.prog + ADELANTE)); this.pintar(c); this.acomodarEn(c, p + this.azar() * 90); continue; }
+      if (this.hora) c.vq = c.v0 + lim((this.base(c, c.prog) - c.prog) * .5, -4, 5); else if (c.prog < cola - ATRAS) { const p = Math.max(yo.prog + ADELANTE - 60, Math.min(punta + 60, yo.prog + ADELANTE)); this.pintar(c); this.acomodarEn(c, p + this.azar() * 90); continue; }
       const cae = pasoVuelo(c, dt), aire = c.vu?.y > .3; if (cae) alCaer?.(c, cae); if (c.vu) c.golpe = Math.max(c.golpe, 1); c.lanzado = Math.max(0, c.lanzado - dt);
       c.golpe = Math.max(0, c.golpe - dt); let vq = c.golpe ? 0 : c.vq, juntos = 0; const sg = c.contra ? -1 : 1;
       for (const o of this.l) {

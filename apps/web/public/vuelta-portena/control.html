@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Volante de Vuelta Porteña</title><meta name="description" content="Usá tu celular como volante para jugar Vuelta Porteña en la compu."><meta name="robots" content="noindex"><meta name="theme-color" content="#7a1420">
+<link rel="apple-touch-icon" href="icono-192.png"><link rel="icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Grenze+Gotisch:wght@800&display=swap">
+<style>
+:root{color-scheme:dark;--bordo:#7a1420;--oro:#f2c14b;--crema:#fff3cf;--tinta:#1a0d10}
+*{box-sizing:border-box;-webkit-tap-highlight-color:#0000}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bordo);color:var(--crema);font:600 17px/1.35 Archivo,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+h1{font:800 clamp(40px,11vmin,64px)/.88 "Grenze Gotisch",Georgia,serif;margin:0;text-shadow:0 2px 0 var(--oro),0 4px 0 #b5232f,0 7px 0 #4d0a12}
+button{font:inherit;color:inherit;border:0;background:none;touch-action:none}
+.boton{min-height:60px;padding:0 34px;border-radius:12px;background:var(--oro);color:var(--tinta);font-weight:900;font-size:22px;box-shadow:0 5px 0 #9a6a10}.boton:active{transform:translateY(4px);box-shadow:0 1px 0 #9a6a10}.boton:disabled{opacity:.6}
+#entrar{height:100%;display:grid;align-content:safe center;justify-items:center;gap:16px;text-align:center;padding:20px;overflow:auto}#entrar p{margin:0;max-width:36ch}
+#codigo{font:800 28px/1 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-align:center;width:9em;min-height:56px;border:0;border-radius:10px;background:#fffaf0;color:var(--tinta);user-select:text;-webkit-user-select:text}
+#nota{min-height:1.35em;color:#ffd0c4}
+#mando{height:100%;display:grid;grid-template:auto 1fr/minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.5fr);gap:10px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#arriba{grid-column:1/-1;display:flex;align-items:center;gap:12px;justify-content:space-between}#estado{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}#punto{display:inline-block;width:10px;height:10px;border-radius:50%;background:#59d36c;margin-right:8px}#punto.mal{background:#ff8a78}
+.chico{min-height:44px;padding:0 16px;border-radius:10px;background:#5c0d17;font-weight:700;font-size:15px}
+.pal{border-radius:22px;background:#5c0d17;border:3px solid #fff3;font-weight:900;font-size:clamp(20px,6vmin,30px);display:grid;place-items:center;min-width:0;position:relative;overflow:hidden}.pal small{display:block;font-weight:600;font-size:14px;opacity:.85}.pal.on{background:var(--crema);color:var(--tinta)}
+.pal span{position:relative}#bMate{border-color:var(--oro)}#bMate i{position:absolute;inset:auto 0 0;height:calc(var(--v,0)*1%);background:#7d9b2f;opacity:.75}
+.izq,.der{display:grid;gap:10px;min-height:0}.izq{grid-template-columns:1fr 1fr}.izq #bFreno{grid-column:1/-1}.der{grid-template-rows:1fr 1fr}
+.medio{display:grid;align-content:center;justify-items:center;gap:14px;min-width:0}
+#rueda{width:min(100%,38vh);max-width:210px;aspect-ratio:1;fill:none;stroke:var(--crema);stroke-width:9}#accion{width:100%;padding:0 8px}
+@media(orientation:portrait){#mando{grid-template:auto auto 1fr/1fr 1fr}.medio{grid-column:1/-1;grid-row:2}#rueda{width:42vw}.izq{grid-row:3}.der{grid-row:3}}
+</style>
+</head>
+<body>
+<main id="entrar"><h1>Tu celu es el volante</h1><p id="texto">El auto se ve en la compu. Acá doblás, derrapás y tomás mate.</p>
+  <label id="pideCodigo" hidden>El código que se ve en la compu<br><input id="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+  <button class="boton" id="conectar" type="button">Conectar</button><div id="nota" role="status"></div></main>
+<main id="mando" hidden>
+  <div id="arriba"><div id="estado" role="status"><i id="punto"></i><span id="que">Conectado</span></div><div><button class="chico" id="como" type="button">Doblar con flechas</button> <button class="chico" id="menu" type="button" hidden>Menú</button></div></div>
+  <div class="izq"><button class="pal" data-b="izq" type="button" aria-label="Izquierda" hidden><span>◀</span></button><button class="pal" data-b="der" type="button" aria-label="Derecha" hidden><span>▶</span></button><button class="pal" id="bFreno" data-b="freno" type="button"><span>Freno</span></button></div>
+  <div class="medio"><svg id="rueda" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><path d="M8 48h30M62 48h30M50 62v30"/><circle cx="50" cy="50" r="10" fill="#f2c14b" stroke="#f2c14b"/></svg><button class="boton" id="accion" type="button">Largar</button></div>
+  <div class="der"><button class="pal" id="bMate" data-b="mate" type="button"><i></i><span>Mate<small>turbo</small></span></button><button class="pal" data-b="mano" type="button"><span>Derrape<small>mantené y doblá</small></span></button></div>
+</main>
+<script type="module" src="control.js"></script>
+</body>
+</html>

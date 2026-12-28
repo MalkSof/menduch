@@ -76,6 +76,8 @@ const RACE_STEPS = [
   '/vuelta-portena/taller',
   '/vuelta-portena/foto',
   '/vuelta-portena/contra-record',
+  '/vuelta-portena/celu-control',
+  '/vuelta-portena/picada-con-amigos',
   '/vuelta-portena/instalar',
   // How smoothly the race ran on phones: 48 frames a second or more, 30 or more, and less.
   '/vuelta-portena/celu-fluido',

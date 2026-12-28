@@ -9,6 +9,8 @@ import { AUTOS, auto, rival } from './autos.js';
 import { MASA, abollar, rayar, Pedazos, Bultos, Huellas, lanzar, pasoVuelo } from './golpes.js';
 import { CIRCUITOS } from './circuitos.js';
 import { Sala } from './sala.js';
+import { Enlace, ESTADOS, inclinacion } from './enlace.js';
+import { Baches, DICHOS } from './baches.js';
 import { Sonido } from './sonido.js';
 import { Cinta, Repeticion } from './repeticion.js';
 import { Marcas, nuevoId } from './marcas.js';
@@ -28,7 +30,7 @@ const guardar = () => { try { localStorage.setItem('vuelta-portena', JSON.string
 guardado.records ||= guardado.record ? { centro: guardado.record } : {}; guardado.derrapes ||= {}; guardado.tut ||= {}; guardado.niveles ||= {}; delete guardado.record; if (!guardado.auto) guardado.nuevo = 1; // hasta que termine su primera carrera
 const tiempo = (t) => { if (!t || !isFinite(t)) return '--:--.--'; const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
 const miles = (n) => Math.round(n).toLocaleString('es-AR');
-const tactil = matchMedia('(pointer: coarse)').matches;
+const tactil = matchMedia('(pointer: coarse)').matches, tocando = tactil;
 
 if (tactil) Object.assign(ajuste, { bloque: 2.6, grupo: 1.9 });
 let repe = null; // repeticion del mejor derrape en pantalla
@@ -110,7 +112,7 @@ async function completar(c, w, edi) {
     if (!sigue()) return; const g = techos(te); w.add(g); quieto(g, true); recorte.sumar(g, tactil ? 1100 : 2000); calor.sumar(g);
   } catch (e) { console.warn('El detalle del barrio no llegó', e); } // se juega igual con lo que hay
 }
-let mundo, circ, cargando = null, P, ciudad, bultos, palomas;
+let mundo, circ, cargando = null, P, ciudad, bultos, baches, palomas;
 const soltar = (g) => { E.remove(g); g.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { for (const k of ['map', 'emissiveMap']) m[k]?.dispose(); m.dispose(); } o.dispose?.(); }); };
 // la carrera corta: unos 45 segundos desde la largada, con la meta en una recta y lejos de los porticos
 let arcoCorto = null;
@@ -119,7 +121,7 @@ function metaCorta(porticos) {
   const q = s - circ.largada, torcida = (d) => { let k = 0; for (let e = -45; e <= 15; e += 5) k = Math.max(k, Math.abs(P.en(circ.largada + d + e).k)); return k; };
   let mejor = q, nota = Infinity; for (let d = q - 160; d <= q + 160; d += 10) { const n = torcida(d) * 400 + Math.abs(d - q) / 160 + (porticos.some(p => Math.abs(p - d) < 45) ? 5 : 0); if (n < nota) { nota = n; mejor = d; } } return mejor;
 }
-const esCorta = () => !vueltas && modo !== 'libre', enPicada = () => modo === 'picada' && !red, compite = () => modo === 'carrera' || modo === 'picada', largo = () => vueltas * P.L || P.corta, claveRec = () => circ.id + (esCorta() ? '-corta' : '') + (enPicada() ? '-picada' : '');
+const esCorta = () => !vueltas && modo !== 'libre', enPicada = () => modo === 'picada', compite = () => modo === 'carrera' || modo === 'picada', largo = () => vueltas * P.L || P.corta, claveRec = () => circ.id + (esCorta() ? '-corta' : '') + (enPicada() ? '-picada' : '');
 function cargarCircuito(id, avance) {
   if (circ?.id === id && !cargando) return Promise.resolve();
   if (cargando?.id === id) return cargando.p;
@@ -136,7 +138,7 @@ function cargarCircuito(id, avance) {
     const macizos = mon.children.map((m) => { const b = new T.Box3().setFromObject(m), v = b.getSize(new T.Vector3()); return [(b.min.x + b.max.x) / 2, -(b.min.z + b.max.z) / 2, Math.hypot(v.x, v.z) / 2]; }).filter(q => q[2] < 90);
     const arb = arboles(ciudad, tactil),  sal = largada(P, c.largada), edi = edificios(ciudad, at); fundir(sal); const pis = piso(ciudad, P, c.carteles);
     mundo.userData.calle = pis.userData.calle; mundo.add(pis, edi, arb, mon, mob, sal); const avi = avisos(P, c); fundir(avi); mundo.add(avi); primerPortico = avi.userData.primero ?? c.largada; P.corta = metaCorta(avi.userData.porticos || []); arcoCorto = largada(P, c.largada + P.corta, 'Llegada'); fundir(arcoCorto); mundo.add(arcoCorto); quieto(mundo); for (const g of [pis, edi, arb, sal, avi, arcoCorto]) quieto(g, true); dirigible ||= new Dirigible(E); const rec = new Recorte(); rec.escala = [1, .75, .55, .55][regula.alivio]; rec.sumar(pis, tactil ? 700 : 1600); rec.sumar(arb, 800); rec.sumar(mon, tactil ? 1000 : 1800); rec.sumar(mob, tactil ? 420 : 800); rec.sumar(avi, tactil ? 330 : 520); rec.sumar(edi, tactil ? 1100 : 2000); recorte = rec;
-    bultos = new Bultos(mundo, P); palomas = new Palomas(mundo, P, c.largada, () => son.aleteo()); ponerMates(); E.add(mundo); calor.borrar(); calor.sumar(E); armarTomas(); ambientar(momento); mapa(); if (yo) yo.i = -1; cargando = null; avance?.(1); vestir(c, mundo, macizos).then(() => completar(c, mundo, edi));
+    bultos = new Bultos(mundo, P); baches = new Baches(mundo, P, c.largada, c.id); palomas = new Palomas(mundo, P, c.largada, () => son.aleteo()); ponerMates(); E.add(mundo); calor.borrar(); calor.sumar(E); armarTomas(); ambientar(momento); mapa(); if (yo) yo.i = -1; cargando = null; avance?.(1); vestir(c, mundo, macizos).then(() => completar(c, mundo, edi));
   })();
   yoCarga.p.catch(() => { if (cargando === yoCarga) cargando = null; });
   return yoCarga.p;
@@ -169,22 +171,23 @@ const perfilVel = (alat, vmax, frena) => {
 };
 if (tactil) document.body.dataset.t = '1';
 // con quien se corre la picada: i es su auto; n, cuanto anda
-const BRAVOS = { polaco: { nombre: 'El Polaco', i: 2, n: 1 }, morocha: { nombre: 'La Morocha', i: 4, n: 1.02 }, turco: { nombre: 'El Turco', i: 0, n: .99 }, tano: { nombre: 'El Tano', i: 3, n: .985 }, bondi: { nombre: 'El Bondi', i: 5, n: .97 } };
-let contrario = BRAVOS[guardado.contrario] ? guardado.contrario : 'sorpresa', bravo = 'polaco'; // el elegido y el que toco
-const lugar = (k) => (enPicada() ? [circ.largada - 9, (k % 2 ? 1 : -1) * 2.4] : [circ.largada - 9 - k * 8.5, (k % 2 ? 1 : -1) * 3.1]); // en la picada salen a la par
+const BRAVOS = { polaco: { nombre: 'El Polaco', i: 2, n: 1 }, morocha: { nombre: 'La Morocha', i: 4, n: 1.02 }, turco: { nombre: 'El Turco', i: 0, n: .99 }, tano: { nombre: 'El Tano', i: 3, n: .985 }, bondi: { nombre: 'El Bondi', i: 5, n: .97 } }, BANDA = Object.values(BRAVOS);
+const vaContra = (k) => k === 'todos' || k === 'sorpresa' || !!BRAVOS[k];
+let contrario = vaContra(guardado.contrario) ? guardado.contrario : 'todos', bravo = 'polaco'; // el elegido y el que toco
+const lugar = (k) => (enPicada() ? [circ.largada - 9 - (k >> 1) * 8, (k % 2 ? 1 : -1) * 2.4] : [circ.largada - 9 - k * 8.5, (k % 2 ? 1 : -1) * 3.1]); // en la picada salen de a dos
 function ubicar(k, desde, lado = 0) {
   const [s, d] = desde == null ? lugar(k) : [desde, lado], o = P.en(s, d), a = Math.atan2(o.ty, o.tx);
   Object.assign(yo, { x: o.x, y: o.y, h: a, i: -1, s, d, prog: s - circ.largada });
   camP.set(o.x - Math.cos(a) * 16, 6, -(o.y - Math.sin(a) * 16)); camO.set(o.x, 1, -o.y);
 }
 function grilla() {
-  for (const r of rivales) quitarAuto(r.m); rivales = []; bravo = retoAca()?.con || (contrario === 'sorpresa' ? Object.keys(BRAVOS)[carreras % 5] : contrario); const guapo = modo === 'picada' && BRAVOS[bravo];
-  if (compite() && !red) for (let i = 0; i < (enPicada() ? 1 : prueba?.rivales ?? 5); i++) {
-    const [s, d] = lugar(i), nivel = [1, .975, .955, .935, .915][i] * (prueba?.bravura ?? BRAVURA[rivalidad] * (guardado.nuevo ? .95 : 1) * (ayuda ? (rivalidad === 'tranqui' ? 1.03 : 1.1) : 1)) * (guapo ? guapo.n : 1), cfg = rival(guapo ? guapo.i : i);
-    rivales.push({ m: nuevoAuto(cfg), masa: MASA[cfg.forma], s, d, dq: d, v: 0, prog: s - circ.largada, perfil: perfilVel(23 * nivel ** 2, 53.5 * nivel, 13), acel: 13.5 + 2 * nivel, fase: i * 1.7, golpe: 0, gir: 0, vg: 0, vl: 0, beta: 0, dano: 0, nombre: guapo ? guapo.nombre : ['La Milonga', 'Tacho 1100', 'El Polaco', 'Bolita Verde', 'La Morocha'][i] });
+  for (const r of rivales) quitarAuto(r.m); rivales = []; bravo = retoAca()?.con || (contrario === 'sorpresa' ? Object.keys(BRAVOS)[carreras % 5] : contrario); const guapo = enPicada() && BRAVOS[bravo];
+  if (compite() && !red) for (let i = 0; i < (guapo ? 1 : prueba?.rivales ?? 5); i++) {
+    const [s, d] = lugar(enPicada() && i ? i + 1 : i), quien = guapo || (enPicada() && BANDA[i]), nivel = [1, .975, .955, .935, .915][i] * (prueba?.bravura ?? BRAVURA[rivalidad] * (guardado.nuevo ? .95 : 1) * (ayuda ? (rivalidad === 'tranqui' ? 1.03 : 1.1) : 1)) * (quien ? quien.n : 1), cfg = rival(quien ? quien.i : i);
+    rivales.push({ m: nuevoAuto(cfg), masa: MASA[cfg.forma], s, d, dq: d, v: 0, prog: s - circ.largada, perfil: perfilVel(23 * nivel ** 2, 53.5 * nivel, 13), acel: 13.5 + 2 * nivel, fase: i * 1.7, golpe: 0, gir: 0, vg: 0, vl: 0, beta: 0, dano: 0, nombre: quien ? quien.nombre : ['La Milonga', 'Tacho 1100', 'El Polaco', 'Bolita Verde', 'La Morocha'][i] });
   }
-  Object.assign(pic, { n: 0, finitos: 0, racha: 0, pts: 0, t: 0, mejor: 0, volados: 0 }); if (enPicada()) { semilla = retoAca()?.sem || 1 + Math.floor(Math.random() * 9999); tra.largar(P, circ.largada, densa, semilla); contar('picada'); if (!tra.listo) { tra.listo = true; calor.sumar(tra.o); } } else tra.soltar();
-  ponerFantasma(); rebufo = 0; reloj = 0; fin = null; lenta = quieta = golpazo = 0; yo.vu = null; yo.tVuelo = 0; cinta.borrar(); for (const m of mates) m.t = 0; bultos.reponer(); huellas.limpiar();
+  Object.assign(pic, { n: 0, finitos: 0, racha: 0, pts: 0, t: 0, mejor: 0, volados: 0, pozos: 0 }); gritoT = 0; $('grito').className = ''; if (enPicada()) { if (red) { const { startAt, options } = red.sala; semilla = 1 + startAt % 9973; tra.largarJuntos(P, circ.largada, options.traffic, semilla, () => (red ? red.ahora - startAt : 0) / 1000); contar('picada-con-amigos'); } else { semilla = retoAca()?.sem || 1 + Math.floor(Math.random() * 9999); tra.largar(P, circ.largada, densa, semilla); contar('picada'); } if (!tra.listo) { tra.listo = true; calor.sumar(tra.o); } } else tra.soltar();
+  ponerFantasma(); rebufo = 0; reloj = 0; fin = null; lenta = quieta = golpazo = 0; yo.vu = null; yo.tVuelo = 0; cinta.borrar(); for (const m of mates) m.t = 0; bultos.reponer(); baches.reponer(!diario && !prueba && modo !== 'derrape'); huellas.limpiar();
 }
 // el fantasma de la mejor vuelta corre cuando no hay rivales; la diferencia de tiempo se ve siempre
 let marca = null, espectro = null, guia = null; // guia: la vuelta contra la que se corre, tuya o de un amigo
@@ -203,7 +206,7 @@ function toqueLargada(m) { // Mate justo en el "Dale" sale con envion; si lo toc
   const p = m.turbo || m.mano, toca = p && !pulsado; pulsado = p; if (!toca || yo.salio || (estado === 'carrera' && reloj > .4)) return;
   if (estado === 'cuenta' && cuenta > .3) { yo.salio = 1; return; } yo.salio = 2; if (estado === 'carrera') premioLargada();
 }
-function premioLargada() { yo.salio = 3; yo.imp = 1.2; yo.nitro = Math.min(1, yo.nitro + .15); son.envion(2); avisar('¡Largada perfecta!', 1.8); guardado.tut.larga = (guardado.tut.larga || 0) + 1; navigator.vibrate?.(35); }
+function premioLargada() { yo.salio = 3; yo.imp = 1.2; yo.nitro = Math.min(1, yo.nitro + .15); son.envion(2); avisar('¡Largada perfecta!', 1.8); guardado.tut.larga = (guardado.tut.larga || 0) + 1; vibrar(35); }
 function transito(dt) {
   const c = Math.cos(yo.h), s = Math.sin(yo.h); let pegado = false;
   for (const r of otros()) {
@@ -222,9 +225,29 @@ function finitos(dt, c, s) {
     const dx = r.x - yo.x, dy = r.y - yo.y, ad = dx * c + dy * s; if (dx * dx + dy * dy > 900) { r.antes = ad; continue; } if (ad > 5) r.g0 = yo.golpes;
     if (r.antes > 0 && ad <= 0 && yo.f > 14) {
       pic.n++; const aire = Math.abs(dx * s - dy * c) - (r.t.W + yo.m.userData.W) / 2, pasa = yo.f - r.v;
-      if (r.g0 === yo.golpes && aire < 1.35 && pasa > 9) { pic.finitos++; pic.racha++; pic.t = 3.2; pic.pts += Math.round((30 + pasa * 2 + (1.35 - Math.max(0, aire)) * 60) * Math.min(pic.racha, 8) * (r.contra ? 2 : 1)); yo.nitro = Math.min(1, yo.nitro + .07); son.pasada(Math.sign(dy * c - dx * s), r.contra || r.t.id === 'colectivo'); avisar(pic.racha > 1 ? `¡Finito! ×${pic.racha}` : '¡Finito!', 1); navigator.vibrate?.(12); }
+      if (r.g0 === yo.golpes && aire < 1.35 && pasa > 9) { pic.finitos++; pic.racha++; pic.t = 3.2; pic.pts += Math.round((30 + pasa * 2 + (1.35 - Math.max(0, aire)) * 60) * Math.min(pic.racha, 8) * (r.contra ? 2 : 1)); yo.nitro = Math.min(1, yo.nitro + .07); son.pasada(Math.sign(dy * c - dx * s), r.contra || r.t.id === 'colectivo'); avisar(pic.racha > 1 ? `¡Finito! ×${pic.racha}` : '¡Finito!', 1); vibrar(12); gritar(r); }
     } r.antes = ad;
   }
+}
+// lo que te gritan los demas: nunca muy seguido, asi no cansa
+const GRITOS = {
+  taxi: ['¿Te regalaron el registro?', 'Treinta años en la calle y nunca vi algo así', '¡Tranquilo, que la ciudad no se va!', '¿A dónde vas, a apagar un incendio?'],
+  colectivo: ['¡Correte al fondo que hay lugar!', '¡Atrás vienen todos vacíos!', '¡Pará en la parada, por lo menos!'],
+  resto: ['¡El guiño, maestro, el guiño!', '¿El registro te vino en el alfajor?', '¡Usá el espejito, que es gratis!', '¡Casi me volcás el mate!', '¡Más despacio, que no regalan nada!'],
+  golpe: ['¡Lo estaba pagando en cuotas!', '¡Era de mi suegro!', '¡Me tiraste las facturas!', '¡Recién lo saco del chapista!', '¡Tengo seguro contra terceros nomás!', '¡Lo lavé hoy!'],
+};
+let gritoT = 0; const yaDicho = {};
+function decir(k, lista) { let i; do i = Math.random() * lista.length | 0; while (lista.length > 1 && i === yaDicho[k]); yaDicho[k] = i; return lista[i]; }
+function gritar(c, golpe) {
+  if (gritoT > 0 || (!golpe && Math.random() < .55)) return; gritoT = 5; const bondi = c.linea >= 0, e = $('grito'), b = document.createElement('b'); b.textContent = bondi ? 'Colectivero' : c.taxi ? 'Tachero' : 'Uno que pasaba';
+  e.replaceChildren(b, decir(golpe ? 'golpe' : bondi ? 'colectivo' : c.taxi ? 'taxi' : 'resto', golpe ? GRITOS.golpe : bondi ? GRITOS.colectivo : c.taxi ? GRITOS.taxi : GRITOS.resto)); e.className = 'ver'; }
+// pozos y lomos de burro
+function pisar(a, b, lado, v) {
+  const mio = a === yo, u = a.m.userData.sus; if (!mio && (a.x - yo.x) ** 2 + (a.y - yo.y) ** 2 > 8000) return;
+  if (b.clase === 'lomo') { if (v > 13 && a.masa < 3) lanzar(a, lim(1.2 + v * .075, 2, 4.6), 0, 'x'); else if (u) u.vy += 1.4; if (mio) { son.golpe(4, 'cosa'); avisar(decir('lomo', DICHOS.lomo), 1.1); vibrar(25); } return; }
+  if (u) { u.vy -= 1.2 + v * .05; u.vz += lado * (.8 + v * .05); u.vx += .9; } if (b.cosa && b.m.visible) { pedazos.tirar(b.x, b.y, a.vx * .7, a.vy * .7, 12, { silla: '#e9e4d6', rama: '#5f7d3a', goma: '#1b1c1f', changuito: '#aab0b6' }[b.cosa]); }
+  for (let i = 0; i < 7; i++) polvo.tirar(b.x + (Math.random() - .5), .3, -b.y + (Math.random() - .5), a.vx * .3 + (Math.random() - .5) * 4, 1 + Math.random() * 2, -a.vy * .3 + (Math.random() - .5) * 4, .7);
+  if (!mio) return; const k = a.masa > 3 ? .97 : .9; yo.vx *= k; yo.vy *= k; yo.dano = Math.min(1, yo.dano + .015); sacudon = Math.min(1.2, sacudon + .35); son.golpe(8, 'pared'); vibrar(70); pic.pozos++; avisar(b.cosa && b.m.visible ? decir(b.cosa, DICHOS[b.cosa]) : decir('pozo', DICHOS.pozo), 1.6);
 }
 function cerrarRacha() { pic.mejor = Math.max(pic.mejor, pic.pts); pic.racha = 0; pic.pts = 0; pic.t = 0; }
 function ponerMates() {
@@ -248,10 +271,8 @@ class Particulas {
 // ---------------------------------------------------------------- celular: el telefono es el volante
 const giro = { anda: false, v: 0, t: 0 };
 let doblar = guardado.doblar || 'inclinar';
-function alInclinar(e) { // vertical del mundo vista desde la pantalla, sin importar como este rotada
-  if (e.beta == null) return; const g = Math.PI / 180, b = e.beta * g, c = e.gamma * g, a = (screen.orientation?.angle ?? window.orientation ?? 0) * g;
-  const ux = -Math.cos(b) * Math.sin(c) * Math.cos(a) - Math.sin(b) * Math.sin(a), v = Math.asin(lim(-ux, -1, 1)) / g, m = Math.max(0, Math.abs(v) - 2) / 24;
-  giro.v = Math.sign(v) * Math.min(1, m) ** 1.15; giro.t = performance.now(); if (!giro.anda) { giro.anda = true; pintarGiro(); }
+function alInclinar(e) {
+  if (e.beta == null) return; giro.v = inclinacion(e); giro.t = performance.now(); if (!giro.anda) { giro.anda = true; pintarGiro(); }
 }
 const pintarGiro = () => { document.body.toggleAttribute('data-giro', tactil && doblar === 'inclinar' && giro.anda); };
 async function prepararCelu() { // tiene que salir de un toque: iPhone pide permiso para el sensor
@@ -262,9 +283,42 @@ async function prepararCelu() { // tiene que salir de un toque: iPhone pide perm
   pintarGiro();
 }
 
+// ---------------------------------------------------------------- jugar en la compu con el celu de control
+const celu = { par: false, t: 0, m: { dir: 0, b: 0 }, acc: null, vib: 0, vibN: 0, codigo: '', cable: null }, conCelu = () => celu.par && performance.now() - celu.t < 1200;
+const vibrar = (ms) => { navigator.vibrate?.(ms); if (celu.par) { celu.vib = Math.min(200, ms); celu.vibN++; contarleAlCelu(true); } };
+async function abrirCelu() {
+  son.arrancar(); celu.volver = estado === 'pausa' ? 'pausa' : $('amigos').hidden ? 'menu' : 'amigos'; mostrar('celu'); pintarCelu(); contar('celu-control');
+  if (celu.cable) return; const nota = (t) => { $('celuNota').textContent = t; };
+  celu.cable = new Enlace({
+    par(hay) { celu.par = hay; if (hay) { celu.t = performance.now(); celu.acc = null; celu.m = { dir: 0, b: 0 }; } pintarCelu(); if (hay && !$('celu').hidden) { mostrar(celu.volver); if (celu.volver === 'amigos') $('menu').hidden = true; } if (hay) return noticia('Celu conectado: ya podés manejar con él.'); if (!celu.cable) return; if (estado === 'carrera' && !red) pausar(true); noticia('Se desconectó el celu.', 'Conectar otra vez', abrirCelu); },
+    llega([dir, b, n, acc]) { celu.t = performance.now(); celu.m = { dir: lim(dir || 0, -1, 1), b: b | 0 }; if (celu.acc === null) celu.acc = n; else if (n !== celu.acc) { celu.acc = n; ordenCelu(acc); } },
+  }); celu.cable.llama = true;
+  try { await celu.cable.conectar(async () => { try { celu.codigo = (await celu.cable.pedir('open')).code; pintarCelu(); nota(''); } catch (e) { nota(e.message); } }); } catch { nota('No hay conexión con el servidor.'); celu.cable = null; }
+}
+function pintarCelu() {
+  const l = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}control.html#${celu.codigo}`; $('celuQr').hidden = !celu.codigo; $('celuCod').textContent = celu.codigo || '······'; $('celuLink').textContent = l.replace(/^https?:\/\//, '').replace(/#.*/, ''); if (celu.codigo) import('./qr.js').then(q => q.dibujarQR($('celuQr'), l));
+  for (const b of ['bCelu', 'sCelu']) $(b).lastElementChild.textContent = celu.par ? 'Celu conectado' : 'Usá tu celu de volante'; $('celuFuera').hidden = !celu.par; document.body.toggleAttribute('data-celu', celu.par);
+}
+function ordenCelu(k) { // el boton grande del celu: larga, pausa, sigue o revancha; 2 vuelve al menu
+  if (k === 2) return estado !== 'menu' && $('salir').click(); if (estado === 'carrera' || estado === 'cuenta') return $('pausa').hidden ? pausar(true) : pausar(false); if (estado === 'pausa') return pausar(false);
+  if (estado === 'fin' && !$('fin').hidden) return $('otra').click(); if (estado === 'menu') { if (!$('menu').hidden && !$('largar').disabled) largar(); else if (!$('amigos').hidden && sala?.anfitrion && !$('sLargar').disabled) $('sLargar').click(); }
+}
+let celuT = 0; // lo que ve el celu: en que anda el juego, cuanto mate queda, el puesto y si tiene que vibrar
+function contarleAlCelu(ya) { const t = performance.now(); if (celu.par && !ya && estado === 'carrera' && !red && t - celu.t > 2500 && $('pausa').hidden) pausar(true); if (!celu.par || (!ya && t - celuT < 120)) return; celuT = t; const corre = estado === 'carrera' && yo; celu.cable.mandar([ESTADOS.indexOf(estado === 'carrera' && !$('pausa').hidden ? 'pausa' : estado), corre ? Math.round(yo.nitro * 100) : 0, corre && compite() ? puesto() : 0, corre ? Math.round(Math.abs(yo.f || 0) * 3.6) : 0, celu.vibN, celu.vib, estado === 'menu' && !$('amigos').hidden ? 1 : 0]); }
+
 // ---------------------------------------------------------------- ayuda al volante
 // En el celular se acelera solo: esto levanta antes de la curva, acompaña la calle y esquiva al de adelante. Lo que hace el jugador siempre pesa mas.
-let ayuda = guardado.ayuda ?? tactil; const oAy = {};
+let ayuda = guardado.ayuda ?? tactil, frenaSolo = guardado.frena ?? tactil; const oAy = {};
+// Freno automatico, si el jugador lo quiere: baja hasta la velocidad del que va adelante. Apenas abris para pasar, suelta.
+function topeTransito(a) {
+  let tope = 99; if (!frenaSolo || !tra.activo) return tope; const v = Math.max(0, a.f || 0);
+  for (const o of tra.l) { const ad = o.prog - a.prog - (o.t.largo + a.m.userData.largo) / 2, gana = v - o.v; if (ad < -1 || gana <= 0 || ad > 4 + gana * 1.1 || Math.abs(o.d - a.d) > (o.t.W + a.m.userData.W) / 2 + .15) continue; tope = Math.min(tope, Math.max(0, o.v) + Math.sqrt(2 * 17 * Math.max(0, ad - 1.5))); }
+  return tope;
+}
+function frenar(a, m) { // para quien maneja sin ayuda: solo el freno
+  let tope = topeTransito(a); const v = Math.max(0, a.f || 0); if (frenaSolo) for (const o of otros()) { if (o.d == null) continue; const ad = o.prog - a.prog; if (ad > 1 && ad < 14 && Math.abs(o.d - a.d) < 2) tope = Math.min(tope, Math.max(6, (o.v || 0) + (ad - 5) * 1.2)); }
+  const pasa = v - tope; return pasa > 0 ? { ...m, gas: 0, freno: Math.max(m.freno, pasa > .8 ? lim(pasa / 6, .15, 1) : 0), turbo: false } : m;
+}
 function ayudar(a, m) {
   const v = Math.max(0, a.f || 0), i = Math.max(0, a.i), borde = P.w[i] - 1.5; let u = m.dir, tope = 99;
   if (Math.abs(u) > .12 || m.mano || m.turbo) a.toco = reloj; else if (reloj - (a.toco || 0) > 6) tope = 41; // solo, el auto pasea
@@ -276,9 +330,9 @@ function ayudar(a, m) {
   let cerca = 1e9; for (const o of otros()) { // el que va adelante y mas lento
     if (o.d == null) continue; const ad = o.prog - a.prog, gana = v - Math.max(0, o.v || 0); if (ad < 1 || ad > 9 + Math.max(0, gana) * 1.8 || ad > cerca || Math.abs(o.d - va) > 2.9) continue; cerca = ad;
     const libre = (d) => Math.abs(d) <= borde && !otros().some(r => r !== o && r.d != null && Math.abs(r.prog - o.prog) < 9 && Math.abs(r.d - d) < 2.6), l = [o.d - 3.5, o.d + 3.5].filter(libre).sort((x, y) => Math.abs(x - a.d) - Math.abs(y - a.d));
-    if (l.length) va = l[0]; if (ad < 14 && Math.abs(o.d - a.d) < 2.2) tope = Math.min(tope, Math.max(6, (o.v || 0) + (ad - 5) * (l.length ? 1.6 : .7)));
+    if (l.length) va = l[0]; if (frenaSolo && ad < 14 && Math.abs(o.d - a.d) < 2.2) tope = Math.min(tope, Math.max(6, (o.v || 0) + (ad - 5) * (l.length ? 1.6 : .7)));
   }
-  if (tra.activo) for (const o of tra.l) { const ad = o.prog - a.prog - (o.t.largo + a.m.userData.largo) / 2, gana = v - o.v; if (ad > -1 && gana > 0 && ad < gana * .62 && Math.abs(o.d - a.d) < (o.t.W + a.m.userData.W) / 2 - .1) tope = Math.min(tope, Math.max(o.v + 3, v - 9)); } // esquivar es del jugador: esto solo ablanda el golpe
+  tope = Math.min(tope, topeTransito(a));
   const p = P.en(a.s + 7 + v * .42, va, oAy), rumbo = a.der ? Math.atan2(a.vy, a.vx) : a.h, quiere = lim(-corto(Math.atan2(p.y - a.y, p.x - a.x) - rumbo) * 2.8, -1, 1);
   let dir = lim(u * .8 + quiere * (1 - .45 * Math.abs(u)), -1, 1); if (m.mano && !a.der && Math.abs(dir) < .35) { const k = P.k[(i + Math.round(v * .2 / P.paso)) % P.n]; if (Math.abs(k) > .009) dir = -Math.sign(k) * .5; }
   const pasa = v - tope; return { ...m, dir, gas: pasa > 0 ? 0 : m.gas, freno: Math.max(m.freno, pasa > .8 ? lim(pasa / 6, .15, 1) : 0), turbo: m.turbo && pasa < -2 };
@@ -289,6 +343,7 @@ const mandos = () => {
   const g = navigator.getGamepads?.()[0], e = (a) => a.some(k => tecla[k]);
   let dir = (e(['ArrowRight', 'KeyD']) || dedo.der ? 1 : 0) - (e(['ArrowLeft', 'KeyA']) || dedo.izq ? 1 : 0);
   let gas = e(['ArrowUp', 'KeyW']) ? 1 : 0, freno = e(['ArrowDown', 'KeyS']) || dedo.freno ? 1 : 0, mano = e(['Space']) || !!dedo.mano, turbo = e(['ShiftLeft', 'ShiftRight', 'KeyN']) || !!dedo.mate;
+  if (conCelu()) { const c = celu.m; freno = Math.max(freno, c.b & 1); if (!freno) gas = 1; mano ||= !!(c.b & 2); turbo ||= !!(c.b & 4); if (!dir) dir = c.dir; }
   if (tactil && !freno) gas = 1;
   if (tactil && !dir && doblar === 'inclinar' && performance.now() - giro.t < 1500) dir = giro.v;
   if (g) { if (Math.abs(g.axes[0]) > .12) dir = g.axes[0]; gas = Math.max(gas, g.buttons[7]?.value || 0); freno = Math.max(freno, g.buttons[6]?.value || 0); mano ||= g.buttons[0]?.pressed; turbo ||= g.buttons[2]?.pressed || g.buttons[1]?.pressed; }
@@ -392,7 +447,7 @@ function impacto(a, x, y, nx, ny, f, contra) {
   if (mio) {
     sacudon = Math.min(1.6, sacudon + f * .065); if (f > 4) { a.golpes++; if (pic.racha) { cerrarRacha(); avisar('Se cortó la racha', 1); } } if (f > 11 && !red) lenta = Math.max(lenta, Math.min(.3, .1 + f * .008)); if (volo) grande(f);
     if (f > 6) { const e = $('golpe'); e.classList.remove('ver'); void e.offsetWidth; e.style.setProperty('--f', lim(f / 22, .25, .9)); e.classList.add('ver'); }
-    navigator.vibrate?.(Math.min(180, f * 9)); navigator.getGamepads?.()[0]?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 80 + f * 12, strongMagnitude: lim(f / 18, .1, 1), weakMagnitude: lim(f / 10, .1, 1) })?.catch?.(() => {});
+    vibrar(Math.min(180, f * 9)); navigator.getGamepads?.()[0]?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 80 + f * 12, strongMagnitude: lim(f / 18, .1, 1), weakMagnitude: lim(f / 10, .1, 1) })?.catch?.(() => {});
   }
 }
 // cajas orientadas: devuelve normal (de b hacia a), profundidad y punto de contacto
@@ -421,13 +476,15 @@ function chocar(a, b, t) { // a: yo o un rival; b: rival o remoto
   if (a === yo) { a.vx += jx / ma * pasa; a.vy += jy / ma * pasa; if (f > 2.5) { a.giro = lim(a.giro + torcer(a, c.x, c.y, jx, jy, ma) * (ayuda ? .4 : 1), -5, 5); if (a.der && f > 5) perderDerrape(a); } } else empujarRival(a, jx / ma, jy / ma, c.x, c.y, f * pa);
   if (b.remoto) { b.toque = t; if (f > 1.5 && !(t - b.aviso < 300)) { b.aviso = t; const cb = Math.cos(b.h), sb = Math.sin(b.h), dx = c.x - b.x, dy = c.y - b.y; red.golpear({ to: b.id, j: [lim(-jx / mb, -60, 60), lim(-jy / mb, -60, 60)], at: [lim(dx * cb + dy * sb, -6, 6), lim(dx * sb - dy * cb, -6, 6)] }); } } else empujarRival(b, -jx / mb, -jy / mb, c.x, c.y, f * (1 - pa));
   if (f > 1.3) { impacto(a, c.x, c.y, nx, ny, f * 2 * pa ** .6 * .75, 'auto'); b.volado = false; impacto(b, c.x, c.y, -nx, -ny, f * 2 * (1 - pa) ** .6 * .75, 'auto');
-    if (b.transito && f > 5) b.lanzado = a.transito ? a.lanzado : 2.5; if (a.transito && f > 5) a.lanzado = Math.max(a.lanzado, 1); if (a === yo && b.transito) b.mio = f > 5 || b.mio;
+    if (b.transito && f > 5) b.lanzado = a.transito ? a.lanzado : 2.5; if (a.transito && f > 5) a.lanzado = Math.max(a.lanzado, 1); if (a === yo && b.transito) b.mio = f > 5 || b.mio; if (red && b.transito && f > 2) { avisados.add(b); if (a.transito) avisados.add(a); } if (a === yo && b.transito && f > 6) gritar(b, true);
     if (b.volado) { b.volado = false; if (a === yo) { pic.volados++; grande(f); avisar('¡Lo hiciste volar!', 1.2); } else if (a.transito && a.mio) { b.mio = true; pic.volados++; avisar('¡Carambola!', 1.4); } } }
 }
+let avisados = new Set(); // autos del transito que choque yo en una picada con amigos
+function contarChoques() { if (!avisados.size) return; const t = performance.now(); for (const c of avisados) { if (c.act && t - (c.tc || 0) > 200) { c.tc = t; red.chocarTransito(tra.contar(c)); } } avisados.clear(); }
 function contactos() {
   const l = otros(), t = performance.now();
   for (const r of l) if ((r.x - yo.x) ** 2 + (r.y - yo.y) ** 2 < 70 && !(r.remoto && t - r.recibido < 350)) chocar(yo, r, t);
-  if (tra.activo) { for (const a of [yo, ...l]) for (const r of tra.l) if ((r.x - a.x) ** 2 + (r.y - a.y) ** 2 < 95) chocar(a, r, t); for (const a of tra.l) if (a.lanzado > 0) for (const r of tra.l) if (r !== a && (r.x - a.x) ** 2 + (r.y - a.y) ** 2 < 95) chocar(a, r, t); } // el que sale despedido se lleva puesto a otro
+  if (tra.activo) { for (const a of red ? [yo] : [yo, ...l]) for (const r of tra.l) if ((r.x - a.x) ** 2 + (r.y - a.y) ** 2 < 95) chocar(a, r, t); for (const a of tra.l) if (a.lanzado > 0) for (const r of tra.l) if (r !== a && (r.x - a.x) ** 2 + (r.y - a.y) ** 2 < 95) chocar(a, r, t); } if (red) contarChoques(); // el que sale despedido se lleva puesto a otro
   if (!red) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if ((l[i].x - l[j].x) ** 2 + (l[i].y - l[j].y) ** 2 < 70) chocar(l[i], l[j], t);
 }
 
@@ -439,7 +496,7 @@ function correr(r, dt) {
   r.dq = lim(-Math.sign(k) * Math.min(1, Math.abs(k) * 45) * al * .75 + Math.sin(reloj * .23 + r.fase) * 2.6, -al, al);
   for (const o of [...rivales, yo]) if (o !== r) { const a = o.prog - r.prog; if (a > 0 && a < 15 && Math.abs(o.d - r.d) < 2.5) { r.dq = lim(o.d + (o.d > 0 ? -3.3 : 3.3), -al, al); const vo = o === yo ? Math.max(0, yo.f || 0) : o.v; if (a < 7.5) vq = Math.min(vq, vo + 1); } }
   if (Math.abs(dif) < 6.5) { const l = yo.d - r.d; if (Math.abs(l) < 3.2 && Math.abs(l) > 1.2 && Math.sign(r.dq - r.d) === Math.sign(l)) r.dq = r.d; } // no se tiran encima del que tienen al lado
-  if (tra.activo) { const [d, v] = tra.hueco(r, r.dq, al, vq); r.dq = d; vq = v; }
+  if (tra.activo) { if (!(r.mira > 0)) { r.mira = 4; r.hueco = tra.hueco(r, r.dq, al, vq); } r.mira--; r.dq = r.hueco[0]; vq = Math.min(vq, r.hueco[1]); } // busca por donde pasar 30 veces por segundo: alcanza
   r.golpe = Math.max(0, r.golpe - dt); if (r.golpe) vq = Math.min(vq, 6);
   r.v += lim(vq - r.v, (r.golpe ? -11 : -24) * dt, r.golpe ? 0 : r.acel * (1 - (r.v / 64) ** 2) * dt);
   const vd = r.golpe ? 0 : lim((r.dq - r.d) * (tra.activo ? 2 : 1), ...(tra.activo ? [-7, 7] : [-3.4, 3.4])) * Math.min(1, r.v / 9); r.vl *= Math.exp(-dt * 2.4); r.d += (vd + r.vl) * dt; r.vd = vd;
@@ -463,6 +520,7 @@ function moverRemoto(r, dt) {
   const A = b[0], B = b[1]; let x, y, h;
   if (B && t >= A.t) { const k = lim((t - A.t) / Math.max(1, B.t - A.t), 0, 1); x = mez(A.x, B.x, k); y = mez(A.y, B.y, k); h = A.h + corto(B.h - A.h) * k; Object.assign(r, { vx: mez(A.vx, B.vx, k), vy: mez(A.vy, B.vy, k), prog: mez(A.prog, B.prog, k) }); } else { const k = lim((t - A.t) / 1000, 0, .35); x = A.x + A.vx * k; y = A.y + A.vy * k; h = A.h; Object.assign(r, { vx: A.vx, vy: A.vy, prog: A.prog }); }
   const s = 1 - Math.exp(-dt * 18), lejos = (x - r.x) ** 2 + (y - r.y) ** 2 > 400; r.x = lejos ? x : mez(r.x, x, s); r.y = lejos ? y : mez(r.y, y, s); r.h += corto(h - r.h) * s; r.dir = A.dir; r.fl = A.fl; r.v = r.vx * Math.cos(r.h) + r.vy * Math.sin(r.h);
+  if (tra.activo) { const o = P.en(circ.largada + r.prog, 0, r.o ||= {}); r.d = (r.x - o.x) * o.ty - (r.y - o.y) * o.tx; }
 }
 let mandoT = 0;
 function transmitir(dt) {
@@ -487,7 +545,7 @@ function vueltasYmates(dt) {
   for (const r of rivales) if (!r.fin && r.prog >= largo()) r.fin = reloj;
   for (const m of mates) { if (m.t > 0) { m.t -= dt; m.g.visible = m.t <= 0; continue; } m.g.visible = (m.x - yo.x) ** 2 + (m.y - yo.y) ** 2 < 9e4; if (!m.g.visible) continue; m.g.rotation.y += dt * 2; m.g.position.y = .9 + Math.sin(reloj * 3 + m.s) * .15; if ((m.x - yo.x) ** 2 + (m.y - yo.y) ** 2 < 7) { m.t = 14; yo.nitro = Math.min(1, yo.nitro + .34); son.mate(); } }
 }
-const FRASES = { gana: ['El barrio es tuyo. Hay pizza de parado para todos.', 'Ni el 60 te alcanzaba. Tremendo.', 'Para el asado llevás vos la copa.'], podio: ['Cerquita. En la revancha largá los derrapes antes de la curva.', 'Podio con olor a choripán. Nada mal.'], resto: ['Derrapá más: cada derrape carga el mate y te da envión.', 'Guardá el mate para la avenida larga, que es donde se pasa.', 'Hoy manejaron todos bien, menos vos. ¿Revancha?'] };
+const FRASES = { gana: ['El barrio es tuyo. Hay pizza de parado para todos.', 'Ni el 60 te alcanzaba. Tremendo.', 'Para el asado llevás vos la copa.'], podio: ['Cerquita. En la revancha largá los derrapes antes de la curva.', 'Podio con olor a choripán. Nada mal.', '“Te lo cuidé, jefe”, dice el trapito. Dejale algo.'], resto: ['Derrapá más: cada derrape carga el mate y te da envión.', 'Guardá el mate para la avenida larga, que es donde se pasa.', 'Hoy manejaron todos bien, menos vos. ¿Revancha?'] };
 const alAzar = (l) => l[Math.random() * l.length | 0];
 function tablaDe(filas) { $('tabla').replaceChildren(...filas.map((f, i) => { const li = document.createElement('li'); if (f.yo) li.className = 'yo'; for (const t of [`${i + 1}`, f.n, f.t ? (i ? '+' + (f.t - filas[0].t).toFixed(2) : tiempo(f.t)) : f.fuera ? 'No llegó' : `a ${Math.max(1, Math.round((filas[0].g ?? yo.prog) - f.g))} m`]) { const s = document.createElement('span'); s.textContent = t; li.append(s); } return li; })); }
 const tituloPuesto = (p) => (p === 1 ? '¡Ganaste!' : p <= 3 ? `Podio: ${p}.º puesto` : `Llegaste ${p}.º`);
@@ -496,7 +554,7 @@ function terminar() {
   if (yo.linkT > 0 || yo.der) { yo.der = 0; cobrarDerrape(yo); } yo.fin = reloj; const p = puesto(); fin = { p, t: reloj }; estado = 'fin'; $('derrape').className = '';
   const solo = !compite() && !red; if (pic.racha) cerrarRacha(); son.fanfarria(solo ? 1 : p); if (solo || p <= 3) papelitos();
   let titulo = tituloPuesto(p), frase = alAzar(p === 1 ? FRASES.gana : p <= 3 ? FRASES.podio : FRASES.resto);
-  if (enPicada()) { const g = guardado.ganadas ||= {}; if (p === 1) { g[bravo] = (g[bravo] || 0) + 1; guardar(); } titulo = p === 1 ? '¡Ganaste la picada!' : `Te ganó ${rivales[0].nombre}`; frase = `${p === 1 && g[bravo] > 1 ? `${rivales[0].nombre}: ya le ganaste ${g[bravo]} veces. ` : ''}Pasaste ${pic.n} ${pic.n === 1 ? 'auto' : 'autos'}, ${pic.finitos} ${pic.finitos === 1 ? 'finito' : 'finitos'}${pic.volados ? ` y ${pic.volados} ${pic.volados === 1 ? 'voló' : 'volaron'} por el aire` : ''}. ${pic.mejor ? `Tu mejor racha: ${miles(pic.mejor)} puntos.` : 'Pasá bien cerca sin tocar: suma puntos y carga el mate.'}`; }
+  if (enPicada()) { const g = guardado.ganadas ||= {}, uno = !red && rivales.length === 1; if (p === 1 && !red) { g[bravo] = (g[bravo] || 0) + 1; guardar(); } titulo = p === 1 ? '¡Ganaste la picada!' : uno ? `Te ganó ${rivales[0].nombre}` : tituloPuesto(p); frase = `${uno && p === 1 && g[bravo] > 1 ? `${rivales[0].nombre}: ya le ganaste ${g[bravo]} veces. ` : ''}Pasaste ${pic.n} ${pic.n === 1 ? 'auto' : 'autos'}, ${pic.finitos} ${pic.finitos === 1 ? 'finito' : 'finitos'}${pic.volados ? ` y ${pic.volados} ${pic.volados === 1 ? 'voló' : 'volaron'} por el aire` : ''}${pic.pozos ? `. Agarraste ${pic.pozos} ${pic.pozos === 1 ? 'pozo' : 'pozos'}` : ''}. ${pic.mejor ? `Tu mejor racha: ${miles(pic.mejor)} puntos.` : 'Pasá bien cerca sin tocar: suma puntos y carga el mate.'}`; }
   if (modo === 'derrape' && !red) { const a = guardado.derrapes[circ.id] || 0, nuevo = yo.pts > a; if (nuevo) guardado.derrapes[circ.id] = Math.round(yo.pts); titulo = `${miles(yo.pts)} puntos`; frase = nuevo && a ? `Nuevo récord de derrape. El anterior era ${miles(a)}.` : nuevo ? 'Primer récord de derrape en este circuito.' : `Tu récord acá es ${miles(a)}.`; }
   $('finEst').hidden = !prueba; if (prueba) {
     const v = prueba, r1 = rivales[0], falta = r1 && !r1.fin ? (vueltas * P.L - r1.prog) / Math.max(18, r1.v) : 0; ganadas = estrellas(v, { puesto: p, ventaja: falta, puntos: yo.pts, tiempo: reloj }); const era = guardado.niveles[v.n] || 0; if (ganadas > era) guardado.niveles[v.n] = ganadas;
@@ -525,9 +583,9 @@ let consejoAct = '';
 const K = (t) => { const k = document.createElement('kbd'); k.textContent = t; return k; };
 function consejo(id, partes) { if (consejoAct === id) return; consejoAct = id; const late = /^derrapa|^aguanta/.test(id) ? 'mano' : id === 'mate' || id === 'larga' ? 'mate' : ''; for (const b of document.querySelectorAll('#tactil [data-k]')) b.classList.toggle('late', b.dataset.k === late); const e = $('consejo'); e.hidden = !id; if (id) e.replaceChildren(...partes); }
 function consejos() {
-  const g = guardado.tut; if (estado === 'cuenta' && (g.manejo || 0) < 3) return tactil ? (giro.anda ? consejo('incli', ['Incliná el celu para doblar. ' + (ayuda ? 'Acelera y frena solo' : 'Acelera solo')]) : consejo('flechas', ['Doblá con ', K('←'), ' ', K('→'), '. ' + (ayuda ? 'Acelera y frena solo' : 'Acelera solo')])) : consejo('teclas', [K('↑'), ' acelera, ', K('←'), ' ', K('→'), ' doblan']);
+  const g = guardado.tut, tactil = tocando || celu.par; if (estado === 'cuenta' && (g.manejo || 0) < 3) return celu.par ? consejo('celu', ['Doblá con el celu. Acelera solo']) : tactil ? (giro.anda ? consejo('incli', ['Incliná el celu para doblar. ' + (ayuda ? 'Acelera y frena solo' : 'Acelera solo')]) : consejo('flechas', ['Doblá con ', K('←'), ' ', K('→'), '. ' + (ayuda ? 'Acelera y frena solo' : 'Acelera solo')])) : consejo('teclas', [K('↑'), ' acelera, ', K('←'), ' ', K('→'), ' doblan']);
   if (estado === 'cuenta' && (g.larga || 0) < 3) return consejo('larga', ['Tocá ', K(tactil ? 'Mate' : 'Shift'), ' justo en el ¡Dale! y salís con envión']);
-  if (estado !== 'carrera' || (yo.fin)) return consejo('');
+  if (estado !== 'carrera' || yo.fin || avisoT > .15) return consejo(''); // un cartel a la vez
   if (Math.abs(yo.f) < 4 && reloj > 1.5 && !tactil) return consejo('gas', [K('↑'), ' o ', K('W'), ' para acelerar']);
   if ((g.derrape || 0) < 3) {
     if (yo.der) { const n = nivelDe(yo.carga); return n ? consejo('suelta', ['Ahora ', Object.assign(document.createElement('b'), { textContent: 'soltá' }), ': salís con envión']) : consejo('aguanta', ['Aguantá hasta que cambien las chispas']); }
@@ -603,10 +661,10 @@ function avanzar(dt) {
   if (estado === 'cuenta') { const a = Math.ceil(cuenta); cuenta = red ? (red.sala ? (red.sala.startAt - red.ahora) / 1000 : 0) : cuenta - dt; const b = Math.ceil(cuenta); if (b !== a || b <= 0) { if (b > 0) { if (b < 4) { mensaje(String(b), .95); son.bip(0); } } else { mensaje('¡Dale!', 1); son.bip(1); estado = 'carrera'; if (enDuelo && guia.salida.v > 8) { const v = guia.salida.v; yo.vx = Math.cos(yo.h) * v; yo.vy = Math.sin(yo.h) * v; son.envion(1); } if (yo.salio === 2) premioLargada(); guardado.tut.manejo = (guardado.tut.manejo || 0) + 1; } } }
   const corre = estado === 'carrera' || estado === 'fin', md = mandos(); if (estado === 'cuenta' || estado === 'carrera') toqueLargada(md); if (espectro && estado !== 'fin') moverFantasma();
   if (corre) {
-    const m = estado === 'fin' ? { dir: lim(yo.d * -.12 + ang(yo.h, P.en(yo.s + 12)) * -1.6, -1, 1), gas: yo.f < 14 ? .5 : 0, freno: yo.f > 24 ? .4 : 0 } : ayuda && estado === 'carrera' ? ayudar(yo, md) : md; if (m.turbo && yo.nitro > 0 && !yo.usaMate) { yo.usaMate = 1; guardado.tut.mate = (guardado.tut.mate || 0) + 1; }
+    const m = estado === 'fin' ? { dir: lim(yo.d * -.12 + ang(yo.h, P.en(yo.s + 12)) * -1.6, -1, 1), gas: yo.f < 14 ? .5 : 0, freno: yo.f > 24 ? .4 : 0 } : estado !== 'carrera' ? md : ayuda || conCelu() ? ayudar(yo, md) : frenaSolo ? frenar(yo, md) : md; if (m.turbo && yo.nitro > 0 && !yo.usaMate) { yo.usaMate = 1; guardado.tut.mate = (guardado.tut.mate || 0) + 1; }
     // el cuadro se reparte justo en pasos iguales: si sobra tiempo, el auto tiembla contra la camara
-    const pasos = Math.max(1, Math.ceil(dt / PASO - .05)), h = dt / pasos; for (let i = 0; i < pasos; i++) { reloj += h; manejar(yo, m, h); for (const r of rivales) correr(r, h); if (red) for (const r of remotos.values()) moverRemoto(r, h); if (tra.activo) tra.paso(h, [yo, ...rivales], (c) => son.bocinazo(c.t.id === 'colectivo'), caida); contactos(); if (estado === 'carrera') { transito(h); vueltasYmates(h); } }
-    if (estado === 'carrera') cinta.grabar(reloj, yo, otros()); if (red) transmitir(dt); bultos.paso(dt, [yo, ...otros()], (a, b, v) => { if (a === yo) { son.golpe(1.5 + v * .06, 'cosa'); sacudon = Math.min(1, sacudon + .12); yo.vx *= .985; yo.vy *= .985; } });
+    const pasos = Math.max(1, Math.ceil(dt / PASO - .05)), h = dt / pasos; for (let i = 0; i < pasos; i++) { reloj += h; manejar(yo, m, h); for (const r of rivales) correr(r, h); if (red) for (const r of remotos.values()) moverRemoto(r, h); if (tra.activo) tra.paso(h, [yo, ...otros()], (c) => son.bocinazo(c.t.id === 'colectivo'), caida); contactos(); if (estado === 'carrera') { transito(h); vueltasYmates(h); } }
+    if (estado === 'carrera') cinta.grabar(reloj, yo, otros()); if (red) transmitir(dt); bultos.paso(dt, [yo, ...otros()], (a, b, v) => { if (a === yo) { son.golpe(1.5 + v * .06, 'cosa'); sacudon = Math.min(1, sacudon + .12); yo.vx *= .985; yo.vy *= .985; } }); baches.paso([yo, ...otros()], pisar); if (gritoT > 0 && (gritoT -= dt) < 2.4) $('grito').className = '';
     // contramano o trabado
     const t = P.en(yo.s), pv = yo.vx * t.tx + yo.vy * t.ty; sueltoT = pv < -3 && !yo.der && Math.abs(yo.giro) < 1 ? sueltoT + dt : 0; if (sueltoT > 1.2 && estado === 'carrera') mensaje('Contramano', .3);
     if (yo.roza) { const q = yo.roza, x = yo.x + t.ty * q * yo.m.userData.W / 2, y = yo.y - t.tx * q * yo.m.userData.W / 2; chispas.tirar(x, .5, -y, yo.vx * .6 + (Math.random() - .5) * 3, 1 + Math.random() * 2, -yo.vy * .6 + (Math.random() - .5) * 3, .3); if (Math.random() < dt * 8) rayar(yo.m, -q * yo.m.userData.W / 2, .12); }
@@ -734,7 +792,7 @@ function ofrecerInstalar() { // una sola vez, y a quien ya jugo
   guardado.instalar = 1; guardar(); if (instala) noticia('Poné el juego en tu celu: abre a pantalla completa.', 'Instalar', () => { instala.prompt(); contar('instalar'); instala = null; }); else noticia('Para jugar a pantalla completa: Compartir y “Agregar a inicio”.', 'Entendido', () => contar('instalar'));
 }
 const callar = () => { clearTimeout(espera); $('noticia').hidden = true; };
-function noticia(texto, boton, hacer) { $('notTxt').textContent = texto; $('notBot').textContent = boton; $('notBot').onclick = () => { callar(); hacer(); }; $('noticia').hidden = false; clearTimeout(espera); espera = setTimeout(callar, 14000); }
+function noticia(texto, boton, hacer) { $('notTxt').textContent = texto; $('notBot').hidden = !boton; $('notBot').textContent = boton || ''; $('notBot').onclick = () => { callar(); hacer(); }; $('noticia').hidden = false; clearTimeout(espera); espera = setTimeout(callar, 14000); }
 function anotarPuesto(tabla, id, rank, score) { const l = guardado.puestos ||= {}; if (tabla !== 'dia') { l[`${tabla}:${id}`] = { r: rank, s: score, t: Date.now() }; guardar(); } }
 async function novedades() {
   const l = Object.entries(guardado.puestos || {}).sort((a, b) => b[1].t - a[1].t).slice(0, 4);
@@ -764,7 +822,7 @@ async function compartirFoto() {
   } catch (e) { console.warn(e); b.textContent = 'No se pudo'; setTimeout(() => { b.textContent = era; }, 2500); } finally { b.disabled = false; }
 }
 
-const PANT = ['taller', 'records', 'repe', 'publi', 'carga', 'menu', 'fin', 'pausa', 'ayuda', 'amigos', 'niveles'];
+const PANT = ['celu', 'taller', 'records', 'repe', 'publi', 'carga', 'menu', 'fin', 'pausa', 'ayuda', 'amigos', 'niveles'];
 function mostrar(k) { for (const i of PANT) $(i).hidden = i !== k && !(i === 'menu' && k === 'ayuda' && estado === 'menu'); if (k !== 'menu') callar(); $('hud').hidden = estado === 'menu' || k === 'carga' || k === 'repe'; $('tactil').hidden = !(tactil && !k); document.body.dataset.p = k === 'carga' ? 'inicio' : estado === 'menu' ? 'menu' : k || 'juego'; encuadrar(); if (k !== '') consejo(''); }
 let trasAyuda = null;
 function verAyuda(luego) { trasAyuda = luego; mostrar('ayuda'); $('entendi').focus(); }
@@ -780,7 +838,7 @@ function contarFluidez() { if (!tactil || flu.dicho || flu.t < 8000) return; flu
 const contar = (paso) => { try { navigator.sendBeacon('/api/hit', new Blob([JSON.stringify({ path: `/vuelta-portena/${paso}` })], { type: 'application/json' })); } catch { /* contar nunca molesta al juego */ } };
 function empezar() { regula.no.clear(); contar(red ? 'carrera-con-amigos' : 'carrera'); if (carreras) contar('otra-carrera'); tramosHechos = 0; yaLlego = seFue = sigueEntera = false; envio = null; calleAct = ''; msjT = 0; $('mensaje').className = $('derrape').className = $('aviso').className = ''; avisoT = 0; pulsado = true; estado = 'cuenta'; sacudon = 0; rolido = 0; carreras++; repeVista = false; yo.m.visible = true; if (guardado.nuevo) yo.nitro = .85; mostrar(''); hud(); document.activeElement?.blur(); }
 function alMenu() {
-  dejarRed(); dejarPrueba(); estado = 'menu'; tra.soltar(); for (const r of rivales) r.m.visible = false; if (yo) yo.m.visible = false; son.motor(0, 0, false, false, true); mostrar('menu'); pintarLlave(); pintarRecord(); $('largar').focus({ preventScroll: true }); if (carreras > 1) setTimeout(() => { if (estado === 'menu' && !$('menu').hidden && $('noticia').hidden) ofrecerInstalar(); }, 800);
+  dejarRed(); volverASolo(); dejarPrueba(); estado = 'menu'; tra.soltar(); for (const r of rivales) r.m.visible = false; if (yo) yo.m.visible = false; son.motor(0, 0, false, false, true); mostrar('menu'); pintarLlave(); pintarRecord(); $('largar').focus({ preventScroll: true }); if (carreras > 1) setTimeout(() => { if (estado === 'menu' && !$('menu').hidden && $('noticia').hidden) ofrecerInstalar(); }, 800);
 }
 function pintarRecord() { const r = circ && guardado.records[claveRec()], d = guardado.derrapes[circ?.id]; $('record2').textContent = modo === 'derrape' ? (d ? `Tu récord: ${miles(d)} pts` : 'Todavía no hay récord') : r ? `Tu récord: ${tiempo(r)}` : 'Todavía no hay récord'; }
 function pausar(v) { if (v && (estado === 'carrera' || estado === 'cuenta')) { if (red) { $('pausaT').textContent = 'La carrera sigue'; } else { $('pausaT').textContent = 'En pausa'; pausar.de = estado; estado = 'pausa'; son.silencio(true); } mostrar('pausa'); $('seguir').focus(); } else if (!v) { if (estado === 'pausa') { estado = pausar.de; son.silencio(false); } if (estado !== 'menu') mostrar(''); } }
@@ -806,7 +864,8 @@ function crearSala() {
   return sala ||= new Sala({
     sala: pintarSala, estado(id, t, e) { const r = remotos.get(id); if (!r) return; const [x, y, h, vx, vy, dir, fl, prog] = e; r.buf.push({ t, x, y, h, vx, vy, dir, fl, prog }); if (r.buf.length > 12) r.buf.shift(); },
     golpe(g) { const r = remotos.get(g.from), t = performance.now(); if (!r || !red || estado !== 'carrera' || t - (r.toque || -1e9) < 350) return; r.recibido = t; const [jx, jy] = g.j.map(v => lim(v, -26, 26)), c = Math.cos(yo.h), s = Math.sin(yo.h), x = yo.x + c * g.at[0] + s * g.at[1], y = yo.y + s * g.at[0] - c * g.at[1], f = Math.hypot(jx, jy); yo.vx += jx; yo.vy += jy; yo.giro = lim(yo.giro + torcer(yo, x, y, jx, jy, 1), -5, 5); if (f > 1.3) impacto(yo, x, y, jx / f, jy / f, f, 'auto'); if (yo.der && f > 5) perderDerrape(yo); },
-    largada: largarRed, final() { if (red) resultadosRed(true); }, corte() { if (red) { mensaje('Se cortó la conexión', 3); red = null; } if (!$('amigos').hidden) { verEntrada(); avisoSala('Se cortó la conexión. Entrá de nuevo con el código.', 1); } },
+    largada: largarRed, final() { if (red) resultadosRed(true); }, choqueTransito(i, d) { if (!red || estado === 'menu') return; const c = tra.recibir(i, d); if (!c || (c.x - yo.x) ** 2 + (c.y - yo.y) ** 2 > 14000) return; for (let k = 0; k < 14; k++) chispas.tirar(c.x, .6, -c.y, c.vx * .5 + (Math.random() - .5) * 14, 1 + Math.random() * 5, -c.vy * .5 + (Math.random() - .5) * 14, .3 + Math.random() * .4); pedazos.tirar(c.x, c.y, c.vx, c.vy, 10, c.m.userData.color); son.golpe(12 / (1 + Math.hypot(c.x - yo.x, c.y - yo.y) * .07), 'auto'); },
+    corte() { if (red) { mensaje('Se cortó la conexión', 3); red = null; tra.soltar(); } if (!$('amigos').hidden) { verEntrada(); avisoSala('Se cortó la conexión. Entrá de nuevo con el código.', 1); } },
   });
 }
 function verEntrada() { $('entrada').hidden = false; $('lobby').hidden = true; }
@@ -819,8 +878,8 @@ async function entrarSala(ev, extra) {
 function pintarSala(r) {
   const h = sala.anfitrion; $('entrada').hidden = true; $('lobby').hidden = false; $('codigo').textContent = r.code; $('linkSala').value = linkSala();
   $('gente').replaceChildren(...r.players.map((p, i) => { const li = document.createElement('li'), n = document.createElement('b'), d = document.createElement('span'); li.style.setProperty('--c', COLORES[i % COLORES.length]); n.textContent = p.name; d.textContent = [AUTOS.find(a => a.id === p.car)?.nombre, p.id === r.host && 'arma la sala', p.id === sala.yo && 'vos'].filter(Boolean).join(' · '); li.append(n, d); return li; }));
-  if (!r.players.some(p => p.id === sala.yo)) return; optSala = r.options; for (const [id, v] of [['sCirc', r.options.circuit], ['sHora', r.options.time], ['sVueltas', r.options.laps]]) { marcar(id, v); for (const b of $(id).children) b.disabled = !h || r.phase !== 'lobby'; }
-  const corriendo = r.phase === 'racing'; $('sLargar').hidden = !h; $('sLargar').disabled = corriendo; $('sEspera').textContent = corriendo ? 'Hay una carrera en curso. Entrás en la próxima.' : h ? (r.players.length < 2 ? 'Mandales el link y esperalos acá.' : 'Cuando estén todos, largá.') : 'Larga quien armó la sala.';
+  if (!r.players.some(p => p.id === sala.yo)) return; optSala = r.options; for (const [id, v] of [['sCirc', r.options.circuit], ['sHora', r.options.time], ['sVueltas', r.options.laps], ['sModo', r.options.mode], ['sTransito', r.options.traffic]]) { marcar(id, v); for (const b of $(id).children) b.disabled = !h || r.phase !== 'lobby'; }
+  const pica = r.options.mode === 'picada'; $('sTransito').hidden = !pica; $('sLargar').textContent = pica ? 'Largar la picada' : 'Largar la carrera'; const corriendo = r.phase === 'racing'; $('sLargar').hidden = !h; $('sLargar').disabled = corriendo; $('sEspera').textContent = corriendo ? 'Hay una carrera en curso. Entrás en la próxima.' : h ? (r.players.length < 2 ? 'Mandales el link y esperalos acá.' : 'Cuando estén todos, largá.') : 'Larga quien armó la sala.';
   if (!red && momento !== r.options.time) { ambientar(r.options.time); marcar('momentos', momento); }
   if (!red && circ?.id !== r.options.circuit && cargando?.id !== r.options.circuit) { const n = CIRCUITOS.find(c => c.id === r.options.circuit); cargarCircuito(n.id, (p) => avisoSala(p < 1 ? `Cargando ${n.nombre} ${Math.round(p * 100)}%` : '')).then(() => { marcar('circuitos', circ.id); $('frase').textContent = circ.frase; }, () => avisoSala('No se pudo cargar el circuito.', 1)); }
   if (red) for (const p of r.players) { const o = remotos.get(p.id); if (o && p.finish) o.fin = p.finish / 1000; }
@@ -829,10 +888,12 @@ function pintarSala(r) {
 const cambiarSala = (k, v) => { if (!sala.anfitrion) return; sala.pedir('options', { ...optSala, [k]: v }).catch(e => avisoSala(e.message, 1)); };
 async function largarRed(r) {
   await cargarCircuito(r.options.circuit); if (!sala.sala || sala.sala.startAt !== r.startAt) return;
-  dejarAutos(); modo = 'carrera'; vueltas = r.options.laps; ambientar(r.options.time); red = sala; const yoI = r.players.findIndex(p => p.id === sala.yo); crearYo(pintarDe(r.players[yoI].car, yoI)); grilla(); r.players.forEach((p, i) => { if (i !== yoI) remotos.set(p.id, crearRemoto(p, i)); }); ubicar(yoI); empezar(); cuenta = (r.startAt - sala.ahora) / 1000;
+  dejarAutos(); modoSolo ??= [modo, vueltas]; modo = r.options.mode; vueltas = r.options.laps; ambientar(r.options.time); red = sala; const yoI = r.players.findIndex(p => p.id === sala.yo); crearYo(pintarDe(r.players[yoI].car, yoI)); grilla(); r.players.forEach((p, i) => { if (i !== yoI) remotos.set(p.id, crearRemoto(p, i)); }); ubicar(yoI); empezar(); cuenta = (r.startAt - sala.ahora) / 1000;
 }
 function dejarAutos() { for (const r of remotos.values()) quitarAuto(r.m); remotos.clear(); }
-function dejarRed() { if (!red) return; red = null; dejarAutos(); marcar('modos', modo); marcar('vueltas', vueltas); }
+function dejarRed() { if (!red) return; red = null; dejarAutos(); volverASolo(); }
+let modoSolo = null, alModo = () => {}; // lo que habias elegido para jugar solo vuelve al salir de la sala
+function volverASolo() { if (!modoSolo) return; [modo, vueltas] = modoSolo; modoSolo = null; marcar('modos', modo); marcar('vueltas', vueltas); alModo(modo); }
 function resultadosRed(final) {
   if (!sala.sala) return; const l = sala.sala.players.filter(p => p.racing).map(p => ({ n: p.name, t: p.finish ? p.finish / 1000 : p.id === sala.yo && yo.fin ? yo.fin : null, g: p.id === sala.yo ? yo.prog : remotos.get(p.id)?.prog ?? 0, yo: p.id === sala.yo, fuera: final })).sort((a, b) => (a.t ?? 1e9) - (b.t ?? 1e9) || b.g - a.g);
   if (yo.fin) { tablaDe(l); if (yo.fin < 1e9) $('finTitulo').textContent = tituloPuesto(l.findIndex(q => q.yo) + 1); }
@@ -855,7 +916,7 @@ const marcaTxt = (tipo, v) => (tipo === 'derrape' ? `${miles(v)} pts` : tiempo(v
 const retoAca = () => reto && !diario && !red && !prueba && circ?.id === reto.circ && ['derrape', 'picada'].every(t => (reto.tipo === t) === (modo === t)) && (reto.tipo === 'derrape' || (reto.tipo === 'picada' ? !!reto.corta : reto.tipo === 'corta') === esCorta()) && reto;
 function leerReto(pide, id) {
   const v = Math.round(Number(pide.get('reto'))), de = (pide.get('de') || '').replace(/[\p{C}<>]/gu, '').trim().slice(0, 14) || 'tu amigo', De = de[0].toUpperCase() + de.slice(1); if (pide.has('desafio')) { retoDiario = true; $('correrYa').textContent = 'Correr el desafío'; $('iniDesafio').hidden = true; $('iniReto').textContent = 'Desafío de hoy: la misma carrera para todos.'; }
-  if (!(v > 0 && v < 1.8e6) || !pide.has('barrio')) return null; const tipo = ['derrape', 'corta', 'picada'].find(t => t === pide.get('modo')) || 'vuelta', cuantas = Number(pide.get('v') ?? 2); reto = { valor: v, de, tipo, circ: id, corta: !cuantas, sem: Number(pide.get('s')) || 0, con: BRAVOS[pide.get('vs')] ? pide.get('vs') : null }; contar('reto-abierto'); if (tipo === 'picada' && NIVEL_TRANSITO[pide.get('t')]) densa = pide.get('t');
+  if (!(v > 0 && v < 1.8e6) || !pide.has('barrio')) return null; const tipo = ['derrape', 'corta', 'picada'].find(t => t === pide.get('modo')) || 'vuelta', cuantas = Number(pide.get('v') ?? 2); reto = { valor: v, de, tipo, circ: id, corta: !cuantas, sem: Number(pide.get('s')) || 0, con: BRAVOS[pide.get('vs')] || pide.get('vs') === 'todos' ? pide.get('vs') : BANDA.length && tipo === 'picada' ? 'polaco' : null }; contar('reto-abierto'); if (tipo === 'picada' && NIVEL_TRANSITO[pide.get('t')]) densa = pide.get('t');
   const sinAuto = () => { modo = tipo === 'derrape' || tipo === 'picada' ? tipo : 'carrera'; vueltas = tipo === 'corta' ? 0 : [0, 1, 2, 3].includes(cuantas) ? cuantas : 2; };
   $('iniReto').textContent = tipo === 'derrape' ? `${De} sumó ${marcaTxt(tipo, v)} derrapando en ${barrioDe(id)}. ¿Le ganás?` : tipo === 'picada' ? `${De} corrió una picada en ${barrioDe(id)} y clavó ${marcaTxt(tipo, v)}. ¿Le ganás?` : tipo === 'corta' ? `${De} hizo la carrera corta de ${barrioDe(id)} en ${marcaTxt(tipo, v)}. ¿Le ganás?` : `${De} hizo la vuelta de ${barrioDe(id)} en ${marcaTxt(tipo, v)}. ¿Le ganás?`; $('correrYa').textContent = pide.has('f') ? `Correr contra ${de}` : 'Aceptar el reto';
   if (!pide.has('f') || tipo === 'derrape' || tipo === 'picada') return sinAuto(); // baja junto con la ciudad; si no llega, queda el tiempo a batir
@@ -875,9 +936,9 @@ function contraReto() {
 }
 function prepararCompartir() {
   const q = new URLSearchParams(), a = $('finWsp'), der = modo === 'derrape' || (diario?.kind === 'derrape'), v = diario ? (der ? Math.round(yo.pts) : Math.round(reloj * 1000)) : der ? Math.round(yo.pts) : Math.round((esCorta() ? yo.tramo : yo.mejor) * 1000); $('finReto').hidden = !(v > 0 && isFinite(v)); $('finVideo').hidden = !cinta.toma || !!red; if ($('finReto').hidden) return;
-  if (!diario) { q.set('barrio', circ.id); q.set('reto', v); if (der) { q.set('modo', 'derrape'); q.set('v', vueltas); } else if (enPicada()) { q.set('modo', 'picada'); q.set('v', vueltas); q.set('t', densa); q.set('s', semilla); q.set('vs', bravo); } else { if (esCorta()) q.set('modo', 'corta'); const track = marca.paraMandar(); if (track?.length >= 80) { envio ||= { id: nuevoId(), car: yo.cfg.id, circuit: circ.id, kind: esCorta() ? 'corta' : 'vuelta', score: v, track }; q.set('f', envio.id); } } if (guardado.nombre) q.set('de', guardado.nombre); }
+  if (!diario) { q.set('barrio', circ.id); q.set('reto', v); if (der) { q.set('modo', 'derrape'); q.set('v', vueltas); } else if (enPicada()) { q.set('modo', 'picada'); q.set('v', vueltas); q.set('t', red ? red.sala?.options.traffic || densa : densa); if (!red) q.set('s', semilla); q.set('vs', red ? 'todos' : bravo); } else { if (esCorta()) q.set('modo', 'corta'); const track = marca.paraMandar(); if (track?.length >= 80) { envio ||= { id: nuevoId(), car: yo.cfg.id, circuit: circ.id, kind: esCorta() ? 'corta' : 'vuelta', score: v, track }; q.set('f', envio.id); } } if (guardado.nombre) q.set('de', guardado.nombre); }
   const gane = retoAca() && contraReto()?.gano, link = `${location.origin}${location.pathname}?${diario ? 'desafio' : q}&r=w`, m = marcaTxt(der ? 'derrape' : 'vuelta', v);
-  $('finRetoQue').textContent = `${der ? 'Tus puntos' : 'Tu tiempo'} ${diario ? 'en el desafío de hoy' : `en ${circ.nombre}`}`; $('finRetoM').textContent = m; a.textContent = gane ? `Mandáselo a ${reto.de}` : retoAca() ? 'Retá a otro amigo' : 'Retá a un amigo'; $('finRetoTxt').textContent = q.has('f') ? 'Va a correr contra tu auto.' : enPicada() ? 'Sale entre el mismo tránsito que vos.' : 'A ver si te gana.'; $('finCopiar').dataset.link = link.replace('&r=w', '');
+  $('finRetoQue').textContent = `${der ? 'Tus puntos' : 'Tu tiempo'} ${diario ? 'en el desafío de hoy' : `en ${circ.nombre}`}`; $('finRetoM').textContent = m; a.textContent = gane ? `Mandáselo a ${reto.de}` : retoAca() ? 'Retá a otro amigo' : 'Retá a un amigo'; $('finRetoTxt').textContent = q.has('f') ? 'Va a correr contra tu auto.' : enPicada() && !red ? 'Sale entre el mismo tránsito que vos.' : 'A ver si te gana.'; $('finCopiar').dataset.link = link.replace('&r=w', '');
   a.href = `https://wa.me/?text=${encodeURIComponent(diario ? `Hice ${m} en el desafío de hoy de Vuelta Porteña 🏁 ¿Me ganás? ${link}` : der ? `Sumé ${m} derrapando en ${circ.nombre}, en Vuelta Porteña 🏁 ¿Me ganás? ${link}` : enPicada() ? `Corrí una picada en ${circ.nombre} entre el tránsito y clavé ${m} 🏁 ¿Me ganás? ${link}` : gane ? `Te gané 🏁 Hice ${m} en ${circ.nombre}. Corré contra mi auto: ${link}` : `Hice ${m} en ${circ.nombre}, en Vuelta Porteña 🏁 Corré contra mi auto: ${link}`)}`;
 }
 
@@ -966,7 +1027,7 @@ function cuadroRepe(dt) {
 { const c = $('veloz'), x = c.getContext('2d'); c.width = 480; c.height = 270; x.translate(240, 124); x.scale(1, .5625); for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283 + Math.sin(i * 7) * .03, r = 150 + (i * 37 % 60), g = x.createLinearGradient(Math.cos(a) * r, Math.sin(a) * r, Math.cos(a) * 300, Math.sin(a) * 300); g.addColorStop(0, '#fff0'); g.addColorStop(1, '#ffffff70'); x.strokeStyle = g; x.lineWidth = 1 + i % 3 * .7; x.beginPath(); x.moveTo(Math.cos(a) * r, Math.sin(a) * r); x.lineTo(Math.cos(a) * 330, Math.sin(a) * 330); x.stroke(); } }
 
 async function iniciar() {
-  requestAnimationFrame(cuadro); const pide = new URLSearchParams(location.search), invitado = pide.get('sala'), quiereC = [pide.get('barrio'), guardado.circuito].find(q => CIRCUITOS.some(c => c.id === q)) || 'centro'; // la portada manda ?barrio= y ?amigos
+  requestAnimationFrame(cuadro); setInterval(contarleAlCelu, 150); const pide = new URLSearchParams(location.search), invitado = pide.get('sala'), quiereC = [pide.get('barrio'), guardado.circuito].find(q => CIRCUITOS.some(c => c.id === q)) || 'centro'; // la portada manda ?barrio= y ?amigos
   if (pide.get('modo') === 'picada') modo = 'picada';
   const conAuto = leerReto(pide, quiereC); $('carga').classList.toggle('soloCarga', !reto && !retoDiario); /* sin reto: carga y muestra todas las opciones */ { const por = pide.get('por'), vale = EQUIPOS.has(por); if (vale && !guardado.equipo) { guardado.equipo = por; guardar(); } if (guardado.nuevo && !reto && !retoDiario) $('iniReto').textContent = 'Carreras y derrapes por Buenos Aires. La primera dura 45 segundos.'; anunciarBarrios(vale ? por : ''); } for (const b of document.querySelectorAll('#carga button')) b.disabled = false;
   chispas = new Particulas(220, '#ffb64a', .34, true, 12); humo = new Particulas(220, '#dcd8d2', 2.6, false, -.6); polvo = new Particulas(140, '#8d8780', 2.2, false, -.8); nivelCh = ['#58b8ff', '#ffc53a', '#ff4a5e'].map(c => new Particulas(110, c, .42, true, 9)); fuegos = ['#ffd257', '#74c4ff', '#ff6f7d'].map(c => new Particulas(260, c, 1.1, true, 6)); pedazos = new Pedazos(E); huellas = new Huellas(E);
@@ -977,15 +1038,16 @@ async function iniciar() {
     return [i, '', [retrato(a), n, d, f]]; }), elegido, (v) => { elegido = v; pintarLlave(); });
   opciones('tAutos', AUTOS.map((a, i) => [i, a.nombre]), elegido, (v) => { elegido = v; marcar('autos', v); pintarLlave(); ponerEnPose(); pintarTaller(); });
   const horas = [['tarde', 'Día'], ['ocaso', 'Tarde'], ['noche', 'Noche']]; opciones('momentos', [...horas, ['lluvia', 'Lluvia']], momento, ambientar);
-  const alModo = (v) => { modo = v; $('gVueltas').hidden = v === 'libre'; $('gRival').hidden = v !== 'carrera' && v !== 'picada'; $('gTransito').hidden = $('gContra').hidden = $('ayPicada').hidden = v !== 'picada'; $('gRival').firstElementChild.textContent = v === 'picada' ? 'Nivel' : 'Rivales'; pintarRecord(); }; opciones('modos', [['carrera', 'Carrera'], ['picada', 'Picada'], ['derrape', 'Derrape'], ['libre', 'Libre']], modo, alModo); alModo(modo);
+  alModo = (v) => { modo = v; $('gVueltas').hidden = v === 'libre'; $('gRival').hidden = v !== 'carrera' && v !== 'picada'; $('gTransito').hidden = $('gContra').hidden = $('ayPicada').hidden = v !== 'picada'; $('gRival').firstElementChild.textContent = v === 'picada' ? 'Nivel' : 'Rivales'; pintarRecord(); }; opciones('modos', [['carrera', 'Carrera'], ['picada', 'Picada'], ['derrape', 'Derrape'], ['libre', 'Libre']], modo, alModo); alModo(modo);
   opciones('recBarrios', [['barrios', 'Barrios'], ['hoy', 'Hoy'], ...CIRCUITOS.map(c => [c.id, c.nombre])], 'hoy', verRecords);
-  opciones('contra', [['sorpresa', 'Sorpresa'], ...Object.entries(BRAVOS).map(([k, b]) => [k, b.nombre])], contrario, (v) => { contrario = guardado.contrario = v; guardar(); });
+  opciones('contra', [['todos', 'Todos'], ['sorpresa', 'Sorpresa'], ...Object.entries(BRAVOS).map(([k, b]) => [k, b.nombre]), ['amigos', 'Amigos']], contrario, (v) => { if (v === 'amigos') { marcar('contra', contrario); return abrirAmigos(); } contrario = guardado.contrario = v; guardar(); });
   opciones('transito', [['tranqui', 'Poco'], ['normal', 'Normal'], ['pico', 'Hora pico']], densa, (v) => { densa = guardado.transito = v; guardar(); });
   opciones('rivalidad', [['tranqui', 'Tranqui'], ['picante', 'Picante'], ['bravo', 'Bravo']], rivalidad, (v) => { rivalidad = guardado.rivalidad = v; guardar(); });
   opciones('giros', [['inclinar', 'Inclinando'], ['botones', 'Con botones']], doblar, (v) => { doblar = guardado.doblar = v; guardar(); if (v === 'inclinar') prepararCelu(); pintarGiro(); });
   opciones('ayudas', [['si', 'Con ayuda'], ['no', 'Sin ayuda']], ayuda ? 'si' : 'no', (v) => { ayuda = guardado.ayuda = v === 'si'; guardar(); });
+  opciones('frenos', [['si', 'Frena solo'], ['no', 'Freno yo']], frenaSolo ? 'si' : 'no', (v) => { frenaSolo = guardado.frena = v === 'si'; guardar(); });
   opciones('vueltas', [[0, 'Corta'], [1, '1'], [2, '2'], [3, '3']], vueltas, (v) => { vueltas = guardado.vueltas = v; guardar(); pintarRecord(); }); marcar('vueltas', vueltas);
-  opciones('sCirc', CIRCUITOS.map(c => [c.id, c.nombre]), circ.id, (v) => cambiarSala('circuit', v)); opciones('sHora', horas, momento, (v) => cambiarSala('time', v)); opciones('sVueltas', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], 2, (v) => cambiarSala('laps', v));
+  opciones('sCirc', CIRCUITOS.map(c => [c.id, c.nombre]), circ.id, (v) => cambiarSala('circuit', v)); opciones('sHora', horas, momento, (v) => cambiarSala('time', v)); opciones('sModo', [['carrera', 'Carrera'], ['picada', 'Picada']], 'carrera', (v) => cambiarSala('mode', v)); opciones('sTransito', [['tranqui', 'Poco'], ['normal', 'Normal'], ['pico', 'Hora pico']], densa, (v) => cambiarSala('traffic', v)); opciones('sVueltas', [[0, 'Corta'], [1, '1'], [2, '2'], [3, '3'], [5, '5']], 2, (v) => cambiarSala('laps', v));
   opciones('sAutos', AUTOS.map((a, i) => [i, a.nombre]), elegido, (v) => { elegido = v; marcar('autos', v); guardado.auto = AUTOS[v].id; guardar(); if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });
   crearYo(); await Promise.race([R.compileAsync(E, C).catch(() => {}), new Promise(r => setTimeout(r, 6000))]); estado = 'menu'; yo.m.visible = false; contar('listo'); tListo = performance.now() + 4000; $('carga').classList.add('lista');
   if (invitado) { alMenu(); $('codigoIn').value = invitado.slice(0, 8).toUpperCase(); abrirAmigos(); avisoSala('Te invitaron a correr. Poné tu nombre y entrá.'); } else if (pide.has('amigos')) { alMenu(); abrirAmigos(); } else if (quiero) DESDE_INICIO[quiero](); else if (!reto && !retoDiario) { alMenu(); if (!guardado.nuevo) novedades(); } else if ($('records').hidden) { mostrar('carga'); $('correrYa').focus({ preventScroll: true }); }
@@ -1011,9 +1073,10 @@ $('finCopiar').onclick = async () => { const b = $('finCopiar'); try { await nav
 addEventListener('visibilitychange', () => { if (!document.hidden || seFue) return; const corria = ['cuenta', 'carrera', 'pausa'].includes(estado); if (corria) contarFluidez(); if (estado === 'carga' || corria) { seFue = true; contar(corria ? 'se-fue-corriendo' : 'se-fue-cargando'); } });
 clic({ bTaller: () => verTaller(), tallerVolver: () => alMenu(), finFoto: compartirFoto, notCerrar: callar, bDesafio: correrDiario, bRecords: () => verRecords(circ.id), iniRecords: () => verRecords('hoy'), recCorrer: correrDiario, recVolver: () => { if (volverDe === 'menu') alMenu(); else mostrar(volverDe); }, finVideo: verRepe, repeGuardar: guardarVideo, repeOtra() { cerrarRepe(); verRepe(); }, repeVolver: cerrarRepe, bPubli: verPubli, bPubli2: verPubli, pubProbar: probarEnCalle, pubVolver: () => alMenu(), largar, otra: otraVez, volver() { if (prueba) return verNiveles(prueba.n); sala?.salir(); alMenu(); }, bNiveles: () => verNiveles(), jugarN: () => jugarNivel(mirado), nivVolver: () => alMenu(), salir: () => { contar('salio-al-menu'); sala?.salir(); alMenu(); }, seguir: () => pausar(false), bPausa: () => pausar(true), bCam() { camModo = (camModo + 1) % 3; $('bCam').blur(); }, bSon() { const v = son.musica(); $('bSon').textContent = v ? 'Música: sí' : 'Música: no'; $('bSon').blur(); },
   bAyuda: () => verAyuda(null), pAyuda: () => verAyuda(() => { mostrar('pausa'); $('seguir').focus(); }), entendi() { const f = trasAyuda; trasAyuda = null; if (f) f(); else mostrar('menu'); },
-  bAmigos: abrirAmigos, crear: () => entrarSala('create', { options: { circuit: circ.id, time: momento === 'lluvia' ? 'ocaso' : momento, laps: vueltas || 1 } }), unirse() { const c = $('codigoIn').value.trim(); if (c.length < 5) return avisoSala('El código tiene 5 letras.', 1); entrarSala('join', { code: c }); }, sLargar: () => sala.pedir('start').catch(e => avisoSala(e.message, 1)),
+  bCelu: abrirCelu, sCelu: abrirCelu, celuVolver() { mostrar(celu.volver); if (celu.volver === 'amigos') $('menu').hidden = true; }, celuFuera() { celu.cable?.cerrar(); celu.cable = null; celu.par = false; celu.codigo = ''; pintarCelu(); mostrar(celu.volver); if (celu.volver === 'amigos') $('menu').hidden = true; },
+  bAmigos: abrirAmigos, crear: () => entrarSala('create', { options: { circuit: circ.id, time: momento === 'lluvia' ? 'ocaso' : momento, laps: vueltas, mode: modo === 'picada' ? 'picada' : 'carrera', traffic: densa } }), unirse() { const c = $('codigoIn').value.trim(); if (c.length < 5) return avisoSala('El código tiene 5 letras.', 1); entrarSala('join', { code: c }); }, sLargar: () => sala.pedir('start').catch(e => avisoSala(e.message, 1)),
   async copiar() { try { await navigator.clipboard.writeText(linkSala()); } catch { $('linkSala').select(); document.execCommand('copy'); } $('copiar').textContent = 'Copiado'; setTimeout(() => { $('copiar').textContent = 'Copiar link'; }, 1600); }, wsp() { open(`https://wa.me/?text=${encodeURIComponent(`Te corro una en Vuelta Porteña. Entrá: ${linkSala()}&r=w`)}`, '_blank', 'noopener'); }, irse() { sala?.salir(); alMenu(); } });
 $('codigoIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('unirse').click(); }); $('nombre').addEventListener('change', () => { if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });
 // ganchos para las pruebas automaticas
-window.__juego = { tra, pic, get palomas() { return palomas; }, giro, taller, noticia, novedades, verTaller, compartirFoto, get foto() { return fotoLista; }, get flu() { return flu; }, lluvia, get detalle() { return mundo.userData.det; }, get ayuda() { return ayuda; }, set ayuda(v) { ayuda = v; }, get tope() { return ayudar(yo, { dir: 0, gas: 1, freno: 0 }); }, get marca() { return marca; }, get espectro() { return espectro; }, get guia() { return guia; }, get duelo() { return duelo; }, get envio() { return envio; }, get vueltas() { return vueltas; }, get arcoCorto() { return arcoCorto; }, get rebufo() { return rebufo; }, cinta, verRepe, get repe() { return repe; }, get video() { return videoListo; }, terminar, T, E, C, R, son, guardado, remotos, get P() { return P; }, get yo() { return yo; }, get rivales() { return rivales; }, get estado() { return estado; }, get reloj() { return reloj; }, get circ() { return circ; }, get sala() { return sala; }, tecla, avanzar, ambientar, NIVELES, jugarNivel, verNiveles, perfilVel, get prueba() { return prueba; }, fijaToma, camP, camO, impacto, cargarCircuito, ir(s, d = 0) { const o = P.en(s, d); Object.assign(yo, { x: o.x, y: o.y, h: Math.atan2(o.ty, o.tx), vx: 0, vy: 0, i: -1, s: ((s % P.L) + P.L) % P.L, d }); camP.set(o.x - o.tx * 9, 3, -(o.y - o.ty * 9)); camO.set(o.x + o.tx * 9, 1.4, -(o.y + o.ty * 9)); } };
+window.__juego = { get baches() { return baches; }, tra, pic, get palomas() { return palomas; }, giro, taller, noticia, novedades, verTaller, compartirFoto, get foto() { return fotoLista; }, get flu() { return flu; }, lluvia, get detalle() { return mundo.userData.det; }, get ayuda() { return ayuda; }, set ayuda(v) { ayuda = v; }, get tope() { return ayudar(yo, { dir: 0, gas: 1, freno: 0 }); }, get marca() { return marca; }, get espectro() { return espectro; }, get guia() { return guia; }, get duelo() { return duelo; }, get envio() { return envio; }, get vueltas() { return vueltas; }, get arcoCorto() { return arcoCorto; }, get rebufo() { return rebufo; }, cinta, verRepe, get repe() { return repe; }, get video() { return videoListo; }, terminar, T, E, C, R, son, guardado, remotos, get P() { return P; }, get yo() { return yo; }, get rivales() { return rivales; }, get estado() { return estado; }, get reloj() { return reloj; }, get circ() { return circ; }, get sala() { return sala; }, tecla, avanzar, ambientar, NIVELES, jugarNivel, verNiveles, perfilVel, get prueba() { return prueba; }, fijaToma, camP, camO, impacto, cargarCircuito, ir(s, d = 0) { const o = P.en(s, d); Object.assign(yo, { x: o.x, y: o.y, h: Math.atan2(o.ty, o.tx), vx: 0, vy: 0, i: -1, s: ((s % P.L) + P.L) % P.L, d }); camP.set(o.x - o.tx * 9, 3, -(o.y - o.ty * 9)); camO.set(o.x + o.tx * 9, 1.4, -(o.y + o.ty * 9)); } };
 iniciar();
