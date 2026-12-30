@@ -78,6 +78,8 @@ onMounted(() => {
         </div>
       </div>
     </section>
+    <!-- Another game, in sight as soon as people scroll. -->
+    <slot />
     <section class="race-band">
       <h2>{{ t('race.barriosTitle') }}</h2>
       <ul class="race-map">

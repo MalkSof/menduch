@@ -41,9 +41,7 @@ async function logout() {
         </RouterLink>
         <div class="hidden items-center gap-1 text-sm sm:flex">
           <a href="/vuelta-portena/" class="race-nav">Vuelta Porteña</a>
-          <a href="/ping-pong/" class="rounded-md px-3 py-1.5 text-stone-300 hover:bg-white/5"
-            >Ping pong</a
-          >
+          <a href="/ping-pong/" class="race-nav pong-nav">Ping pong</a>
           <RouterLink
             to="/"
             class="rounded-md px-3 py-1.5 text-stone-300 hover:bg-white/5"
@@ -66,6 +64,13 @@ async function logout() {
             {{ t('nav.rankings') }}
           </RouterLink>
         </div>
+        <!-- With a session the buttons on the right take this space. -->
+        <a
+          v-if="!session.loggedIn"
+          href="/ping-pong/"
+          class="race-nav pong-nav text-sm whitespace-nowrap sm:hidden"
+          >Ping pong</a
+        >
         <div class="ml-auto flex items-center gap-3 text-sm">
           <button
             class="rounded-md px-2 py-1 text-xs text-stone-400 ring-1 ring-white/10 hover:text-stone-100"

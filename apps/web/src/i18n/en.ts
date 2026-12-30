@@ -1,6 +1,15 @@
 import type es from './es';
 
 const en: typeof es = {
+  pong: {
+    title: 'Ping pong',
+    lead: 'Your phone is the paddle',
+    text: 'Scan a QR code, hold your phone like a paddle and swing for real. Play the machine, someone next to you or a friend far away. Free, no sign-up.',
+    play: 'Play ping pong',
+    friend: 'Play with a friend',
+    onPhone: 'On your phone? Open menduch.com on a computer: the phone goes in your hand.',
+    alt: 'A ping pong match against Aunt Norma, with the paddle in the foreground',
+  },
   race: {
     subtitle: 'Street racing through Buenos Aires',
     text: 'Take a cab down Corrientes, drift around the Obelisk and sip a mate for turbo. Free, no sign-up.',

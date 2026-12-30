@@ -307,7 +307,61 @@ body {
 .race-nav:hover {
   background: #981c2a;
 }
+.pong-nav {
+  background: #1f5a46;
+}
+.pong-nav:hover {
+  background: #28705a;
+}
+.pong {
+  background: #1f5a46;
+}
+.pong-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 2.4rem 1rem 2.8rem;
+}
+.pong-in img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.pong-in h2 {
+  font: 900 clamp(2.6rem, 6vw, 4.6rem) / 0.95 var(--font-display);
+}
+.pong-in p {
+  margin-top: 0.8rem;
+  color: #e6efe2;
+}
+.pong-in .pong-lead {
+  margin-top: 0.6rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff3cf;
+}
+.pong .race-alt {
+  background: #12382c;
+  box-shadow: 0 5px 0 #0b241c;
+}
+.pong-in .pong-phone {
+  display: none;
+}
 @media (max-width: 800px) {
+  .pong-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+    padding-block: 1.4rem 2.2rem;
+  }
+  .pong-in .pong-phone {
+    display: block;
+    margin-top: 1.4rem;
+  }
   .race-hero {
     min-height: 0;
     padding-top: min(70vw, 48svh);

@@ -43,6 +43,8 @@ const sonido = new Sonido();
 const invitacion = /^#([a-z]{6})$/i.exec(location.hash)?.[1].toUpperCase() ?? null;
 const soy = invitacion ? 'rival' : 'yo';
 let rival = Math.min(CON_AMIGO, Math.max(0, Number(leer('rival')) || 0));
+// The home page's "play with a friend" lands with that already chosen.
+if (new URLSearchParams(location.search).has('amigo')) rival = CON_AMIGO;
 let partido = null;
 let pausado = false;
 let partidas = 0;

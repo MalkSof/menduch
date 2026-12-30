@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import type { Playbook } from '@menduch/engines';
 import Briefing from '../components/Briefing.vue';
+import PongPromo from '../components/PongPromo.vue';
 import RacePromo from '../components/RacePromo.vue';
 import TrucoCard from '../components/TrucoCard.vue';
 import { api } from '../lib/api';
@@ -129,7 +130,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <RacePromo />
+  <RacePromo><PongPromo /></RacePromo>
   <div id="truco" class="mx-auto max-w-7xl scroll-mt-16 px-4 py-14">
     <Briefing
       v-if="briefing"

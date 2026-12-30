@@ -1,4 +1,13 @@
 export default {
+  pong: {
+    title: 'Ping pong',
+    lead: 'Tu celu es la paleta',
+    text: 'Escaneás un QR con el celu, lo agarrás como una paleta y le pegás de verdad. Contra la máquina, contra alguien al lado tuyo o con un amigo a distancia. Gratis y sin registrarte.',
+    play: 'Jugar al ping pong',
+    friend: 'Jugar con un amigo',
+    onPhone: '¿Estás en el celu? Entrá a menduch.com desde una compu: el celu va en la mano.',
+    alt: 'Partido de ping pong contra La Tía Norma, con la paleta en primer plano',
+  },
   race: {
     subtitle: 'Carreras por las avenidas de Buenos Aires',
     text: 'Salí con un tacho por Corrientes, derrapá en el Obelisco y cebate un mate para el turbo. Gratis y sin registrarte.',
