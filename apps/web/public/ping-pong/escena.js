@@ -3,122 +3,31 @@
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { FONDO, MESA, RADIO } from './fisica.js';
 import { otro } from './partido.js';
-
-const lienzo = (w, h, pintar) => {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  pintar(c.getContext('2d'), w, h);
-  const t = new T.CanvasTexture(c);
-  t.colorSpace = T.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-};
-const mate = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: 0.8, ...extra });
-const malla = (geo, mat, x = 0, y = 0, z = 0) => {
-  const m = new T.Mesh(geo, mat);
-  m.position.set(x, y, z);
-  m.castShadow = m.receiveShadow = true;
-  return m;
-};
-
-function paleta(goma) {
-  const g = new T.Group();
-  const forma = new T.Shape();
-  forma.absellipse(0, 0.105, 0.077, 0.083, 0, Math.PI * 2);
-  const hoja = new T.ExtrudeGeometry(forma, {
-    depth: 0.012,
-    bevelEnabled: false,
-    curveSegments: 40,
-  });
-  hoja.translate(0, 0, -0.006);
-  const canto = mate('#d9b27a');
-  const roja = mate(goma, { roughness: 0.55, emissive: goma, emissiveIntensity: 0.3 });
-  g.add(malla(hoja, [roja, canto]));
-  const atras = malla(
-    new T.CircleGeometry(1, 40),
-    mate('#191919', { roughness: 0.55 }),
-    0,
-    0.105,
-    -0.0065,
-  );
-  atras.scale.set(0.077, 0.083, 1);
-  atras.rotation.y = Math.PI;
-  g.add(atras);
-  g.add(malla(new T.BoxGeometry(0.03, 0.1, 0.026), mate('#a8703a'), 0, -0.02, 0));
-  return g;
-}
+import { PERSONAS, Persona } from './persona.js';
+import { lienzo, malla, mate, paleta } from './piezas.js';
 
 /** One end of the table: who stands there, their paddle seen from their eyes, and those eyes. */
 class Puesto {
-  constructor(ropa) {
+  constructor(quien) {
     this.g = new T.Group();
     this.c = new T.PerspectiveCamera(42, 1, 0.05, 40);
     this.mia = paleta('#c8322b');
     this.mia.scale.setScalar(1.25);
-    this.quien = this.persona();
+    this.quien = new T.Group();
+    // People are built facing +z; from here everybody looks at the table.
+    this.quien.rotation.y = Math.PI;
+    this.quien.position.z = FONDO + LEJOS;
     this.arriba = new T.Vector3(0, 1, 0);
     this.golpe = { t: -9, lado: 1, efecto: 0 };
     this.inclina = 0;
     this.g.add(this.quien, this.mia, this.c);
-    this.vestir(ropa);
+    this.vestir(quien);
   }
 
-  persona() {
-    const g = new T.Group();
-    this.cuerpo = new T.Group();
-    this.remera = mate('#c8322b');
-    this.pelo = mate('#2a1a12');
-    const piel = mate('#d9a27c');
-    const torso = malla(new T.CapsuleGeometry(0.17, 0.36, 8, 20), this.remera, 0, 1.12, 0);
-    torso.scale.set(1.08, 1, 0.72);
-    const cabeza = malla(new T.SphereGeometry(0.115, 28, 20), piel, 0, 1.6, 0);
-    cabeza.scale.y = 1.14;
-    const pelo = malla(
-      new T.SphereGeometry(0.124, 28, 14, 0, Math.PI * 2, 0, 1.45),
-      this.pelo,
-      0,
-      1.625,
-      -0.014,
-    );
-    pelo.scale.y = 1.12;
-    this.rodete = malla(new T.SphereGeometry(0.058, 16, 12), this.pelo, 0, 1.785, -0.02);
-    this.lentes = new T.Group();
-    this.cuerpo.add(torso, cabeza, pelo, this.rodete, this.lentes);
-    for (const x of [-0.042, 0.042]) {
-      this.cuerpo.add(malla(new T.SphereGeometry(0.012, 10, 8), mate('#1b1210'), x, 1.612, 0.111));
-      const l = malla(new T.TorusGeometry(0.029, 0.004, 8, 24), mate('#1b1210'), x, 1.61, 0.121);
-      this.lentes.add(l);
-    }
-    this.cuerpo.add(malla(new T.CylinderGeometry(0.05, 0.06, 0.12), piel, 0, 1.44, 0));
-    for (const x of [-0.09, 0.09])
-      this.cuerpo.add(malla(new T.CylinderGeometry(0.07, 0.06, 0.85), mate('#22304a'), x, 0.43, 0));
-    this.brazos = [-1, 1].map((lado) => {
-      const b = new T.Group();
-      b.position.set(lado * 0.2, 1.31, 0.02);
-      b.add(malla(new T.CapsuleGeometry(0.045, 0.2, 6, 12), this.remera, 0, -0.1, 0));
-      const ante = malla(new T.CapsuleGeometry(0.035, 0.24, 6, 12), piel, 0, -0.23, 0.12);
-      ante.rotation.x = -1.25;
-      b.add(ante);
-      this.cuerpo.add(b);
-      return b;
-    });
-    this.suya = paleta('#c8322b');
-    this.suya.position.set(0, -0.2, 0.27);
-    this.brazos[0].add(this.suya);
-    g.add(this.cuerpo);
-    // Built facing +z; everybody looks at the table.
-    g.rotation.y = Math.PI;
-    g.position.z = FONDO + 0.42;
-    return g;
-  }
-
-  vestir({ remera, pelo, rodete, lentes, talla }) {
-    this.remera.color.set(remera);
-    this.pelo.color.set(pelo);
-    this.rodete.visible = !!rodete;
-    this.lentes.visible = !!lentes;
-    this.cuerpo.scale.setScalar(talla);
+  vestir(quien) {
+    this.quien.clear();
+    this.persona = new Persona(PERSONAS[quien]);
+    this.quien.add(this.persona.g);
   }
 
   encuadrar(aspecto) {
@@ -157,20 +66,28 @@ class Puesto {
       inclina + lado * arco * 0.5,
       'YXZ',
     );
+  }
 
-    this.cuerpo.position.set(0.24 - x, Math.abs(Math.sin(t * 4.5)) * 0.012, 0);
-    this.cuerpo.rotation.y = arco * 0.35;
-    this.brazos[0].rotation.set(-0.35 - arco * 0.7, arco * 0.9, -0.25);
-    this.brazos[1].rotation.set(-0.3, 0, 0.18);
+  /** What this person sees and does, in their own space: they face +z, and x grows to their left. */
+  animar(dt, t, p, quien) {
+    const s = quien === 'yo' ? 1 : -1;
+    const v = { x: 0, bola: null, falta: Infinity, saca: false, golpe: t - this.golpe.t };
+    if (p) {
+      v.x = -s * p.x[quien];
+      if (p.fase !== 'fin') {
+        const b = p.pelota;
+        v.bola = { x: -s * b.x, y: b.y, z: FONDO + LEJOS - s * b.z };
+      }
+      v.saca = p.fase === 'saque' && p.saca === quien;
+      if (p.toca === quien) v.falta = p.ideal - p.t;
+      else if (quien === 'rival' && p.plan?.llega) v.falta = p.plan.t - p.t;
+    }
+    this.persona.mover(dt, t, v);
   }
 }
 
-const ROPA = [
-  { remera: '#2a6fb0', pelo: '#2a1a12', talla: 0.88 },
-  { remera: '#8a3b8f', pelo: '#c9c4bd', rodete: true, lentes: true, talla: 0.96 },
-  { remera: '#e8e2d0', pelo: '#4a4642', lentes: true, talla: 1.06 },
-  { remera: '#f2c14b', pelo: '#3a2416', talla: 1 },
-];
+/** How far behind the ball people stand. */
+const LEJOS = 0.4;
 
 export class Escena {
   constructor(canvas) {
@@ -183,8 +100,8 @@ export class Escena {
     this.salon();
     this.mesa();
     this.puestos = {
-      yo: new Puesto({ remera: '#c8322b', pelo: '#2a1a12', talla: 1 }),
-      rival: new Puesto(ROPA[0]),
+      yo: new Puesto(4),
+      rival: new Puesto(0),
     };
     this.puestos.rival.g.rotation.y = Math.PI;
     s.add(this.puestos.yo.g, this.puestos.rival.g);
@@ -246,7 +163,7 @@ export class Escena {
     for (const v of this.vistas) this.puestos[v].encuadrar(ancho / innerHeight);
   }
   vestir(i) {
-    this.puestos.rival.vestir(ROPA[i]);
+    this.puestos.rival.vestir(i);
   }
   golpeo(quien, d) {
     this.puestos[quien].golpe = { t: this.t, lado: d.lado || 1, efecto: d.efecto || 0 };
@@ -264,6 +181,7 @@ export class Escena {
     }
     this.puestos.yo.mover(dt, this.t, p ? p.x.yo : 0, !!p, arriba.yo);
     this.puestos.rival.mover(dt, this.t, p ? -p.x.rival : 0, !!p, arriba.rival);
+    for (const q of this.vistas) this.puestos[otro(q)].animar(dt, this.t, p, otro(q));
 
     const n = this.vistas.length;
     const w = innerWidth / n;
@@ -285,6 +203,12 @@ export class Escena {
     const s = this.s;
     s.add(new T.HemisphereLight('#fff6dc', '#7a6248', 2.3));
     const l = new T.SpotLight('#fff1cf', 34, 12, 0.85, 0.5, 1.6);
+    // From the players' side, so faces are not left in the dark.
+    for (const z of [-3.5, 3.5]) {
+      const cara = new T.DirectionalLight('#ffe9c9', 0.9);
+      cara.position.set(z * 0.5, 2.6, z);
+      s.add(cara);
+    }
     l.position.set(0.6, 4.4, 0.8);
     l.target.position.set(0, 0.7, 0);
     l.castShadow = true;

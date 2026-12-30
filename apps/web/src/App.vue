@@ -19,6 +19,7 @@ const guides = [
   ['/truco-con-inteligencia-artificial/', 'Truco con IA'],
   ['/truco-con-chatgpt-y-claude/', 'Truco con ChatGPT o Claude'],
   ['/vuelta-portena/', 'Carreras: Vuelta Porteña'],
+  ['/ping-pong/', 'Ping pong con el celu'],
   ['/juego-de-carreras-buenos-aires/', 'Juego de carreras por Buenos Aires'],
   ['/buenos-aires-en-3d/', 'Cómo hicimos Buenos Aires en 3D'],
   ['/acerca/', 'Acerca de Menduch'],
@@ -40,6 +41,9 @@ async function logout() {
         </RouterLink>
         <div class="hidden items-center gap-1 text-sm sm:flex">
           <a href="/vuelta-portena/" class="race-nav">Vuelta Porteña</a>
+          <a href="/ping-pong/" class="rounded-md px-3 py-1.5 text-stone-300 hover:bg-white/5"
+            >Ping pong</a
+          >
           <RouterLink
             to="/"
             class="rounded-md px-3 py-1.5 text-stone-300 hover:bg-white/5"
