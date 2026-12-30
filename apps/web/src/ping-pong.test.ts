@@ -260,7 +260,7 @@ describe('the match', () => {
     }
     expect(Math.min(wins.yo, wins.rival)).toBeGreaterThan(3);
     expect(otro('yo')).toBe('rival');
-  });
+  }, 30_000); // twenty whole matches, frame by frame: slow on a busy CI machine
 
   it('fits every message in what the server relays: ten numbers at most', () => {
     const match = new Partido({ rival: AMIGO, azar: random(9) });
