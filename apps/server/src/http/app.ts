@@ -438,13 +438,15 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
         c.res.headers.set('Cache-Control', 'no-cache');
       }
     });
-    // The racing game ships plain modules with fixed names. Browsers must check each one,
+    // These games ship plain modules with fixed names. Browsers must check each one,
     // or a deploy leaves them with old and new modules mixed; unchanged files answer 304.
-    app.use('/vuelta-portena/*', async (c, next) => {
-      await next();
-      if (c.res.status === 200) c.res.headers.set('Cache-Control', 'no-cache');
-    });
-    app.use('/vuelta-portena/*', etag());
+    for (const game of ['/vuelta-portena/*', '/ping-pong/*']) {
+      app.use(game, async (c, next) => {
+        await next();
+        if (c.res.status === 200) c.res.headers.set('Cache-Control', 'no-cache');
+      });
+      app.use(game, etag());
+    }
     const racePage = join(env.WEB_DIST, 'vuelta-portena', 'index.html');
     const raceHtml = existsSync(racePage) ? readFileSync(racePage, 'utf8') : '';
     app.get('/vuelta-portena/', async (c, next) => {

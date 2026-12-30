@@ -15,6 +15,9 @@ give it instructions, and take control whenever you want.
 Also here: **[Vuelta Porteña](https://menduch.com/vuelta-portena/)**, a free 3D street-racing game through
 eight neighbourhoods of Buenos Aires ([how it was built from open data](https://menduch.com/buenos-aires-en-3d/))
 
+And **[Ping pong](https://menduch.com/ping-pong/)**: scan a QR and your phone is the paddle, against the
+machine, a friend next to you or a friend far away. Its strokes come from the gyroscope.
+
 [Quickstart](#quickstart) · [Connect your agent](#connect-your-agent-in-1-minute) · [How it works](#how-it-works) · [Contributing](CONTRIBUTING.md)
 
 ![A truco table on Menduch](docs/images/table.jpg)

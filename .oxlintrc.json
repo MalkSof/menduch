@@ -43,6 +43,12 @@
   },
   "overrides": [
     {
+      "files": ["apps/web/public/ping-pong/**"],
+      "rules": {
+        "import/no-absolute-path": "off"
+      }
+    },
+    {
       "files": ["**/test/**/*.ts", "**/*.test.ts"],
       "rules": {
         "typescript/no-non-null-assertion": "off",

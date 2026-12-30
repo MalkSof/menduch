@@ -5,7 +5,8 @@ import { RateLimiter } from '../mcp/rate-limit.js';
 import { clientIp } from './client-ip.js';
 
 /**
- * A phone as the steering wheel of Vuelta Porteña, on the `/control` namespace.
+ * A phone as a controller, on the `/control` namespace: the steering wheel of Vuelta Porteña and
+ * the paddle of the ping pong game.
  *
  * The computer opens a pair and shows its code as a QR; the phone that scans it joins. Both then
  * try a direct WebRTC channel, using this server only to find each other (`signal`). When the
