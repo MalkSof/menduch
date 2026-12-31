@@ -28,5 +28,7 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     include: ['src/**/*.test.ts'],
+    // Some tests play dozens of whole matches; a busy CI machine takes several seconds over them.
+    testTimeout: 30_000,
   },
 });
