@@ -2,6 +2,7 @@
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { Reto } from '../comun/reto.js';
 import { invitar } from '../comun/invitar.js';
+import { Buscador, leerOnline, linkOnline } from '../comun/online.js';
 import { Duelos } from '../juntos/duelos.js';
 import { lugarDe } from '../juntos/juegos.js';
 import { Sala } from '../juntos/sala.js';
@@ -44,6 +45,9 @@ const sonido = new Sonido();
 // An invitation: the address carries the code of the friend's table.
 const invitacion = /^#([a-z]{6})$/i.exec(location.hash)?.[1].toUpperCase() ?? null;
 const soy = invitacion ? 'rival' : 'yo';
+/** Against somebody they do not know: `rival` is the animal that stands for that person. */
+const online = leerOnline();
+const extrano = online && (invitacion || online.mesa) ? online.rival : null;
 // A phone opening this page: the screen itself can be tapped, it does not need a second one.
 const esCelu = matchMedia('(pointer: coarse) and (max-width: 860px)').matches;
 let rival = Math.min(CON_AMIGO - 1, Math.max(0, Number(leer('rival')) || 0));
@@ -69,7 +73,8 @@ let duelos = null; // several people taking turns in front of this screen (/junt
 let linkAmigo = '';
 
 function crearMando(quien, qr, codigo) {
-  const m = new Mando(quien, {
+  // Against a stranger this phone may play on either side, and has to find the same place again.
+  const m = new Mando(extrano ? 'yo' : quien, {
     cambio: () => cambioMando(quien),
     golpe: (g) => golpe(quien, g),
     orden: ordenar,
@@ -82,6 +87,36 @@ function crearMando(quien, qr, codigo) {
   });
   mandos[quien] = m;
   m.abrir();
+}
+/** The place of somebody who comes from the search: there is nothing to scan. */
+function esperarExtrano() {
+  const m = new Mando(
+    'extrano',
+    {
+      cambio: cambioExtrano,
+      golpe: (g) => golpe('rival', g),
+      orden: ordenar,
+      codigo: () => {},
+      error: avisar,
+    },
+    true,
+  );
+  mandos.rival = m;
+  m.abrir(online.mesa);
+}
+function cambioExtrano() {
+  const m = mandos.rival;
+  if (m.par && !m.remoto) return; // until it says that it is a computer there is nobody to play with
+  if (!partido) {
+    if (m.par) empezar();
+    return;
+  }
+  $('otra').hidden = $('seguir').hidden = !m.par;
+  if (partido.fase === 'fin') {
+    if (!m.par) $('xFin').textContent = `${nombre('rival')} se fue.`;
+  } else if (!m.par) {
+    pausar(true, `${nombre('rival')} se desconectó. Esperá un momento o buscá otro rival.`);
+  } else if (pausado) pausar(false);
 }
 function cambioMando(quien) {
   const m = mandos[quien];
@@ -111,7 +146,7 @@ function contar() {
     const m = mandos[quien];
     if (!m?.par) continue;
     if (m.remoto) {
-      m.enlace.mandar(contarMarcha(partido, pausado));
+      m.enlace.mandar(contarMarcha(partido, pausado, ultimo));
       if (partido?.fase === 'vuelo') m.enlace.mandar(contarTiro(partido));
       continue;
     }
@@ -140,21 +175,31 @@ const espejo =
   invitacion && new Espejo((que, d) => (que === 'partida' ? otraPartida(d) : pasa(que, d)));
 const visita =
   invitacion &&
-  new Visita(invitacion, {
-    llega: (d) => espejo.llega(d),
-    error: avisar,
-    cambio(hay) {
-      avisar(hay ? '' : 'Tu amigo se fue. Esperá un momento');
-      if (hay) return;
-      espejo.nuevo(0); // if they come back to the same match, it opens again
-      salir();
+  new Visita(
+    invitacion,
+    {
+      llega: (d) => espejo.llega(d),
+      error: avisar,
+      cambio(hay) {
+        if (extrano) {
+          if (hay) return;
+          espejo.nuevo(0);
+          return seFue();
+        }
+        avisar(hay ? '' : 'Tu amigo se fue. Esperá un momento');
+        if (hay) return;
+        espejo.nuevo(0); // if they come back to the same match, it opens again
+        salir();
+      },
     },
-  });
+    !!extrano,
+  );
 let miGolpe = null; // the last stroke made here, to say how it was once it touches the ball
 
 function otraPartida({ partida }) {
-  if (!partida) salir();
-  else abrirMesa(espejo);
+  if (partida) abrirMesa(espejo);
+  else if (extrano) seFue();
+  else salir();
 }
 
 // ---------------------------------------------------------------- strokes
@@ -208,6 +253,7 @@ const PERDISTE = {
 const GANASTE = ['¡Punto tuyo!', '¡Muy bien!', '¡Qué golpe!', '¡Adentro!'];
 function nombre(quien) {
   if (duelos) return duelos.nombre(quien);
+  if (extrano && quien !== soy) return extrano.nombre;
   if (juntos()) return quien === 'yo' ? 'Jugador 1' : 'Jugador 2';
   if (quien === soy) return 'Vos';
   return invitacion ? 'Tu amigo' : OPCIONES[rival].nombre;
@@ -264,7 +310,7 @@ const PASA = {
     for (const q of ['yo', 'rival']) mandos[q]?.avisar(q === quien ? 2 : 3, q === quien ? 90 : 160);
     let t = mio ? GANASTE[Math.floor(Math.random() * GANASTE.length)] : PERDISTE[motivo];
     if (juntos()) t = `Punto de ${nombre(quien)}`;
-    mostrar('cartel', t ?? 'Punto', 1500);
+    mostrar('cartel', t ?? `Punto de ${nombre(quien)}`, 1500);
   },
   fin({ gano }) {
     terminaPartida();
@@ -280,7 +326,9 @@ const PASA = {
     $('otra').focus();
   },
 };
+let ultimo = null; // the last point: the other screen says why it was lost too
 function pasa(que, d) {
+  if (que === 'punto') ultimo = d;
   PASA[que](d);
   if (que !== 'pique') contar();
 }
@@ -297,13 +345,14 @@ function pintarTantos(cambio) {
 }
 
 function abrirMesa(p) {
-  empiezaPartida(conAmigo(), !!invitacion);
+  empiezaPartida(conAmigo(), !!invitacion, !!extrano);
+  clearTimeout(relojes.llega);
   partido = p;
   pausado = false;
   $('menu').hidden = $('fin').hidden = $('pausa').hidden = true;
   $('juego').hidden = false;
   $('nYo').textContent = nombre(soy);
-  $('nRival').textContent = nombre(otro(soy));
+  $('nRival').textContent = extrano ? `${extrano.cara} ${extrano.nombre}` : nombre(otro(soy));
   escena.mirar(juntos() ? ['yo', 'rival'] : [soy]);
   document.body.classList.toggle('juntos', juntos());
 }
@@ -336,11 +385,12 @@ function mostrarPausa(si, motivo) {
 }
 function salir() {
   if (duelos) return duelos.sala.volver();
+  if (extrano) return location.assign(`${location.pathname}?online=otra`);
   partido = null;
   pausado = false;
   $('juego').hidden = $('fin').hidden = $('pausa').hidden = true;
   $('menu').hidden = false;
-  ir(invitacion ? 'invitado' : 'inicio');
+  ir(invitacion ? 'invitado' : buscador.estado ? 'online' : 'inicio');
   document.body.classList.remove('juntos');
   escena.mirar([soy]);
   contar();
@@ -353,7 +403,9 @@ function avanzar() {
 }
 /** The big button of any of the controllers. */
 function ordenar() {
-  if (invitacion) visita.ordenar();
+  if (buscador.estado === 'hay') buscador.aceptar();
+  else if (paso === 'online' && !partido) return;
+  else if (invitacion) visita.ordenar();
   else if (!enCurso()) avanzar();
   else pausar(!pausado);
 }
@@ -370,6 +422,7 @@ const PASOS = {
   amigo: 'pasoAmigo',
   invitado: 'pasoInvitado',
   visita: 'pasoVisita',
+  online: 'pasoOnline',
 };
 let paso = 'inicio';
 let sinCelu = false; // they chose to play with the keyboard or by tapping
@@ -379,7 +432,7 @@ function avisar(t) {
   $('aviso').textContent = t;
 }
 /** These come after the phone. */
-const conCelu = (p) => p === 'amigo' || p === 'visita';
+const conCelu = (p) => p === 'amigo' || p === 'visita' || (p === 'online' && !extrano);
 const listo = () => mandos[soy]?.par || sinCelu;
 function ir(p) {
   paso = conCelu(p) && !listo() ? 'celu' : p;
@@ -389,6 +442,7 @@ function ir(p) {
 /** The phone is in the hand, or they do not want one. */
 function despuesDelCelu() {
   if (invitacion) ir('visita');
+  else if (aOnline) buscarRival();
   else if (rival === CON_AMIGO) ir('amigo');
   else empezar();
 }
@@ -396,10 +450,10 @@ function pintarMenu() {
   const mio = mandos[soy]?.par;
   if (!mio && (paso === 'probar' || (conCelu(paso) && !listo()))) paso = 'celu';
   for (const [p, id] of Object.entries(PASOS)) $(id).hidden = p !== paso;
-  $('atras').hidden = paso === 'inicio' || !!invitacion;
+  $('atras').hidden = paso === 'inicio' || !!invitacion || !!extrano;
   $('links').hidden = paso !== 'inicio';
   $('menu').classList.toggle('chico', paso !== 'inicio');
-  $('siguiente').textContent = conAmigo() ? 'Seguir' : 'Jugar';
+  $('siguiente').textContent = conAmigo() || aOnline ? 'Seguir' : 'Jugar';
   const amigo = !!mandos.rival?.par && !invitacion;
   const alLado = amigo && !mandos.rival.remoto;
   let t = lejos ? 'Mandale el link a tu amigo' : 'Ahora el celu de tu amigo';
@@ -439,6 +493,102 @@ RIVALES.forEach((r, i) => {
   b.addEventListener('click', () => jugarContra(i));
   $('rivales').append(b);
 });
+
+// ---------------------------------------------------------------- online, against somebody unknown
+let aOnline = false; // they chose it: after the phone comes the search
+const ONLINE = {
+  busca: {
+    t: 'Buscando rival…',
+    x: 'Ahora no hay nadie esperando. Quedate acá: te avisamos cuando llegue alguien.',
+  },
+  hay: { t: '¡Llegó un rival!', x: 'Es una persona, igual que vos.', b: 'Jugar' },
+  espera: { t: '¡Ya casi!', x: 'Falta que tu rival toque Jugar.' },
+  dormido: { t: '¿Seguís ahí?', x: 'Vino un rival y no tocaste Jugar.', b: 'Buscar otra vez' },
+  va: { t: '¡A jugar!', x: 'Ya empieza el partido.' },
+  seFue: { t: 'Tu rival se fue', x: 'Podés buscar a otra persona.', b: 'Buscar otro rival' },
+};
+let pantalla = 'busca';
+function pintarOnline(cual) {
+  pantalla = cual;
+  const { t, x, b } = ONLINE[cual];
+  $('tOnline').textContent = t;
+  $('xOnline').textContent = x;
+  $('siOnline').hidden = !b;
+  $('siOnline').textContent = b ?? '';
+  $('mientras').hidden = cual !== 'busca';
+  $('caraOnline').textContent = cual === 'va' && extrano ? extrano.cara : '';
+}
+const buscador = new Buscador({
+  juego: 'ping-pong',
+  mal: avisar,
+  cambio(estado, mesa) {
+    pintarOnline(estado);
+    $('buscando').hidden = estado !== 'busca';
+    if (estado === 'va') return location.assign(linkOnline(mesa));
+    if (estado === 'hay') {
+      sonido.punto(true);
+      mandos[soy]?.avisar(2, 200);
+    }
+    // They were playing the machine meanwhile: it stops, and they are asked.
+    if (estado === 'hay' && partido) {
+      if (enCurso()) mostrarPausa(true, '');
+      $('pausa').hidden = true;
+      $('xLlego').textContent = 'Es una persona. El partido con la máquina termina acá.';
+      $('siLlego').hidden = $('noLlego').hidden = false;
+      $('llego').hidden = false;
+      $('siLlego').focus();
+    } else if (estado === 'espera') {
+      $('xLlego').textContent = ONLINE.espera.x;
+      $('siLlego').hidden = $('noLlego').hidden = true;
+    } else cerrarLlego();
+  },
+});
+/** The offer went away: back to the machine, which was left stopped. */
+function cerrarLlego() {
+  if ($('llego').hidden) return;
+  $('llego').hidden = true;
+  if (enCurso()) mostrarPausa(true, 'Ese rival se fue. Seguí con la máquina.');
+}
+function buscarRival() {
+  aOnline = true;
+  ir('online');
+  if (paso !== 'online') return;
+  buscador.buscar();
+}
+/** The person on the other side left, or never came. */
+function seFue() {
+  partido = null;
+  pausado = false;
+  $('juego').hidden = $('fin').hidden = $('pausa').hidden = true;
+  $('menu').hidden = false;
+  avisar('');
+  ir('online');
+  pintarOnline('seFue');
+}
+function noBuscar() {
+  aOnline = false;
+  buscador.dejar();
+  $('buscando').hidden = true;
+}
+alTocar('bOnline', () => {
+  elegir(Math.min(CON_AMIGO - 1, Math.max(0, Number(leer('rival')) || 0)));
+  aOnline = true;
+  if (listo()) buscarRival();
+  else ir('celu');
+});
+alTocar('siOnline', () => {
+  if (extrano) location.assign(`${location.pathname}?online=otra`);
+  else if (pantalla === 'hay') buscador.aceptar();
+  else buscarRival();
+});
+alTocar('mientras', empezar);
+alTocar('siLlego', () => buscador.aceptar());
+alTocar('noLlego', () => {
+  noBuscar();
+  $('llego').hidden = true;
+  if (enCurso()) mostrarPausa(true, 'Listo, seguís con la máquina.');
+});
+
 function jugarContra(i) {
   elegir(i);
   if (listo()) empezar();
@@ -462,14 +612,17 @@ alTocar('siguiente', despuesDelCelu);
 alTocar('aceptar', () => ir('visita'));
 alTocar('atras', () => {
   sinCelu = false;
-  if (paso === 'rival' || paso === 'donde') ir('inicio');
+  if (aOnline) {
+    noBuscar();
+    ir('inicio');
+  } else if (paso === 'rival' || paso === 'donde') ir('inicio');
   else if (rival === CON_AMIGO) ir(esCelu ? 'inicio' : 'donde');
   else ir('rival');
 });
 alTocar('mandar', () => invitar($('mandar'), linkAmigo, 'al ping pong', $('linkAmigo')));
 for (const id of ['jugar', 'otra']) alTocar(id, empezar);
 for (const id of ['salir', 'salir2']) {
-  alTocar(id, () => (invitacion ? location.assign(location.pathname) : salir()));
+  alTocar(id, () => (invitacion && !extrano ? location.assign(location.pathname) : salir()));
 }
 alTocar('bPausa', () => pausar(true));
 alTocar('seguir', () => pausar(false));
@@ -525,7 +678,18 @@ function jugarJuntos() {
 }
 const enSala = !invitacion && Sala.sigue();
 if (!enSala) crearMando(soy, 'qr', (c) => ($('codigo').textContent = c));
-if (enSala) jugarJuntos();
+if (extrano) {
+  // Both said yes a moment ago: nothing else to touch.
+  rival = CON_AMIGO;
+  escena.vestir(CON_AMIGO);
+  escena.mirar([soy]);
+  for (const id of ['salir', 'salir2']) $(id).textContent = 'Buscar otro rival';
+  ir('online');
+  pintarOnline('va');
+  relojes.llega = setTimeout(seFue, 20000);
+  if (invitacion) visita.entrar();
+  else esperarExtrano();
+} else if (enSala) jugarJuntos();
 else if (invitacion) {
   escena.vestir(CON_AMIGO);
   escena.mirar(['rival']);
@@ -537,8 +701,22 @@ else if (invitacion) {
   const amigo = new URLSearchParams(location.search).has('amigo');
   if (amigo) elegir(CON_AMIGO);
   if (amigo) preguntarDonde();
-  else ir('inicio');
+  else if (online) {
+    // Back from a match: they already know how they play, and a phone comes back on its own.
+    sinCelu = online.otra;
+    $('bOnline').click();
+  } else ir('inicio');
   reto.recibir(jugarContra);
+}
+
+/** Nobody is kept waiting by a stranger who does not serve: after a while the ball is served. */
+let quieto = 0;
+function sacarPorEllos(dt) {
+  if (!partido || pausado || partido.fase !== 'saque') return void (quieto = 0);
+  quieto += dt;
+  if (quieto < 20) return;
+  quieto = 0;
+  golpe(partido.saca, { fuerza: 0.4, efecto: 0, lado: 0, edad: 0, dif: 0 });
 }
 
 let antes = performance.now();
@@ -548,6 +726,7 @@ function cuadro(ahora) {
   antes = ahora;
   if (invitacion && partido && espejo.pausado !== pausado) mostrarPausa(espejo.pausado, '');
   if (partido && !pausado) partido.avanzar(dt);
+  if (extrano && !invitacion) sacarPorEllos(dt);
   const arriba = { yo: mandos.yo?.arriba, rival: mandos.rival?.arriba };
   escena.dibujar(dt, partido, arriba, conAro());
 }

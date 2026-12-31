@@ -4,6 +4,7 @@
 import { compartir } from './invitar.js';
 import { contarMarca, leerReto, presentar } from './marcas.js';
 import { cuentaReto } from './cuenta.js';
+import { Opinion } from './opinion.js';
 
 const ESTILO = `
 .reto{width:min(92vw,440px);max-height:92dvh;overflow:auto;padding:28px 24px;border:0;border-radius:20px;background:#fff;color:#16202c;
@@ -57,7 +58,8 @@ export class Reto {
     const otra = document.getElementById('otra');
     otra.before(this.dice);
     otra.after(this.boton, this.nota);
-    this.fin(null);
+    this.dice.hidden = this.boton.hidden = true;
+    this.opinion = new Opinion(juego, otra.parentElement);
   }
 
   /**
@@ -98,6 +100,7 @@ export class Reto {
    *   nothing to dare
    */
   fin(hizo) {
+    this.opinion.preguntar();
     this.nota.textContent = '';
     this.mensaje = hizo && contarMarca(this.juego, hizo, this.reto);
     const contra = this.mensaje?.contra;

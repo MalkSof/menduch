@@ -3,6 +3,7 @@ import type { Namespace, Server, Socket } from 'socket.io';
 import { z } from 'zod';
 import { RateLimiter } from '../mcp/rate-limit.js';
 import { clientIp } from './client-ip.js';
+import { ONLINE_GAMES, Strangers } from './strangers.js';
 
 /**
  * A phone as a controller, on the `/control` namespace: the steering wheel of Vuelta Porteña and
@@ -48,6 +49,9 @@ const partySchema = z.object({
   code: codeSchema.optional(),
   seats: z.array(codeSchema).length(SEATS).optional(),
 });
+/** Two strangers who were matched have this long to get to their table. */
+const TABLE_MS = 60_000;
+const seekSchema = z.object({ key: secret, game: z.enum(ONLINE_GAMES) });
 const sitSchema = z.object({ code: z.string().max(12), key: secret });
 const joinSchema = z.object({ code: z.string().max(12), key });
 const signalSchema = z.string().max(MAX_SIGNAL);
@@ -55,6 +59,8 @@ const signalSchema = z.string().max(MAX_SIGNAL);
  * Steering, buttons, game state or a body packed by the camera games: a few numbers, forwarded as
  * they came.
  */
+/** Messages that can wait for a slow connection before new ones are dropped. */
+const MAX_WAITING = 16;
 const messageSchema = z
   .array(z.number().min(-Number.MAX_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER))
   .min(1)
@@ -81,6 +87,11 @@ interface Pair {
   phone: string | null;
   hostKey?: string | undefined;
   phoneKey?: string | undefined;
+  /**
+   * They do not know each other: everything goes through here, because a direct channel would
+   * show each of them the network address of the other.
+   */
+  strangers?: boolean;
 }
 interface ControlSocketData {
   code: string | null;
@@ -94,6 +105,20 @@ class ControlError extends Error {}
 
 export class ControlPairs {
   private readonly pairs = new Map<string, Pair>();
+  private readonly strangers = new Strangers({
+    tell: (id, event, data) => {
+      this.ns.to(id).emit(event as never, data as never);
+    },
+    table: (hostKey) => {
+      const code = this.freeCode();
+      const pair: Pair = { code, host: null, phone: null, hostKey, strangers: true };
+      this.pairs.set(code, pair);
+      setTimeout(() => {
+        if (pair.host === null && this.pairs.get(code) === pair) this.pairs.delete(code);
+      }, TABLE_MS).unref();
+      return code;
+    },
+  });
   private readonly parties = new Map<string, Party>();
   /** The party of a seat, by the seat's code. */
   private readonly seated = new Map<string, Party>();
@@ -120,6 +145,7 @@ export class ControlPairs {
   close(): void {
     for (const p of this.parties.values()) if (p.timer) clearTimeout(p.timer);
     this.parties.clear();
+    this.strangers.close();
     this.seated.clear();
     this.pairs.clear();
   }
@@ -135,6 +161,7 @@ export class ControlPairs {
       else this.perIp.delete(ip);
       this.leave(socket);
       this.leaveParty(socket);
+      this.strangers.leave(socket.id);
     });
     if (open > MAX_SOCKETS_PER_IP) {
       socket.disconnect(true);
@@ -255,7 +282,18 @@ export class ControlPairs {
     on('leave', () => {
       this.leave(socket);
     });
+    on('seek', (payload) => {
+      const { key: mine, game } = seekSchema.parse(payload);
+      this.strangers.seek(socket.id, mine, game);
+    });
+    on('accept', () => {
+      this.strangers.accept(socket.id);
+    });
+    on('unseek', () => {
+      this.strangers.leave(socket.id);
+    });
     on('signal', (payload) => {
+      if (socket.data.code && this.pairs.get(socket.data.code)?.strangers) return;
       const signal = signalSchema.parse(payload);
       const other = this.otherSide(socket);
       if (other) this.ns.to(other).emit('signal' as never, signal);
@@ -268,7 +306,13 @@ export class ControlPairs {
         const other = this.otherSide(socket);
         if (!other || !this.messages.take(socket.id)) return;
         const message = messageSchema.safeParse(payload);
-        if (message.success) this.ns.to(other).volatile.emit('m' as never, message.data);
+        if (!message.success) return;
+        // Not `volatile`: that drops the second of two messages sent together, such as a score and
+        // the shot that goes with it. Only a connection that is stuck loses them.
+        const to = this.ns.sockets.get(other)?.conn;
+        const engine = to as { writeBuffer?: unknown[] } | undefined;
+        if ((engine?.writeBuffer?.length ?? 0) < MAX_WAITING)
+          this.ns.to(other).emit('m' as never, message.data);
       }) as never,
     );
   }

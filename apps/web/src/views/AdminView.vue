@@ -23,6 +23,7 @@ interface StatsGame {
   withFriends: number;
   daresSent: number;
   daresOpened: number;
+  opinions: Record<string, number>;
 }
 interface StatsReport {
   timeZone: string;
@@ -106,6 +107,7 @@ const games = computed(() => {
     withFriends: 0,
     daresSent: 0,
     daresOpened: 0,
+    opinions: {},
   };
   const rows = names.map(({ id, name }) => {
     const row = report.value?.games.find((g) => g.id === id);
@@ -167,6 +169,24 @@ function pageName(path: string): string {
 }
 const adPlace = (place: string) =>
   te(`admin.ads.places.${place}`) ? t(`admin.ads.places.${place}`) : pageName(`/${place}/`);
+
+/** What players answered at the end of a match, only the answers that somebody gave. */
+const OPINIONS = [
+  'opina-bien',
+  'opina-maso',
+  'opina-mal',
+  'pide-facil',
+  'pide-dificil',
+  'pide-explicar',
+  'pide-andar',
+  'pide-mas',
+  'pide-nada',
+];
+const opinionsOf = (g: { opinions: Record<string, number> }) =>
+  OPINIONS.flatMap((id) => {
+    const n = g.opinions[id] ?? 0;
+    return n ? [{ id, n, label: t(`admin.games.opinions.${id}`) }] : [];
+  });
 
 /** The racing game step by step, in the order people take them. */
 const RACE_STEPS = [
@@ -285,6 +305,12 @@ const raceSteps = computed(() =>
                     g.daresSent,
                   )
                 }}</span>
+              </p>
+              <p
+                v-if="opinionsOf(g).length"
+                class="mt-1 flex flex-wrap gap-x-4 text-sm text-stone-300"
+              >
+                <span v-for="o in opinionsOf(g)" :key="o.id">{{ o.label }}: {{ num(o.n) }}</span>
               </p>
             </li>
           </ul>

@@ -16,9 +16,11 @@ function mandar(paso) {
  * A match begins.
  * @param {boolean} conAmigo two people play it, here or each at home
  * @param {boolean} invitado this is the friend's side: the same match is counted at the other one
+ * @param {boolean} online against somebody they do not know
  */
-export function empiezaPartida(conAmigo, invitado = false) {
+export function empiezaPartida(conAmigo, invitado = false, online = false) {
   let paso = conAmigo ? 'con-amigo' : 'jugo';
+  if (online) paso = 'online';
   if (invitado) paso = 'invitado';
   mandar(paso);
 }
@@ -31,3 +33,6 @@ export const terminaPartida = () => mandar('termino');
  * @param {'reto' | 'reto-abierto' | 'reto-jugado'} paso sent, opened by the friend, or played by them
  */
 export const cuentaReto = (paso) => mandar(paso);
+
+/** What they answered at the end (opinion.js): `opina-…` if they liked it, `pide-…` what to change. */
+export const cuentaOpinion = (paso) => mandar(paso);

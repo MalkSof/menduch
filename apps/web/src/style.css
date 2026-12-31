@@ -88,6 +88,10 @@ body {
   padding: 1.3rem 1.5rem;
   color: #fff;
 }
+.together.online {
+  margin-top: 0.9rem;
+  background: #5b3a93;
+}
 .together > div {
   flex: 1 1 18rem;
 }

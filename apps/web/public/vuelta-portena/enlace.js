@@ -13,7 +13,7 @@ export class Enlace {
   get directo() { return this.c?.readyState === 'open'; }
   async pedir(ev, d = null) { let r; try { r = await this.s.timeout(7000).emitWithAck(ev, d); } catch { throw new Error('El servidor no contesta. Probá de nuevo.'); } if (!r.ok) throw new Error(delServidor(r.error)); return r.data; }
   recibir(d) { if (d[0] < this.visto && this.visto - d[0] < 1e4) return; this.visto = d[0]; this.a.llega(d.slice(1)); }
-  mandar(d) { const m = [++this.n, ...d]; if (this.directo) { try { this.c.send(JSON.stringify(m)); return; } catch { /* sigue por el servidor */ } } if (this.s?.connected) this.s.volatile.emit('m', m); }
+  mandar(d) { const m = [++this.n, ...d]; if (this.directo) { try { this.c.send(JSON.stringify(m)); return; } catch { /* sigue por el servidor */ } } if (this.s?.connected && !(this.s.io.engine?.writeBuffer.length > 8)) this.s.emit('m', m); } // no `volatile`: ese tira el segundo de dos mensajes seguidos. Con la red trabada tampoco se juntan de a cientos
   // ---- la charla directa: la compu llama, el celu atiende
   armar() {
     this.soltar(); if (typeof RTCPeerConnection === 'undefined') return null; const p = this.p = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); this.espera = [];

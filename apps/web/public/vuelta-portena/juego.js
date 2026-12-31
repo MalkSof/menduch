@@ -11,6 +11,7 @@ import { MASA, abollar, rayar, Pedazos, Bultos, Huellas, lanzar, pasoVuelo } fro
 import { CIRCUITOS } from './circuitos.js';
 import { Sala, olvidarSala, salaDeAntes } from './sala.js';
 import { abrirMesa } from '../comun/mesa.js';
+import { Opinion } from '../comun/opinion.js';
 import { Enlace, ESTADOS, inclinacion } from './enlace.js';
 import { Baches, DICHOS } from './baches.js';
 import { Sonido } from './sonido.js';
@@ -35,6 +36,7 @@ const miles = (n) => Math.round(n).toLocaleString('es-AR');
 const tactil = matchMedia('(pointer: coarse)').matches, tocando = tactil;
 
 if (tactil) Object.assign(ajuste, { bloque: 2.6, grupo: 1.9 });
+let opinion = null; // what they thought of the race, asked at the end
 let repe = null; // repeticion del mejor derrape en pantalla
 const R = new T.WebGLRenderer({ canvas: $('escena'), antialias: true, powerPreference: 'high-performance' });
 R.debug.checkShaderErrors = false; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
@@ -569,6 +571,7 @@ function terminar() {
   premios(teniaP); guardar(); anotarMarca(); prepararCompartir(); sumarBarrio(vsReto?.gano ? 1 : solo ? undefined : p); $('finTitulo').textContent = titulo; $('finFrase').textContent = frase; $('tabla').hidden = solo;
   if (red) { red.pedir('finish', { best: isFinite(yo.mejor) ? Math.round(yo.mejor * 1000) / 1000 : null }).catch(() => {}); resultadosRed(); } else tablaDe([...rivales.map(r => ({ n: r.nombre, t: r.fin ?? null, g: r.prog })), { n: 'Vos', t: yo.fin, g: yo.prog, yo: 1 }].sort((a, b) => (a.t ?? 1e9) - (b.t ?? 1e9) || b.g - a.g));
   const datos = [esCorta() ? ['Tu tiempo', tiempo(yo.tramo)] : ['Mejor vuelta', tiempo(yo.mejor)], ['Récord acá', tiempo(guardado.records[claveRec()])], enPicada() ? ['Mejor racha', `${miles(pic.mejor)} pts`] : ['Mejor derrape', `${miles(yo.mejorDer)} pts`], ['El chapista', yo.golpes ? `$ ${miles(Math.round((yo.golpes * 38 + yo.dano * 900) * yo.masa) * 1000)}` : 'Ni un rayón']];
+  (opinion ||= new Opinion('vuelta-portena', $('finDatos').parentElement)).preguntar();
   $('finDatos').replaceChildren(...datos.map(([a, b]) => { const d = document.createElement('div'), x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = a; y.textContent = b; d.append(x, y); return d; }));
   $('otra').textContent = red ? 'Volver a la sala' : diario ? 'Mejorarlo' : prueba ? (ganadas && prueba.n < 23 ? 'Siguiente nivel' : ganadas ? 'Correrlo otra vez' : 'Reintentar') : (sigueEntera = !!primera && !red && !enDuelo && p <= 3 && !vueltas) ? 'Vuelta entera' : 'Revancha'; $('volver').textContent = prueba ? 'Ver niveles' : 'Menú'; setTimeout(() => { if (estado === 'fin') { mostrar('fin'); $('fin').scrollTop = 0; $('otra').focus({ preventScroll: true }); } }, 1700);
 }

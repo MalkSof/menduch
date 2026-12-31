@@ -39,7 +39,8 @@ export default {
   'Tenis de mesa': 'Table tennis',
   'Tu celu es la paleta.': 'Your phone is the paddle.',
   '<b>Jugar</b>Contra la máquina': '<b>Play</b>Against the computer',
-  '<b>Con un amigo</b>Uno contra otro': '<b>With a friend</b>One against one',
+  '<b>Con un amigo</b>Al lado tuyo o en su casa':
+    '<b>With a friend</b>Next to you or at their home',
   'Apuntá con el celu': 'Point your phone here',
   'Agarralo como paleta': 'Hold it like a paddle',
   'Pegale a la pelota': 'Hit the ball',
@@ -103,4 +104,32 @@ export default {
   'Ping pong con el celular como paleta, gratis online | Menduch':
     'Play Ping Pong With Your Phone as the Paddle, Free Online | Menduch',
   'Cómo se juega': 'How to play',
+  '<b>Varios en una pantalla</b>De 2 a 4, cada uno con su celu':
+    '<b>Several players on one screen</b>2 to 4, each with their own phone',
+  '<b>Online</b>Contra alguien que no conocés': '<b>Online</b>Against someone you don’t know',
+  'Jugar con la máquina mientras': 'Play the computer meanwhile',
+  'Buscando rival…': 'Looking for a rival…',
+  '¡Llegó un rival!': 'A rival is here!',
+  'Jugar con esa persona': 'Play with that person',
+  'No, gracias': 'No, thanks',
+  'Ahora no hay nadie esperando. Quedate acá: te avisamos cuando llegue alguien.':
+    'Nobody is waiting right now. Stay here: we’ll tell you when someone comes.',
+  'Es una persona, igual que vos.': 'It’s a real person, just like you.',
+  '¡Ya casi!': 'Almost there!',
+  'Falta que tu rival toque Jugar.': 'Your rival still has to tap Play.',
+  '¿Seguís ahí?': 'Are you still there?',
+  'Vino un rival y no tocaste Jugar.': 'A rival came and you didn’t tap Play.',
+  'Buscar otra vez': 'Search again',
+  '¡A jugar!': 'Let’s play!',
+  'Ya empieza el partido.': 'The match is about to start.',
+  'Tu rival se fue': 'Your rival left',
+  'Podés buscar a otra persona.': 'You can look for someone else.',
+  'Buscar otro rival': 'Find another rival',
+  'Es una persona. El partido con la máquina termina acá.':
+    'It’s a real person. The match against the computer ends here.',
+  'Ese rival se fue. Seguí con la máquina.': 'That rival left. Keep playing the computer.',
+  'Listo, seguís con la máquina.': 'OK, you keep playing the computer.',
+  '{0} se fue.': '{0} left.',
+  '{0} se desconectó. Esperá un momento o buscá otro rival.':
+    '{0} got disconnected. Wait a moment or find another rival.',
 } satisfies Dictionary;

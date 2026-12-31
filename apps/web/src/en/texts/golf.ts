@@ -131,4 +131,6 @@ export default {
   '¡Buenísimo!': 'Amazing!',
   'Golf con el celular como palo, gratis y sin descargar | Menduch':
     'Golf Game With Your Phone as the Club, Free Online | Menduch',
+  'Varios en una pantalla<small>De 2 a 4, cada uno con su celu</small>':
+    'Several players on one screen<small>2 to 4, each with their own phone</small>',
 } satisfies Dictionary;

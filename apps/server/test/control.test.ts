@@ -152,6 +152,68 @@ describe('phone as a controller', () => {
     expect(revived.data).toEqual(forgotten);
   });
 
+  it('finds a rival among strangers, when both accept, and keeps their addresses apart', async () => {
+    const seeker = (n: number) => {
+      const s = client();
+      return { s, key: `seeker-secret-00000${n}` };
+    };
+    const [a, b, c] = [seeker(1), seeker(2), seeker(3)];
+    const seek = (x: typeof a) => ask(x.s, 'seek', { key: x.key, game: 'ping-pong' });
+    let seen = [next(a.s, 'rival'), next(b.s, 'rival')];
+    await seek(a);
+    await seek(b);
+    await Promise.all(seen);
+    // The first one says no: the second goes on looking, and meets the third.
+    const alone = next(b.s, 'gone');
+    await ask(b.s, 'accept');
+    await ask(a.s, 'unseek');
+    expect(await alone).toEqual({ looking: true });
+    seen = [next(b.s, 'rival'), next(c.s, 'rival')];
+    await seek(c);
+    await Promise.all(seen);
+    type Play = { code: string; host: boolean; rival: number };
+    const play = [next(b.s, 'play'), next(c.s, 'play')] as Promise<Play>[];
+    await ask(b.s, 'accept');
+    await ask(c.s, 'accept');
+    const [host, guest] = await Promise.all(play);
+    expect(host).toMatchObject({ code: guest!.code, host: true });
+    expect(guest!.host).toBe(false);
+    expect(host!.rival).not.toBe(guest!.rival);
+
+    // They meet at a table of their own, whoever gets there first.
+    const { code } = host!;
+    const [pc, far] = [client(), client()];
+    expect((await ask(far, 'join', { code, key: c.key })).ok).toBe(true);
+    const there = next(pc, 'peer');
+    await ask(pc, 'open', { code, key: b.key });
+    expect(await there).toBe(true);
+    let leaked = false;
+    far.once('signal', () => (leaked = true));
+    await ask(pc, 'signal', 'my address');
+    const move = next(far, 'm');
+    pc.emit('m', [5]);
+    expect(await move).toEqual([5]);
+    expect(leaked).toBe(false);
+  });
+
+  it('delivers everything that is sent together', async () => {
+    const [pc, far] = [client(), client()];
+    const opened = await ask(pc, 'open');
+    if (!opened.ok) throw new Error(opened.error);
+    const { code } = opened.data as { code: string };
+    await ask(far, 'join', { code });
+    const got: unknown[] = [];
+    const all = new Promise<void>((done) => {
+      far.on('m', (m: unknown) => {
+        got.push(m);
+        if (got.length === 6) done();
+      });
+    });
+    for (let i = 0; i < 6; i++) pc.emit('m', [i]);
+    await all;
+    expect(got).toEqual([[0], [1], [2], [3], [4], [5]]);
+  });
+
   it('rejects unknown codes and stops somebody guessing them', async () => {
     const s = client();
     let last: Res = { ok: true, data: { code: '' } };

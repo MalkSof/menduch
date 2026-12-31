@@ -40,6 +40,8 @@ export interface StatsGame {
   /** Results sent to a friend by link, and links like those that were opened. */
   daresSent: number;
   daresOpened: number;
+  /** What they answered at the end of a match, by answer (`opina-bien`: 3). */
+  opinions: Record<string, number>;
 }
 
 export interface StatsReport {
@@ -123,18 +125,33 @@ const RACE_STEPS = [
 
 /**
  * What the other games report from public/comun/cuenta.js, as `/<game>/<step>`: a match alone, one
- * with a friend, the friend's side of that same match, and getting to the end.
+ * with a friend or with a stranger, the other side of that same match, and getting to the end.
  */
-const GAME_STEPS = ['jugo', 'con-amigo', 'invitado', 'termino'];
+const GAME_STEPS = ['jugo', 'con-amigo', 'online', 'invitado', 'termino'];
 /** A dare by link, from public/comun/reto.js: sent, opened by the friend, and played by them. */
 const DARE_STEPS = ['reto', 'reto-abierto', 'reto-jugado'];
+/**
+ * What people think of a game, from public/comun/opinion.js: whether they liked it, and what they
+ * would change. Always one of these answers, never something written.
+ */
+const OPINION_STEPS = [
+  'opina-bien',
+  'opina-maso',
+  'opina-mal',
+  'pide-facil',
+  'pide-dificil',
+  'pide-explicar',
+  'pide-andar',
+  'pide-mas',
+  'pide-nada',
+];
 /** Truco is a screen of the app, without a folder: its matches come from the tables. */
 const isGameAt = (game: string, step: string, guides: ReadonlySet<string>) =>
   DARE_STEPS.includes(step)
     ? guides.has(game) || game === 'truco'
-    : GAME_STEPS.includes(step) && guides.has(game);
+    : (GAME_STEPS.includes(step) || OPINION_STEPS.includes(step)) && guides.has(game);
 const isDareStep = sql`${pageView.path} ~ ${`^/[^/]+/(${DARE_STEPS.join('|')})$`}`;
-const isGameStep = sql`${pageView.path} ~ ${`^/[^/]+/(${GAME_STEPS.join('|')})$`}`;
+const isGameStep = sql`${pageView.path} ~ ${`^/[^/]+/(${[...GAME_STEPS, ...OPINION_STEPS].join('|')})$`}`;
 const isStep = sql`(${inArray(pageView.path, RACE_STEPS)} or ${isGameStep} or ${isDareStep})`;
 
 /** The game's folder, the Spanish one also for its English page. */
@@ -146,9 +163,9 @@ const folder = sql<string>`case when ${pageView.path} like '/en/%' then case ${e
 )} else ${englishFolder} end else split_part(${pageView.path}, '/', 2) end`;
 const step = sql`split_part(${pageView.path}, '/', 3)`;
 /** Steps that mean that somebody is playing. */
-const isPlay = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'invitado', 'carrera', 'carrera-con-amigos', 'carrera-invitado'))`;
+const isPlay = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'online', 'invitado', 'carrera', 'carrera-con-amigos', 'carrera-invitado'))`;
 /** The ones that open a match: the friend's side is the same match again. */
-const isMatch = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'carrera', 'carrera-con-amigos'))`;
+const isMatch = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'online', 'carrera', 'carrera-con-amigos'))`;
 const isWithFriend = sql`(${isStep} and ${step} in ('con-amigo', 'carrera-con-amigos'))`;
 /** Dares sent and opened; the races have had theirs for longer. */
 const isDareSent = sql`(${isStep} and ${step} in ('reto', 'compartir'))`;
@@ -373,6 +390,12 @@ export class StatsService {
           withFriends: timesOf(isWithFriend),
           daresSent: timesOf(isDareSent),
           daresOpened: timesOf(isDareOpened),
+          opinions: sql<Record<string, number>>`json_build_object(${sql.join(
+            OPINION_STEPS.map(
+              (s) => sql`${sql.raw(`'${s}'`)}, ${timesOf(sql`(${isStep} and ${step} = ${s})`)}`,
+            ),
+            sql`, `,
+          )})`,
         })
         .from(pageView)
         .where(and(inRange, sql`${pageView.path} like '/%/%'`, not(isAd)))
@@ -491,6 +514,7 @@ export class StatsService {
             ...t,
             daresSent: dares?.daresSent ?? 0,
             daresOpened: dares?.daresOpened ?? 0,
+            opinions: {},
             opened: null,
             players: who?.players ?? 0,
             finished: who?.finished ?? 0,

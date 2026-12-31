@@ -119,6 +119,17 @@ h1 {
   font-weight: 800;
   font-size: 28px;
 }
+a.boton {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.15;
+}
+a.boton small {
+  font-size: 18px;
+  font-weight: 600;
+}
 .boton.claro {
   background: var(--papel);
 }

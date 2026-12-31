@@ -86,6 +86,9 @@ describe('how a page view is filed', () => {
     expect(pagePath('/boxeo/inventado', games)).toBe('(otra)');
     expect(pagePath('/inventado/jugo', games)).toBe('(otra)');
     expect(pagePath('/boxeo/reto', games)).toBe('/boxeo/reto');
+    expect(pagePath('/boxeo/online', games)).toBe('/boxeo/online');
+    expect(pagePath('/boxeo/opina-bien', games)).toBe('/boxeo/opina-bien');
+    expect(pagePath('/boxeo/opina-cualquiera', games)).toBe('(otra)');
     expect(pagePath('/inventado/reto', games)).toBe('(otra)');
     // Truco has no folder: its dares are counted here, its matches at the tables.
     expect(pagePath('/truco/reto-abierto')).toBe('/truco/reto-abierto');
@@ -191,6 +194,9 @@ describe('counting visits', () => {
         row('caro', '/boxeo/'),
         row('ana', '/boxeo/reto', 2),
         row('caro', '/boxeo/reto-abierto'),
+        row('ana', '/boxeo/opina-bien'),
+        row('beto', '/boxeo/opina-bien'),
+        row('ana', '/boxeo/pide-facil'),
       ]);
     const { body } = await owner.get<StatsReport>('/api/admin/stats?days=7');
     expect(body.games.find((g) => g.id === 'boxeo')).toEqual({
@@ -202,6 +208,17 @@ describe('counting visits', () => {
       withFriends: 1,
       daresSent: 2,
       daresOpened: 1,
+      opinions: {
+        'opina-bien': 2,
+        'opina-maso': 0,
+        'opina-mal': 0,
+        'pide-facil': 1,
+        'pide-dificil': 0,
+        'pide-explicar': 0,
+        'pide-andar': 0,
+        'pide-mas': 0,
+        'pide-nada': 0,
+      },
     });
     expect(body.playsSince).toBe(day);
     // Two races from the test above.
@@ -296,6 +313,7 @@ describe('the owner dashboard', () => {
       withFriends: 1,
       daresSent: 0,
       daresOpened: 0,
+      opinions: {},
     });
     expect(body.pages[0]).toEqual({ path: '/', views: 3, visitors: 2 });
     expect(body.sources.map((r) => r.source).toSorted()).toEqual(['instagram', 'youtube']);

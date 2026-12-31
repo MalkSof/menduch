@@ -1,6 +1,7 @@
 // The controllers on the computer's side. A `Mando` is one player's place: it shows a code and
 // whoever joins with it plays there, be it a phone next to the screen or a friend's computer.
 import { abrirMesa, irAMesa } from '../comun/mesa.js';
+import { porElServidor } from '../comun/online.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { fuerzaDe } from './golpe.js';
 
@@ -10,11 +11,12 @@ const VIEJO = 450; // ms: a stroke reported later than this is no longer news
 
 export class Mando {
   /**
-   * `nombre`: whose place it is.
+   * `nombre`: whose place it is. `desconocido`: whoever comes is not a friend.
    * @param {string} nombre
    * @param {{ cambio: () => void, golpe: (g: any) => void, orden: () => void, codigo: (c: string) => void, error: (t: string) => void }} a
+   * @param {boolean} [desconocido]
    */
-  constructor(nombre, a) {
+  constructor(nombre, a, desconocido = false) {
     this.nombre = nombre;
     this.a = a;
     this.par = this.remoto = false;
@@ -32,6 +34,7 @@ export class Mando {
       llega: (d) => this.llega(d),
     });
     this.enlace.llama = true;
+    if (desconocido) porElServidor(this.enlace);
   }
   reiniciar() {
     this.golpe = this.orden = this.arriba = null;
@@ -92,7 +95,7 @@ export class Mando {
 
 /** The friend's computer: joins somebody else's table with the code of the invitation. */
 export class Visita {
-  constructor(codigo, a) {
+  constructor(codigo, a, desconocido = false) {
     this.codigo = codigo;
     this.g = { n: 0, fuerza: 0, efecto: 0, lado: 0, dif: 0 };
     this.orden = 0;
@@ -103,6 +106,7 @@ export class Visita {
       },
       llega: (d) => a.llega(d),
     });
+    if (desconocido) porElServidor(this.enlace);
     this.a = a;
     setInterval(() => this.mandar(), 60);
   }

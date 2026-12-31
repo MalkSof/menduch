@@ -3,11 +3,13 @@
 import { abrirMesa } from '../comun/mesa.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
-import { ELIGE, LUGARES } from './juegos.js';
+import { ELIGE, LUGARES, lugarDe } from './juegos.js';
 import { Sala } from './sala.js';
 
 const $ = (id) => document.getElementById(id);
 const direccion = (location.host + location.pathname).replace(/^www\.|\/$/g, '');
+/** From the menu of a game: the game is already chosen. */
+const directo = lugarDe(new URLSearchParams(location.search).get('juego'));
 const ENTRAN = 0;
 const ELIGEN = 1;
 let paso = ENTRAN;
@@ -69,6 +71,7 @@ function elegir(n) {
 }
 function ir(a) {
   if (a === ELIGEN && !sala.presentes.length) return;
+  if (a === ELIGEN && directo > 0) return elegir(directo);
   paso = a;
   pintar();
   sala.ubicar();
@@ -117,8 +120,10 @@ function pintar() {
   $('eligen').hidden = paso !== ELIGEN;
   sillas($('sillasEntran'));
   sillas($('sillasEligen'));
-  $('estamos').disabled = n === 0;
+  const faltan = n > 0 && directo > 0 && n < LUGARES[directo].minimo;
+  $('estamos').disabled = n === 0 || faltan;
   $('estamos').textContent = n ? 'Ya estamos todos' : 'Esperando el primer celu…';
+  if (faltan) $('estamos').textContent = 'Falta uno más para jugar';
   for (const { b, texto, l } of botones) {
     b.disabled = n < l.minimo;
     texto.textContent = b.disabled ? 'Falta uno más para jugar' : l.texto;
@@ -141,7 +146,7 @@ if (matchMedia('(pointer: coarse) and (max-width: 860px)').matches) {
 } else {
   $('link').textContent = direccion;
   // Coming back from a game, everybody is here already.
-  if (sala.jugadores.length) paso = ELIGEN;
+  if (sala.jugadores.length && directo < 1) paso = ELIGEN;
   sala.abrir();
   pintar();
 }

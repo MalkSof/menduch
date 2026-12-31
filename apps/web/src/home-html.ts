@@ -71,6 +71,7 @@ function partsIn(lang: Locale): Record<string, () => string> {
   const homeBody = () => `<div class="home">
   <header class="home-top"><h1>${esc(t.home.title)}</h1><p>${esc(t.home.lead)}</p></header>
   <section class="together"><div><h2>${esc(t.home.together)}</h2><p class="not-phone">${esc(t.home.togetherText)}</p><p class="on-phone">${esc(t.home.togetherPhone)}</p></div><a class="go" href="${to('/juntos/')}"><span class="not-phone">${esc(t.home.togetherGo)}</span><span class="on-phone">${esc(t.home.togetherPhoneGo)}</span></a></section>
+  <section class="together online"><div><h2>${esc(t.home.online)}</h2><p>${esc(t.home.onlineText)}</p></div><a class="go" href="${to('/ping-pong/')}?online">${esc(t.home.onlineGo)}</a></section>
   <section class="games" aria-label="${esc(t.home.games)}">${gameCards()}</section>
   <section class="home-faq"><h2>${esc(t.home.faqTitle)}</h2>${faqHtml(t.home.faq)}</section>
 </div>`;

@@ -27,6 +27,13 @@ const { t } = useI18n();
         <span class="on-phone">{{ t('home.togetherPhoneGo') }}</span>
       </a>
     </section>
+    <section class="together online">
+      <div>
+        <h2>{{ t('home.online') }}</h2>
+        <p>{{ t('home.onlineText') }}</p>
+      </div>
+      <a class="go" :href="hrefIn(lang, '/ping-pong/') + '?online'">{{ t('home.onlineGo') }}</a>
+    </section>
     <section class="games" :aria-label="t('home.games')">
       <template v-for="(game, i) in GAMES" :key="game.id">
         <p v-if="phoneGroup(i)" class="game-group on-phone">{{ phoneGroup(i)![lang] }}</p>
