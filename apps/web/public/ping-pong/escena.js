@@ -128,7 +128,7 @@ export class Escena {
     );
     s.add(this.sombra);
     this.aro = new T.Mesh(
-      new T.RingGeometry(0.93, 1, 48),
+      new T.RingGeometry(0.86, 1, 48),
       new T.MeshBasicMaterial({
         color: '#fff3cf',
         transparent: true,
@@ -476,6 +476,6 @@ export class Escena {
     this.aro.lookAt(camara.getWorldPosition(new T.Vector3()));
     this.aro.scale.setScalar(0.045 + Math.max(0, falta) * 0.42);
     this.aro.material.opacity = Math.min(1, (0.75 - falta) * 3);
-    this.aro.material.color.set(Math.abs(falta) < 0.07 ? '#8dff9d' : '#fff3cf');
+    this.aro.material.color.set(Math.abs(falta) < 0.07 ? '#35f26a' : '#fff3cf');
   }
 }

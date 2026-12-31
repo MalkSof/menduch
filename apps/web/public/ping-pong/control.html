@@ -19,10 +19,21 @@
   <body>
     <main id="entrar">
       <h1>Tu celu es la paleta</h1>
+      <svg viewBox="0 0 160 150" aria-hidden="true">
+        <path class="linea" d="M22 62q14-40 54-48M22 62l-6-15M22 62l13-9" />
+        <g transform="rotate(14 96 80)">
+          <rect class="celu" x="70" y="14" width="52" height="98" rx="8" />
+          <rect class="madera" x="76" y="79" width="40" height="26" rx="2" />
+          <path
+            class="mano"
+            d="M64 88q0-7 8-7h34q6 0 6 5t-6 5h6q7 0 7 5t-7 5h-2q6 0 6 5t-6 5h-4q-1 8-9 14v18H76v-20q-12-8-12-22z"
+          />
+        </g>
+      </svg>
       <ul>
-        <li>Agarralo fuerte de la parte de abajo.</li>
-        <li>Fijate que no haya nadie ni nada cerca.</li>
-        <li>Mirá la pantalla de la compu, no esta.</li>
+        <li>Agarralo de abajo, bien fuerte.</li>
+        <li>Fijate que no haya nadie cerca.</li>
+        <li>Mirá la compu, no el celu.</li>
       </ul>
       <label id="pide" hidden
         >El código que se ve en la compu
@@ -34,6 +45,7 @@
           spellcheck="false"
       /></label>
       <button id="conectar" type="button">Conectar</button>
+      <p>Si el celu te pregunta algo, tocá <b>Permitir</b>.</p>
       <p id="nota" role="status"></p>
     </main>
     <main id="paleta" hidden>
