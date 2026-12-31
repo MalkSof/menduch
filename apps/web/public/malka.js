@@ -62,8 +62,10 @@ text-align:left;text-decoration:none;color:#fff;background:linear-gradient(100de
 .malka-aviso b{font-size:18px;font-weight:800}
 .malka-aviso small{font-size:14px;color:#a9dcff}
 .publicita{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px;margin-top:8px;padding:6px 14px;
-border-radius:12px;text-align:left;text-decoration:none;font-size:15px;color:#1a0d10;background:#f2b32e}
-.publicita:hover{background:#ffd467}
+border:1px solid #6b7684;border-radius:12px;text-align:left;text-decoration:none;font-size:15px;color:#e8edf2;background:#1b232d}
+.publicita:hover{background:#27323f}
+.avisos{margin-top:20px}
+.avisos p{margin:0 0 6px;padding:2px 8px;width:fit-content;border-radius:6px;font-size:14px;color:#e8edf2;background:#1b232d}
 .publicita b{font-weight:800}`;
 
 /** Where other businesses ask to advertise here. */
@@ -118,6 +120,10 @@ export function publicita() {
 
 if (typeof document !== 'undefined') {
   for (const sitio of document.querySelectorAll('[data-aviso]')) {
-    sitio.append(aviso(sitio.dataset.aviso), publicita());
+    // Children play here: ads say that they are ads, and do not look like the game's buttons.
+    const rotulo = document.createElement('p');
+    rotulo.textContent = 'Publicidad';
+    sitio.classList.add('avisos');
+    sitio.append(rotulo, aviso(sitio.dataset.aviso), publicita());
   }
 }

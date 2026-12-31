@@ -47,6 +47,7 @@
         "apps/web/public/ping-pong/**",
         "apps/web/public/esgrima/**",
         "apps/web/public/camara/**",
+        "apps/web/public/comun/**",
         "apps/web/public/boxeo/**",
         "apps/web/public/basquet/**",
         "apps/web/public/tenis/**",
