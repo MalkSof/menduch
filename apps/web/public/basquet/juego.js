@@ -304,8 +304,13 @@ function finLejos(puntos) {
     ['Tu amigo', suyo.puntos, termino && g === 'otro'],
   ];
   if (!termino) {
-    if (!amigo.hay) {
-      tarjeta({ titulo: puntosDe(puntos), texto: 'Tu amigo se desconectó.' });
+    if (!amigo.hay || !distancia.juntos) {
+      const espera = lista > ronda;
+      tarjeta({
+        titulo: puntosDe(puntos),
+        texto: amigo.hay ? 'Tu amigo salió del partido.' : 'Tu amigo se desconectó.',
+        boton: amigo.hay && { texto: espera ? 'Esperá a tu amigo' : 'Jugar otra vez', espera },
+      });
       return;
     }
     tarjeta({
@@ -459,8 +464,7 @@ function ir(paso) {
   mostrarPaso();
 }
 function pintarMenu() {
-  $('jugarLejos').disabled = !amigo.hay;
-  $('jugarLejos').textContent = amigo.hay ? 'Jugar' : 'Esperando a tu amigo';
+  $('jugarLejos').hidden = !amigo.hay;
   if (!visita) return;
   $('bajada').textContent = 'Tu amigo te invitó a jugar.';
   $('conAmigo').hidden = true;
@@ -512,7 +516,7 @@ elegir(rival);
 addEventListener('hashchange', () => location.reload());
 if (visita) amigo.entrar(visita);
 else {
-  $('panel').append(panelAmigo(amigo, { invita: '¡Te desafío al básquet! Tocá acá:' }));
+  $('panel').append(panelAmigo(amigo, 'al básquet'));
   if (new URLSearchParams(location.search).has('amigo')) ir('amigo');
 }
 pintarMenu();

@@ -11,6 +11,7 @@ describe('an invitation in the address', () => {
     ['#menu', null],
     ['#ABCDEFG', null],
   ])('%s is %s', (hash, code) => {
-    expect(Amigo.invitacion(hash)).toBe(code);
+    location.hash = hash;
+    expect(Amigo.invitacion()).toBe(code);
   });
 });
