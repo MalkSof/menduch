@@ -15,8 +15,9 @@
     addEventListener('click', function (e) {
       var link =
         e.target.closest && e.target.closest('.malka-ad a, a[href^="https://malkadigital.com"]');
-      if (!link) return;
-      var path = '/aviso/' + location.pathname.split('/')[1];
+      var ask = e.target.closest && e.target.closest('.publicita');
+      if (!link && !ask) return;
+      var path = '/aviso/' + (ask ? 'publicitar' : location.pathname.split('/')[1]);
       var click = new Blob([JSON.stringify({ path: path })], { type: 'application/json' });
       navigator.sendBeacon('/api/hit', click);
     });

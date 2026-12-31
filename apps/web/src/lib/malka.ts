@@ -17,13 +17,17 @@ export function malkaUrl(placement: MalkaPlacement): string {
 
 export const malkaWhatsapp = `https://wa.me/5491169014504?text=${encodeURIComponent('Hola MalkaDigital, vengo de Menduch.')}`;
 
+/** Where other businesses ask to advertise on Menduch. */
+export const advertiseWhatsapp = `https://wa.me/5491169014504?text=${encodeURIComponent('Hola MalkaDigital, vengo de Menduch y quiero publicitar mi negocio.')}`;
+
 /** Counts clicks on the ads and on every link to MalkaDigital, for the ads table of /admin. */
 export function countMalkaClicks(): void {
   document.addEventListener('click', (e) => {
-    const link =
-      e.target instanceof Element
-        ? e.target.closest<HTMLAnchorElement>('.malka-ad a, a[href^="https://malkadigital.com"]')
-        : null;
+    if (!(e.target instanceof Element)) return;
+    if (e.target.closest('.publicita')) return hit('/aviso/publicitar');
+    const link = e.target.closest<HTMLAnchorElement>(
+      '.malka-ad a, a[href^="https://malkadigital.com"]',
+    );
     if (!link) return;
     const place =
       link.closest<HTMLElement>('.malka-ad')?.dataset.place ??

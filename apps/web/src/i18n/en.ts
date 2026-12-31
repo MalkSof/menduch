@@ -25,8 +25,8 @@ const en: typeof es = {
     ],
   },
   ads: {
-    title: 'Your business on the avenue',
-    text: 'Signs over the track, on the sidewalk and even on the blimp. Type your business name in the game and see how it looks.',
+    title: 'Advertise your business here',
+    text: 'Your brand on Menduch: signs inside the games and ads on the pages. In the racing game you can type your business name and see how it looks.',
     cta: 'Ask on WhatsApp',
     alt: '“Advertise here” sign over an avenue in the game',
   },
@@ -380,6 +380,7 @@ const en: typeof es = {
       place: 'Place',
       clicks: 'Clicks',
       places: {
+        publicitar: 'Asked to advertise their business',
         footer: 'Footer',
         lobby: 'Home page',
         agents: 'Agents page',

@@ -23,8 +23,8 @@ export default {
     ],
   },
   ads: {
-    title: 'Tu negocio, en la avenida',
-    text: 'Carteles sobre la pista, en la vereda y hasta en el dirigible. Escribí el nombre de tu negocio en el juego y mirá cómo queda.',
+    title: 'Publicitá tu negocio acá',
+    text: 'Tu marca en Menduch: carteles adentro de los juegos y avisos en las páginas. En el juego de carreras podés escribir el nombre de tu negocio y ver cómo queda.',
     cta: 'Consultar por WhatsApp',
     alt: 'Cartel “Publicitá tu negocio acá” sobre una avenida del juego',
   },
@@ -378,6 +378,7 @@ export default {
       place: 'Lugar',
       clicks: 'Clics',
       places: {
+        publicitar: 'Pidieron publicitar su negocio',
         footer: 'Pie de página',
         lobby: 'Portada',
         agents: 'Página de agentes',

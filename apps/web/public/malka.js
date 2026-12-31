@@ -60,16 +60,26 @@ text-align:left;text-decoration:none;color:#fff;background:linear-gradient(100de
 .malka-aviso canvas{width:44px;height:44px;flex:none}
 .malka-aviso span{display:grid;line-height:1.25}
 .malka-aviso b{font-size:18px;font-weight:800}
-.malka-aviso small{font-size:14px;color:#a9dcff}`;
+.malka-aviso small{font-size:14px;color:#a9dcff}
+.publicita{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px;margin-top:8px;padding:6px 14px;
+border-radius:12px;text-align:left;text-decoration:none;font-size:15px;color:#1a0d10;background:#f2b32e}
+.publicita:hover{background:#ffd467}
+.publicita b{font-weight:800}`;
+
+/** Where other businesses ask to advertise here. */
+export const WSP_PUBLICITAR = `https://wa.me/5491169014504?text=${encodeURIComponent('Hola MalkaDigital, vengo de Menduch y quiero publicitar mi negocio.')}`;
+
+function estilo() {
+  if (document.getElementById('malka-estilo')) return;
+  const e = document.createElement('style');
+  e.id = 'malka-estilo';
+  e.textContent = ESTILO;
+  document.head.append(e);
+}
 
 /** An ad to put on a page. `n` picks the text; leave it out for a different one each time. */
 export function aviso(lugar, n = Math.floor(Math.random() * AVISOS.length)) {
-  if (!document.getElementById('malka-estilo')) {
-    const e = document.createElement('style');
-    e.id = 'malka-estilo';
-    e.textContent = ESTILO;
-    document.head.append(e);
-  }
+  estilo();
   const { titulo, bajada } = AVISOS[n % AVISOS.length];
   const a = document.createElement('a');
   a.className = 'malka-aviso';
@@ -90,8 +100,24 @@ export function aviso(lugar, n = Math.floor(Math.random() * AVISOS.length)) {
   return a;
 }
 
+/** "Advertise your business here", for everybody else. */
+export function publicita() {
+  estilo();
+  const a = document.createElement('a');
+  a.className = 'publicita';
+  a.href = WSP_PUBLICITAR;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  const b = document.createElement('b');
+  b.textContent = 'Publicitá tu negocio acá';
+  const s = document.createElement('span');
+  s.textContent = 'Escribinos por WhatsApp';
+  a.append(b, s);
+  return a;
+}
+
 if (typeof document !== 'undefined') {
   for (const sitio of document.querySelectorAll('[data-aviso]')) {
-    sitio.append(aviso(sitio.dataset.aviso));
+    sitio.append(aviso(sitio.dataset.aviso), publicita());
   }
 }

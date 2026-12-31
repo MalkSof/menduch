@@ -74,6 +74,7 @@ describe('how a page view is filed', () => {
     expect(pagePath('/como-jugar-al-truco', guides)).toBe('/como-jugar-al-truco/');
     expect(pagePath('/rankings')).toBe('/rankings');
     expect(pagePath('/rankings/')).toBe('/rankings');
+    expect(pagePath('/aviso/publicitar')).toBe('/aviso/publicitar');
     expect(pagePath('/aviso/result')).toBe('/aviso/result');
     expect(pagePath('/aviso/como-jugar-al-truco', guides)).toBe('/aviso/como-jugar-al-truco');
     expect(pagePath('/aviso/inventado', guides)).toBe('(otra)');

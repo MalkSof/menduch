@@ -219,3 +219,22 @@ main video {
 .malka-links a {
   text-decoration: none;
 }
+
+/* "Advertise your business here", under MalkaDigital's ad. */
+a.publicita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  min-height: 48px;
+  margin-top: 0.75rem;
+  border-radius: 1rem;
+  background: #f2b32e;
+  padding: 0.5rem 1.5rem;
+  color: #1a0d10;
+  text-decoration: none;
+}
+a.publicita:hover {
+  background: #ffd467;
+}

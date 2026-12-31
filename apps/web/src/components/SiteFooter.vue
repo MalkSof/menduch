@@ -25,6 +25,7 @@ const lang = computed(() => (locale.value === 'en' ? 'en' : 'es'));
         <a href="/acerca/">{{ t('foot.about') }}</a>
         <RouterLink to="/rankings">{{ t('foot.rankings') }}</RouterLink>
         <RouterLink to="/agents">{{ t('trucoPage.ownCta') }}</RouterLink>
+        <RouterLink to="/#publicitar">{{ t('ads.title') }}</RouterLink>
       </nav>
     </div>
     <p class="foot-made">

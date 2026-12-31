@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router';
 import type { chess, truco } from '@menduch/engines';
 import ChessBoard from '../components/ChessBoard.vue';
 import DtOrders from '../components/DtOrders.vue';
+import { advertiseWhatsapp } from '../lib/malka';
 import MalkaAd from '../components/MalkaAd.vue';
 import RoomSidebar from '../components/RoomSidebar.vue';
 import TrucoTable from '../components/TrucoTable.vue';
@@ -301,7 +302,12 @@ const play = (move: string) => actions.play(move);
               :can-act="canAct"
               @move="play"
             />
-            <MalkaAd v-if="resultText" placement="result" class="mt-4" />
+            <template v-if="resultText">
+              <MalkaAd placement="result" class="mt-4" />
+              <a class="publicita" :href="advertiseWhatsapp" target="_blank" rel="noopener">
+                <b>{{ t('ads.title') }}</b> <span>{{ t('ads.cta') }}</span>
+              </a>
+            </template>
           </template>
         </section>
 

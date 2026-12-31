@@ -7,6 +7,10 @@ import { otro } from './partido.js';
 import { PERSONAS, Persona } from './persona.js';
 import { lienzo, malla, mate, paleta } from './piezas.js';
 
+/** A printed board, lit enough to be read. */
+const impresa = (map) =>
+  mate('#fff', { map, emissive: '#fff', emissiveMap: map, emissiveIntensity: 0.25 });
+
 /** One end of the table: who stands there, their paddle seen from their eyes, and those eyes. */
 class Puesto {
   constructor(quien) {
@@ -314,7 +318,7 @@ export class Escena {
         );
       }
     }
-    // The advertiser's boards, behind each player and to the sides, where the ball never hides them.
+    // The advertisers' boards (MalkaDigital on the left, free on the right), behind each player and to the sides, where the ball never hides them.
     const valla = lienzo(1024, 300, (x, w, h) => {
       const g = x.createLinearGradient(0, 0, w, 0);
       g.addColorStop(0, '#0a1230');
@@ -330,14 +334,26 @@ export class Escena {
       x.font = '700 62px Archivo, Arial, sans-serif';
       x.fillText('IA y sistemas a medida', 294, 216, 690);
     });
-    const cartel = mate('#fff', { map: valla, emissive: '#fff', emissiveMap: valla });
-    cartel.emissiveIntensity = 0.25;
+    const libre = lienzo(1024, 300, (x, w, h) => {
+      x.fillStyle = '#f2b32e';
+      x.fillRect(0, 0, w, h);
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.fillStyle = '#1a0d10';
+      x.font = '800 104px Archivo, Arial, sans-serif';
+      x.fillText('Publicitá', w / 2, 78, 940);
+      x.fillText('tu negocio acá', w / 2, 178, 940);
+      x.fillStyle = '#7a1420';
+      x.font = '700 58px Archivo, Arial, sans-serif';
+      x.fillText('11 4917-5002', w / 2, 256, 940);
+    });
+    const caras = { [-1]: impresa(valla), 1: impresa(libre) };
     const canto = mate('#0a1230');
     for (const z of [-1, 1]) {
       for (const lado of [-1, 1]) {
         const v = malla(
           new T.BoxGeometry(2.4, 0.7, 0.05),
-          [canto, canto, canto, canto, cartel, canto],
+          [canto, canto, canto, canto, caras[lado * -z], canto],
           lado * 2.4,
           0.36,
           z * 3.7,
