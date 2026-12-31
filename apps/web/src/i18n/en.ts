@@ -16,7 +16,7 @@ const en: typeof es = {
       },
       {
         q: 'What do I need?',
-        a: 'A phone or a computer with internet. Ping pong needs both: the table is on the computer and the phone is the paddle.',
+        a: "A phone or a computer with internet. Ping pong needs both: the table is on the computer and the phone is the paddle. Basketball needs a camera: your computer's or your phone's.",
       },
       {
         q: 'How do I play with a friend?',

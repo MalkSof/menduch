@@ -176,6 +176,16 @@ body {
   outline: 3px solid #74acdf;
   outline-offset: 3px;
 }
+@media (min-width: 1200px) {
+  .games {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .game .go,
+  .game .go-alt {
+    padding-inline: 0.9rem;
+    font-size: 1.05rem;
+  }
+}
 @media (max-width: 999px) {
   .games {
     grid-template-columns: repeat(2, minmax(0, 1fr));

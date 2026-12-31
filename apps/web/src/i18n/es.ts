@@ -14,7 +14,7 @@ export default {
       },
       {
         q: '¿Qué necesito?',
-        a: 'Un celu o una compu con internet. Para el ping pong, los dos: la mesa se ve en la compu y el celu es la paleta.',
+        a: 'Un celu o una compu con internet. Para el ping pong, los dos: la mesa se ve en la compu y el celu es la paleta. Para el básquet, una cámara: la de la compu o la del celu.',
       },
       {
         q: '¿Cómo juego con un amigo?',
