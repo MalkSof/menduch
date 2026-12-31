@@ -145,6 +145,7 @@ const en: typeof es = {
     invite: 'Invite link',
     copy: 'Copy',
     copied: 'Copied!',
+    whatsapp: 'Send on WhatsApp',
     whatsappText: 'I am waiting for you at the {game} table. Come in:',
     modes: { human: 'Person', agent: 'Agent', fallback_bot: 'Bot', house_ai: 'House AI' },
     team: 'Team {n}',

@@ -144,7 +144,8 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
   });
 
   // ---------- meta ----------
-  app.get('/api/health', (c) => c.json({ ok: true }));
+  /** `version` is the commit the image was built from: a deploy checks that it is the right one. */
+  app.get('/api/health', (c) => c.json({ ok: true, version: env.MENDUCH_VERSION ?? null }));
   /** What the web needs to know about this deployment. */
   app.get('/api/config', (c) =>
     c.json({

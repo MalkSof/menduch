@@ -58,12 +58,9 @@ export default {
   '<b>Barra de abajo</b>Acuesta la espada.': '<b>Space bar</b>Lays the sword flat.',
   'Truco: primero tapate, y enseguida pegale.': 'Trick: block first, then strike right away.',
   'Cuando tu amigo toque <b>Jugar</b>, empiezan.': 'When your friend taps <b>Play</b>, you start.',
-  'Puede volver a entrar.': 'They can come back in.',
   'No llega la señal del celu. Fijate que tenga la pantalla prendida.':
     'No signal from your phone. Make sure its screen is on.',
   '¡Lo encontramos!': 'We found them!',
-  'Tu amigo se fue. Pedile que te mande el link otra vez.':
-    'Your friend left. Ask them to send you the link again.',
   '¡Golpe de arriba!': 'Strike from above!',
   '¡Golpe de costado!': 'Strike from the side!',
   '¡Golpe de punta!': 'A thrust!',

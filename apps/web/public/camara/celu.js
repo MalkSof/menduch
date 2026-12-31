@@ -1,5 +1,6 @@
 // The phone as the camera of a game that is on another screen. It finds the body here and sends
 // only its points, so the picture stays in the phone and it also works over a slow connection.
+import { llave } from '../comun/mesa.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { Camara } from './camara.js';
 import { dibujarCuerpo, empaquetar } from './cuerpo.js';
@@ -90,7 +91,7 @@ async function conectar() {
   try {
     await mio.conectar(async () => {
       try {
-        await mio.pedir('join', { code: codigo });
+        await mio.pedir('join', { code: codigo, key: llave() });
         mio.par = adentro = true;
         $('entrar').hidden = true;
         $('vista').hidden = false;

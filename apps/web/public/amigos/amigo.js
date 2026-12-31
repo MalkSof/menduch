@@ -11,29 +11,9 @@
 // `soy === 'anfitrion'` and runs the match. Neither side has to do anything after a cut: both keep
 // trying, `cambio(false)` and `cambio(true)` say how it goes, and the link stays the same.
 import { invitar } from '../comun/invitar.js';
+import { abrirMesa, irAMesa } from '../comun/mesa.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
-
-const ESPERAS = [2, 3, 5, 8]; // seconds between tries, so as not to hit the server's limit
-const TEXTOS = {
-  sinRed: 'No hay conexión. Fijate el wifi.',
-  noEsta: 'Tu amigo no está en el juego. Pedile que lo abra, o que te mande otro link.',
-  lleno: 'Tu amigo ya está jugando con otra persona.',
-};
-
-/** Who this page is, kept while the tab lives: a phone may reload it on coming back to it. */
-function recordar(clave, valor) {
-  try {
-    if (valor) sessionStorage.setItem(clave, valor);
-    return sessionStorage.getItem(clave);
-  } catch {
-    return null; // private windows
-  }
-}
-const letras = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
-    b.toString(16).padStart(2, '0'),
-  ).join('');
 
 export class Amigo {
   /** @param {{ link?: (url: string) => void, cambio?: (hay: boolean) => void, llega?: (d: number[]) => void, error?: (texto: string) => void }} a */
@@ -43,7 +23,7 @@ export class Amigo {
     this.soy = this.link = this.enlace = null;
     this.texto = ''; // what is wrong, to show as it is
     this.oyentes = new Set();
-    this.vuelta = 0;
+    this.mesa = null;
   }
   /** The code in the address, or null. */
   static invitacion() {
@@ -54,28 +34,24 @@ export class Amigo {
   invitar() {
     if (this.enlace) return;
     this.soy = 'anfitrion';
-    const guardado = `amigo-${location.pathname}`;
-    let codigo = recordar(guardado);
-    this.abrir(async (e) => {
-      const { code } = await e.pedir('open', { ...(codigo && { code: codigo }), key: this.llave });
-      if (e !== this.enlace) return;
-      codigo = code;
-      recordar(guardado, code);
-      this.link = `${location.origin}${location.pathname}#${code}`;
-      this.a.link(this.link);
+    const e = this.conectar();
+    this.mesa = abrirMesa(e, '', {
+      codigo: (code) => {
+        this.link = `${location.origin}${location.pathname}#${code}`;
+        this.a.link(this.link);
+        this.decir('');
+      },
+      mal: (t) => this.decir(t),
     });
   }
   /** Goes to a friend's table, and waits there if they are away. */
   entrar(codigo) {
     if (this.enlace) return;
     this.soy = 'visita';
-    this.abrir(async (e) => {
-      await e.pedir('join', { code: codigo, key: this.llave });
-      if (e === this.enlace) e.avisar(true);
-    });
+    const e = this.conectar();
+    this.mesa = irAMesa(e, codigo, { bien: () => this.decir(''), mal: (t) => this.decir(t) });
   }
-  abrir(pedido) {
-    this.llave ??= recordar('amigo-llave') ?? recordar('amigo-llave', letras()) ?? letras();
+  conectar() {
     const e = (this.enlace = new Enlace({
       par: (hay) => {
         if (e !== this.enlace) return;
@@ -83,34 +59,12 @@ export class Amigo {
         if (hay) this.decir('');
         this.a.cambio(hay);
         this.avisar();
-        if (!hay && this.soy === 'visita') void probar();
+        if (!hay && this.soy === 'visita') this.mesa.probar();
       },
       llega: (d) => e === this.enlace && this.a.llega(d),
     }));
     e.llama = this.soy === 'anfitrion';
-    let intento = 0;
-    const probar = async () => {
-      clearTimeout(this.vuelta);
-      if (e !== this.enlace || !e.s?.connected) return; // tries again when it connects
-      try {
-        await pedido(e);
-        intento = 0;
-        if (e === this.enlace) this.decir('');
-      } catch (err) {
-        if (e !== this.enlace) return;
-        if (!e.directo && this.soy === 'visita') {
-          this.decir(/ya tiene otro/.test(err.message) ? TEXTOS.lleno : TEXTOS.noEsta);
-        } else if (!e.directo) this.decir(err.message);
-        this.vuelta = setTimeout(probar, ESPERAS[Math.min(intento++, 3)] * 1000);
-      }
-    };
-    void e.conectar(probar).then(
-      () =>
-        e.s?.on('connect_error', () => {
-          if (e === this.enlace && !e.directo) this.decir(TEXTOS.sinRed);
-        }),
-      () => this.decir(TEXTOS.sinRed),
-    );
+    return e;
   }
   decir(t) {
     if (this.texto !== t) {
@@ -128,7 +82,7 @@ export class Amigo {
     if (this.hay) this.enlace.mandar(d);
   }
   cerrar() {
-    clearTimeout(this.vuelta);
+    this.mesa?.parar();
     const e = this.enlace;
     this.enlace = this.link = null;
     this.hay = false;

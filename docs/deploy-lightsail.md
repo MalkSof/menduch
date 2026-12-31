@@ -25,7 +25,8 @@ Route 53 → _Register domain_ → `menduch.com`. This also creates the hosted z
 
 ## 2. Image
 
-Pushing to `main` runs `.github/workflows/image.yml` and publishes `ghcr.io/malksof/menduch:latest`.
+After a push to `main` passes CI, `.github/workflows/image.yml` publishes
+`ghcr.io/malksof/menduch:sha-<full commit>` and `:latest`.
 In GitHub → the package → _Package settings_, set visibility to **Public** (or run
 `docker login ghcr.io` on the instance with a read-only token).
 
@@ -102,10 +103,18 @@ trusts the apex origin).
 ## Updates
 
 ```bash
-sudo /opt/menduch/update.sh
+sudo /opt/menduch/update.sh <full commit of main>
 ```
 
-Pulls the latest image (published on every push to `main`) and restarts; migrations run on start.
+It asks for that exact version (`:sha-<commit>`), restarts, waits until `/api/health` answers with that
+commit in `version`, and goes back to the version that was running if it does not. Without a commit it
+takes the newest one of `main`. Migrations run on start; going back does not undo them, so a migration
+should not remove what the version before still uses.
+
+It does not use `:latest`: the registry can serve the previous image under that name for a few minutes.
+
+The images come from `.github/workflows/image.yml`, which runs once CI has passed. On a server set up
+before this, download `update.sh` again (see `setup.sh`).
 
 ## When it grows
 

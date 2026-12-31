@@ -121,12 +121,11 @@ function abrirDistancia() {
       $('mandar').disabled = false;
     },
     error(t) {
-      if (!t) return;
-      if (invitacion) poner('estadoEspera', 'Este link ya no sirve. Pedile otro a tu amigo.');
-      else $('aviso').textContent = 'No hay internet. Recargá la página.';
+      if (invitacion && t) poner('estadoEspera', t);
+      else $('aviso').textContent = t;
     },
   });
-  void amigo.abrir();
+  amigo.abrir();
 }
 function decirEspera() {
   if (partido?.fase === 'fin') poner('otra', amigo.par ? 'Jugar otra vez' : 'Tu amigo se fue');
@@ -583,7 +582,7 @@ addEventListener('keyup', (e) => e.code === 'Space' && largar());
 document.addEventListener('visibilitychange', () => document.hidden && !pausado && pausar(true));
 
 $('link').textContent = (paginaCelu.host + paginaCelu.pathname).replace(/^www\./, '');
-void mando.abrir();
+mando.abrir();
 if (invitacion) {
   elegirModo('lejos');
   ir('invitado');

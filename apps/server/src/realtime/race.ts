@@ -19,6 +19,11 @@ const MAX_SOCKETS_PER_IP = 40;
 export const START_DELAY_MS = 5200;
 /** Once somebody finishes, the rest have this long before the race is closed. */
 const FINISH_GRACE_MS = 75_000;
+/**
+ * A room whose last player lost the connection waits this long. Sending the invitation takes a
+ * phone to another app, which cuts the page off, and the link has to work all the same.
+ */
+const EMPTY_GRACE_MS = 10 * 60_000;
 /** No circuit can be lapped faster than this, whatever a client says. */
 const MIN_LAP_MS = 45_000;
 /** The short race (`laps: 0`) is a stretch of about 45 seconds, never a full lap. */
@@ -65,8 +70,10 @@ const optionsSchema = z.object({
   mode: z.enum(['carrera', 'picada']).default('carrera'),
   traffic: z.enum(['tranqui', 'normal', 'pico']).default('normal'),
 });
-const createSchema = playerSchema.extend({ options: optionsSchema });
-const joinSchema = playerSchema.extend({ code: z.string().max(12) });
+/** A secret each page makes up, to get its place back after losing the connection. */
+const key = z.string().min(16).max(64).optional();
+const createSchema = playerSchema.extend({ options: optionsSchema, key });
+const joinSchema = playerSchema.extend({ code: z.string().max(12), key });
 const coordinate = z.number().min(-6000).max(6000);
 /** x, y, heading, velocity x, velocity y, steering, flags, progress in metres. */
 const stateSchema = z.tuple([
@@ -112,6 +119,12 @@ interface Room {
   startAt: number;
   players: Map<string, Player>;
   timer: NodeJS.Timeout | null;
+  /** The secret of whoever is in the room, by socket. Never sent to anybody. */
+  keys: Map<string, string>;
+  /** Of whoever made the room: hosting is theirs again when they come back. */
+  hostKey: string | undefined;
+  /** Runs while there is nobody in. */
+  empty: NodeJS.Timeout | null;
 }
 export interface RoomView {
   code: string;
@@ -160,7 +173,7 @@ export class RaceRooms {
   }
 
   close(): void {
-    for (const r of this.rooms.values()) if (r.timer) clearTimeout(r.timer);
+    for (const r of this.rooms.values()) this.stopTimers(r);
     this.rooms.clear();
   }
 
@@ -173,7 +186,7 @@ export class RaceRooms {
       const left = (this.perIp.get(ip) ?? 1) - 1;
       if (left > 0) this.perIp.set(ip, left);
       else this.perIp.delete(ip);
-      this.leave(socket);
+      this.leave(socket, true);
     });
     if (open > MAX_SOCKETS_PER_IP) {
       socket.disconnect(true);
@@ -206,7 +219,8 @@ export class RaceRooms {
 
     on('time', () => this.now());
     on('create', (payload) => {
-      const { options, ...player } = createSchema.parse(payload);
+      const { options, key: secret, ...player } = createSchema.parse(payload);
+      if (this.rooms.size >= MAX_ROOMS) this.dropEmpty();
       if (!this.creations.take(ip) || this.rooms.size >= MAX_ROOMS) {
         throw new RaceError('Hay demasiadas salas abiertas. Probá en un rato.');
       }
@@ -219,19 +233,23 @@ export class RaceRooms {
         startAt: 0,
         players: new Map(),
         timer: null,
+        keys: new Map(),
+        hostKey: secret,
+        empty: null,
       };
       this.rooms.set(room.code, room);
-      return this.enter(socket, room, player);
+      return this.enter(socket, room, player, secret);
     });
     on('join', (payload) => {
-      const { code, ...player } = joinSchema.parse(payload);
+      const { code, key: secret, ...player } = joinSchema.parse(payload);
       const room = this.rooms.get(code.trim().toUpperCase());
       if (!room) throw new RaceError('Esa sala no existe o ya se cerró.');
+      this.replace(room, socket, secret);
       if (!room.players.has(socket.id) && room.players.size >= MAX_PLAYERS) {
         throw new RaceError('La sala está llena.');
       }
       if (socket.data.code !== room.code) this.leave(socket);
-      return this.enter(socket, room, player);
+      return this.enter(socket, room, player, secret);
     });
     on('leave', () => {
       this.leave(socket);
@@ -307,7 +325,29 @@ export class RaceRooms {
     );
   }
 
-  private enter(socket: RaceSocket, room: Room, player: z.infer<typeof playerSchema>) {
+  /** The same page on a new connection takes the place of its old one, if that is still there. */
+  private replace(room: Room, socket: RaceSocket, secret: string | undefined): void {
+    if (!secret) return;
+    for (const [id, theirs] of room.keys) {
+      if (theirs !== secret || id === socket.id) continue;
+      room.keys.delete(id);
+      room.players.delete(id);
+      this.ns.in(id).socketsLeave(room.code);
+      if (room.host === id) room.host = socket.id;
+    }
+  }
+
+  private enter(
+    socket: RaceSocket,
+    room: Room,
+    player: z.infer<typeof playerSchema>,
+    secret: string | undefined,
+  ) {
+    if (room.empty) clearTimeout(room.empty);
+    room.empty = null;
+    if (secret) room.keys.set(socket.id, secret);
+    const owner = secret !== undefined && secret === room.hostKey;
+    if (owner || room.players.size === 0) room.host = socket.id;
     const old = room.players.get(socket.id);
     room.players.set(socket.id, {
       finish: null,
@@ -323,21 +363,44 @@ export class RaceRooms {
     return { me: socket.id, now: this.now(), room: view(room) };
   }
 
-  private leave(socket: RaceSocket): void {
+  /** `lost`: the connection went away, which is not the same as wanting to leave. */
+  private leave(socket: RaceSocket, lost = false): void {
     const { code } = socket.data;
     socket.data.code = null;
     const room = code ? this.rooms.get(code) : undefined;
     if (!room?.players.delete(socket.id)) return;
+    room.keys.delete(socket.id);
     void socket.leave(room.code);
     const [next] = room.players.keys();
     if (next === undefined) {
-      if (room.timer) clearTimeout(room.timer);
-      this.rooms.delete(room.code);
+      this.stopTimers(room);
+      if (!lost) {
+        this.rooms.delete(room.code);
+        return;
+      }
+      room.phase = 'lobby';
+      room.empty = setTimeout(() => this.rooms.delete(room.code), EMPTY_GRACE_MS);
+      room.empty.unref();
       return;
     }
     if (room.host === socket.id) room.host = next;
     this.publish(room);
     this.endIfDone(room);
+  }
+
+  private stopTimers(room: Room): void {
+    if (room.timer) clearTimeout(room.timer);
+    if (room.empty) clearTimeout(room.empty);
+    room.timer = room.empty = null;
+  }
+  /** With no place for more, the oldest room with nobody in it goes. */
+  private dropEmpty(): void {
+    for (const room of this.rooms.values()) {
+      if (!room.empty) continue;
+      this.stopTimers(room);
+      this.rooms.delete(room.code);
+      return;
+    }
   }
 
   private endIfDone(room: Room): void {

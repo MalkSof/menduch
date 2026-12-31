@@ -69,8 +69,6 @@ export default {
   'Tiene que tocar Conectar otra vez.': 'They have to tap Connect again.',
   'El celu no responde. Fijate que tenga la pantalla prendida.':
     'Your phone is not answering. Make sure its screen is on.',
-  'Tu amigo se fue. Pedile que te mande otro link.':
-    'Your friend left. Ask them to send you another link.',
   '¡Eso! ¡Qué fuerte!': 'That’s it! So strong!',
   '¡Muy bien! Así se pega.': 'Great! That’s how you hit.',
   '¡Acá estás!': 'Here you are!',

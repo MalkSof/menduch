@@ -9,7 +9,8 @@ import { detalles } from './detalles.js';
 import { AUTOS, auto, rival } from './autos.js';
 import { MASA, abollar, rayar, Pedazos, Bultos, Huellas, lanzar, pasoVuelo } from './golpes.js';
 import { CIRCUITOS } from './circuitos.js';
-import { Sala } from './sala.js';
+import { Sala, olvidarSala, salaDeAntes } from './sala.js';
+import { abrirMesa } from '../comun/mesa.js';
 import { Enlace, ESTADOS, inclinacion } from './enlace.js';
 import { Baches, DICHOS } from './baches.js';
 import { Sonido } from './sonido.js';
@@ -287,14 +288,14 @@ async function prepararCelu() { // tiene que salir de un toque: iPhone pide perm
 // ---------------------------------------------------------------- jugar en la compu con el celu de control
 const celu = { par: false, t: 0, m: { dir: 0, b: 0 }, acc: null, vib: 0, vibN: 0, codigo: '', cable: null }, conCelu = () => celu.par && performance.now() - celu.t < 1200;
 const vibrar = (ms) => { navigator.vibrate?.(ms); if (celu.par) { celu.vib = Math.min(200, ms); celu.vibN++; contarleAlCelu(true); } };
-async function abrirCelu() {
+function abrirCelu() {
   son.arrancar(); celu.volver = estado === 'pausa' ? 'pausa' : $('amigos').hidden ? 'menu' : 'amigos'; mostrar('celu'); pintarCelu(); contar('celu-control');
   if (celu.cable) return; const nota = (t) => { $('celuNota').textContent = t; };
   celu.cable = new Enlace({
     par(hay) { celu.par = hay; if (hay) { celu.t = performance.now(); celu.acc = null; celu.m = { dir: 0, b: 0 }; } pintarCelu(); if (hay && !$('celu').hidden) { mostrar(celu.volver); if (celu.volver === 'amigos') $('menu').hidden = true; } if (hay) return noticia('Celu conectado: ya podés manejar con él.'); if (!celu.cable) return; if (estado === 'carrera' && !red) pausar(true); noticia('Se desconectó el celu.', 'Conectar otra vez', abrirCelu); },
     llega([dir, b, n, acc]) { celu.t = performance.now(); celu.m = { dir: lim(dir || 0, -1, 1), b: b | 0 }; if (celu.acc === null) celu.acc = n; else if (n !== celu.acc) { celu.acc = n; ordenCelu(acc); } },
   }); celu.cable.llama = true;
-  try { await celu.cable.conectar(async () => { try { celu.codigo = (await celu.cable.pedir('open')).code; pintarCelu(); nota(''); } catch (e) { nota(e.message); } }); } catch { nota('No hay conexión con el servidor.'); celu.cable = null; }
+  celu.mesa = abrirMesa(celu.cable, 'celu', { codigo(c) { celu.codigo = c; pintarCelu(); nota(''); }, mal: nota });
 }
 function pintarCelu() {
   const l = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}control.html#${celu.codigo}`; $('celuQr').hidden = !celu.codigo; $('celuCod').textContent = celu.codigo || '······'; $('celuLink').textContent = l.replace(/^https?:\/\//, '').replace(/#.*/, ''); if (celu.codigo) import('./qr.js').then(q => q.dibujarQR($('celuQr'), l));
@@ -867,6 +868,7 @@ function crearSala() {
     sala: pintarSala, estado(id, t, e) { const r = remotos.get(id); if (!r) return; const [x, y, h, vx, vy, dir, fl, prog] = e; r.buf.push({ t, x, y, h, vx, vy, dir, fl, prog }); if (r.buf.length > 12) r.buf.shift(); },
     golpe(g) { const r = remotos.get(g.from), t = performance.now(); if (!r || !red || estado !== 'carrera' || t - (r.toque || -1e9) < 350) return; r.recibido = t; const [jx, jy] = g.j.map(v => lim(v, -26, 26)), c = Math.cos(yo.h), s = Math.sin(yo.h), x = yo.x + c * g.at[0] + s * g.at[1], y = yo.y + s * g.at[0] - c * g.at[1], f = Math.hypot(jx, jy); yo.vx += jx; yo.vy += jy; yo.giro = lim(yo.giro + torcer(yo, x, y, jx, jy, 1), -5, 5); if (f > 1.3) impacto(yo, x, y, jx / f, jy / f, f, 'auto'); if (yo.der && f > 5) perderDerrape(yo); },
     largada: largarRed, final() { if (red) resultadosRed(true); }, choqueTransito(i, d) { if (!red || estado === 'menu') return; const c = tra.recibir(i, d); if (!c || (c.x - yo.x) ** 2 + (c.y - yo.y) ** 2 > 14000) return; for (let k = 0; k < 14; k++) chispas.tirar(c.x, .6, -c.y, c.vx * .5 + (Math.random() - .5) * 14, 1 + Math.random() * 5, -c.vy * .5 + (Math.random() - .5) * 14, .3 + Math.random() * .4); pedazos.tirar(c.x, c.y, c.vx, c.vy, 10, c.m.userData.color); son.golpe(12 / (1 + Math.hypot(c.x - yo.x, c.y - yo.y) * .07), 'auto'); },
+    corriendo: () => !!red, ficha: miFicha, volviendo() { if (!$('amigos').hidden) avisoSala('Se cortó la conexión. Volviendo a la sala'); }, volvio() { if (!$('amigos').hidden) avisoSala(''); },
     corte() { if (red) { mensaje('Se cortó la conexión', 3); red = null; tra.soltar(); } if (!$('amigos').hidden) { verEntrada(); avisoSala('Se cortó la conexión. Entrá de nuevo con el código.', 1); } },
   });
 }
@@ -1052,7 +1054,9 @@ async function iniciar() {
   opciones('sCirc', CIRCUITOS.map(c => [c.id, c.nombre]), circ.id, (v) => cambiarSala('circuit', v)); opciones('sHora', horas, momento, (v) => cambiarSala('time', v)); opciones('sModo', [['carrera', 'Carrera'], ['picada', 'Picada']], 'carrera', (v) => cambiarSala('mode', v)); opciones('sTransito', [['tranqui', 'Poco'], ['normal', 'Normal'], ['pico', 'Hora pico']], densa, (v) => cambiarSala('traffic', v)); opciones('sVueltas', [[0, 'Corta'], [1, '1'], [2, '2'], [3, '3'], [5, '5']], 2, (v) => cambiarSala('laps', v));
   opciones('sAutos', AUTOS.map((a, i) => [i, a.nombre]), elegido, (v) => { elegido = v; marcar('autos', v); guardado.auto = AUTOS[v].id; guardar(); if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });
   crearYo(); await Promise.race([R.compileAsync(E, C).catch(() => {}), new Promise(r => setTimeout(r, 6000))]); estado = 'menu'; yo.m.visible = false; contar('listo'); tListo = performance.now() + 4000; $('carga').classList.add('lista');
-  if (invitado) { alMenu(); $('codigoIn').value = invitado.slice(0, 8).toUpperCase(); $('amTit').textContent = 'Tu amigo te invitó a jugar'; $('crear').hidden = $('conCodigo').hidden = true; $('aceptar').hidden = false; abrirAmigos(); } else if (pide.has('amigos') || pide.has('amigo')) { alMenu(); abrirAmigos(); } else if (quiero) DESDE_INICIO[quiero](); else if ($('records').hidden) { mostrar('carga'); $('correrYa').focus({ preventScroll: true }); }
+  const quedo = !invitado && salaDeAntes(); /* el celu puede recargar la pagina al volver de mandar el link */
+  if (quedo) { alMenu(); abrirAmigos(); await entrarSala('join', { code: quedo }); if (!sala?.sala) { olvidarSala(); avisoSala(''); } }
+  else if (invitado) { alMenu(); $('codigoIn').value = invitado.slice(0, 8).toUpperCase(); $('amTit').textContent = 'Tu amigo te invitó a jugar'; $('crear').hidden = $('conCodigo').hidden = true; $('aceptar').hidden = false; abrirAmigos(); } else if (pide.has('amigos') || pide.has('amigo')) { alMenu(); abrirAmigos(); } else if (quiero) DESDE_INICIO[quiero](); else if ($('records').hidden) { mostrar('carga'); $('correrYa').focus({ preventScroll: true }); }
 }
 
 // ---------------------------------------------------------------- entrada
@@ -1075,7 +1079,7 @@ $('finCopiar').onclick = async () => { const b = $('finCopiar'); try { await nav
 addEventListener('visibilitychange', () => { if (!document.hidden || seFue) return; const corria = ['cuenta', 'carrera', 'pausa'].includes(estado); if (corria) contarFluidez(); if (estado === 'carga' || corria) { seFue = true; contar(corria ? 'se-fue-corriendo' : 'se-fue-cargando'); } });
 clic({ bTaller: () => verTaller(), tallerVolver: () => alMenu(), finFoto: compartirFoto, notCerrar: callar, bDesafio: correrDiario, bRecords: () => verRecords(circ.id), iniRecords: () => verRecords('hoy'), recCorrer: correrDiario, recVolver: () => { if (volverDe === 'menu') alMenu(); else mostrar(volverDe); }, finVideo: verRepe, repeGuardar: guardarVideo, repeOtra() { cerrarRepe(); verRepe(); }, repeVolver: cerrarRepe, bPubli: verPubli, pubProbar: probarEnCalle, pubVolver: () => alMenu(), largar, otra: otraVez, volver() { if (prueba) return verNiveles(prueba.n); sala?.salir(); alMenu(); }, bNiveles: () => verNiveles(), jugarN: () => jugarNivel(mirado), nivVolver: () => alMenu(), salir: () => { contar('salio-al-menu'); sala?.salir(); alMenu(); }, seguir: () => pausar(false), bPausa: () => pausar(true), bCam() { camModo = (camModo + 1) % 3; $('bCam').blur(); }, bSon() { const v = son.musica(); $('bSon').textContent = v ? 'Música: sí' : 'Música: no'; $('bSon').blur(); },
   bAyuda: () => verAyuda(null), pAyuda: () => verAyuda(() => { mostrar('pausa'); $('seguir').focus(); }), entendi() { const f = trasAyuda; trasAyuda = null; if (f) f(); else mostrar('menu'); },
-  bCelu: abrirCelu, sCelu: abrirCelu, celuVolver() { mostrar(celu.volver); if (celu.volver === 'amigos') $('menu').hidden = true; }, celuFuera() { celu.cable?.cerrar(); celu.cable = null; celu.par = false; celu.codigo = ''; pintarCelu(); mostrar(celu.volver); if (celu.volver === 'amigos') $('menu').hidden = true; },
+  bCelu: abrirCelu, sCelu: abrirCelu, celuVolver() { mostrar(celu.volver); if (celu.volver === 'amigos') $('menu').hidden = true; }, celuFuera() { celu.mesa?.parar(); celu.cable?.cerrar(); celu.cable = null; celu.par = false; celu.codigo = ''; pintarCelu(); mostrar(celu.volver); if (celu.volver === 'amigos') $('menu').hidden = true; },
   bAmigos: abrirAmigos, crear: () => entrarSala('create', { options: { circuit: circ.id, time: momento === 'lluvia' ? 'ocaso' : momento, laps: vueltas, mode: modo === 'picada' ? 'picada' : 'carrera', traffic: densa } }), unirse() { const c = $('codigoIn').value.trim(); if (c.length < 5) return avisoSala('El código tiene 5 letras.', 1); entrarSala('join', { code: c }); }, sLargar: () => sala.pedir('start').catch(e => avisoSala(e.message, 1)),
   async copiar() { try { await navigator.clipboard.writeText(linkSala()); } catch { $('linkSala').select(); document.execCommand('copy'); } $('copiar').textContent = '¡Link copiado!'; setTimeout(() => { $('copiar').textContent = 'Copiar el link'; }, 2000); }, aceptar: () => $('unirse').click(), wsp() { open(`https://wa.me/?text=${encodeURIComponent(`Te corro una en Vuelta Porteña. Entrá: ${linkSala()}&r=w`)}`, '_blank', 'noopener'); }, irse() { sala?.salir(); alMenu(); } });
 $('codigoIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('unirse').click(); }); $('nombre').addEventListener('change', () => { if (sala?.sala) sala.pedir('player', miFicha()).catch(() => {}); });

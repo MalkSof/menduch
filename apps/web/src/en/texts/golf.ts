@@ -61,10 +61,6 @@ export default {
   'Tu celu se fue. Abrí el dibujo otra vez.':
     'Your phone is gone. Point it at the square code again.',
   'Prendé la pantalla de tu celu.': 'Turn on your phone’s screen.',
-  'Este link ya no sirve. Pedile otro a tu amigo.':
-    'This link doesn’t work anymore. Ask your friend for another one.',
-  'No hay internet. Recargá la página.': 'No internet. Reload the page.',
-  'Tu amigo se fue. Esperá un momento': 'Your friend left. Wait a moment',
   '¡Perfecto! Ya podés jugar.': 'Perfect! You can play now.',
   'Te pasaste de la estrella. Probá otra vez.': 'You went past the star. Try again.',
   'No llegaste a la estrella. Probá otra vez.': 'You didn’t reach the star. Try again.',

@@ -11,6 +11,7 @@
 // `estado` gets { fase, error, texto }. fase: 'apagada', 'pidiendo' (the permission), 'cargando',
 // 'lista' (bodies are coming), 'esperando' (a phone with the code). error: null, 'permiso',
 // 'sinCamara', 'ocupada', 'carga' or 'conexion', with `texto` to show as it is.
+import { abrirMesa } from '../comun/mesa.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { antesDeLaCamara, camaraBloqueada } from '../comun/permiso.js';
 import { Pareja, Reloj, armarCuerpo, desempaquetar } from './cuerpo.js';
@@ -190,20 +191,13 @@ export class Camara {
     enlace.llama = true;
     // The phone finds the bodies: it has to know how many.
     this.pide = setInterval(() => enlace.par && enlace.mandar([this.personas]), 1000);
-    try {
-      await enlace.conectar(async () => {
-        try {
-          const { code } = await enlace.pedir('open');
-          if (turno !== this.turno) return;
-          this.codigo = code;
-          this.poner('esperando');
-        } catch (e) {
-          if (turno === this.turno) this.poner('esperando', 'conexion', e.message);
-        }
-      });
-    } catch {
-      if (turno === this.turno) this.poner('apagada', 'conexion');
-    }
+    this.mesa = abrirMesa(enlace, 'camara', {
+      codigo: (code) => {
+        this.codigo = code;
+        this.poner('esperando');
+      },
+      mal: (texto) => this.poner('esperando', 'conexion', texto),
+    });
   }
 
   // --------------------------------------------------------------
@@ -212,6 +206,7 @@ export class Camara {
     for (const p of this.corriente?.getTracks() ?? []) p.stop();
     this.corriente = this.video.srcObject = null;
     clearInterval(this.pide);
+    this.mesa?.parar();
     this.enlace?.cerrar();
     this.enlace = this.codigo = null;
   }

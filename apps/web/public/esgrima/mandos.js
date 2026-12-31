@@ -1,5 +1,6 @@
 // The controllers on the computer's side. A `Mando` is one fighter's place: it shows a code and
 // whoever joins with it fights there, be it a phone next to the screen or a friend's computer.
+import { abrirMesa, irAMesa } from '../comun/mesa.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { hoja } from './espada.js';
 
@@ -8,8 +9,13 @@ const COMPU = 9;
 const VIEJO = 450; // ms: an attack reported later than this is no longer news
 
 export class Mando {
-  /** @param {{ cambio: () => void, golpe: (g: any) => void, orden: () => void, codigo: (c: string) => void, error: (t: string) => void }} a */
-  constructor(a) {
+  /**
+   * `nombre`: whose place it is.
+   * @param {string} nombre
+   * @param {{ cambio: () => void, golpe: (g: any) => void, orden: () => void, codigo: (c: string) => void, error: (t: string) => void }} a
+   */
+  constructor(nombre, a) {
+    this.nombre = nombre;
     this.a = a;
     this.par = this.remoto = false;
     this.visto = 0;
@@ -31,19 +37,14 @@ export class Mando {
     this.remoto = false;
   }
 
-  async abrir() {
-    try {
-      await this.enlace.conectar(async () => {
-        try {
-          this.a.codigo((await this.enlace.pedir('open')).code);
-          this.a.error('');
-        } catch (e) {
-          this.a.error(e.message);
-        }
-      });
-    } catch {
-      this.a.error('No hay conexión con el servidor. Recargá la página.');
-    }
+  abrir() {
+    abrirMesa(this.enlace, this.nombre, {
+      codigo: (c) => {
+        this.a.codigo(c);
+        this.a.error('');
+      },
+      mal: this.a.error,
+    });
   }
 
   llega(d) {
@@ -97,23 +98,18 @@ export class Visita {
     this.g = { n: 0, tipo: 0, fuerza: 0, t: 0 };
     this.hoja = { x: 0, y: 0, z: 1 };
     this.orden = 0;
-    this.enlace = new Enlace({ par: (hay) => a.cambio(hay), llega: (d) => a.llega(d) });
+    this.enlace = new Enlace({
+      par: (hay) => {
+        a.cambio(hay);
+        if (!hay) this.mesa.probar(); // they may be back in a moment
+      },
+      llega: (d) => a.llega(d),
+    });
     this.a = a;
     setInterval(() => this.mandar(), 40);
   }
-  async entrar() {
-    try {
-      await this.enlace.conectar(async () => {
-        try {
-          await this.enlace.pedir('join', { code: this.codigo });
-          this.enlace.avisar(true);
-        } catch (e) {
-          if (!this.enlace.directo) this.a.error(e.message);
-        }
-      });
-    } catch {
-      this.a.error('No hay conexión con el servidor. Recargá la página.');
-    }
+  entrar() {
+    this.mesa = irAMesa(this.enlace, this.codigo, { mal: this.a.error });
   }
   golpe({ tipo, fuerza, edad }) {
     this.g = { n: this.g.n + 1, tipo, fuerza, t: performance.now() - edad * 1000 };

@@ -143,6 +143,7 @@ export default {
     invite: 'Link de invitación',
     copy: 'Copiar',
     copied: '¡Copiado!',
+    whatsapp: 'Mandar por WhatsApp',
     whatsappText: 'Te espero en la mesa de {game}. Entrá acá:',
     modes: { human: 'Persona', agent: 'Agente', fallback_bot: 'Bot', house_ai: 'IA de la casa' },
     team: 'Equipo {n}',

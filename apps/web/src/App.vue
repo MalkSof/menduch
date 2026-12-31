@@ -28,7 +28,7 @@ async function logout() {
         </RouterLink>
         <RouterLink
           to="/"
-          class="rounded-md px-2 py-1.5 text-sm text-stone-300 hover:bg-white/5"
+          class="rounded-md px-2 py-1.5 text-sm text-stone-300 hover:bg-white/5 max-[400px]:hidden"
           exact-active-class="!text-amber-300"
         >
           {{ t('nav.games') }}

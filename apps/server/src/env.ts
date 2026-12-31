@@ -45,6 +45,8 @@ const envSchema = z.object({
    * the server's IP directly. Health checks on /api/health stay open.
    */
   ORIGIN_SECRET: z.string().min(16).optional(),
+  /** The commit this image was built from. Set by the image itself. */
+  MENDUCH_VERSION: optionalText,
   /** Run database migrations on startup. */
   MIGRATE_ON_START: z
     .enum(['true', 'false'])

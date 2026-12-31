@@ -532,6 +532,7 @@ export default {
   Bala: 'Bullet',
   Turbo: 'Turbo',
   'Se cortó la conexión': 'Connection lost',
+  'Se cortó la conexión. Volviendo a la sala': 'Connection lost. Going back to the room',
   'Se cortó la conexión. Entrá de nuevo con el código.':
     'Connection lost. Join again with the code.',
   'Hay una carrera en curso. Entrás en la próxima.':

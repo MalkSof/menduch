@@ -1,4 +1,5 @@
 // El celu como volante: manda para donde dobla y que botones estan apretados. El juego corre en la compu.
+import { llave } from '../comun/mesa.js';
 import { Enlace, ESTADOS, inclinacion } from './enlace.js';
 
 const $ = (i) => document.getElementById(i), leer = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, anotar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin memoria */ } };
@@ -26,8 +27,8 @@ $('conectar').onclick = async () => {
   setTimeout(() => { if (!adentro && b.disabled) fallo('No hay conexión con la compu. Probá de nuevo.'); }, 9000);
 };
 async function entrar() { // tambien al volver de un corte: el codigo sigue sirviendo mientras la compu no cierre
-  if (cable.directo) return cable.pedir('join', { code: codigo }).catch(() => {});
-  try { await cable.pedir('join', { code: codigo }); cable.par = true; adentro = true; $('entrar').hidden = true; $('mando').hidden = false; $('conectar').disabled = false; $('punto').className = ''; if (!oye && !leer('volante')) flechas = true; pintarModo(); setTimeout(() => { if (!flechas && !giro.t) { flechas = true; pintarModo(); } }, 1500); } catch (e) { fallo(e.message); }
+  if (cable.directo) return cable.pedir('join', { code: codigo, key: llave() }).catch(() => {});
+  try { await cable.pedir('join', { code: codigo, key: llave() }); cable.par = true; adentro = true; $('entrar').hidden = true; $('mando').hidden = false; $('conectar').disabled = false; $('punto').className = ''; if (!oye && !leer('volante')) flechas = true; pintarModo(); setTimeout(() => { if (!flechas && !giro.t) { flechas = true; pintarModo(); } }, 1500); } catch (e) { fallo(e.message); }
 }
 function fallo(t) { afuera(t); cable?.cerrar(); cable = null; $('pideCodigo').hidden = false; }
 function afuera(t) { adentro = false; $('entrar').hidden = false; $('mando').hidden = true; $('conectar').disabled = false; $('nota').textContent = t; }

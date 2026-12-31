@@ -125,4 +125,36 @@ describe('race rooms', () => {
     for (const s of [host, ...rest]) await ask(s, 'leave');
     expect((await join(client(), room.code)).ok).toBe(false);
   });
+
+  it('keeps a room open while whoever made it is away sending the link', async () => {
+    const mine = 'host-secret-0123456';
+    const host = client();
+    const { room } = await data(
+      ask<Entered>(host, 'create', { name: 'Ana', car: 'taxi', options, key: mine }),
+    );
+    host.disconnect(); // the phone is showing WhatsApp
+    const friend = client();
+    // The old connection may take a moment to be given up for lost.
+    const joined = await data(join(friend, room.code));
+    expect(joined.room.code).toBe(room.code);
+    const back = client();
+    const again = await data(
+      ask<Entered>(back, 'join', { name: 'Ana', car: 'taxi', code: room.code, key: mine }),
+    );
+    expect(again.room.host).toBe(again.me);
+    expect(again.room.players.map((p) => p.name).toSorted()).toEqual(['Ana', 'Beto']);
+    expect(JSON.stringify(again.room)).not.toContain(mine);
+    expect((await ask(back, 'start')).ok).toBe(true);
+  });
+
+  it('gives somebody their own place back instead of a second one', async () => {
+    const [a, b] = [client(), client()];
+    const key = 'friend-secret-01234';
+    const { room } = await create(a);
+    const enter = { name: 'Beto', car: 'bondi', code: room.code, key };
+    await data(ask<Entered>(b, 'join', enter));
+    // Back before the server noticed that the first connection was dead.
+    const again = await data(ask<Entered>(client(), 'join', enter));
+    expect(again.room.players.map((p) => p.name)).toEqual(['Ana', 'Beto']);
+  });
 });

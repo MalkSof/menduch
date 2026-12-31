@@ -2,6 +2,7 @@
 // of shots; each one shows every shot by itself. Only what cannot be worked out travels: who swung,
 // how, and where the ball ended up. Messages can get lost, so each side keeps saying how many shots
 // it has and the other keeps sending the next one: that also brings a page that was reloaded up to date.
+import { abrirMesa, irAMesa } from '../comun/mesa.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 
 const TIRO = 1;
@@ -82,6 +83,7 @@ export class Distancia {
         this.par = hay;
         if (!hay) this.c.suyo = null;
         a.cambio();
+        if (!hay && codigo) this.mesa.probar(); // they may be back in a moment
       },
       llega: (d) => {
         this.c.llega(d);
@@ -91,22 +93,17 @@ export class Distancia {
     this.enlace.llama = !codigo;
     setInterval(() => this.mandar(), CADA);
   }
-  async abrir() {
-    try {
-      await this.enlace.conectar(async () => {
-        try {
-          if (this.codigo) {
-            await this.enlace.pedir('join', { code: this.codigo });
-            this.enlace.avisar(true);
-          } else this.a.codigo((await this.enlace.pedir('open')).code);
-          this.a.error('');
-        } catch (e) {
-          if (!this.enlace.directo) this.a.error(e.message);
-        }
-      });
-    } catch {
-      this.a.error('No hay conexión. Recargá la página.');
-    }
+  abrir() {
+    const { error } = this.a;
+    this.mesa = this.codigo
+      ? irAMesa(this.enlace, this.codigo, { bien: () => error(''), mal: error })
+      : abrirMesa(this.enlace, 'amigo', {
+          codigo: (c) => {
+            this.a.codigo(c);
+            error('');
+          },
+          mal: error,
+        });
   }
   mandar() {
     if (this.par) for (const m of this.c.mensajes()) this.enlace.mandar(m);

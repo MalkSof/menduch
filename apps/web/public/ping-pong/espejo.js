@@ -104,6 +104,9 @@ export class Espejo {
   llegaMarcha([, partida, fase, yo, rival, tiros, pausado, motivo, mejor]) {
     if (partida !== this.partida) {
       this.nuevo(partida);
+      // Coming back to a match half way: what was played while away is not news.
+      this.puntos = { yo, rival };
+      if (tiros && FASES[fase >> 1] !== 'vuelo') this.tiro = tiros * 4 + 3;
       this.avisar('partida', { partida });
     }
     if (!partida) return;

@@ -1,11 +1,21 @@
-# Publish the Menduch image to GitHub Container Registry on every push to main.
-#   ghcr.io/<owner>/menduch:latest  and  :sha-<commit>
+# Publish the Menduch image to GitHub Container Registry once CI passes on main.
+#   ghcr.io/<owner>/menduch:sha-<full commit>, which is what a deploy asks for, and :latest
 name: Image
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
+
+# One at a time and in order: an older build finishing late must not become `latest`.
+concurrency:
+  group: image
+  cancel-in-progress: false
+
+env:
+  COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
 
 permissions:
   contents: read
@@ -13,9 +23,15 @@ permissions:
 
 jobs:
   image:
+    # A pull request from a fork can also be called `main`: only pushes to this repository count.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.COMMIT }}
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
@@ -28,11 +44,12 @@ jobs:
           images: ghcr.io/${{ github.repository_owner }}/menduch
           tags: |
             type=raw,value=latest
-            type=sha
+            type=raw,value=sha-${{ env.COMMIT }}
       - uses: docker/build-push-action@v7
         with:
           context: .
           push: true
+          build-args: VERSION=${{ env.COMMIT }}
           platforms: linux/amd64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

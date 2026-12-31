@@ -61,8 +61,11 @@ class ControlError extends Error {}
 export class ControlPairs {
   private readonly pairs = new Map<string, Pair>();
   private readonly ns: Namespace<Events, Events, Events, ControlSocketData>;
-  /** Wrong codes count too, so nobody can go looking for somebody else's car. */
-  private readonly joins = new RateLimiter(20);
+  /**
+   * Wrong codes count too, so nobody can go looking for somebody else's car. Phones on the same
+   * mobile network can share an address, and a page keeps trying while its friend is away.
+   */
+  private readonly joins = new RateLimiter(60);
   private readonly actions = new RateLimiter(240);
   private readonly messages = new RateLimiter(60 * 50);
   private readonly perIp = new Map<string, number>();

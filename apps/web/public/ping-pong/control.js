@@ -1,5 +1,6 @@
 // The phone's side: it is the paddle. It finds the strokes itself, with every sample of its sensors,
 // and sends them to the computer, which runs the match.
+import { llave } from '../comun/mesa.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { DetectorDeGolpes, arribaDesdeAngulos } from './golpe.js';
 import { Sonido } from './sonido.js';
@@ -132,7 +133,7 @@ async function conectar() {
 /** Also runs when the connection comes back: the code is good while the computer stays open. */
 async function entrar() {
   try {
-    await cable.pedir('join', { code: codigo });
+    await cable.pedir('join', { code: codigo, key: llave() });
     cable.par = true;
     aviso = null;
     adentro = true;

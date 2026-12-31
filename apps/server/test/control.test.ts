@@ -101,7 +101,7 @@ describe('phone as a controller', () => {
   it('rejects unknown codes and stops somebody guessing them', async () => {
     const s = client();
     let last: Res = { ok: true, data: { code: '' } };
-    for (let i = 0; i < 25; i++) last = await ask(s, 'join', { code: 'ZZZZZZ' });
+    for (let i = 0; i < 70; i++) last = await ask(s, 'join', { code: 'ZZZZZZ' });
     expect(last).toEqual({ ok: false, error: 'Probá de nuevo en un minuto.' });
   });
 });

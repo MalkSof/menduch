@@ -1,4 +1,5 @@
 // The phone that is the club, seen from the computer: shows a code and listens to whoever joins.
+import { abrirMesa } from '../comun/mesa.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 
 const VIEJO = 1200; // ms: a swing reported later than this is no longer news
@@ -26,19 +27,14 @@ export class Mando {
     this.fase = this.atras = 0;
     this.previo = null;
   }
-  async abrir() {
-    try {
-      await this.enlace.conectar(async () => {
-        try {
-          this.a.codigo((await this.enlace.pedir('open')).code);
-          this.a.error('');
-        } catch (e) {
-          this.a.error(e.message);
-        }
-      });
-    } catch {
-      this.a.error('No hay conexión con el servidor. Recargá la página.');
-    }
+  abrir() {
+    abrirMesa(this.enlace, 'celu', {
+      codigo: (c) => {
+        this.a.codigo(c);
+        this.a.error('');
+      },
+      mal: this.a.error,
+    });
   }
   /**
    * [phase of the swing, how far back, swing number, its size, its turn, ms ago, order number, aim]

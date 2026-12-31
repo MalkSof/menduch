@@ -46,7 +46,7 @@ const mandos = {};
 let linkAmigo = '';
 
 function crearMando(quien, qr, codigo) {
-  const m = new Mando({
+  const m = new Mando(quien, {
     cambio: () => cambioMando(quien),
     golpe: (g) => golpe(quien, g),
     orden: () => ordenar(quien),
@@ -58,20 +58,23 @@ function crearMando(quien, qr, codigo) {
     error: (t) => ($('aviso').textContent = t),
   });
   mandos[quien] = m;
-  void m.abrir();
+  m.abrir();
 }
 function cambioMando(quien) {
   const m = mandos[quien];
   if (quien === 'rival' && !invitacion) listos.rival = false;
   if (!partido) revisarPaso();
   if (!m || m.par) {
+    if (m && pausado && camino === 'lejos') {
+      $('xPausa').textContent = '¡Tu amigo volvió! Tocá Seguir.';
+    }
     $('aviso').textContent = '';
     return;
   }
   const t = quien === soy ? 'Se desconectó el celu.' : 'Se desconectó tu amigo.';
   if (invitacion || !partido) $('aviso').textContent = partido ? t : '';
   else if (!pausado) {
-    const como = quien === soy ? 'Tocá Conectar en el celu para volver.' : 'Puede volver a entrar.';
+    const como = quien === soy ? 'Tocá Conectar en el celu para volver.' : 'Esperalo un momento.';
     pausar(true, `${t} ${como}`);
   }
 }
@@ -117,9 +120,11 @@ const visita =
     cambio(hay) {
       $('estadoVisita').textContent = hay
         ? '¡Lo encontramos!'
-        : 'Tu amigo se fue. Pedile que te mande el link otra vez.';
+        : 'Tu amigo se fue. Esperá un momento';
       $('aceptar').disabled = !hay;
-      if (!hay) salir();
+      if (hay) return;
+      espejo.nuevo(0); // if they come back to the same duel, it opens again
+      salir();
     },
   });
 

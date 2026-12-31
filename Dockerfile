@@ -17,6 +17,9 @@ ENV NODE_ENV=production \
     WEB_DIST=/app/web
 WORKDIR /app
 COPY --from=build --chown=node:node /out ./
+# Last, so that a new commit with the same files reuses everything above.
+ARG VERSION=
+ENV MENDUCH_VERSION=$VERSION
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=5 \

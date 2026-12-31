@@ -63,7 +63,7 @@ const mandos = {};
 let linkAmigo = '';
 
 function crearMando(quien, qr, codigo) {
-  const m = new Mando({
+  const m = new Mando(quien, {
     cambio: () => cambioMando(quien),
     golpe: (g) => golpe(quien, g),
     orden: ordenar,
@@ -75,7 +75,7 @@ function crearMando(quien, qr, codigo) {
     error: avisar,
   });
   mandos[quien] = m;
-  void m.abrir();
+  m.abrir();
 }
 function cambioMando(quien) {
   const m = mandos[quien];
@@ -84,14 +84,15 @@ function cambioMando(quien) {
     if (paso === 'celu') ir('probar');
   }
   pintarMenu();
+  if (m?.par && pausado && lejos) $('xPausa').textContent = '¡Tu amigo volvió! Tocá Seguir.';
   if (!m || m.par) return avisar('');
   const t = quien === soy ? 'Se desconectó el celu.' : 'Se desconectó tu amigo.';
   if (invitacion || !partido) avisar(t);
   else if (!pausado) {
-    const como =
-      quien === soy
-        ? 'Tocá Conectar en el celu para volver.'
-        : 'Tiene que tocar Conectar otra vez.';
+    let como = 'Tocá Conectar en el celu para volver.';
+    if (quien !== soy) {
+      como = lejos ? 'Esperalo un momento.' : 'Tiene que tocar Conectar otra vez.';
+    }
     pausar(true, `${t} ${como}`);
   }
 }
@@ -135,8 +136,10 @@ const visita =
     llega: (d) => espejo.llega(d),
     error: avisar,
     cambio(hay) {
-      avisar(hay ? '' : 'Tu amigo se fue. Pedile que te mande otro link.');
-      if (!hay) salir();
+      avisar(hay ? '' : 'Tu amigo se fue. Esperá un momento');
+      if (hay) return;
+      espejo.nuevo(0); // if they come back to the same match, it opens again
+      salir();
     },
   });
 let miGolpe = null; // the last stroke made here, to say how it was once it touches the ball
