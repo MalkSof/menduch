@@ -7,8 +7,10 @@ import { CANCHA, FONDO, RADIO } from './fisica.js';
 import { Tenista } from './jugador.js';
 
 const LEJOS = 0.7; // how far behind the ball people stand
-const VOS = 4;
-const COLORES = ['#1d6fb8', '#8f3a91', '#1f5a46'];
+/** The two friends: numbers in PERSONAS. */
+export const ROJO = 4;
+export const AMARILLO = 3;
+const RAQUETAS = ['#1d6fb8', '#8f3a91', '#1f5a46', '#24324f', '#f2c14b'];
 /** A generator that always paints the same city. */
 const dados = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
 const piso = (geo) => geo.rotateX(-Math.PI / 2);
@@ -29,7 +31,8 @@ const lona = (largo, pintar) =>
   });
 
 export class Escena {
-  constructor(canvas) {
+  /** `vos`: which of PERSONAS is seen from behind. */
+  constructor(canvas, vos = ROJO) {
     const r = (this.r = new T.WebGLRenderer({ canvas, antialias: true }));
     r.shadowMap.enabled = true;
     r.toneMapping = T.ACESFilmicToneMapping;
@@ -43,7 +46,7 @@ export class Escena {
     this.yo.rotation.y = Math.PI;
     this.rival = new T.Group();
     this.s.add(this.yo, this.rival);
-    this.vos = new Tenista(PERSONAS[VOS], '#f2c14b');
+    this.vos = new Tenista(PERSONAS[vos], RAQUETAS[vos]);
     this.yo.add(this.vos.g);
     this.vestir(0);
 
@@ -79,15 +82,17 @@ export class Escena {
 
   medir() {
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
-    this.r.setSize(innerWidth, innerHeight, false);
-    const a = innerWidth / innerHeight;
+    const { clientWidth: w, clientHeight: h } = this.r.domElement;
+    if (!w || !h) return;
+    this.r.setSize(w, h, false);
+    const a = w / h;
     this.c.aspect = a;
     this.c.fov = 28 + Math.max(0, 1.5 - a) * 17;
     this.c.updateProjectionMatrix();
   }
   vestir(i) {
     this.rival.clear();
-    this.suyo = new Tenista(PERSONAS[i], COLORES[i]);
+    this.suyo = new Tenista(PERSONAS[i], RAQUETAS[i]);
     this.rival.add(this.suyo.g);
   }
   golpeo(quien) {
@@ -99,15 +104,15 @@ export class Escena {
   }
 
   /**
-   * `p`: the match, or null in the menu. `yo`: { manos, mano } from the camera, or null without it.
-   * `ayuda`: whether to show where to stand and when to swing.
+   * `p`: the match, or null in the menu. `yo`: { manos, mano } from the camera, or null without it;
+   * `el`, the same for a friend. `ayuda`: whether to show where to stand and when to swing.
    */
-  dibujar(dt, p, yo, ayuda) {
+  dibujar(dt, p, yo, ayuda, el = null) {
     this.t += dt;
     const jugando = !!p && p.fase !== 'fin';
     const bola = jugando ? p.pelota : null;
     const x = p?.x.yo ?? 0;
-    this.gente(dt, p, bola, yo);
+    this.gente(dt, p, bola, yo, el);
     this.bola.visible = this.sombra.visible = jugando;
     if (jugando) this.pelota(p, bola);
     this.estela.forEach((e, i) => {
@@ -141,20 +146,25 @@ export class Escena {
     this.r.render(this.s, this.c);
   }
 
-  gente(dt, p, bola, yo) {
+  gente(dt, p, bola, yo, el) {
     const { t } = this;
     const zYo = (p?.z.yo ?? FONDO) + LEJOS;
     const zRival = (p?.z.rival ?? -FONDO) - LEJOS;
     this.yo.position.z = zYo;
     this.rival.position.z = zRival;
-    const suya = bola && { x: bola.x, y: bola.y, z: bola.z - zRival };
-    this.suyo.jugar(dt, t, {
-      x: p?.x.rival ?? 0,
-      bola: suya,
-      falta: p?.plan?.llega ? p.plan.t - p.t : Infinity,
+    const reves = el?.mano === 'izq' ? -1 : 1;
+    this.rival.scale.x = reves;
+    let falta = p?.plan?.llega ? p.plan.t - p.t : Infinity;
+    if (p?.toca === 'rival') falta = p.ideal - p.t;
+    const s = {
+      x: reves * (p?.x.rival ?? 0),
+      bola: bola && { x: reves * bola.x, y: bola.y, z: bola.z - zRival },
+      falta,
       saca: !!p && p.fase === 'saque' && p.saca === 'rival',
       golpe: t - this.golpes.rival,
-    });
+    };
+    if (el) this.suyo.copiar(dt, t, { ...s, ...el });
+    else this.suyo.jugar(dt, t, s);
 
     // Left-handed people are the same figure seen in a mirror.
     const zurdo = yo?.mano === 'izq' ? -1 : 1;

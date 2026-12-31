@@ -3,7 +3,16 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain module
 import { CANCHA, FONDO, posicion, tiro, tiroALaRed } from '../public/tenis/fisica.js';
 // @ts-expect-error plain module
-import { GAMES, Partido, RIVALES } from '../public/tenis/partido.js';
+import { AMIGO, META, Partido, RIVALES, Vuelta, quienSaca } from '../public/tenis/partido.js';
+import {
+  Espejo,
+  Oido,
+  contarGolpe,
+  contarLugar,
+  contarMarcha,
+  contarTiro,
+  // @ts-expect-error plain module
+} from '../public/tenis/espejo.js';
 // @ts-expect-error plain module
 import { Cuerpo } from '../public/tenis/cuerpo.js';
 
@@ -43,7 +52,7 @@ function play(rival: number, seed: number, off: number, follow = 1) {
       aim = (azar() * 2 - 1) * off;
     }
     x += Math.max(-0.05, Math.min(0.05, (p.lugar?.x ?? 0) * follow - x));
-    p.avanzar(1 / 60, x);
+    p.avanzar(1 / 60, { yo: x });
     if (p.fase === 'saque' && p.saca === 'yo' && p.t > p.sacaEn) p.golpear({ fuerza: 0.5 });
     if (p.toca === 'yo' && !p.pega && p.t >= p.ideal + aim) {
       p.golpear({ fuerza: 0.3 + azar() * 0.5, lado: p.lugar.x > x ? -1 : 1 });
@@ -53,26 +62,24 @@ function play(rival: number, seed: number, off: number, follow = 1) {
 }
 
 describe('the match', () => {
-  it('ends at three games, counting 15, 30, 40 and a deciding point at 40 all', () => {
+  it('counts one by one up to seven, with two serves each', () => {
     const { p, log } = play(1, 7, 0.2);
     expect(p.fase).toBe('fin');
-    expect(Math.max(p.games.yo, p.games.rival)).toBe(GAMES);
-    expect(log.filter((l) => l.que === 'punto' && l.d.game)).toHaveLength(
-      p.games.yo + p.games.rival,
-    );
-    p.puntos = { yo: 3, rival: 3 };
-    expect(p.tanto('yo')).toBe('40');
-    expect(p.puntoDeOro).toBe(true);
-    const before = p.games.rival;
-    p.anotar('rival');
-    expect(p.games.rival).toBe(before + 1);
-    expect(p.tanto('yo')).toBe('0');
+    expect(Math.max(p.puntos.yo, p.puntos.rival)).toBe(META);
+    expect(log.filter((l) => l.que === 'punto')).toHaveLength(p.puntos.yo + p.puntos.rival);
+    expect([0, 1, 2, 3, 4].map((n) => quienSaca('yo', n))).toEqual([
+      'yo',
+      'yo',
+      'rival',
+      'rival',
+      'yo',
+    ]);
   });
 
   it('gets harder from one rival to the next, and the first one can be beaten by a beginner', () => {
     const wins = [0, 1, 2].map((r) => {
       let n = 0;
-      for (let s = 1; s <= 40; s++) if (play(r, s * 97, 0.3).p.games.yo === GAMES) n++;
+      for (let s = 1; s <= 40; s++) if (play(r, s * 97, 0.3).p.puntos.yo === META) n++;
       return n;
     });
     expect(wins[0]).toBeGreaterThan(24);
@@ -80,7 +87,7 @@ describe('the match', () => {
     expect(wins[1]).toBeGreaterThan(wins[2]!);
     // With good timing even the last one falls now and then.
     let n = 0;
-    for (let s = 1; s <= 40; s++) if (play(2, s * 97, 0.08).p.games.yo === GAMES) n++;
+    for (let s = 1; s <= 40; s++) if (play(2, s * 97, 0.08).p.puntos.yo === META) n++;
     expect(n).toBeGreaterThan(8);
   });
 
@@ -97,7 +104,7 @@ describe('the match', () => {
           if (hits[i + 1]?.que === 'punto') aces++;
         });
       }
-      expect(serves).toBeGreaterThan(40);
+      expect(serves).toBeGreaterThan(30);
       expect(aces / serves).toBeLessThan(0.25);
     }
   });
@@ -110,8 +117,136 @@ describe('the match', () => {
     p.avisar = (que: string, d: { motivo: string }) => {
       if (que === 'punto') reasons.push(d.motivo);
     };
-    for (let i = 0; i < 600 && reasons.length === 0; i++) p.avanzar(1 / 60, p.lugar?.x ?? 0);
+    for (let i = 0; i < 600 && reasons.length === 0; i++)
+      p.avanzar(1 / 60, { yo: p.lugar?.x ?? 0 });
     expect(reasons).toEqual(['pasó']);
+  });
+});
+
+/**
+ * Two people, `late` seconds apart by the network, or in front of the same screen. The second one
+ * plays on a copy, from the other end. Returns the match, the copy and what each was told.
+ */
+function duel(o: { seed: number; late?: number; off?: number; lose?: number; same?: boolean }) {
+  const { seed, late = 0, off = 0.1, lose = 0, same = false } = o;
+  const azar = seeded(seed);
+  const host: string[] = [];
+  const guest: string[] = [];
+  const say =
+    (to: string[]) => (que: string, d: { quien?: string; gano?: string; motivo?: string }) => {
+      if (que === 'punto') to.push(`${d.quien} ${d.motivo}`);
+      if (que === 'fin') to.push(`fin ${d.gano}`);
+    };
+  const p = new Partido({ rival: AMIGO, azar, lejos: !same });
+  p.avisar = say(host);
+  p.partida = 1;
+  const copy = new Espejo(say(guest));
+  const ear = new Oido({
+    golpe: (g: { x: number }) => {
+      p.avanzar(0, { rival: g.x });
+      p.golpear(g, 'rival');
+    },
+  });
+  const post: { i: number; at: number; d: number[]; to: 'host' | 'guest' }[] = [];
+  const players = ['yo', 'rival'].map((who) => ({ who, x: 0, aim: 0, ball: null as unknown }));
+  let last = { n: 0, fuerza: 0, efecto: 0, lado: 0, dif: 0, x: 0 };
+  let longest = 0;
+  let posted = 0;
+  for (let i = 0; i < 60 * 60 * 10 && host.at(-1)?.startsWith('fin') !== true; i++) {
+    const now = i / 60;
+    for (const pl of players) {
+      // Each sees the match on their own screen and from their own end.
+      const seen = pl.who === 'yo' ? p : new Vuelta(same ? p : copy);
+      if (seen.tray !== pl.ball) {
+        pl.ball = seen.tray;
+        pl.aim = (azar() * 2 - 1) * off;
+      }
+      const mine = seen.toca === 'yo';
+      pl.x += Math.max(-0.08, Math.min(0.08, (mine ? seen.lugar.x : 0) - pl.x));
+      const serve = seen.fase === 'saque' && seen.saca === 'yo' && azar() < 0.02;
+      const hit = mine && !seen.pega && seen.t >= seen.ideal + pl.aim;
+      if (!serve && !hit) continue;
+      const g = {
+        fuerza: 0.3 + azar() * 0.5,
+        efecto: 0,
+        lado: mine && seen.lugar.x < pl.x - 0.2 ? 1 : -1,
+      };
+      if (pl.who === 'yo' || same) p.golpear(g, pl.who);
+      else if (now * 60 - last.n > 20) {
+        last = { ...g, n: Math.round(now * 60), dif: copy.medir(0), x: -pl.x };
+        if (hit) copy.pega = true;
+      }
+    }
+    if (!same && i % 3 === 0) {
+      const send = (to: 'host' | 'guest', d: number[]) => {
+        // What the server takes: up to ten numbers, one of them the count of the link.
+        if (
+          d.length >= 9 ||
+          !d.every((v) => Number.isFinite(v) && Math.abs(v) <= Number.MAX_SAFE_INTEGER)
+        )
+          throw new Error('too much for the server');
+        if (azar() >= lose)
+          post.push({ i: posted++, at: now + late * (0.7 + azar() * 0.6), d, to });
+      };
+      send('guest', contarMarcha(p, false));
+      if (p.tray) send('guest', contarTiro(p));
+      send('host', contarLugar({ x: -players[1]!.x, mano: 1, listo: true }));
+      send('host', contarGolpe(last, 0));
+    }
+    // In order: the link throws away whatever arrives after something newer.
+    for (const m of post.filter((one) => one.at <= now)) {
+      if (!post.includes(m)) continue;
+      post.splice(0, post.length, ...post.filter((other) => other.to !== m.to || other.i > m.i));
+      (m.to === 'host' ? ear : copy).llega(m.d);
+    }
+    longest = Math.max(longest, p.mejorPeloteo);
+    p.avanzar(1 / 60, { yo: players[0]!.x, rival: same ? -players[1]!.x : ear.lugar.x });
+    copy.avanzar(1 / 60, { yo: players[0]!.x, rival: -players[1]!.x });
+  }
+  copy.llega(contarMarcha(p, false));
+  return { p, copy, host, guest, longest, seconds: p.t };
+}
+
+describe('a match against a friend', () => {
+  it('is the same match on both screens, even with a slow connection that loses messages', () => {
+    for (const [late, lose] of [
+      [0.02, 0],
+      [0.09, 0.2],
+    ] as const) {
+      const { p, copy, host, guest, longest } = duel({ seed: 5, late, lose, off: 0.2 });
+      expect(host.at(-1)).toMatch(/^fin/);
+      expect(guest).toEqual(host);
+      expect(copy.puntos).toEqual(p.puntos);
+      expect(longest).toBeGreaterThan(4);
+    }
+  });
+
+  it('gives both the same chances, near or far', () => {
+    for (const same of [true, false]) {
+      const wins = { yo: 0, rival: 0 };
+      let seconds = 0;
+      for (let s = 1; s <= 30; s++) {
+        const d = duel({ seed: s * 91, late: 0.05, off: 0.33, same });
+        wins[d.p.puntos.yo > d.p.puntos.rival ? 'yo' : 'rival']++;
+        seconds += d.seconds / 30;
+      }
+      expect(Math.min(wins.yo, wins.rival)).toBeGreaterThan(7);
+      expect(seconds).toBeLessThan(300);
+    }
+  });
+
+  it('looks the same from the other end', () => {
+    const p = new Partido({ rival: AMIGO, azar: () => 0.5, primero: 'rival' });
+    const v = new Vuelta(p);
+    p.avanzar(1, { yo: 1, rival: -2 });
+    expect(v.saca).toBe('yo');
+    expect(v.x).toEqual({ yo: 2, rival: -1 });
+    p.avanzar(1);
+    expect(p.golpear({ fuerza: 0.5 }, 'yo')).toBe(false);
+    expect(p.golpear({ fuerza: 0.5 }, 'rival')).toBe(true);
+    expect(p.toca).toBe('yo');
+    expect(v.toca).toBe('rival');
+    expect(v.pelota.z).toBeCloseTo(-p.pelota.z);
   });
 });
 
