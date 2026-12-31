@@ -66,10 +66,18 @@ border:1px solid #6b7684;border-radius:12px;text-align:left;text-decoration:none
 .publicita:hover{background:#27323f}
 .avisos{margin-top:20px}
 .avisos p{margin:0 0 6px;padding:2px 8px;width:fit-content;border-radius:6px;font-size:14px;color:#e8edf2;background:#1b232d}
-.publicita b{font-weight:800}`;
+.publicita b{font-weight:800}
+.canal{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:8px;padding:6px 14px;border:1px solid #6b7684;border-radius:12px;
+text-align:left;text-decoration:none;font-size:15px;line-height:1.25;color:#e8edf2;background:#1b232d}
+.canal:hover{background:#27323f}
+.canal svg{width:30px;height:21px;flex:none}
+.canal b{display:block;font-weight:800}`;
 
 /** Where other businesses ask to advertise here. */
 export const WSP_PUBLICITAR = `https://wa.me/5491169014504?text=${encodeURIComponent('Hola MalkaDigital, vengo de Menduch y quiero publicitar mi negocio.')}`;
+
+/** MalkaDigital's channel: programming, starting a business and personal growth. */
+export const CANAL = 'https://www.youtube.com/@Malka_Digital';
 
 function estilo() {
   if (document.getElementById('malka-estilo')) return;
@@ -118,6 +126,19 @@ export function publicita() {
   return a;
 }
 
+/** The YouTube channel. */
+export function canal() {
+  estilo();
+  const a = document.createElement('a');
+  a.className = 'canal';
+  a.href = CANAL;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.innerHTML = `<svg viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" rx="5" fill="#f03"/><path d="M12 6v9l8-4.5z" fill="#fff"/></svg>
+<span><b>Mirá nuestro canal de YouTube</b> Programación, emprender y crecimiento personal</span>`;
+  return a;
+}
+
 if (typeof document !== 'undefined') {
   for (const sitio of document.querySelectorAll('[data-aviso]')) {
     // Children play here: ads say that they are ads, and do not look like the game's buttons.
@@ -125,5 +146,7 @@ if (typeof document !== 'undefined') {
     rotulo.textContent = 'Publicidad';
     sitio.classList.add('avisos');
     sitio.append(rotulo, aviso(sitio.dataset.aviso), publicita());
+    // Only once the match is over: the menus are for playing.
+    if (sitio.closest('#fin')) sitio.append(canal());
   }
 }

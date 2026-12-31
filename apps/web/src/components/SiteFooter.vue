@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { GAMES, GUIDES } from '../games';
-import { malkaUrl } from '../lib/malka';
+import { malkaUrl, malkaYoutube } from '../lib/malka';
 
 /** home-html.ts writes the same links for index.html. */
 const { t, locale } = useI18n();
@@ -37,7 +37,10 @@ const lang = computed(() => (locale.value === 'en' ? 'en' : 'es'));
         class="font-semibold text-stone-200"
         >MalkaDigital</a
       >
-      · {{ t('malka.tagline') }}
+      · {{ t('malka.tagline') }} ·
+      <a :href="malkaYoutube" target="_blank" rel="noopener" class="font-semibold text-stone-200"
+        >YouTube</a
+      >
     </p>
   </footer>
 </template>

@@ -91,7 +91,15 @@ const FINISHED = '/vuelta-portena/llegada';
 
 /** Clicks on MalkaDigital's ads: `/aviso/` and the static page's folder, or one of these. */
 const AD = '/aviso/';
-const APP_ADS = new Set(['footer', 'lobby', 'agents', 'consent', 'result', 'publicitar']);
+const APP_ADS = new Set([
+  'footer',
+  'lobby',
+  'agents',
+  'consent',
+  'result',
+  'publicitar',
+  'youtube',
+]);
 const isAd = sql`${pageView.path} like ${`${AD}%`}`;
 
 /**
