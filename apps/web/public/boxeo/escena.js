@@ -232,6 +232,8 @@ export class Escena {
     this.rival.mover(dt, t, {
       estado: p && p.fase !== 'descanso' ? r.estado : 'abierto',
       mano: r?.mano,
+      real: fin ? null : p?.otro?.manos,
+      ladea: lim(p?.otro?.ladea ?? 0, -1, 1),
       k,
       caido: fin === 'ko-rival',
       festeja: fin === 'ko-yo' || fin === 'perdi',

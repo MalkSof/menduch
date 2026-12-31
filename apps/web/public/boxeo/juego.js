@@ -1,7 +1,11 @@
 // The page: picks the rival and the camera, checks that the camera sees the player, and runs the
-// match with what it sees. From the check on, everything can be done from two steps away.
+// match with what it sees, against the machine or a friend on another device. One step per screen.
+// From the check on, everything can be done from two steps away.
+import { Amigo, panelAmigo } from '../amigos/amigo.js';
 import { Camara, dibujarCuerpo } from '../camara/camara.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
+import { dibujar } from './dibujos.js';
+import { Duelo } from './duelo.js';
 import { Escena } from './escena.js';
 import { Gestos } from './gestos.js';
 import { ASALTOS, Pelea, RIVALES } from './pelea.js';
@@ -12,9 +16,15 @@ const alTocar = (id, f) => $(id).addEventListener('click', f);
 const poner = (id, t) => {
   if ($(id).textContent !== String(t)) $(id).textContent = t;
 };
-const DICEN = ['Lento y avisa todo', 'Rápida y mañosa', 'Pega fuerte y seguido'];
+const PANTALLAS = ['inicio', 'invitado', 'contra', 'amigo', 'camaras', 'prueba'];
+const AMIGO = 3; // how the scene dresses a friend
 const PERDIDO = 2500; // ms without seeing the player before stopping
 const TACTIL = matchMedia('(pointer: coarse)').matches;
+if (TACTIL) {
+  if (innerWidth < 860) $('aca').dataset.dibujo = 'celu';
+  $('sin').dataset.dibujo = 'dedo';
+}
+dibujar();
 
 // The club's name is painted on the wall, so its letters have to be there first.
 await Promise.race([
@@ -24,18 +34,22 @@ await Promise.race([
 const escena = new Escena($('escena'));
 const sonido = new Sonido();
 let rival = 0;
-try {
-  rival = Math.min(2, Math.max(0, Number(localStorage.getItem('boxeo-rival')) || 0));
-} catch {
-  // Private windows: it just is not remembered.
-}
 let modo = null; // 'aca', 'celu' or 'teclas'
-let donde = 'menu'; // 'menu', 'prueba' or 'pelea'
+let donde = 'inicio'; // one of PANTALLAS, or 'pelea'
+let conAmigo = false;
 let pelea = null;
 let pausado = false;
 let solo = false; // paused because nobody was there: goes on by itself
 let final = null;
 let teclaTapa = false;
+const invitacion = Amigo.invitacion();
+
+function ir(a) {
+  donde = a;
+  for (const p of PANTALLAS) $(p).hidden = p !== a;
+  $('juego').hidden = a !== 'pelea';
+  $('fin').hidden = $('pausa').hidden = true;
+}
 
 // ---------------------------------------------------------------- the camera
 let ultimo = null; // the last body
@@ -58,14 +72,14 @@ function estadoCamara({ fase, texto }) {
     const lista = fase === 'lista';
     $('paraCelu').hidden = lista || fase === 'cargando';
     $('ensayo').hidden = !$('paraCelu').hidden;
-    if (fase === 'cargando') poner('tEnsayo', 'Celu conectado. Prendiendo su cámara');
+    if (fase === 'cargando') poner('tEnsayo', '¡Bien! Prendé la cámara en el celu');
     if (!lista && donde === 'pelea') {
       visto = 0; // so that it goes on only when the phone is back
-      pausar(true, 'Se cortó la conexión con el celu. Cuando vuelva, sigue sola.', true);
+      pausar(true, 'No llega nada del celu. Fijate que tenga la pantalla prendida.', true);
     }
   }
   if (texto) {
-    if (donde !== 'menu') salir();
+    if (donde === 'prueba' || donde === 'pelea' || donde === 'amigo') aCamaras();
     poner('aviso', texto);
   }
 }
@@ -89,7 +103,7 @@ let firme = 0; // seconds covered in a row
 
 async function probar(como) {
   modo = como;
-  donde = 'prueba';
+  ir('prueba');
   poner('aviso', '');
   sonido.arrancar();
   for (const k of Object.keys(hecho)) hecho[k] = false;
@@ -97,8 +111,6 @@ async function probar(como) {
   ultimo = null;
   gestos.reiniciar();
   poner('tEnsayo', 'Prendiendo la cámara');
-  $('menu').hidden = true;
-  $('prueba').hidden = false;
   $('saltar').hidden = true;
   $('paraCelu').hidden = como !== 'celu';
   $('ensayo').hidden = como === 'celu';
@@ -111,7 +123,7 @@ function ensayar(dt) {
   pintarCuerpo(lienzo, 640, 480);
   $('saltar').hidden = false;
   if (nadie()) {
-    poner('tEnsayo', 'No te veo. Ponete delante de la cámara');
+    poner('tEnsayo', 'No te veo. Ponete adelante de la cámara');
     firme = 0;
     return;
   }
@@ -124,8 +136,8 @@ function ensayar(dt) {
     $(k).className = hecho[k] ? 'ya' : k === va ? 'va' : '';
   }
   if (ancho > 0.5) poner('tEnsayo', 'Estás muy cerca. Alejate un paso');
-  else poner('tEnsayo', va ? 'Te veo. Ahora probá' : 'Listo');
-  if (!va) empezar();
+  else poner('tEnsayo', va ? '¡Te veo! Ahora hacé esto' : '¡Listo!');
+  if (!va) listo();
 }
 function pintarCuerpo(lienzo, w, h) {
   if (lienzo.width !== w) {
@@ -156,16 +168,15 @@ function golpe(g) {
   sonido.aire();
   pelea.golpear(g);
 }
-const ENTRA = ['Entró', 'Bien ahí', 'Qué mano', 'Justo'];
+const ENTRA = ['¡Pum!', '¡Bien ahí!', '¡Qué piña!', '¡Justo!'];
 const PASA = {
   campana() {
     sonido.campana(1);
-    mostrar('cartel', 'Pegale', 900);
+    mostrar('cartel', '¡Pegale!', 900);
   },
   prepara() {
     sonido.prepara();
-    // The first rivals teach when to cover. El Toro expects you to know.
-    if (rival < 2) mostrar('orden', 'Cubrite', RIVALES[rival].aviso * 1000);
+    mostrar('orden', '¡Tapate!', RIVALES[rival].aviso * 1000);
   },
   metido(d) {
     escena.impacto('metido', d);
@@ -175,17 +186,18 @@ const PASA = {
   bloqueado(d) {
     escena.impacto('bloqueado', d);
     sonido.bloqueado();
-    mostrar('cartel', 'Se cubrió', 450);
+    mostrar('cartel', 'Se tapó', 450);
   },
   tapado(d) {
     escena.impacto('tapado', d);
     sonido.bloqueado();
-    ahora('Lo tapaste. Pegale');
+    ahora(conAmigo ? '¡Te tapaste!' : '¡Te tapaste! Pegale');
   },
   esquivado() {
     sonido.aire();
-    ahora('Lo esquivaste. Pegale');
+    ahora(conAmigo ? '¡Te corriste!' : '¡Te corriste! Pegale');
   },
+  esquivo: () => mostrar('cartel', 'Se corrió', 450),
   recibido(d) {
     escena.impacto('recibido', d);
     sonido.recibido();
@@ -199,76 +211,187 @@ const PASA = {
     sonido.campana(2);
     sonido.publico();
     $('orden').classList.remove('ve');
-    mostrar('cartel', `Fin del asalto ${asalto}. Respirá`, 6500);
+    mostrar('cartel', `Fin del round ${asalto}. Descansá`, 6500);
   },
-  fin({ gano, como }) {
+  partida: () => empezarCon(duelo),
+  corte: () => esperar(),
+  fin({ gano, como, empate = false }) {
     sonido.campana(3);
     sonido.publico(0.35, 3);
     $('orden').classList.remove('ve');
-    final = como === 'ko' ? `ko-${gano ? 'rival' : 'yo'}` : gano ? 'gane' : 'perdi';
-    mostrar('cartel', como === 'ko' ? 'Nocaut' : 'Final', 1900);
-    setTimeout(() => pelea?.fase === 'fin' && mostrarFin(gano, como), 2100);
+    final =
+      como === 'ko' && !empate ? `ko-${gano ? 'rival' : 'yo'}` : gano || empate ? 'gane' : 'perdi';
+    mostrar('cartel', como === 'ko' ? '¡Nocaut!' : 'Final', 1900);
+    const esta = pelea;
+    setTimeout(
+      () => pelea === esta && pelea.fase === 'fin' && mostrarFin(gano, como, empate),
+      2100,
+    );
   },
 };
 function ahora(t) {
   $('orden').classList.remove('ve');
   mostrar('cartel', t, 1000);
 }
-function mostrarFin(gano, como) {
+function mostrarFin(gano, como, empate) {
   const { tirados, metidos, tapados } = pelea.cuenta;
-  const { nombre } = RIVALES[rival];
-  poner('tFin', gano ? 'Ganaste' : 'Perdiste');
+  const nombre = conAmigo ? 'Tu amigo' : RIVALES[rival].nombre;
   let t = gano ? `${nombre} no se levantó.` : `${nombre} te noqueó.`;
-  if (como === 'puntos') t = gano ? 'Terminaste más entero.' : `${nombre} terminó más entero.`;
-  poner('xFin', t);
+  if (como === 'puntos')
+    t = `${gano ? 'Te' : `A ${nombre.replace(/^(El|Tu)/, (a) => a.toLowerCase())} le`} quedó más vida.`;
+  poner('tFin', empate ? '¡Empate!' : gano ? '¡Ganaste!' : 'Perdiste');
+  poner('xFin', empate ? 'Los dos pelearon igual de bien.' : t);
   poner('fTirados', tirados);
   poner('fMetidos', metidos);
   poner('fTapados', tapados);
   $('xOtra').hidden = modo === 'teclas';
+  $('otra').disabled = false;
+  poner('otra', 'Jugar otra vez');
   firme = 0;
   $('fin').hidden = false;
   $('otra').focus();
 }
 
-function empezar() {
+/** The camera is ready, or there is none. */
+function listo() {
   sonido.arrancar();
-  donde = 'pelea';
-  pausado = solo = false;
+  if (conAmigo) return esperar();
+  empezarCon(new Pelea({ rival: RIVALES[rival], avisar: (que, d) => PASA[que]?.(d) }));
+}
+function empezarCon(p) {
+  ir('pelea');
+  pausado = solo = suya = false;
   final = null;
   firme = 0;
+  asaltoVisto = 1;
   visto = performance.now();
-  for (const id of ['menu', 'prueba', 'fin', 'pausa']) $(id).hidden = true;
-  $('juego').hidden = false;
   const teclas = modo === 'teclas';
   $('mini').hidden = teclas;
   $('teclas').hidden = !teclas;
   $('cubrir').hidden = !teclas || !TACTIL;
   poner(
     'teclas',
-    TACTIL ? 'Tocá a un lado o al otro para pegar' : 'Flechas: pegar. Espacio: cubrirse',
+    TACTIL ? 'Tocá un lado o el otro para pegar' : 'Flechas: piñas. Barra de espacio: taparte',
   );
-  poner('nRival', RIVALES[rival].nombre);
-  pelea = new Pelea({ rival: RIVALES[rival], avisar: (que, d) => PASA[que]?.(d) });
-  mostrar('cartel', 'Asalto 1', 2200);
+  poner('nRival', conAmigo ? 'Tu amigo' : RIVALES[rival].nombre);
+  $('orden').classList.remove('ve');
+  pelea = p;
+  mostrar('cartel', 'Round 1', 2200);
   void prenderLuz();
 }
+function otraVez() {
+  if ($('otra').disabled) return;
+  if (!conAmigo) return listo();
+  duelo.pedir();
+  $('otra').disabled = true;
+  $('xOtra').hidden = true;
+  poner('otra', 'Esperando a tu amigo');
+}
+
+// ---------------------------------------------------------------- a friend
+const amigo = new Amigo({
+  cambio(hay) {
+    if (hay && donde === 'amigo' && !modo) aCamaras();
+    pintarEspera();
+  },
+  llega(d) {
+    oido = performance.now();
+    duelo?.llega(d);
+  },
+});
+let duelo = null;
+let oido = 0; // when the last news of the friend came
+let suya = false; // the pause on the screen is the friend's
+$('panel').append(panelAmigo(amigo, 'al boxeo'));
+
+function abrirAmigo() {
+  conAmigo = true;
+  escena.vestir(AMIGO);
+  duelo ??= new Duelo({ anfitrion: !invitacion, avisar: (que, d) => PASA[que]?.(d) });
+  if (invitacion) amigo.entrar(invitacion);
+  else {
+    amigo.invitar();
+    // Phones load the page again after going out to send the link: it has to come back to here.
+    history.replaceState(null, '', '?amigo');
+  }
+}
+/** Ready to fight: waits until the friend is too. */
+function esperar() {
+  pelea = null;
+  ir('amigo');
+  duelo.pedir();
+  pintarEspera();
+}
+function pintarEspera() {
+  const espera = !!modo;
+  const ahi = amigo.hay ? 'Tu amigo se está preparando' : 'Esperando a tu amigo';
+  poner('tAmigo', espera ? ahi : 'Jugá con un amigo');
+  let t = 'Cada uno juega con su compu o su celu.';
+  if (espera) t = 'Un secreto: cuando tirás una piña te destapás. ¡Volvé a taparte rápido!';
+  poner('xAmigo', t);
+}
+setInterval(() => {
+  if (!duelo || !amigo.hay) return;
+  duelo.parado = pausado;
+  amigo.mandar(duelo.contar());
+}, 50);
+/** Whatever stops the friend stops the match here too. */
+function verAmigo() {
+  if (pelea.fase === 'fin') {
+    if (!amigo.hay && !$('fin').hidden) {
+      $('otra').disabled = true;
+      poner('otra', 'Tu amigo se fue');
+    }
+    return;
+  }
+  const falta = !amigo.hay || performance.now() - oido > 2500;
+  if (falta) duelo.suParado = true;
+  if (pausado) return;
+  if (duelo.suParado) {
+    suya = true;
+    $('pausa').hidden = false;
+    $('seguir').hidden = true;
+    poner('tPausa', falta ? 'Tu amigo no está' : 'Pausa de tu amigo');
+    poner(
+      'xPausa',
+      falta ? 'Se cortó internet o cerró el juego. Si vuelve, siguen.' : 'Esperalo un poquito.',
+    );
+  } else if (suya) {
+    suya = false;
+    $('pausa').hidden = true;
+  }
+}
+
 function pausar(si, motivo = '', porAusencia = false) {
   if (!pelea || pelea.fase === 'fin') return;
   pausado = si;
   solo = si && porAusencia;
+  suya = false;
   $('pausa').hidden = !si;
-  poner('tPausa', solo ? 'No te veo' : 'En pausa');
+  $('seguir').hidden = false;
+  poner('tPausa', solo ? 'No te veo' : 'Pausa');
   poner('xPausa', motivo);
   if (si) $('seguir').focus();
   else visto = performance.now();
 }
-function salir() {
+function soltarJuego() {
   camara.apagar();
   pelea = final = modo = null;
-  pausado = solo = false;
-  donde = 'menu';
-  for (const id of ['juego', 'fin', 'pausa', 'prueba']) $(id).hidden = true;
-  $('menu').hidden = false;
+  pausado = solo = suya = false;
+}
+function aCamaras() {
+  soltarJuego();
+  poner('aviso', '');
+  ir('camaras');
+}
+function salir() {
+  if (invitacion) return location.assign(location.pathname); // the invitation is over
+  soltarJuego();
+  if (conAmigo) history.replaceState(null, '', location.pathname);
+  amigo.cerrar();
+  duelo = null;
+  conAmigo = false;
+  ir('inicio');
 }
 let luz = null;
 async function prenderLuz() {
@@ -291,46 +414,55 @@ function pintar() {
     $(id).classList.toggle('poca', v < 0.3);
   }
   poner('seg', Math.ceil(pelea.reloj));
-  poner('asalto', `Asalto ${pelea.asalto} de ${ASALTOS}`);
+  poner('asalto', `Round ${pelea.asalto} de ${ASALTOS}`);
   if (pelea.asalto !== asaltoVisto) {
     asaltoVisto = pelea.asalto;
-    if (asaltoVisto > 1) mostrar('cartel', `Asalto ${asaltoVisto}`, 2200);
+    if (asaltoVisto > 1) mostrar('cartel', `Round ${asaltoVisto}`, 2200);
   }
   if (modo !== 'teclas') pintarCuerpo($('mini'), 200, 150);
 }
 
 // ---------------------------------------------------------------- menu
-function elegir(i) {
-  rival = i;
-  try {
-    localStorage.setItem('boxeo-rival', i);
-  } catch {
-    // Same as above.
-  }
-  [...$('rivales').children].forEach((b, k) => b.setAttribute('aria-checked', String(k === i)));
-  escena.vestir(i);
-}
 RIVALES.forEach((r, i) => {
   const b = document.createElement('button');
   b.type = 'button';
-  b.setAttribute('role', 'radio');
-  b.innerHTML = `<b>${r.nombre}</b><small>${DICEN[i]}</small>`;
-  b.addEventListener('click', () => elegir(i));
+  const bolas = [0, 1, 2].map((k) => `<i class="${k <= i ? 'lleno' : ''}"></i>`).join('');
+  b.innerHTML = `<img src="/assets/boxeo/rival-${r.id}-1.webp" width="320" height="320" alt="" />
+    <b>${r.nombre}</b><span>${bolas}${r.nivel}</span>`;
+  b.addEventListener('click', () => {
+    rival = i;
+    escena.vestir(i);
+    aCamaras();
+  });
   $('rivales').append(b);
 });
-elegir(rival);
 $('celu').hidden = TACTIL && innerWidth < 860; // on a phone, its own camera is this one
-$('camaras').style.gridTemplateColumns = $('celu').hidden ? '1fr' : '';
+if (TACTIL) poner('tSin', 'Tocando la pantalla');
 poner('link', `${location.host}/camara/celu.html`.replace(/^www\./, ''));
 alTocar('aca', () => void probar('aca'));
 alTocar('celu', () => void probar('celu'));
 alTocar('sin', () => {
   modo = 'teclas';
-  empezar();
+  listo();
 });
-alTocar('saltar', empezar);
-alTocar('otra', empezar);
-for (const id of ['atras', 'salir', 'salir2']) alTocar(id, salir);
+alTocar('jugar', () => {
+  conAmigo = false;
+  ir('contra');
+});
+alTocar('conAmigo', () => {
+  abrirAmigo();
+  pintarEspera();
+  ir('amigo');
+});
+alTocar('acepto', () => aCamaras());
+for (const b of document.querySelectorAll('[data-ir]')) {
+  b.addEventListener('click', () => ir(b.dataset.ir));
+}
+alTocar('deCamaras', () => (conAmigo ? salir() : ir('contra')));
+alTocar('saltar', listo);
+alTocar('otra', otraVez);
+alTocar('atras', aCamaras);
+for (const id of ['dejar', 'salir', 'salir2']) alTocar(id, salir);
 alTocar('seguir', () => pausar(false));
 alTocar('bPausa', () => pausar(true));
 alTocar('bSonido', () => {
@@ -372,23 +504,27 @@ function cuadro(t) {
   const dt = Math.min(0.05, Math.max(0, (t - antes) / 1000));
   antes = t;
   if (donde === 'prueba') ensayar(dt);
+  if (duelo && !pelea) duelo.avanzar(dt);
   if (pelea) {
+    if (conAmigo) verAmigo();
     const camaraSi = modo !== 'teclas';
     if (camaraSi && !pausado && performance.now() - visto > PERDIDO) {
-      pausar(true, 'Volvé a ponerte delante de la cámara y sigue sola.', true);
+      pausar(true, 'Ponete adelante de la cámara y sigue.', true);
     } else if (solo && performance.now() - visto < 100) pausar(false);
     if (!pausado) {
+      pelea.manos = manos();
+      pelea.ladea = camaraSi && gestos.visible ? gestos.ladea : 0;
       pelea.tapado = tapado();
       pelea.esquiva = camaraSi && gestos.esquiva;
       pelea.avanzar(dt);
     }
     if (pelea.fase === 'fin' && camaraSi && !$('fin').hidden) {
       firme = tapado() && !nadie() ? firme + dt : 0;
-      if (firme > 2) empezar();
+      if (firme > 2) otraVez();
     }
     pintar();
   }
-  escena.dibujar(pausado ? 0 : dt, pelea, {
+  escena.dibujar(pausado || suya ? 0 : dt, pelea, {
     manos: manos(),
     tapado: tapado(),
     ladea: modo && modo !== 'teclas' && gestos.visible ? gestos.ladea : 0,
@@ -396,3 +532,8 @@ function cuadro(t) {
   });
 }
 requestAnimationFrame(cuadro);
+
+if (invitacion) {
+  abrirAmigo();
+  ir('invitado');
+} else if (new URLSearchParams(location.search).has('amigo')) $('conAmigo').click();
