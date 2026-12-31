@@ -91,6 +91,7 @@ export const GAMES: readonly Game[] = [
     id: 'basquet',
     name: { es: 'Básquet', en: 'Basketball' },
     href: '/basquet/',
+    friendHref: '/basquet/?amigo',
     image: '/assets/basquet/portada-1.webp',
     color: '#27406f',
     text: {
