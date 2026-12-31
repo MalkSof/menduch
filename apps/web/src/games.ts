@@ -114,6 +114,33 @@ export const GAMES: readonly Game[] = [
     genre: 'Deportes',
   },
   {
+    id: 'tenis',
+    name: { es: 'Tenis', en: 'Tennis' },
+    href: '/tenis/',
+    image: '/assets/tenis/portada-1.webp',
+    color: '#a8481f',
+    text: {
+      es: 'La cámara te sigue y tu brazo es la raqueta.',
+      en: 'The camera follows you and your arm is the racket.',
+    },
+    needs: CAMERA,
+    genre: 'Deportes',
+  },
+  {
+    id: 'esgrima',
+    name: { es: 'Esgrima', en: 'Fencing' },
+    href: '/esgrima/',
+    friendHref: '/esgrima/?amigo',
+    image: '/assets/esgrima/portada-1.webp',
+    color: '#24365f',
+    text: {
+      es: 'Tu celu es la espada: atacá y tapate.',
+      en: 'Your phone is the sword: attack and cover.',
+    },
+    needs: PHONE_AND_COMPUTER,
+    genre: 'Deportes',
+  },
+  {
     id: 'truco',
     name: { es: 'Truco', en: 'Truco' },
     href: '/truco',

@@ -16,6 +16,8 @@
 - [Ping pong con el celular](https://menduch.com/ping-pong-con-el-celular/): qué hace falta, cómo se conecta el celular y cómo jugar con un amigo
 - [Boxeo](https://menduch.com/boxeo/): boxeo contra la máquina con la cámara de la computadora o del celular, que reconoce los golpes y la guardia; la imagen no sale del aparato
 - [Golf](https://menduch.com/golf/): golf de cinco hoyos donde el celular es el palo; se conecta con un QR y mide el swing por el movimiento. Juegan de una a cuatro personas con un solo celular. También se juega sin celular
+- [Tenis con la cámara](https://menduch.com/tenis/): tenis contra la máquina que se juega con el cuerpo; la cámara de la compu o del celular sigue los movimientos y el brazo es la raqueta
+- [Esgrima](https://menduch.com/esgrima/): duelo de espadas contra la máquina o un amigo donde el celular es la espada; se conecta con un QR y sigue los movimientos para atacar y taparse
 - [Básquet con la cámara](https://menduch.com/basquet/): básquet de un minuto que se juega con el cuerpo; la cámara de la compu o del celular ve los brazos para tirar al aro y cubrir la pelota del defensor. También se juega sin cámara
 - [Juego de carreras por Buenos Aires](https://menduch.com/juego-de-carreras-buenos-aires/): los quince circuitos, los autos, cómo se maneja, cómo correr con amigos y los récords
 - [Cómo hicimos Buenos Aires en 3D](https://menduch.com/buenos-aires-en-3d/): qué datos abiertos usa y cómo funciona en el navegador

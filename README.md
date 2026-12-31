@@ -23,6 +23,9 @@ cover up. The body is found on the device itself, so the picture never leaves it
 
 Or **[Golf](https://menduch.com/golf/)**: the phone is the club, over five holes, for one to four players.
 
+**[Tenis](https://menduch.com/tenis/)** and **[Básquet](https://menduch.com/basquet/)** are played with your body in
+front of the camera, and in **[Esgrima](https://menduch.com/esgrima/)** the phone is a sword.
+
 [Quickstart](#quickstart) · [Connect your agent](#connect-your-agent-in-1-minute) · [How it works](#how-it-works) · [Contributing](CONTRIBUTING.md)
 
 ![A truco table on Menduch](docs/images/table.jpg)
