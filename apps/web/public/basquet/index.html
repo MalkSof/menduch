@@ -71,6 +71,7 @@
         <p id="aviso" role="alert"></p>
         <p class="nota">Tu imagen no se graba ni se manda a ningún lado.</p>
       </div>
+      <div data-aviso="basquet" style="justify-self: start; grid-column: 1 / -1"></div>
       <a class="volver" href="/">Volver a Menduch</a>
     </main>
 
@@ -132,9 +133,11 @@
         <button class="boton" id="otra" type="button">Jugar otra</button>
         <button class="suelto" id="salir2" type="button">Cambiar de rival</button>
         <p class="nota" id="xOtra">También podés levantar los brazos.</p>
+        <div data-aviso="basquet" style="margin-top: 16px"></div>
       </div>
     </div>
     <noscript>Para jugar hace falta JavaScript.</noscript>
+    <script type="module" src="/malka.js"></script>
     <script type="module" src="juego.js"></script>
   </body>
 </html>

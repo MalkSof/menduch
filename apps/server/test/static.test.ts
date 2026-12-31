@@ -78,21 +78,18 @@ describe('single-origin production mode', () => {
     'tenis',
     'esgrima',
     'golf',
-  ])(
-    'revalidates the files of %s, so a deploy never mixes old and new modules',
-    async (game) => {
-      const first = await m.app.request(`/${game}/juego.js`);
-      expect(first.status).toBe(200);
-      expect(first.headers.get('cache-control')).toBe('no-cache');
-      const tag = first.headers.get('etag');
-      expect(tag).toBeTruthy();
-      const again = await m.app.request(`/${game}/juego.js`, {
-        headers: { 'If-None-Match': tag! },
-      });
-      expect(again.status).toBe(304);
-      expect(await again.text()).toBe('');
-    },
-  );
+  ])('revalidates the files of %s, so a deploy never mixes old and new modules', async (game) => {
+    const first = await m.app.request(`/${game}/juego.js`);
+    expect(first.status).toBe(200);
+    expect(first.headers.get('cache-control')).toBe('no-cache');
+    const tag = first.headers.get('etag');
+    expect(tag).toBeTruthy();
+    const again = await m.app.request(`/${game}/juego.js`, {
+      headers: { 'If-None-Match': tag! },
+    });
+    expect(again.status).toBe(304);
+    expect(await again.text()).toBe('');
+  });
 
   it('never shadows API routes', async () => {
     expect((await m.app.request('/api/health')).status).toBe(200);

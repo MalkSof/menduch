@@ -1,5 +1,6 @@
 // MalkaDigital's ads: the texts, the logo and the links, in one place for every game that is a
-// static page. hit.js counts the clicks, so a new game only has to add `aviso('its-folder')`.
+// static page. hit.js counts the clicks, so a new game only has to
+// load this file and leave `<div data-aviso="its-folder"></div>` where the ad goes.
 
 export const AVISOS = [
   { titulo: 'IA a tu medida', bajada: 'Asistentes que trabajan para tu negocio' },
@@ -87,4 +88,10 @@ export function aviso(lugar, n = Math.floor(Math.random() * AVISOS.length)) {
   s.append(b, p);
   a.append(c, s);
   return a;
+}
+
+if (typeof document !== 'undefined') {
+  for (const sitio of document.querySelectorAll('[data-aviso]')) {
+    sitio.append(aviso(sitio.dataset.aviso));
+  }
 }
