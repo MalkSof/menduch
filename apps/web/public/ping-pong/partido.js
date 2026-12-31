@@ -31,11 +31,12 @@ const GRACIA = 0.2; // seconds a lost ball waits for a stroke whose news is on t
 const META = 11;
 
 export const otro = (q) => (q === 'yo' ? 'rival' : 'yo');
-export const termino = (a, b) => Math.max(a, b) >= META && Math.abs(a - b) >= 2;
-/** Two serves each; one each from 10 all. */
-export function quienSaca(primero, a, b) {
+export const termino = (a, b, meta = META, ventaja = 2) =>
+  Math.max(a, b) >= meta && Math.abs(a - b) >= ventaja;
+/** Two serves each; one each when both are a point away. */
+export function quienSaca(primero, a, b, meta = META) {
   const jugados = a + b;
-  const turno = a >= META - 1 && b >= META - 1 ? jugados : Math.floor(jugados / 2);
+  const turno = a >= meta - 1 && b >= meta - 1 ? jugados : Math.floor(jugados / 2);
   return turno % 2 === 0 ? primero : otro(primero);
 }
 
@@ -64,8 +65,17 @@ export function moverPaletas(p, dt, quienes) {
 }
 
 export class Partido {
-  /** @param {{ rival: any, avisar?: (que: string, datos?: any) => void, azar?: () => number, primero?: string }} o */
-  constructor({ rival, avisar = () => {}, azar = Math.random, primero = 'yo' }) {
+  /** @param {{ rival: any, avisar?: (que: string, datos?: any) => void, azar?: () => number, primero?: string, meta?: number, ventaja?: number }} o */
+  constructor({
+    rival,
+    avisar = () => {},
+    azar = Math.random,
+    primero = 'yo',
+    meta = META,
+    ventaja = 2,
+  }) {
+    this.ventaja = ventaja; // how many points ahead to win
+    this.meta = meta;
     this.r = rival;
     this.avisar = avisar;
     this.azar = azar;
@@ -79,7 +89,7 @@ export class Partido {
   }
 
   prepararSaque() {
-    this.saca = quienSaca(this.primero, this.puntos.yo, this.puntos.rival);
+    this.saca = quienSaca(this.primero, this.puntos.yo, this.puntos.rival, this.meta);
     this.fase = 'saque';
     this.peloteo = 0;
     this.tray = this.pega = this.plan = this.intento = this.cierre = null;
@@ -142,7 +152,7 @@ export class Partido {
     if (this.fase === 'fin') return;
     if (this.fase === 'punto') {
       if (this.t < this.sigue) return;
-      if (termino(this.puntos.yo, this.puntos.rival)) {
+      if (termino(this.puntos.yo, this.puntos.rival, this.meta, this.ventaja)) {
         this.fase = 'fin';
         this.avisar('fin', { gano: this.puntos.yo > this.puntos.rival });
       } else this.prepararSaque();

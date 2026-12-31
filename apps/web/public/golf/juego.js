@@ -2,6 +2,9 @@
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { Reto } from '../comun/reto.js';
 import { invitar } from '../comun/invitar.js';
+import { lugarDe } from '../juntos/juegos.js';
+import { Panel } from '../juntos/panel.js';
+import { Sala } from '../juntos/sala.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Escena } from './escena.js';
 import { CANCHA, PAR } from './hoyos.js';
@@ -41,7 +44,7 @@ escena.poner(CANCHA[0]);
 const sonido = new Sonido();
 // An invitation: the address carries the code of the friend's game.
 const invitacion = /^#([a-z]{6})$/i.exec(location.hash)?.[1].toUpperCase() ?? null;
-/** 'solo', 'aca' (passing one phone) or 'lejos' (each one at home). */
+/** 'solo', 'aca' (passing one phone), 'lejos' (each one at home) or 'sala' (a phone each, here). */
 let modo = 'solo';
 let jugadores = 2;
 const soy = invitacion ? 1 : 0;
@@ -52,7 +55,7 @@ const mano = { carga: null, baja: null };
 
 const reto = new Reto('golf');
 const enCurso = () => !!partido && partido.fase !== 'fin';
-const lejos = () => !!partido?.alterna;
+const lejos = () => modo === 'lejos' && !!partido;
 /** Whether the stroke is made here. */
 const meToca = () => !lejos() || partido.turno === soy;
 const corto = () => !!partido?.palo.corto;
@@ -61,7 +64,7 @@ const tope = () => (corto() ? TOPE.corto : TOPE.largo);
 // ---------------------------------------------------------------- the phone
 const paginaCelu = new URL('control.html', location.href);
 paginaCelu.search = paginaCelu.hash = '';
-const mando = new Mando({
+let mando = new Mando({
   cambio() {
     alCambiarMando();
     if (mando.par) {
@@ -86,8 +89,20 @@ function cortado(motivo) {
   porCorte = true;
 }
 
-const ESTADO = { menu: 0, pega: 1, mira: 2, pausa: 3, fin: 4, pase: 5, vista: 6, ajeno: 7 };
+const ESTADO = {
+  menu: 0,
+  pega: 1,
+  mira: 2,
+  pausa: 3,
+  fin: 4,
+  pase: 5,
+  vista: 6,
+  ajeno: 7,
+  otro: 8,
+  sala: 9,
+};
 function contar() {
+  if (sala) return contarSala();
   let e = ESTADO.menu;
   if (partido) e = ESTADO[partido.fase] ?? ESTADO.mira;
   if (partido?.fase === 'pega' && !meToca()) e = ESTADO.ajeno;
@@ -106,6 +121,80 @@ setInterval(() => {
     cortado('Prendé la pantalla de tu celu.');
   }
 }, 100);
+
+// ---------------------------------------------------------------- several people here, a phone each
+let sala = null;
+let panel = null;
+let juegan = []; // the seats that play this round, in order
+const suTurno = (i) => partido?.fase === 'pega' && juegan[partido.turno] === i;
+/** From `/juntos/`: the phones are already here, and there is no menu. */
+function abrirSala() {
+  modo = 'sala';
+  $('salir').textContent = $('salir2').textContent = 'Elegir otro juego';
+  sala = new Sala(lugarDe('golf'), {
+    crear: (i) =>
+      new Mando({
+        cambio: () => cambioSala(i),
+        golpe: ({ atras, desvio }) => suTurno(i) && golpe(fuerzaDe(atras, corto()), desvio),
+        orden: () => (panel.abierto ? panel.jugar() : juegan.includes(i) && ordenar()),
+        mira: (n) => suTurno(i) && apuntar(n),
+        codigo: () => {},
+        error: () => {},
+      }),
+  });
+  panel = new Panel(sala);
+  sala.abrir();
+  esperarSala();
+}
+function cambioSala(i) {
+  const esta = sala.mandos[i].par;
+  if (esta) {
+    sala.recibir(i);
+    sala.ubicar();
+  }
+  if (panel.abierto) return esperarSala();
+  if (sala.mandos[i] !== mando || !enCurso()) return;
+  if (esta && pausado && porCorte) pausar(false);
+  else if (!esta && !pausado) cortado(`Se fue ${sala.nombre(i)}. Que mire su celu.`);
+}
+/** Everybody says they are ready with their phone, and then the round starts. */
+function esperarSala() {
+  const { presentes } = sala;
+  const todos = [...new Set([...sala.jugadores, ...presentes])].toSorted((a, b) => a - b);
+  const faltan = todos.filter((i) => !presentes.includes(i));
+  $('fin').hidden = true;
+  panel.mostrar({
+    titulo: faltan.length ? '¿Están listos?' : '¡Están todos!',
+    texto: 'Un golpe cada uno. Gana el que hace menos golpes.',
+    fichas: todos.map((i) => ({
+      i,
+      dice: presentes.includes(i) ? '¡Listo!' : 'Tocá Listo en tu celu',
+      clase: presentes.includes(i) ? '' : 'falta',
+    })),
+    boton: presentes.length ? (faltan.length ? 'Jugar los que están' : 'Jugar') : 'Esperando…',
+    puede: presentes.length > 0,
+    alJugar() {
+      juegan = presentes;
+      sala.jugadores = presentes;
+      mando = sala.mandos[juegan[0]];
+      panel.cerrar();
+      abrirPartido();
+    },
+  });
+}
+function contarSala() {
+  sala.mandos.forEach((m, i) => {
+    const j = juegan.indexOf(i);
+    let e = ESTADO.otro;
+    if (panel.abierto) e = ESTADO.sala;
+    else if (partido?.fase === 'fin') e = ESTADO.fin;
+    else if (partido && pausado) e = ESTADO.pausa;
+    else if (partido && partido.fase !== 'pega') e = ESTADO[partido.fase] ?? ESTADO.mira;
+    else if (partido && partido.turno === j) e = ESTADO.pega;
+    const suyo = partido?.turno === j;
+    m.contar(e, corto(), (partido?.ideal ?? PRUEBA) * tope(), 0, suyo ? partido.golpes : 0);
+  });
+}
 
 // ---------------------------------------------------------------- a friend who is somewhere else
 let amigo = null;
@@ -181,6 +270,7 @@ function repetir() {
 // ---------------------------------------------------------------- swings
 function golpe(fuerza, desvio) {
   if (!partido) {
+    if (sala) return;
     escena.golfista.golpear();
     sonido.golpe(fuerza, false);
     mando.avisar(1, 40);
@@ -211,7 +301,7 @@ function apuntar(n) {
 function apretar() {
   if (!partido || pausado) return;
   if (partido.fase !== 'pega') partido.seguir();
-  else if (meToca() && !mando.par && mano.baja === null) mano.carga = 0;
+  else if (meToca() && (sala || !mando.par) && mano.baja === null) mano.carga = 0;
 }
 function largar() {
   if (mano.carga === null) return;
@@ -253,6 +343,7 @@ const sacarCartel = () => $('cartel').classList.remove('ve');
 const metros = (m) => (m < 10 ? `${m.toFixed(1).replace('.', ',')} m` : `${Math.round(m)} m`);
 const enLetras = (n) => (n === 1 ? '1 golpe' : `${n} golpes`);
 function nombre(j) {
+  if (sala) return sala.nombre(juegan[j]);
   if (!lejos()) return `Jugador ${j + 1}`;
   return j === soy ? 'Vos' : 'Tu amigo';
 }
@@ -275,6 +366,13 @@ const PASA = {
     const clave = `${partido.n} ${partido.turno}`;
     if (vieja !== clave || partido.golpes === 0) escena.cortar();
     if (lejos() && vieja !== clave) cartel(meToca() ? '¡Te toca!' : 'Le toca a tu amigo', '', 1500);
+    if (sala) {
+      mando = sala.mandos[juegan[partido.turno]];
+      if (!mando.par) cortado(`Se fue ${nombre(partido.turno)}. Que mire su celu.`);
+      else if (juegan.length > 1 && vieja !== clave) {
+        cartel(`${sala.cara(juegan[partido.turno])} ${nombre(partido.turno)}`, '¡Te toca!', 1800);
+      }
+    }
     vieja = clave;
   },
   vuela: sacarCartel,
@@ -310,8 +408,10 @@ const PASA = {
     if (partido.varios) {
       const g = partido.ganadores();
       let t = '¡Empataron!';
-      if (g.length === 1)
+      if (g.length === 1) {
         t = lejos() && g[0] === soy ? '¡Ganaste!' : `Ganó ${nombre(g[0]).toLowerCase()}`;
+        if (sala) t = `¡Ganó ${nombre(g[0])}!`;
+      }
       $('tFin').textContent = t;
       $('xFin').textContent = 'Gana el que hace menos golpes.';
     } else {
@@ -346,13 +446,15 @@ const fila = (celdas, tag = 'td') => {
   return tr;
 };
 function pintarTarjeta() {
+  const { cancha } = partido;
+  const meta = cancha.reduce((s, h) => s + h.par, 0);
   $('tarjeta').replaceChildren(
-    fila([['Hoyo'], ...CANCHA.map((_, i) => [i + 1]), ['Total']], 'th'),
-    fila([['Meta'], ...CANCHA.map((h) => [h.par]), [PAR]]),
+    fila([['Hoyo'], ...cancha.map((_, i) => [i + 1]), ['Total']], 'th'),
+    fila([['Meta'], ...cancha.map((h) => [h.par]), [meta]]),
     ...partido.tarjeta.map((g, j) =>
       fila([
         [partido.varios ? nombre(j) : 'Vos'],
-        ...g.map((n, i) => [n, n < CANCHA[i].par ? 'bien' : '']),
+        ...g.map((n, i) => [n, n < cancha[i].par ? 'bien' : '']),
         [partido.total(j)],
       ]),
     ),
@@ -361,17 +463,22 @@ function pintarTarjeta() {
 
 function empezar() {
   sonido.arrancar();
+  if (sala) return esperarSala();
   if (modo !== 'lejos') return abrirPartido();
   amigo.c.listo = true;
   poner('otra', 'Esperando a tu amigo');
   llegaAmigo();
 }
+function nuevoPartido() {
+  if (modo === 'lejos') return new Partido({ jugadores: 2, alterna: true });
+  if (modo !== 'sala') return new Partido({ jugadores: modo === 'aca' ? jugadores : 1 });
+  // With many people, fewer holes: nobody should wait too long for a turn, or for the end.
+  const cancha = juegan.length > 2 ? CANCHA.slice(0, 3) : CANCHA;
+  return new Partido({ jugadores: juegan.length, alterna: true, cancha });
+}
 function abrirPartido() {
-  empiezaPartida(modo !== 'solo', !!invitacion);
-  const p =
-    modo === 'lejos'
-      ? new Partido({ jugadores: 2, alterna: true })
-      : new Partido({ jugadores: modo === 'aca' ? jugadores : 1 });
+  empiezaPartida(modo === 'sala' ? juegan.length > 1 : modo !== 'solo', !!invitacion);
+  const p = nuevoPartido();
   partido = p;
   hechos = 0;
   pausado = porCorte = false;
@@ -395,6 +502,7 @@ function pausar(si, motivo = '') {
   contar();
 }
 function salir() {
+  if (sala) return sala.volver();
   if (!invitacion) amigo?.c.empezar(0);
   partido = null;
   pausado = false;
@@ -459,7 +567,7 @@ function escribir(atras) {
   }
   const { fase, hoyo, golpes, turno, varios } = partido;
   const pega = fase === 'pega';
-  poner('dHoyo', `Hoyo ${partido.n + 1} de ${CANCHA.length}`);
+  poner('dHoyo', `Hoyo ${partido.n + 1} de ${partido.cancha.length}`);
   const n = pega ? golpes + 1 : Math.max(1, golpes);
   poner('dGolpe', `${varios ? `${nombre(turno)}: g` : 'G'}olpe ${n}`);
   poner('dVa', `Meta: ${hoyo.par}`);
@@ -586,8 +694,10 @@ addEventListener('keyup', (e) => e.code === 'Space' && largar());
 document.addEventListener('visibilitychange', () => document.hidden && !pausado && pausar(true));
 
 $('link').textContent = (paginaCelu.host + paginaCelu.pathname).replace(/^www\./, '');
-mando.abrir();
-if (invitacion) {
+if (Sala.sigue() && !invitacion) abrirSala();
+else mando.abrir();
+if (sala) $('menu').hidden = true;
+else if (invitacion) {
   elegirModo('lejos');
   ir('invitado');
 } else {
@@ -604,7 +714,8 @@ function cuadro(ahora) {
   const dt = Math.min(0.05, Math.max(0, (ahora - antes) / 1000));
   antes = ahora;
   let atras = moverMano(dt);
-  if (mando.par && (!partido || partido.fase === 'pega')) atras = mando.atras;
+  const conTecla = mano.carga !== null || mano.baja;
+  if (mando.par && !conTecla && (!partido || partido.fase === 'pega')) atras = mando.atras;
   if (lejos()) {
     amigo.c.atras = meToca() ? atras : 0;
     amigo.c.mira = meToca() ? partido.mira : 0;

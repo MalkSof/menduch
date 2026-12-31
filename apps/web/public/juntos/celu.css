@@ -1,0 +1,87 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: #14202c;
+  color: #fff;
+  font:
+    600 22px/1.35 Archivo,
+    system-ui,
+    sans-serif;
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+h1 {
+  margin: 0;
+  font:
+    400 clamp(44px, 14vmin, 72px) / 1 'Alfa Slab One',
+    Georgia,
+    serif;
+}
+p {
+  margin: 0;
+}
+main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  justify-items: center;
+}
+#cara {
+  font-size: clamp(110px, 38vmin, 200px);
+  line-height: 1.1;
+}
+button {
+  font: inherit;
+  border: 0;
+  border-radius: 14px;
+  color: #1d2420;
+}
+.boton,
+#juegos button {
+  width: 100%;
+  min-height: 84px;
+  padding: 8px 20px;
+  background: #ffc93c;
+  font-size: 30px;
+  font-weight: 800;
+}
+#juegos {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.boton:disabled,
+#juegos button:disabled {
+  background: #ffffff40;
+  color: #fff;
+  font-size: 22px;
+}
+.chico {
+  min-height: 56px;
+  padding: 0 22px;
+  background: #0003;
+  color: #fff;
+  font-size: 20px;
+}
+#dice {
+  font-size: 26px;
+  font-weight: 800;
+}
+#dice:empty {
+  display: none;
+}
+:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+}

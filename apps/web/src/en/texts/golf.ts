@@ -1,6 +1,21 @@
 import type { Dictionary } from '../translate.ts';
 
 export default {
+  // Several people on one screen (/juntos/).
+  '{0}: golpe {1}': '{0}: shot {1}',
+  'Esperá tu turno': 'Wait for your turn',
+  '¡Listo! Mirá la pantalla': 'Ready! Watch the screen',
+  'Se fue {0}. Que mire su celu.': '{0} left. Ask them to look at their phone.',
+  '¿Están listos?': 'Is everyone ready?',
+  '¡Están todos!': 'Everyone is here!',
+  'Un golpe cada uno. Gana el que hace menos golpes.': 'One shot each. The fewest shots wins.',
+  '¡Listo!': 'Ready!',
+  'Tocá Listo en tu celu': 'Tap Ready on your phone',
+  'Jugar los que están': 'Play with whoever is here',
+  'Esperando…': 'Waiting…',
+  '¡Ganó {0}!': '{0} wins!',
+  'Elegir otro juego': 'Pick another game',
+  Listo: 'Ready',
   'Palo de golf': 'Golf club',
   'Tu celu es el palo': 'Your phone is the club',
   'Agarralo fuerte, de abajo, con las dos manos.': 'Hold it tight, at the bottom, with both hands.',

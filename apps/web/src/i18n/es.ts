@@ -6,6 +6,11 @@ export default {
     play: 'Jugar',
     friend: 'Con un amigo',
     look: 'Ver cómo es',
+    together: 'Todos en una pantalla',
+    togetherText: 'Hasta 4 jugadores, cada uno con su celu. Como en una consola.',
+    togetherPhone: 'Abrí menduch.com en una compu y jueguen varios, cada uno con su celu.',
+    togetherGo: 'Jugar juntos',
+    togetherPhoneGo: 'Entrar con este celu',
     faqTitle: 'Preguntas frecuentes',
     faq: [
       { q: '¿Es gratis?', a: 'Sí. No hay compras ni versión paga.' },
@@ -24,6 +29,10 @@ export default {
       {
         q: '¿Cómo juego con un amigo?',
         a: 'Tocás “Con un amigo” y le mandás el link. Tu amigo lo abre y ya están jugando, cada uno en su casa.',
+      },
+      {
+        q: '¿Podemos jugar varios en la misma pantalla?',
+        a: 'Sí, hasta 4. En una compu, o en una compu enchufada a la tele, tocás “Jugar juntos” y cada uno apunta su celu al QR. Por ahora hay ping pong y golf.',
       },
     ],
   },

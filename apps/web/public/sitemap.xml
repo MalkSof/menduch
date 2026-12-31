@@ -350,4 +350,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/advertise-in-games/" />
     <lastmod>2026-12-31</lastmod>
   </url>
+  <url>
+    <loc>https://menduch.com/juntos/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/juntos/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/together/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/together/" />
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://menduch.com/en/together/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/juntos/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/together/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/together/" />
+    <lastmod>2026-12-31</lastmod>
+  </url>
 </urlset>

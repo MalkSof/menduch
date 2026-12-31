@@ -8,6 +8,11 @@ const en: typeof es = {
     play: 'Play',
     friend: 'With a friend',
     look: 'Take a look',
+    together: 'Everyone on one screen',
+    togetherText: 'Up to 4 players, each with their own phone. Like a game console.',
+    togetherPhone: 'Open menduch.com on a computer and play together, a phone each.',
+    togetherGo: 'Play together',
+    togetherPhoneGo: 'Join with this phone',
     faqTitle: 'Frequently asked questions',
     faq: [
       { q: 'Is it free?', a: 'Yes. No purchases and no paid version.' },
@@ -26,6 +31,10 @@ const en: typeof es = {
       {
         q: 'How do I play with a friend?',
         a: 'Press “With a friend” and send them the link. Each of you plays from home.',
+      },
+      {
+        q: 'Can several of us play on the same screen?',
+        a: 'Yes, up to 4. On a computer, or a computer plugged into the TV, press “Play together” and everyone points their phone at the QR code. For now there is ping pong and golf.',
       },
     ],
   },

@@ -10,6 +10,7 @@ const DICE = {
   'Ese código ya no sirve. Escaneá el que se ve ahora en la compu.':
     'Ese código ya no sirve. Escaneá el que se ve ahora en la compu.',
   'Esa compu ya tiene otro celu conectado.': 'Esa compu ya tiene otro celu conectado.',
+  'Ya hay cuatro jugando en esa pantalla.': 'Ya hay cuatro jugando en esa pantalla.',
   'Hay demasiadas salas abiertas. Probá en un rato.':
     'Hay demasiadas salas abiertas. Probá en un rato.',
   'Esa sala no existe o ya se cerró.': 'Esa sala no existe o ya se cerró.',

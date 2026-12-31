@@ -38,8 +38,10 @@ export class Mando {
     this.remoto = false;
   }
 
-  abrir() {
+  /** `fijo`: the code it has to have, in `/juntos/`. */
+  abrir(fijo) {
     abrirMesa(this.enlace, this.nombre, {
+      fijo,
       codigo: (c) => {
         this.a.codigo(c);
         this.a.error('');

@@ -38,7 +38,7 @@ export function llave() {
  * @param {{ pedir: () => Promise<any>, bien?: (r: any) => void, mal: (texto: string) => void }} a
  * @returns {{ probar: () => void, parar: () => void }}
  */
-function insistir(enlace, { pedir, bien = () => {}, mal }) {
+export function insistir(enlace, { pedir, bien = () => {}, mal }) {
   let intento = 0;
   let reloj = 0;
   let parado = false;
@@ -69,18 +69,23 @@ function insistir(enlace, { pedir, bien = () => {}, mal }) {
   };
 }
 
-/** Opens a table. `nombre` tells apart the ones of this page; `codigo` gets the code each time. */
-export function abrirMesa(enlace, nombre, { codigo, mal }) {
+/**
+ * Opens a table. `nombre` tells apart the ones of this page; `codigo` gets the code each time.
+ * `fijo` is the code it has to have: the seats of `/juntos/` are the same in every game.
+ */
+export function abrirMesa(enlace, nombre, { codigo, mal, fijo = null }) {
   const guardado = `amigo-${location.pathname}${nombre}`;
-  let mio = recordar(guardado);
+  let mio = fijo ?? recordar(guardado);
   return insistir(enlace, {
     async pedir() {
       const { code } = await enlace.pedir('open', { ...(mio && { code: mio }), key: llave() });
       return code;
     },
     bien(code) {
-      mio = code;
-      recordar(guardado, code);
+      if (!fijo) {
+        mio = code;
+        recordar(guardado, code);
+      }
       codigo(code);
     },
     mal,

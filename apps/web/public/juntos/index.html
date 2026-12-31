@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Jugar varios en una pantalla, con el celu como control | Menduch</title>
+    <meta
+      name="description"
+      content="Hasta 4 jugadores en la misma pantalla y cada uno con su celular como control. Escaneás un QR, elegís el juego y listo. Gratis y sin descargar nada."
+    />
+    <link rel="canonical" href="https://menduch.com/juntos/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Menduch" />
+    <meta property="og:url" content="https://menduch.com/juntos/" />
+    <meta property="og:title" content="Todos en una pantalla, cada uno con su celu" />
+    <meta
+      property="og:description"
+      content="Hasta 4 jugadores. Escaneás un QR, elegís el juego y listo. Gratis."
+    />
+    <meta property="og:image" content="https://menduch.com/og-juegos.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#14202c" />
+    <link rel="icon" href="/favicon.svg" />
+    <script src="/hit.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400..900&display=swap"
+    />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <main id="entran" hidden>
+      <h1>Agarren sus celus</h1>
+      <div class="dos">
+        <div class="qr">
+          <canvas
+            id="qr"
+            width="328"
+            height="328"
+            role="img"
+            aria-label="Dibujo de cuadraditos para entrar con el celu"
+          ></canvas>
+        </div>
+        <div class="pasos">
+          <p><b>1</b> <span>Abrí la cámara de tu celu.</span></p>
+          <p><b>2</b> <span>Apuntá a este dibujo.</span></p>
+          <p><b>3</b> <span>Tocá el link que aparece.</span></p>
+          <p class="nota">
+            ¿No anda? En el celu entrá a <strong id="link"></strong> y poné
+            <strong id="codigo">······</strong>
+          </p>
+        </div>
+      </div>
+      <div class="sillas" id="sillasEntran"></div>
+      <button class="boton" id="estamos" type="button" disabled></button>
+      <p class="aviso" role="status"></p>
+      <nav id="links"><a class="volver" href="/">Volver a Menduch</a></nav>
+    </main>
+
+    <main id="eligen" hidden>
+      <h1>¿A qué jugamos?</h1>
+      <div id="juegos"></div>
+      <div class="sillas" id="sillasEligen"></div>
+      <p class="aviso" role="status"></p>
+      <button class="suelto" id="masGente" type="button">Falta alguien</button>
+    </main>
+
+    <main id="celu" hidden>
+      <h1>Todos en una pantalla</h1>
+      <p>Abrí esta página en una compu, o en una compu enchufada a la tele:</p>
+      <p class="direccion" id="direccion"></p>
+      <form id="formulario">
+        <label for="letras">¿Ya está abierta? Poné las 6 letras que se ven ahí:</label>
+        <input
+          id="letras"
+          maxlength="6"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        />
+        <button class="boton" type="submit">Entrar</button>
+        <p id="nota" role="status"></p>
+      </form>
+      <nav><a class="volver" href="/">Volver a Menduch</a></nav>
+    </main>
+    <noscript>Para jugar hace falta JavaScript.</noscript>
+    <script type="module" src="juntos.js"></script>
+  </body>
+</html>

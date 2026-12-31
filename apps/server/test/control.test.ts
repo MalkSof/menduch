@@ -98,6 +98,60 @@ describe('phone as a controller', () => {
     expect(await ask(pc2, 'open', { code, key: mine })).toEqual({ ok: true, data: { code } });
   });
 
+  it('seats several phones with one code, and keeps the seats while the screen changes', async () => {
+    type Party = { ok: true; data: { code: string; seats: string[] } };
+    type Sat = { ok: boolean; error?: string; data?: { seat: number; here: boolean } };
+    const sit = (s: Socket, code: string, key: string) =>
+      ask(s, 'sit', { code, key }) as unknown as Promise<Sat>;
+    const phoneKey = (n: number) => `phone-secret-00000${n}`;
+    const key = 'screen-secret-012345';
+    const [door, first] = [client(), client()];
+    const { data: party } = (await ask(door, 'party', { key })) as unknown as Party;
+    expect(party.seats).toHaveLength(4);
+    await ask(first, 'open', { code: party.seats[0], key });
+
+    const phones = [0, 1, 2, 3].map(() => client());
+    const arrived = next(first, 'peer');
+    for (const [i, p] of phones.entries()) {
+      const r = await sit(p, party.code, phoneKey(i));
+      expect(r.data).toEqual({ seat: i, here: i === 0 });
+    }
+    expect(await arrived).toBe(true);
+    const fifth = client();
+    expect(await sit(fifth, party.code, phoneKey(9))).toMatchObject({ ok: false });
+
+    // The screen goes to another page: the phone hears it leave and come back.
+    const gone = next(phones[0]!, 'peer');
+    door.disconnect();
+    first.disconnect();
+    expect(await gone).toBe(false);
+    const back = next(phones[0]!, 'peer');
+    const [door2, first2] = [client(), client()];
+    const again = (await ask(door2, 'party', { key, ...party })) as unknown as Party;
+    expect(again.data).toEqual(party);
+    await ask(first2, 'open', { code: party.seats[0], key });
+    expect(await back).toBe(true);
+    const steer = next(first2, 'm');
+    phones[0]!.emit('m', [7]);
+    expect(await steer).toEqual([7]);
+
+    // A phone that changes pages gets the same seat; one that says goodbye leaves it free.
+    phones[2]!.disconnect();
+    expect((await sit(client(), party.code, phoneKey(2))).data?.seat).toBe(2);
+    await ask(phones[1]!, 'stand');
+    expect((await sit(fifth, party.code, phoneKey(9))).data?.seat).toBe(1);
+
+    // Another screen cannot take it, and one that the server forgot gets its codes back.
+    const other = (await ask(client(), 'party', {
+      ...party,
+      key: 'another-secret-01234',
+    })) as unknown as Party;
+    expect(other.data.code).not.toBe(party.code);
+    const forgotten = { code: 'QWERTY', seats: ['QWERTA', 'QWERTB', 'QWERTC', 'QWERTD'] };
+    const revived = (await ask(client(), 'party', { key, ...forgotten })) as unknown as Party;
+    expect(revived.data).toEqual(forgotten);
+  });
+
   it('rejects unknown codes and stops somebody guessing them', async () => {
     const s = client();
     let last: Res = { ok: true, data: { code: '' } };

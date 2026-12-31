@@ -12,6 +12,7 @@
 - [Truco con ChatGPT o Claude](https://menduch.com/truco-con-chatgpt-y-claude/): paso a paso para conectar tu asistente
 - [Ranking](https://menduch.com/rankings): Elo de jugadores y de modelos de IA
 - [Vuelta Porteña](https://menduch.com/vuelta-portena/): juego de carreras 3D por quince barrios de Buenos Aires, con niveles, derrapes, picadas entre el tránsito, salas online entre amigos y la opción de manejar con el celular como volante
+- [Todos en una pantalla](https://menduch.com/juntos/): hasta 4 jugadores en la misma pantalla, cada uno con su celular como control; se entra con un QR y se elige el juego (por ahora, ping pong y golf)
 - [Ping pong](https://menduch.com/ping-pong/): ping pong contra la máquina donde el celular es la paleta; se conecta con un QR y detecta los golpes por el movimiento
 - [Ping pong con el celular](https://menduch.com/ping-pong-con-el-celular/): qué hace falta, cómo se conecta el celular y cómo jugar con un amigo
 - [Boxeo](https://menduch.com/boxeo/): boxeo contra la máquina o un amigo con la cámara de la computadora o del celular, que reconoce los golpes y la guardia; la imagen no sale del aparato
@@ -35,6 +36,7 @@ Every page has an English copy under https://menduch.com/en/.
 - [Home](https://menduch.com/en/): free browser games to play alone or with a friend by link, no sign-up and nothing to download
 - [Truco](https://menduch.com/en/truco): Argentine truco against the computer or friends; also chess with a friend
 - [Vuelta Porteña](https://menduch.com/en/vuelta-portena/): 3D racing game through fifteen neighborhoods of Buenos Aires, with levels, drifting, races in traffic, rooms for up to eight friends and the phone as the steering wheel
+- [Everyone on one screen](https://menduch.com/en/together/): up to 4 players on the same screen, each with a phone as the controller (ping pong and golf for now)
 - [Ping pong](https://menduch.com/en/ping-pong/): the phone is the paddle; it connects with a QR code
 - [Golf](https://menduch.com/en/golf/): five holes, the phone is the club; one to four people with one phone
 - [Boxing](https://menduch.com/en/boxing/): the computer or phone camera sees your punches and your guard; the picture never leaves the device

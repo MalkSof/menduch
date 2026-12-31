@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Tu celu es el control</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#14202c" />
+    <link rel="icon" href="/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400..900&display=swap"
+    />
+    <link rel="stylesheet" href="celu.css" />
+  </head>
+  <body>
+    <main id="buscando">
+      <h1 id="tBuscando">Entrando…</h1>
+      <p id="nota" role="status"></p>
+    </main>
+    <main id="adentro" hidden>
+      <p id="sos">Sos</p>
+      <div id="cara" aria-hidden="true"></div>
+      <h1 id="nombre"></h1>
+      <button class="chico" id="cambiar" type="button">Quiero ser otro</button>
+      <p id="dice" role="status"></p>
+      <button class="boton" id="listos" type="button">Ya estamos todos</button>
+      <div id="juegos" hidden></div>
+      <button class="chico" id="salir" type="button">Dejar de jugar</button>
+    </main>
+    <script type="module" src="celu.js"></script>
+  </body>
+</html>

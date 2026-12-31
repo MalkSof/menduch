@@ -2,6 +2,9 @@
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { Reto } from '../comun/reto.js';
 import { invitar } from '../comun/invitar.js';
+import { Duelos } from '../juntos/duelos.js';
+import { lugarDe } from '../juntos/juegos.js';
+import { Sala } from '../juntos/sala.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Escena } from './escena.js';
 import { Espejo, contarMarcha, contarTiro } from './espejo.js';
@@ -56,12 +59,13 @@ const conAmigo = () => !!invitacion || rival === CON_AMIGO;
 const conAro = () => conAmigo() || rival < 2;
 /** Two people in front of this screen. */
 const juntos = () =>
-  !invitacion && rival === CON_AMIGO && !!mandos.rival?.par && !mandos.rival.remoto;
+  !!duelos || (!invitacion && rival === CON_AMIGO && !!mandos.rival?.par && !mandos.rival.remoto);
 
 // ---------------------------------------------------------------- controllers
 const paginaCelu = new URL('control.html', location.href);
 paginaCelu.search = paginaCelu.hash = '';
 const mandos = {};
+let duelos = null; // several people taking turns in front of this screen (/juntos/)
 let linkAmigo = '';
 
 function crearMando(quien, qr, codigo) {
@@ -101,6 +105,7 @@ function cambioMando(quien) {
 
 const ESTADO = { menu: 0, juego: 1, saque: 2, pausa: 3, fin: 4 };
 function contar() {
+  if (duelos && !enCurso()) return duelos.contar();
   const p = partido?.puntos ?? { yo: 0, rival: 0 };
   for (const quien of ['yo', 'rival']) {
     const m = mandos[quien];
@@ -118,6 +123,7 @@ function contar() {
     }
     m.contar(e, p[quien], p[otro(quien)]);
   }
+  duelos?.contar();
 }
 setInterval(() => {
   contar();
@@ -201,6 +207,7 @@ const PERDISTE = {
 };
 const GANASTE = ['¡Punto tuyo!', '¡Muy bien!', '¡Qué golpe!', '¡Adentro!'];
 function nombre(quien) {
+  if (duelos) return duelos.nombre(quien);
   if (juntos()) return quien === 'yo' ? 'Jugador 1' : 'Jugador 2';
   if (quien === soy) return 'Vos';
   return invitacion ? 'Tu amigo' : OPCIONES[rival].nombre;
@@ -265,6 +272,7 @@ const PASA = {
     const mio = quien === soy;
     const p = partido.puntos;
     sonido.final(mio || juntos());
+    if (duelos) return duelos.fin(quien, `${p[quien]} a ${p[otro(quien)]}`);
     $('tFin').textContent = mio && !juntos() ? '¡Ganaste!' : `Ganó ${nombre(quien)}`;
     $('xFin').textContent = `${p[quien]} a ${p[otro(quien)]}`;
     reto.fin(conAmigo() ? null : { marca: { yo: p.yo, rival: p.rival }, nivel: rival });
@@ -303,10 +311,9 @@ function empezar() {
   sonido.arrancar();
   if (invitacion) return visita.ordenar();
   if (rival === CON_AMIGO && !mandos.rival?.par) return ir('amigo');
-  const p = new Partido({
-    rival: OPCIONES[rival],
-    primero,
-  });
+  jugarPartido(new Partido({ rival: OPCIONES[rival], primero }));
+}
+function jugarPartido(p) {
   p.partida = ++partidas;
   abrirMesa(p);
   // Only now: there was no match to show while it was being made.
@@ -328,6 +335,7 @@ function mostrarPausa(si, motivo) {
   if (si) $('seguir').focus();
 }
 function salir() {
+  if (duelos) return duelos.sala.volver();
   partido = null;
   pausado = false;
   $('juego').hidden = $('fin').hidden = $('pausa').hidden = true;
@@ -491,8 +499,34 @@ if (esCelu) {
   $('sinCelu').textContent = 'Jugar';
   $('sinCelu').className = 'boton';
 }
-crearMando(soy, 'qr', (c) => ($('codigo').textContent = c));
-if (invitacion) {
+/** From `/juntos/`: the phones are already here, and there is no menu. */
+function jugarJuntos() {
+  rival = CON_AMIGO;
+  escena.vestir(CON_AMIGO);
+  escena.mirar(['yo', 'rival']);
+  $('menu').hidden = true;
+  $('salir').textContent = 'Elegir otro juego';
+  duelos = new Duelos(lugarDe('ping-pong'), {
+    Mando,
+    mandos,
+    golpe,
+    orden: ordenar,
+    pausar: (t) => pausar(true, t),
+    volvio: (t) => pausado && ($('xPausa').textContent = t),
+    enJuego: enCurso,
+    regla: (varios) => (varios ? 'A 5 puntos. El que gana se queda.' : 'A 11 puntos.'),
+    empezar(varios) {
+      sonido.arrancar();
+      // Short when others wait: whoever gets to 5 wins, with no need to be two ahead.
+      const corto = varios && { meta: 5, ventaja: 1 };
+      jugarPartido(new Partido({ rival: AMIGO, primero, ...corto }));
+    },
+  });
+}
+const enSala = !invitacion && Sala.sigue();
+if (!enSala) crearMando(soy, 'qr', (c) => ($('codigo').textContent = c));
+if (enSala) jugarJuntos();
+else if (invitacion) {
   escena.vestir(CON_AMIGO);
   escena.mirar(['rival']);
   ir('invitado');

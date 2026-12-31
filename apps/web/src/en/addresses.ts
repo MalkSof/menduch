@@ -12,6 +12,7 @@ export const FOLDERS: Readonly<Record<string, string>> = {
   golf: 'golf',
   tenis: 'tennis',
   esgrima: 'fencing',
+  juntos: 'together',
   'como-jugar-al-truco': 'how-to-play-truco',
   'valor-de-las-cartas-del-truco': 'truco-card-rankings',
   'como-se-cuenta-el-envido': 'how-to-count-envido',

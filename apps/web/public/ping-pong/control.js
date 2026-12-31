@@ -1,6 +1,8 @@
 // The phone's side: it is the paddle. It finds the strokes itself, with every sample of its sensors,
 // and sends them to the computer, which runs the match.
 import { llave } from '../comun/mesa.js';
+import { lugarDe } from '../juntos/juegos.js';
+import { enJuntos, sentarse } from '../juntos/silla.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { DetectorDeGolpes, arribaDesdeAngulos } from './golpe.js';
 import { Sonido } from './sonido.js';
@@ -14,6 +16,7 @@ let codigo = location.hash
   .slice(0, 6)
   .toUpperCase();
 $('pide').hidden = codigo.length === 6;
+if (enJuntos) $('conectar').textContent = 'Listo';
 addEventListener('hashchange', () => location.reload()); // scanned another code with this page open
 
 let cable = null;
@@ -27,6 +30,8 @@ const NADA = { x: 0, y: 0, z: 0 };
 let arriba = NADA;
 let oye = false;
 let muestras = 0;
+let sinSensores = false;
+let silla = null; // in `/juntos/`
 const golpe = { n: 0, pico: 0, efecto: 0, lado: 0, t: 0 };
 const detector = new DetectorDeGolpes((g) => pegar(g));
 
@@ -116,6 +121,7 @@ async function conectar() {
     return;
   }
   cable?.cerrar();
+  if (enJuntos) return sentar();
   cable = new Enlace({
     par: (hay) => !hay && adentro && afuera('Se cortó. Tocá Conectar otra vez.'),
     llega: contar,
@@ -130,23 +136,45 @@ async function conectar() {
       fallo('No encuentro la compu. Fijate que siga abierto el juego y tocá Conectar otra vez.');
   }, 9000);
 }
+/** One of several people in front of the same screen: the seat lasts from game to game. */
+function sentar() {
+  silla = sentarse(lugarDe('ping-pong'), codigo, {
+    entra: jugar,
+    sale() {
+      adentro = false;
+      poner('dice', 'Esperá un momento');
+    },
+    llega: contar,
+    ubica(yo, [lado]) {
+      if (sinSensores) return;
+      const donde = ['', 'mirá la izquierda', 'mirá la derecha'][lado];
+      poner('que', donde ? `${yo.cara} ${yo.nombre}: ${donde}` : `${yo.cara} ${yo.nombre}`);
+    },
+    mal: (t) => !adentro && ($('nota').textContent = t),
+  });
+  cable = silla.enlace;
+}
 /** Also runs when the connection comes back: the code is good while the computer stays open. */
 async function entrar() {
   try {
     await cable.pedir('join', { code: codigo, key: llave() });
     cable.par = true;
-    aviso = null;
-    adentro = true;
-    $('entrar').hidden = true;
-    $('paleta').hidden = false;
-    $('conectar').disabled = false;
-    $('nota').textContent = '';
-    setTimeout(() => {
-      if (!muestras) $('que').textContent = 'Este celu no manda movimiento';
-    }, 2000);
+    jugar();
   } catch (e) {
     if (!cable?.directo) fallo(e.message);
   }
+}
+function jugar() {
+  aviso = null;
+  adentro = true;
+  $('entrar').hidden = true;
+  $('paleta').hidden = false;
+  $('conectar').disabled = false;
+  $('nota').textContent = '';
+  setTimeout(() => {
+    sinSensores = !muestras;
+    if (sinSensores) $('que').textContent = 'Este celu no manda movimiento';
+  }, 2000);
 }
 function fallo(t) {
   afuera(t);
@@ -192,7 +220,9 @@ const DICE = [
   '¡Sacás vos! Movelo',
   'En pausa',
   'Terminó el partido',
+  'Ahora juegan otros. Mirá la pantalla',
 ];
+const MIRA = 5;
 const BOTON = ['Jugar', 'Pausa', 'Pausa', 'Seguir', 'Otra vez'];
 const poner = (id, t) => {
   if ($(id).textContent !== t) $(id).textContent = t;
@@ -208,7 +238,9 @@ function contar([estado, mios, suyos, n, que, ms]) {
       setTimeout(() => $('goma').classList.remove('pega'), 90);
     }
   }
-  poner('tantos', estado === 0 ? '' : `${mios}-${suyos}`);
+  poner('tantos', estado === 0 || estado === MIRA ? '' : `${mios}-${suyos}`);
   poner('dice', DICE[estado] ?? '');
   poner('accion', BOTON[estado] ?? 'Jugar');
+  $('accion').hidden = estado === MIRA;
+  silla?.ofrecerOtro(estado === 0 || estado === 3);
 }

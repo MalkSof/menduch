@@ -1,6 +1,8 @@
 // The phone's side: it is the club. It finds the swing itself, with every sample of its sensors, and
 // tells the computer, which runs the round.
 import { llave } from '../comun/mesa.js';
+import { lugarDe } from '../juntos/juegos.js';
+import { enJuntos, sentarse } from '../juntos/silla.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { arribaDesdeAngulos } from '../ping-pong/golpe.js';
 import { ATRAS, DetectorDeSwing, LISTO, SIGUE, desvioDe, fuerzaDe } from './swing.js';
@@ -15,6 +17,7 @@ let codigo = location.hash
   .slice(0, 6)
   .toUpperCase();
 $('pide').hidden = codigo.length === 6;
+if (enJuntos) $('conectar').textContent = 'Listo';
 addEventListener('hashchange', () => location.reload()); // scanned another code with this page open
 
 const JUEGA = 1; // what the computer says: it is time to hit the ball
@@ -125,6 +128,7 @@ async function conectar() {
     return;
   }
   cable?.cerrar();
+  if (enJuntos) return sentar();
   cable = new Enlace({
     par: (hay) => !hay && adentro && afuera('Se cortó la conexión con la compu.'),
     llega: contar,
@@ -138,20 +142,36 @@ async function conectar() {
     if (!adentro && $('conectar').disabled) fallo('No hay conexión con la compu. Probá de nuevo.');
   }, 9000);
 }
+let silla = null;
+let yo = ''; // the animal of whoever holds this phone, in `/juntos/`
+/** One of several people in front of the same screen: the seat lasts from game to game. */
+function sentar() {
+  silla = sentarse(lugarDe('golf'), codigo, {
+    entra: jugar,
+    sale: () => (adentro = false),
+    llega: contar,
+    ubica: ({ cara, nombre }) => (yo = `${cara} ${nombre}`),
+    mal: (t) => !adentro && ($('nota').textContent = t),
+  });
+  cable = silla.enlace;
+}
 /** Also runs when the connection comes back: the code is good while the computer stays open. */
 async function entrar() {
   try {
     await cable.pedir('join', { code: codigo, key: llave() });
     cable.par = true;
-    aviso = null;
-    adentro = true;
-    $('entrar').hidden = true;
-    $('palo').hidden = false;
-    $('conectar').disabled = false;
-    $('nota').textContent = '';
+    jugar();
   } catch (e) {
     if (!cable?.directo) fallo(e.message);
   }
+}
+function jugar() {
+  aviso = null;
+  adentro = true;
+  $('entrar').hidden = true;
+  $('palo').hidden = false;
+  $('conectar').disabled = false;
+  $('nota').textContent = '';
 }
 function fallo(t) {
   afuera(t);
@@ -218,6 +238,8 @@ const BOTON = [
   'Ya lo tengo',
   'Seguir',
   'Pausa',
+  'Pausa',
+  'Jugar',
 ];
 const DICE = [
   '',
@@ -228,6 +250,8 @@ const DICE = [
   '',
   'Mirá la pantalla',
   'Le toca a tu amigo',
+  'Esperá tu turno',
+  '¡Listo! Mirá la pantalla',
 ];
 const poner = (id, t) => {
   if ($(id).textContent !== t) $(id).textContent = t;
@@ -251,6 +275,8 @@ function contar([est, corto, mil, jugador, golpes, n, que, ms]) {
   if (estado === JUEGA) t = `Golpe ${golpes + 1}`;
   if (jugador)
     t = estado === JUEGA ? `Jugador ${jugador}, golpe ${golpes + 1}` : `Jugador ${jugador}`;
+  silla?.ofrecerOtro(estado === 3 || estado === 4 || estado === 9);
+  if (yo) t = estado === JUEGA ? `${yo}: golpe ${golpes + 1}` : yo;
   poner('quien', t);
 }
 function decir() {

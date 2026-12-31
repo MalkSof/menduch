@@ -27,8 +27,10 @@ export class Mando {
     this.fase = this.atras = 0;
     this.previo = null;
   }
-  abrir() {
+  /** `fijo`: the code it has to have, in `/juntos/`. */
+  abrir(fijo) {
     abrirMesa(this.enlace, 'celu', {
+      fijo,
       codigo: (c) => {
         this.a.codigo(c);
         this.a.error('');

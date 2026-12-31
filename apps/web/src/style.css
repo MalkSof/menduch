@@ -76,6 +76,35 @@ body {
   font-size: 1.1rem;
   color: #d6d3d1;
 }
+.together {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 1.6rem;
+  border-radius: 1.1rem;
+  background: #1c4f86;
+  padding: 1.3rem 1.5rem;
+  color: #fff;
+}
+.together > div {
+  flex: 1 1 18rem;
+}
+.together h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+.together p {
+  margin-top: 0.35rem;
+  font-size: 1.15rem;
+}
+.together .go {
+  flex: 0 1 auto;
+  min-height: 64px;
+  font-size: 1.3rem;
+}
 .games {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -60,6 +60,7 @@ export default {
     'That code no longer works. Scan the one on the computer now.',
   'Esa compu ya tiene otro celu conectado.':
     'That computer already has someone else’s phone connected.',
+  'Ya hay cuatro jugando en esa pantalla.': 'There are already four people on that screen.',
   'Hay demasiadas salas abiertas. Probá en un rato.':
     'There are too many open rooms. Try again in a while.',
   'Esa sala no existe o ya se cerró.': 'That room doesn’t exist or it is closed.',
