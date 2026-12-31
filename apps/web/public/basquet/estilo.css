@@ -500,14 +500,14 @@ body:not(.practica) #bSalir {
     padding: 8px 4px;
   }
   #orden {
-    top: calc(max(14px, env(safe-area-inset-top)) + 92px);
+    top: calc(max(14px, env(safe-area-inset-top)) + 128px);
     max-width: calc(100% - 28px);
   }
   #vista {
-    top: calc(max(14px, env(safe-area-inset-top)) + 166px);
+    top: calc(max(14px, env(safe-area-inset-top)) + 200px);
   }
   .practica #orden {
-    top: calc(max(14px, env(safe-area-inset-top)) + 58px);
+    top: calc(max(14px, env(safe-area-inset-top)) + 132px);
   }
   .ficha {
     padding: 20px;
