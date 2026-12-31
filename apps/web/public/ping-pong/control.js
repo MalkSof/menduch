@@ -110,22 +110,23 @@ async function conectar() {
   void prender();
   if (!(await permiso)) {
     afuera(
-      'El celu no dio permiso para leer el movimiento. Cerrá esta página, volvé a escanear y tocá Permitir.',
+      'Así el celu no puede ser la paleta. Cerrá esta página, volvé a apuntar al dibujo y tocá Permitir. Si no sale, pedile ayuda a un grande.',
     );
     return;
   }
   cable?.cerrar();
   cable = new Enlace({
-    par: (hay) => !hay && adentro && afuera('Se cortó la conexión con la compu.'),
+    par: (hay) => !hay && adentro && afuera('Se cortó. Tocá Conectar otra vez.'),
     llega: contar,
   });
   try {
     await cable.conectar(entrar);
   } catch {
-    fallo('No hay conexión. Probá de nuevo.');
+    fallo('No hay internet. Fijate el wifi y tocá Conectar otra vez.');
   }
   setTimeout(() => {
-    if (!adentro && $('conectar').disabled) fallo('No hay conexión con la compu. Probá de nuevo.');
+    if (!adentro && $('conectar').disabled)
+      fallo('No encuentro la compu. Fijate que siga abierto el juego y tocá Conectar otra vez.');
   }, 9000);
 }
 /** Also runs when the connection comes back: the code is good while the computer stays open. */
@@ -184,8 +185,14 @@ $('accion').addEventListener('click', () => {
 
 // ---------------------------------------------------------------- what the computer says
 let aviso = null;
-const DICE = ['Pegale al aire para probar', '', 'Sacás vos', 'En pausa', 'Terminó el partido'];
-const BOTON = ['Jugar', 'Pausa', 'Pausa', 'Seguir', 'Revancha'];
+const DICE = [
+  'Movelo como si le pegaras',
+  'Mirá la compu',
+  '¡Sacás vos! Movelo',
+  'En pausa',
+  'Terminó el partido',
+];
+const BOTON = ['Jugar', 'Pausa', 'Pausa', 'Seguir', 'Otra vez'];
 const poner = (id, t) => {
   if ($(id).textContent !== t) $(id).textContent = t;
 };

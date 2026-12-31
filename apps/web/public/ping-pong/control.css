@@ -55,18 +55,42 @@ button:disabled {
   touch-action: pan-y;
   display: grid;
   align-content: safe center;
-  gap: 24px;
-  padding: 28px;
+  gap: 18px;
+  padding: 24px;
+}
+#entrar svg {
+  width: min(46vmin, 220px);
+  fill: none;
+  stroke: #1d2420;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.celu {
+  fill: #fff;
+}
+.madera {
+  fill: #d9b27a;
+  stroke: none;
+}
+.mano {
+  fill: #e0a878;
+}
+#entrar .linea {
+  stroke: #fff;
+  stroke-width: 5;
 }
 #entrar ul {
   margin: 0;
+  font-size: 21px;
   padding-left: 1.1em;
 }
 #entrar li + li {
   margin-top: 8px;
 }
 #conectar {
-  font-size: 22px;
+  min-height: 72px;
+  font-size: 27px;
 }
 #codigo {
   display: block;
@@ -120,7 +144,8 @@ button:disabled {
   font-size: 24vmin;
 }
 #dice {
-  font-size: 20px;
+  font-size: 27px;
+  font-weight: 800;
   padding: 0 24px;
 }
 /* The wooden handle: thumb rests here, away from the button. */

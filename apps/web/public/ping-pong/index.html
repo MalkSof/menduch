@@ -97,73 +97,201 @@
 
     <main id="menu">
       <header>
+        <button id="atras" type="button" hidden>Volver</button>
         <h1>Ping pong</h1>
-        <p>Tu celu es la paleta. Acá se ve la mesa.</p>
-        <p class="soloCelu">Abrí esta página en una compu o una tele: el celu va en la mano.</p>
+        <p id="bajada">Tu celu es la paleta.</p>
       </header>
-      <section class="ficha" aria-labelledby="tCelu">
-        <div id="sinCelu">
-          <h2 id="tCelu">Conectá el celu</h2>
-          <div class="qr">
-            <canvas
-              id="qr"
-              width="328"
-              height="328"
-              role="img"
-              aria-label="Código QR para conectar el celu"
-              hidden
-            ></canvas>
-            <ol>
-              <li>Escaneá el código con la cámara.</li>
-              <li>Tocá <b>Conectar</b> y dejá que lea el movimiento.</li>
-              <li>Agarralo de la parte de abajo, como el mango de una paleta.</li>
-            </ol>
-          </div>
-          <p class="nota">
-            ¿No escanea? En el celu entrá a <b id="link"></b> y poné <b id="codigo">······</b>
+
+      <section class="paso" id="pasoInicio" hidden>
+        <button class="grande oro" id="solo" type="button">
+          <svg viewBox="0 0 96 96" aria-hidden="true">
+            <circle class="goma" cx="42" cy="38" r="29" />
+            <path class="madera" d="M57 60l8-8 21 23-9 9z" />
+            <circle class="pelota" cx="80" cy="20" r="9" />
+          </svg>
+          <span><b>Jugar</b>Contra la máquina</span>
+        </button>
+        <button class="grande" id="conUnAmigo" type="button">
+          <svg viewBox="0 0 96 96" aria-hidden="true">
+            <circle class="goma" cx="28" cy="34" r="21" />
+            <path class="madera" d="M22 54h12v28H22z" />
+            <circle class="goma otra" cx="70" cy="48" r="21" />
+            <path class="madera" d="M64 68h12v24H64z" />
+            <circle class="pelota" cx="55" cy="13" r="8" />
+          </svg>
+          <span><b>Con un amigo</b>Uno contra otro</span>
+        </button>
+        <ol class="como">
+          <li>
+            <svg viewBox="0 0 160 150" aria-hidden="true">
+              <rect class="tele" x="8" y="14" width="98" height="70" rx="6" />
+              <path class="linea" d="M57 84v16M36 102h42" />
+              <path
+                class="tinta"
+                d="M30 26h16v16H30zM68 26h16v16H68zM30 58h16v16H30zM54 46h8v8h-8zM68 58h8v8h-8zM78 66h6v8h-6z"
+              />
+              <rect class="celu" x="112" y="62" width="40" height="76" rx="7" />
+              <path class="linea" d="M121 84v-9h8M143 84v-9h-8M121 100v9h8M143 100v9h-8" />
+            </svg>
+            Apuntá con el celu
+          </li>
+          <li>
+            <svg viewBox="0 0 160 150" aria-hidden="true">
+              <path class="linea" d="M22 62q14-40 54-48M22 62l-6-15M22 62l13-9" />
+              <g transform="rotate(14 96 80)">
+                <rect class="celu" x="70" y="14" width="52" height="98" rx="8" />
+                <rect class="goma" x="76" y="21" width="40" height="58" rx="3" />
+                <rect class="madera" x="76" y="79" width="40" height="26" rx="2" />
+                <path
+                  class="mano"
+                  d="M64 88q0-7 8-7h34q6 0 6 5t-6 5h6q7 0 7 5t-7 5h-2q6 0 6 5t-6 5h-4q-1 8-9 14v18H76v-20q-12-8-12-22z"
+                />
+              </g>
+            </svg>
+            Agarralo como paleta
+          </li>
+          <li>
+            <svg viewBox="0 0 160 150" aria-hidden="true">
+              <circle class="goma" cx="62" cy="66" r="44" />
+              <path class="madera" d="M20 104l14-14 14 14-30 32-14-14z" />
+              <circle class="pelota" cx="134" cy="34" r="14" />
+              <path class="linea" d="M112 56l-8 8M122 66l-6 12M104 42l-12 4" />
+            </svg>
+            Pegale a la pelota
+          </li>
+        </ol>
+      </section>
+
+      <section class="paso" id="pasoDonde" aria-labelledby="tDonde" hidden>
+        <h2 id="tDonde">¿Dónde está tu amigo?</h2>
+        <button class="grande" id="aca" type="button">
+          <svg viewBox="0 0 96 96" aria-hidden="true">
+            <rect class="tele" x="16" y="8" width="64" height="42" rx="4" />
+            <path class="linea" d="M48 8v42" />
+            <circle class="cara" cx="30" cy="66" r="9" />
+            <circle class="cara" cx="66" cy="66" r="9" />
+            <path class="cara" d="M14 94a16 16 0 0 1 32 0zM50 94a16 16 0 0 1 32 0z" />
+          </svg>
+          <span><b>Acá, los dos juntos</b>En esta pantalla</span>
+        </button>
+        <button class="grande" id="lejos" type="button">
+          <svg viewBox="0 0 96 96" aria-hidden="true">
+            <path class="cara" d="M4 44l19-19 19 19v29H4zM54 44l19-19 19 19v29H54z" />
+            <path class="linea punteada" d="M23 16q25-14 50 0" />
+          </svg>
+          <span><b>Cada uno en su casa</b>Le mandás un link</span>
+        </button>
+      </section>
+
+      <section class="paso" id="pasoCelu" aria-labelledby="tCelu" hidden>
+        <h2 id="tCelu">Conectá tu celu</h2>
+        <div class="qr">
+          <canvas
+            id="qr"
+            width="328"
+            height="328"
+            role="img"
+            aria-label="Dibujo de cuadraditos para conectar tu celu"
+            hidden
+          ></canvas>
+          <ol class="pasos">
+            <li>
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <rect class="celu" x="17" y="4" width="30" height="56" rx="5" />
+                <path class="linea" d="M24 26v-6h6M40 26v-6h-6M24 36v6h6M40 36v6h-6" />
+              </svg>
+              <span>Abrí la <b>cámara</b> del celu y apuntá al dibujo de cuadraditos</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <rect class="celu" x="17" y="4" width="30" height="56" rx="5" />
+                <rect class="tecla" x="21" y="26" width="22" height="11" rx="3" />
+                <path class="mano" d="M33 33l4 21 5-6 8 1z" />
+              </svg>
+              <span>Tocá el link que aparece y después <b>Conectar</b></span>
+            </li>
+          </ol>
+        </div>
+        <p class="nota">
+          ¿No anda? Pedile ayuda a un grande: en el celu hay que entrar a <b id="link"></b> y poner
+          <b id="codigo">······</b>
+        </p>
+        <p class="enCelu">Si tenés una compu, abrí el juego ahí: tu celu va a ser la paleta.</p>
+        <button class="suelto" id="sinCelu" type="button">Jugar sin celu</button>
+      </section>
+
+      <section class="paso" id="pasoProbar" aria-labelledby="tProbar" hidden>
+        <h2 id="tProbar">¡Celu conectado!</h2>
+        <div class="agarre">
+          <svg viewBox="0 0 160 150" aria-hidden="true">
+            <path class="linea" d="M22 62q14-40 54-48M22 62l-6-15M22 62l13-9" />
+            <g transform="rotate(14 96 80)">
+              <rect class="celu" x="70" y="14" width="52" height="98" rx="8" />
+              <rect class="goma" x="76" y="21" width="40" height="58" rx="3" />
+              <rect class="madera" x="76" y="79" width="40" height="26" rx="2" />
+              <path
+                class="mano"
+                d="M64 88q0-7 8-7h34q6 0 6 5t-6 5h6q7 0 7 5t-7 5h-2q6 0 6 5t-6 5h-4q-1 8-9 14v18H76v-20q-12-8-12-22z"
+              />
+            </g>
+          </svg>
+          <p>
+            Agarralo de abajo, bien fuerte.<br />Ahora <b>movelo como si le pegaras</b> a la pelota.
           </p>
         </div>
-        <div id="conCelu" hidden>
-          <h2>Probá la paleta</h2>
-          <p>Pegale al aire un par de veces. Tiene que aparecer cada golpe.</p>
-          <div id="medidor"><i></i></div>
-          <p id="lectura">Todavía no vi ningún golpe.</p>
-        </div>
-        <p id="aviso" role="status"></p>
+        <div id="medidor"><i></i></div>
+        <p id="lectura" role="status"></p>
+        <button class="boton" id="siguiente" type="button">Seguir</button>
       </section>
-      <section class="ficha" id="eleccion" aria-labelledby="tRival">
-        <h2 id="tRival">Elegí rival</h2>
-        <div id="rivales" role="radiogroup" aria-labelledby="tRival"></div>
-        <div id="amigo" hidden>
-          <div id="faltaAmigo">
-            <div class="qr chico">
-              <canvas
-                id="qrAmigo"
-                width="328"
-                height="328"
-                role="img"
-                aria-label="Código QR para el celu de tu amigo"
-                hidden
-              ></canvas>
-              <p><b>En esta pantalla:</b> tu amigo escanea este código con su celu.</p>
-            </div>
-            <p><b>A distancia:</b> mandale el link. Lo abre en su compu y conecta su celu.</p>
-            <button class="suelto" id="copiar" type="button" disabled>Copiar link</button>
-            <p class="nota" id="linkAmigo"></p>
-          </div>
-          <p id="estaAmigo" hidden><b>Tu amigo ya está conectado.</b></p>
+
+      <section class="paso" id="pasoRival" aria-labelledby="tRival" hidden>
+        <h2 id="tRival">¿Contra quién jugás?</h2>
+        <div id="rivales"></div>
+      </section>
+
+      <section class="paso" id="pasoAmigo" aria-labelledby="tAmigo" hidden>
+        <h2 id="tAmigo"></h2>
+        <div id="faltaAca" class="qr">
+          <canvas
+            id="qrAmigo"
+            width="328"
+            height="328"
+            role="img"
+            aria-label="Dibujo de cuadraditos para el celu de tu amigo"
+            hidden
+          ></canvas>
+          <p>Ahora tu amigo apunta con <b>su</b> celu a este dibujo y toca <b>Conectar</b>.</p>
         </div>
+        <div id="faltaLejos">
+          <p>Tu amigo lo abre en su compu o en su celu.</p>
+          <button class="boton" id="mandar" type="button" disabled>Mandar el link</button>
+          <p id="linkAmigo" role="status"></p>
+        </div>
+        <p class="espera" id="esperando" role="status">Esperando a tu amigo…</p>
+        <div id="lados">
+          <p id="lYo"><b>Jugador 1</b><span>Juega de este lado</span></p>
+          <p id="lRival"><b>Jugador 2</b><span>Juega de este lado</span></p>
+        </div>
+        <p id="pruebenLados">Muevan los celus para ver de qué lado está cada uno.</p>
         <button class="boton" id="jugar" type="button">Jugar</button>
-        <p class="nota" id="sinNada">Sin celu se juega con la barra espaciadora o el clic.</p>
       </section>
-      <section class="ficha" id="visita" aria-labelledby="tVisita" hidden>
-        <h2 id="tVisita">Te invitaron a jugar</h2>
-        <p id="estadoVisita" role="status">Buscando la mesa de tu amigo</p>
-        <p class="nota">Si no tenés el celu a mano, se juega con la barra espaciadora o el clic.</p>
+
+      <section class="paso" id="pasoInvitado" aria-labelledby="tInvitado" hidden>
+        <h2 id="tInvitado">Tu amigo te invitó a jugar</h2>
+        <button class="boton" id="aceptar" type="button">Jugar</button>
       </section>
-      <div id="publi"></div>
-      <a class="volver" href="/">Volver a Menduch</a>
-      <a class="volver" href="/ping-pong-con-el-celular/">Cómo se juega</a>
+
+      <section class="paso" id="pasoVisita" aria-labelledby="tVisita" hidden>
+        <h2 id="tVisita">¡Ya estás!</h2>
+        <p id="xVisita">Mirá esta pantalla. Empieza cuando tu amigo toque <b>Jugar</b>.</p>
+      </section>
+
+      <p id="aviso" role="status"></p>
+      <nav id="links">
+        <a class="volver" href="/">Volver a Menduch</a>
+        <a class="volver" href="/ping-pong-con-el-celular/">Cómo se juega</a>
+      </nav>
+      <aside id="publi" data-aviso="ping-pong" aria-label="Publicidad"></aside>
     </main>
 
     <div id="juego" hidden>
@@ -184,19 +312,20 @@
         <h2 id="tPausa">En pausa</h2>
         <p id="xPausa"></p>
         <button class="boton" id="seguir" type="button">Seguir</button>
-        <button class="suelto" id="salir" type="button">Salir al menú</button>
+        <button class="suelto" id="salir" type="button">Salir</button>
       </div>
     </div>
     <div id="fin" class="tapa" hidden>
       <div class="ficha">
         <h2 id="tFin"></h2>
         <p id="xFin"></p>
-        <button class="boton" id="otra" type="button">Revancha</button>
-        <button class="suelto" id="salir2" type="button">Cambiar de rival</button>
-        <div id="publiFin"></div>
+        <button class="boton" id="otra" type="button">Jugar otra vez</button>
+        <button class="suelto" id="salir2" type="button">Volver al inicio</button>
       </div>
+      <aside id="publiFin" data-aviso="ping-pong" aria-label="Publicidad"></aside>
     </div>
     <noscript>Para jugar hace falta JavaScript.</noscript>
+    <script type="module" src="/malka.js"></script>
     <script type="module" src="juego.js"></script>
   </body>
 </html>
