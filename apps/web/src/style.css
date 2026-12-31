@@ -74,7 +74,7 @@ body {
   opacity: 0.6;
 }
 
-/* Vuelta Porteña on the home page, in the game's own colours. */
+/* Vuelta Porteña on the home page, in the game's own colours. Global because index.html shows it too. */
 .race {
   background: #7a1420;
   color: #fff3cf;
@@ -402,7 +402,7 @@ body {
   }
 }
 
-/* MalkaDigital's ad, in its own colours. Global because index.html shows it too. */
+/* MalkaDigital's ad, in its own colours. guia.css has the same. */
 .malka-ad {
   display: flex;
   flex-wrap: wrap;
