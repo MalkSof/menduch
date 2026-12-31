@@ -107,7 +107,7 @@ export class ControlPairs {
   private readonly pairs = new Map<string, Pair>();
   private readonly strangers = new Strangers({
     tell: (id, event, data) => {
-      this.ns.to(id).emit(event as never, data as never);
+      this.ns.to(id).emit(event as never, data);
     },
     table: (hostKey) => {
       const code = this.freeCode();

@@ -200,7 +200,7 @@ describe('phone as a controller', () => {
     const [pc, far] = [client(), client()];
     const opened = await ask(pc, 'open');
     if (!opened.ok) throw new Error(opened.error);
-    const { code } = opened.data as { code: string };
+    const { code } = opened.data;
     await ask(far, 'join', { code });
     const got: unknown[] = [];
     const all = new Promise<void>((done) => {
