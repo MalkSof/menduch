@@ -22,6 +22,8 @@ export const LUGARES = [
 export const ARO = { y: 3.05, r: 0.225 };
 export const BOLA = 0.12;
 export const DURA = 60;
+/** Taking turns, the other one is waiting. */
+export const DURA_TURNO = 40;
 export const MANOTAZO = 0.25;
 /** Shoulder widths away from the middle that keep the ball safe. */
 export const A_SALVO = 0.4;
