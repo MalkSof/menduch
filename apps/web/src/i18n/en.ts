@@ -365,6 +365,7 @@ const en: typeof es = {
     lobbyText:
       'Menduch is built by MalkaDigital. We make Claude and ChatGPT work with your systems: sales, invoicing, inventory, customer support.',
     lobbyCta: 'Meet MalkaDigital',
+    whatsapp: 'Message us on WhatsApp',
     agentsText:
       'This MCP server was built by MalkaDigital. We connect your company software to Claude, ChatGPT and other AI agents.',
     agentsCta: 'Talk to us about your project',
@@ -406,6 +407,19 @@ const en: typeof es = {
     page: 'Page',
     source: 'Site',
     none: 'No data yet.',
+    ads: {
+      title: 'MalkaDigital ads',
+      intro: 'Clicks on the ads and on links to MalkaDigital, by where they were.',
+      place: 'Place',
+      clicks: 'Clicks',
+      places: {
+        footer: 'Footer',
+        lobby: 'Home page',
+        agents: 'Agents page',
+        consent: 'AI connection consent',
+        result: 'End of the match',
+      },
+    },
     race: {
       title: 'Vuelta Porteña, step by step',
       intro: 'How many people reach each step, out of those who opened the game.',
