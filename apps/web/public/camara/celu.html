@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tu celu es la cámara</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1d2420" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400..900&display=swap"
+    />
+    <link rel="stylesheet" href="celu.css" />
+  </head>
+  <body>
+    <main id="entrar">
+      <h1>Tu celu es la cámara</h1>
+      <ol>
+        <li>Tocá el botón y permití usar la cámara.</li>
+        <li>Apoyá el celu parado, cerca de la pantalla.</li>
+        <li>Alejate dos pasos.</li>
+      </ol>
+      <label id="pide" hidden
+        >El código que se ve en la compu
+        <input
+          id="codigo"
+          maxlength="6"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+      /></label>
+      <button id="prender" type="button">Prender la cámara</button>
+      <p id="nota" role="status"></p>
+      <p class="chico">La imagen no sale de tu celu: a la compu solo le llega cómo te movés.</p>
+    </main>
+    <main id="vista" hidden>
+      <div id="cuadro"><canvas id="dibujo"></canvas></div>
+      <p id="dice" role="status"></p>
+      <div id="botones">
+        <button id="girar" type="button">Cambiar de cámara</button>
+        <button id="cortar" type="button">Terminar</button>
+      </div>
+    </main>
+    <script type="module" src="celu.js"></script>
+  </body>
+</html>
