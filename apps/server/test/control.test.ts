@@ -72,6 +72,32 @@ describe('phone as a controller', () => {
     expect((await ask(client(), 'join', { code })).ok).toBe(false);
   });
 
+  it('gives each side its place back, and keeps the code of an invitation', async () => {
+    const [pc, friend, stranger] = [client(), client(), client()];
+    const [mine, theirs] = ['host-secret-0123456', 'friend-secret-01234'];
+    const r = await ask(pc, 'open', { key: mine });
+    const code = r.ok ? r.data.code : '';
+    expect((await ask(friend, 'join', { code, key: theirs })).ok).toBe(true);
+    // Both come back while the server still believes in their old connections.
+    const pc2 = client();
+    const peer = next(pc2, 'peer');
+    expect(await ask(pc2, 'open', { code, key: mine })).toEqual({ ok: true, data: { code } });
+    expect(await peer).toBe(true);
+    expect((await ask(client(), 'join', { code, key: theirs })).ok).toBe(true);
+    // The old connection going away takes nothing with it.
+    pc.disconnect();
+    expect((await ask(stranger, 'join', { code, key: 'somebody-else-0123' })).ok).toBe(false);
+    // Somebody else asking for a code in use gets another one.
+    const other = await ask(stranger, 'open', { code, key: 'somebody-else-0123' });
+    expect(other.ok && other.data.code !== code).toBe(true);
+    // And once it is free, it can be opened again.
+    const closed = next(friend, 'disconnect').catch(() => null);
+    friend.disconnect();
+    await closed;
+    await ask(pc2, 'leave');
+    expect(await ask(pc2, 'open', { code, key: mine })).toEqual({ ok: true, data: { code } });
+  });
+
   it('rejects unknown codes and stops somebody guessing them', async () => {
     const s = client();
     let last: Res = { ok: true, data: { code: '' } };
