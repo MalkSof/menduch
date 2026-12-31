@@ -38,6 +38,8 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'vuelta-portena', 'juego.js'), 'export {}');
   mkdirSync(join(dir, 'ping-pong'));
   writeFileSync(join(dir, 'ping-pong', 'juego.js'), 'export {}');
+  mkdirSync(join(dir, 'esgrima'));
+  writeFileSync(join(dir, 'esgrima', 'juego.js'), 'export {}');
   mkdirSync(join(dir, 'basquet'));
   writeFileSync(join(dir, 'basquet', 'juego.js'), 'export {}');
   const env = { ...TEST_ENV, WEB_DIST: dir };
@@ -67,7 +69,7 @@ describe('single-origin production mode', () => {
     expect(res.headers.get('cache-control')).toContain('immutable');
   });
 
-  it.each(['vuelta-portena', 'ping-pong', 'basquet'])(
+  it.each(['vuelta-portena', 'ping-pong', 'esgrima', 'basquet'])(
     'revalidates the files of %s, so a deploy never mixes old and new modules',
     async (game) => {
       const first = await m.app.request(`/${game}/juego.js`);

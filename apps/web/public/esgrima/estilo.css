@@ -1,0 +1,435 @@
+:root {
+  --azul: #24365f;
+  --noche: #101829;
+  --papel: #f4ead0;
+  --tinta: #1d2420;
+  --rojo: #b3273a;
+  --oro: #e8b23a;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--noche);
+  color: var(--papel);
+  font:
+    500 17px/1.4 Archivo,
+    system-ui,
+    sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+h1,
+h2,
+#tantos b,
+#cartel {
+  font-family: 'Alfa Slab One', Georgia, serif;
+  font-weight: 400;
+  line-height: 1;
+  margin: 0;
+}
+h2 {
+  font-size: 26px;
+}
+p {
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--oro);
+  outline-offset: 3px;
+}
+#escena {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#menu {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 400px);
+  align-content: safe center;
+  justify-content: center;
+  gap: 20px 24px;
+  padding: 24px;
+  background: #0b1120d9;
+}
+#menu header {
+  grid-column: 1/-1;
+}
+h1 {
+  font-size: clamp(48px, min(9vw, 13vh), 104px);
+  color: var(--papel);
+}
+.soloCelu {
+  display: none;
+}
+@media (pointer: coarse) and (max-width: 860px) {
+  .soloCelu {
+    display: block;
+    font-weight: 800;
+  }
+}
+#menu header p {
+  font-size: 20px;
+  margin-top: 8px;
+}
+.ficha {
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: 10px;
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+#sinCelu,
+#conCelu {
+  display: grid;
+  gap: 16px;
+}
+.qr {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.qr canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.qr ol {
+  margin: 0;
+  padding-left: 1.2em;
+  grid-column: 2;
+}
+.qr li + li {
+  margin-top: 10px;
+}
+.nota {
+  font-size: 15px;
+  color: #4c564f;
+}
+#codigo {
+  letter-spacing: 0.08em;
+}
+#faltaAmigo {
+  display: grid;
+  gap: 12px;
+}
+.qr.chico {
+  grid-template-columns: 124px minmax(0, 1fr);
+}
+#amigo .suelto {
+  justify-self: start;
+}
+#linkAmigo {
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#aviso:empty,
+#linkAmigo:empty {
+  display: none;
+}
+#aviso {
+  color: #98202f;
+  font-weight: 700;
+}
+/* The three things to know, each ticked once it has been done. */
+.pasos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.pasos li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #e9dcb8;
+}
+.pasos svg {
+  width: 56px;
+  height: 56px;
+}
+.pasos b {
+  display: block;
+  font-weight: 800;
+}
+.pasos .si {
+  background: #24365f;
+  color: var(--papel);
+}
+#regla {
+  font-weight: 700;
+}
+#rivales {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#rivales button {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #ebddb9;
+  min-height: 60px;
+}
+#rivales b {
+  display: block;
+  font-weight: 800;
+}
+#rivales small {
+  font-size: 15px;
+}
+#rivales [aria-checked='true'] {
+  background: var(--azul);
+  color: var(--papel);
+}
+.boton {
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: 8px;
+  background: var(--rojo);
+  color: #fff;
+  font-weight: 800;
+  font-size: 21px;
+}
+.boton:disabled {
+  background: #cdbf98;
+  color: #5d5641;
+  cursor: default;
+}
+.boton:hover:enabled {
+  background: #98202f;
+}
+.suelto {
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.volver {
+  grid-column: 1/-1;
+  justify-self: start;
+  padding: 8px 0;
+  color: var(--papel);
+}
+
+#juego {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#tantos {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 40px;
+}
+.lado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lado span {
+  white-space: nowrap;
+  font-weight: 800;
+  width: 7.2em;
+  text-shadow: 0 1px 6px #000a;
+}
+.lado:first-child span {
+  text-align: right;
+}
+/* One light per touch, like the box that keeps the score in a fencing hall. */
+#tantos b {
+  display: flex;
+  gap: 8px;
+}
+#tantos i {
+  width: clamp(18px, 2.2vw, 28px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid var(--papel);
+  background: #0b112080;
+}
+#tantos i.si {
+  background: #3ddc84;
+}
+#tantos .lado:last-child i.si {
+  background: #ff5a4e;
+}
+#tantos i.nuevo {
+  animation: prende 0.5s ease-out;
+}
+@keyframes prende {
+  from {
+    scale: 2.4;
+  }
+}
+/* Side by side: a line between both views. */
+.juntos #juego::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 6px;
+  translate: -50% 0;
+  background: var(--papel);
+}
+#arribaDer {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  pointer-events: auto;
+}
+#arribaDer button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #0b1120b3;
+  font-weight: 700;
+  font-size: 15px;
+}
+/* What to do right now, with a drawing of the sword. */
+#orden {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 28px 12px 18px;
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--tinta);
+  font-weight: 800;
+  font-size: clamp(22px, 3vw, 36px);
+  line-height: 1.1;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+#orden.ve {
+  opacity: 1;
+}
+#orden svg {
+  width: 1.9em;
+  height: 1.9em;
+  flex: none;
+}
+#orden.bien {
+  background: #3ddc84;
+}
+#orden.pega {
+  background: var(--oro);
+}
+.gesto {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#cartel {
+  position: absolute;
+  top: 19%;
+  inset-inline: 16px;
+  text-align: center;
+  font-size: clamp(28px, 5vw, 58px);
+  text-shadow: 0 2px 14px #000c;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#cartel.ve {
+  opacity: 1;
+}
+#dolor {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(#b3273a00 45%, #b3273acc);
+}
+#dolor.ve {
+  animation: dolor 0.7s ease-out;
+}
+@keyframes dolor {
+  from {
+    opacity: 1;
+  }
+}
+.tapa {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #0b1120b3;
+}
+.tapa .ficha {
+  width: min(420px, 100%);
+  text-align: center;
+}
+.tapa h2 {
+  font-size: 36px;
+}
+@media (max-width: 860px) {
+  #menu {
+    grid-template-columns: minmax(0, 560px);
+    align-content: start;
+  }
+  .lado span {
+    width: auto;
+    font-size: 14px;
+  }
+  #tantos {
+    left: 16px;
+    translate: none;
+  }
+}
+@media (max-width: 480px) {
+  .qr {
+    grid-template-columns: 1fr;
+  }
+  .qr ol {
+    grid-column: 1;
+  }
+  .qr canvas {
+    max-width: 208px;
+  }
+  .lado span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
