@@ -5,28 +5,32 @@ import { CANCHA, suelo } from './hoyos.js';
 export const DE_MAS = 5; // strokes over par: then the ball is picked up and the game moves on
 const DURA = { vista: 3.4, queda: 1.5, hoyado: 3 };
 
+/** In plain words: most who play this have never played golf. */
 export const nombrePuntaje = (golpes, par) => {
-  if (golpes === 1) return '¡Hoyo en uno!';
-  const n = golpes - par;
-  if (n <= -3) return '¡Albatros!';
-  return (
-    { '-2': '¡Águila!', '-1': '¡Birdie!', 0: 'Par', 1: 'Bogey', 2: 'Doble bogey' }[n] ??
-    `${n} sobre el par`
-  );
+  if (golpes === 1) return '¡De un solo golpe!';
+  if (golpes < par) return '¡Buenísimo!';
+  return golpes === par ? '¡Muy bien!' : '¡Adentro!';
 };
-export const contra = (n) => (n === 0 ? 'par' : `${n > 0 ? '+' : ''}${n}`);
 
 /**
  * `fase`: 'pase' waits for whoever plays next to say they have the phone, 'vista' shows the hole,
  * 'pega' waits for the swing, 'vuela' the ball moves, 'queda' and 'hoyado' let it sink in, 'fin'.
  */
 export class Partido {
-  /** @param {{ jugadores?: number, avisar?: (que: string, d?: any) => void, azar?: () => number, cancha?: any[] }} o */
-  constructor({ jugadores = 1, avisar = () => {}, azar = Math.random, cancha = CANCHA } = {}) {
+  /** @param {{ jugadores?: number, alterna?: boolean, avisar?: (que: string, d?: any) => void, azar?: () => number, cancha?: any[] }} o */
+  constructor({
+    jugadores = 1,
+    alterna = false,
+    avisar = () => {},
+    azar = Math.random,
+    cancha = CANCHA,
+  } = {}) {
     this.avisar = avisar;
     this.azar = azar;
     this.cancha = cancha;
     this.tarjeta = Array.from({ length: jugadores }, () => []);
+    /** One stroke each, instead of finishing the hole before passing the phone. */
+    this.alterna = alterna;
     this.n = 0;
     this.turno = 0;
     this.preparar();
@@ -50,11 +54,33 @@ export class Partido {
   }
 
   preparar() {
-    this.pelota = { x: 0, y: 0, z: 0 };
-    this.golpes = 0;
+    this.bolas = this.tarjeta.map(() => ({
+      pelota: { x: 0, y: 0, z: 0 },
+      golpes: 0,
+      hecho: false,
+    }));
+    if (this.alterna) this.turno = this.n % this.tarjeta.length;
+    this.entrar(this.turno);
+    this.pasar(this.varios && !this.alterna ? 'pase' : 'vista');
+  }
+  entrar(j) {
+    this.turno = j;
+    this.pelota = { ...this.bolas[j].pelota };
+    this.golpes = this.bolas[j].golpes;
     this.tiro = null;
     this.acomodar();
-    this.pasar(this.varios ? 'pase' : 'vista');
+  }
+  /** Leaves this ball where it is and goes to the next one still in play, if there is any. */
+  alternar() {
+    const total = this.bolas.length;
+    Object.assign(this.bolas[this.turno], { pelota: { ...this.pelota }, golpes: this.golpes });
+    for (let k = 1; k <= total; k++) {
+      const j = (this.turno + k) % total;
+      if (this.bolas[j].hecho) continue;
+      this.entrar(j);
+      return true;
+    }
+    return false;
   }
   pasar(fase) {
     this.fase = fase;
@@ -96,24 +122,38 @@ export class Partido {
     else if (this.fase === 'hoyado') this.siguiente();
   }
 
-  /** `fuerza` 0 to 1, `desvio` -1 to 1. */
+  /** `fuerza` 0 to 1, `desvio` -1 to 1. Returns the shot, ready to be repeated elsewhere. */
   golpear({ fuerza, desvio }) {
-    if (this.fase !== 'pega') return false;
+    if (this.fase !== 'pega') return null;
     const ruido = () => (this.palo.corto ? 0 : this.azar() * 2 - 1);
-    this.desde = { ...this.pelota };
-    this.golpes++;
-    this.tiro = simular(this.hoyo, {
-      desde: this.pelota,
+    const tiro = {
       rumbo: this.rumbo + ruido() * 0.03, // no two shots are the same
-      palo: this.palo,
       fuerza: Math.min(1.04, ayudar(fuerza, this.ideal) * (1 + ruido() * 0.02)),
       desvio,
-    });
+    };
+    this.tirar(tiro, fuerza);
+    const { donde, fin } = this.tiro;
+    return { ...tiro, x: donde.x, z: donde.z, fin };
+  }
+  /** A shot made on another computer. The ball ends where it ended there, whatever this one says. */
+  repetir(tiro) {
+    if (this.fase !== 'pega') return false;
+    this.tirar(tiro, tiro.fuerza);
+    const { x, z, fin } = tiro;
+    this.tiro.fin = fin;
+    this.tiro.donde = { x, z };
+    const [hx, hz] = this.hoyo.hoyo;
+    this.tiro.puntos.push(fin === 'hoyo' ? [hx, 0, hz] : [x, 0, z]);
+    return true;
+  }
+  tirar({ rumbo, fuerza, desvio }, vista) {
+    this.desde = { ...this.pelota };
+    this.golpes++;
+    this.tiro = simular(this.hoyo, { desde: this.pelota, rumbo, palo: this.palo, fuerza, desvio });
     this.i = 0;
     this.ev = 0;
-    this.ultimo = { fuerza, ideal: this.ideal, desvio };
+    this.ultimo = { fuerza: vista, ideal: this.ideal, desvio };
     this.pasar('vuela');
-    return true;
   }
 
   avanzar(dt) {
@@ -122,7 +162,10 @@ export class Partido {
     else if (this.t < DURA[this.fase]) return;
     else if (this.fase === 'vista') this.pasar('pega');
     else if (this.fase === 'hoyado') this.siguiente();
-    else if (this.fase === 'queda') this.pasar('pega');
+    else if (this.fase === 'queda') {
+      if (this.alterna) this.alternar();
+      this.pasar('pega');
+    }
   }
   volar() {
     const { puntos, eventos, fin } = this.tiro;
@@ -160,7 +203,12 @@ export class Partido {
     this.pasar('hoyado');
   }
   siguiente() {
-    if (this.turno < this.tarjeta.length - 1) this.turno++;
+    this.bolas[this.turno].hecho = true;
+    if (this.alterna && this.alternar()) {
+      this.pasar('pega');
+      return;
+    }
+    if (!this.alterna && this.turno < this.tarjeta.length - 1) this.turno++;
     else {
       if (this.n === this.cancha.length - 1) {
         this.pasar('fin');

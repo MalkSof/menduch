@@ -7,6 +7,8 @@ import * as fisica from '../public/golf/fisica.js';
 // @ts-expect-error plain module
 import { CANCHA, suelo } from '../public/golf/hoyos.js';
 // @ts-expect-error plain module
+import { Cuaderno } from '../public/golf/distancia.js';
+// @ts-expect-error plain module
 import { DE_MAS, Partido, nombrePuntaje } from '../public/golf/partido.js';
 
 type Hit = { atras: number; giro: number; rapidez: number };
@@ -143,9 +145,51 @@ describe('the round', () => {
     expect(p.golpes).toBe(2);
     expect(p.pelota).toMatchObject({ x: 0, z: 0 });
   });
-  it('names the scores', () => {
-    expect(nombrePuntaje(1, 3)).toBe('¡Hoyo en uno!');
-    expect(nombrePuntaje(3, 4)).toBe('¡Birdie!');
-    expect(nombrePuntaje(9, 4)).toBe('5 sobre el par');
+  it('names the scores in plain words', () => {
+    expect(nombrePuntaje(1, 3)).toBe('¡De un solo golpe!');
+    expect(nombrePuntaje(3, 4)).toBe('¡Buenísimo!');
+    expect(nombrePuntaje(4, 4)).toBe('¡Muy bien!');
+    expect(nombrePuntaje(9, 4)).toBe('¡Adentro!');
+  });
+});
+
+describe('a friend somewhere else', () => {
+  it('keeps the same round on both sides, with lost messages and a page reloaded half way', () => {
+    let seed = 11;
+    const azar = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const side = () => ({
+      p: new Partido({ jugadores: 2, alterna: true, azar }),
+      c: new Cuaderno(),
+      done: 0,
+    });
+    const both = [side(), side()];
+    for (const s of both) s.c.empezar(1);
+    const turns: number[] = [];
+    let reloaded = false;
+    for (let i = 0; i < 200_000 && both.some((s) => s.p.fase !== 'fin'); i++) {
+      both.forEach((s, me) => {
+        for (const m of s.c.mensajes()) if (azar() > 0.4) both[1 - me]!.c.llega(m);
+      });
+      both.forEach((s, me) => {
+        const { p, c } = s;
+        if (p.fase === 'pega' && s.done < c.tiros.length) p.repetir(c.tiros[s.done++]);
+        else if (p.fase === 'pega' && p.turno === me && !c.falta && c.suyo) {
+          c.tiros.push(p.golpear({ fuerza: p.ideal * (0.8 + azar() * 0.4), desvio: azar() - 0.5 }));
+          s.done++;
+          turns.push(me);
+        }
+        p.avanzar(1);
+      });
+      if (!reloaded && turns.length === 6 && both.every((s) => s.done === 6)) {
+        reloaded = true;
+        both[1] = side();
+        both[1].c.empezar(1);
+      }
+    }
+    expect(reloaded).toBe(true);
+    expect(turns.slice(0, 2)).toEqual([0, 1]);
+    expect(both[0]!.p.fase).toBe('fin');
+    expect(both[1]!.p.fase).toBe('fin');
+    expect(both[1]!.p.tarjeta).toEqual(both[0]!.p.tarjeta);
   });
 });

@@ -87,10 +87,13 @@ export class Escena {
       }),
     );
     this.puntos.renderOrder = this.aro.renderOrder = 2;
-    s.add(this.bola, this.sombra, this.estela, this.puntos, this.aro);
+    this.otra = this.bola.clone();
+    this.otra.material = this.bola.material.clone();
+    s.add(this.otra, this.bola, this.sombra, this.estela, this.puntos, this.aro);
     this.ojo = V(0, 3, 6);
     this.mira = V(0, 1, -20);
     this.t = 0;
+    this.gente = [];
     this.vestir(0);
     this.medir();
     addEventListener('resize', () => this.medir());
@@ -105,12 +108,14 @@ export class Escena {
   vestir(i) {
     if (this.quien === i) return;
     this.quien = i;
-    if (this.golfista) {
-      this.s.remove(this.golfista.lugar);
-      desarmar(this.golfista.lugar);
+    // They take turns, so each one is made once and kept.
+    if (this.golfista) this.golfista.lugar.visible = false;
+    this.golfista = this.gente[i];
+    if (!this.golfista) {
+      this.golfista = this.gente[i] = new Golfista(i);
+      this.s.add(this.golfista.lugar);
     }
-    this.golfista = new Golfista(i);
-    this.s.add(this.golfista.lugar);
+    this.golfista.lugar.visible = true;
   }
   poner(h) {
     if (this.h === h) return;
@@ -152,6 +157,7 @@ export class Escena {
     this.bola.position.copy(bola);
     this.bola.visible = !(fase === 'hoyado' && !p.levanta);
     this.bola.scale.setScalar(Math.max(1, lejos * 0.13));
+    this.pintarBolas(p);
     this.sombra.visible = this.bola.visible;
     this.sombra.position.set(b.x, piso + 0.02, b.z);
     this.sombra.scale.setScalar(Math.max(1, lejos * 0.11));
@@ -174,6 +180,25 @@ export class Escena {
     this.cielo.position.x = this.c.position.x;
     this.cielo.position.z = this.c.position.z;
     this.r.render(this.s, this.c);
+  }
+
+  /** Taking turns stroke by stroke, the ball of the other player waits where it stopped. */
+  pintarBolas(p) {
+    const colores = ['#ffffff', '#ff9a2e'];
+    const j = p?.alterna ? p.turno : 0;
+    const suya = p?.alterna ? p.bolas[1 - j] : null;
+    this.otra.visible = !!suya && !suya.hecho && suya.golpes > 0;
+    for (const [m, c] of [
+      [this.bola, colores[j]],
+      [this.otra, colores[1 - j]],
+    ]) {
+      m.material.color.set(c);
+      m.material.emissive.set(c);
+    }
+    if (!this.otra.visible) return;
+    const { x, z } = suya.pelota;
+    this.otra.position.set(x, alto(this.h, x, z) + RADIO, z);
+    this.otra.scale.setScalar(Math.max(1, this.c.position.distanceTo(this.otra.position) * 0.13));
   }
 
   camara(dt, fase, b, bola, rumbo, p) {

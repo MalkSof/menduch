@@ -123,7 +123,7 @@ button:disabled {
 }
 #barra {
   position: relative;
-  height: 34px;
+  height: 48px;
   border-radius: 8px;
   background: #0004;
   overflow: hidden;
@@ -141,6 +141,9 @@ button:disabled {
   width: 12%;
   margin-left: -6%;
   background: #ffd34d;
+  color: #1d2420;
+  display: grid;
+  place-items: center;
 }
 #barra b[hidden] {
   display: none;
