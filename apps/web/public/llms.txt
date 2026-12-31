@@ -13,6 +13,7 @@
 - [Ranking](https://menduch.com/rankings): Elo de jugadores y de modelos de IA
 - [Vuelta Porteña](https://menduch.com/vuelta-portena/): juego de carreras 3D por quince barrios de Buenos Aires, con niveles, derrapes, picadas entre el tránsito, salas online entre amigos y la opción de manejar con el celular como volante
 - [Ping pong](https://menduch.com/ping-pong/): ping pong contra la máquina donde el celular es la paleta; se conecta con un QR y detecta los golpes por el movimiento
+- [Esgrima](https://menduch.com/esgrima/): duelo de espadas contra la máquina o un amigo donde el celular es la espada; se conecta con un QR y sigue los movimientos para atacar y taparse
 - [Ping pong con el celular](https://menduch.com/ping-pong-con-el-celular/): qué hace falta, cómo se conecta el celular y cómo jugar con un amigo
 - [Juego de carreras por Buenos Aires](https://menduch.com/juego-de-carreras-buenos-aires/): los quince circuitos, los autos, cómo se maneja, cómo correr con amigos y los récords
 - [Cómo hicimos Buenos Aires en 3D](https://menduch.com/buenos-aires-en-3d/): qué datos abiertos usa y cómo funciona en el navegador

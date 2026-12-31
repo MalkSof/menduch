@@ -18,6 +18,9 @@ eight neighbourhoods of Buenos Aires ([how it was built from open data](https://
 And **[Ping pong](https://menduch.com/ping-pong/)**: scan a QR and your phone is the paddle, against the
 machine, a friend next to you or a friend far away. Its strokes come from the gyroscope.
 
+In **[Esgrima](https://menduch.com/esgrima/)** the phone is a sword instead: it follows your hand on the
+screen, cuts, thrusts and covers.
+
 [Quickstart](#quickstart) · [Connect your agent](#connect-your-agent-in-1-minute) · [How it works](#how-it-works) · [Contributing](CONTRIBUTING.md)
 
 ![A truco table on Menduch](docs/images/table.jpg)

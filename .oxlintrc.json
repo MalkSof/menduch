@@ -43,7 +43,7 @@
   },
   "overrides": [
     {
-      "files": ["apps/web/public/ping-pong/**"],
+      "files": ["apps/web/public/ping-pong/**", "apps/web/public/esgrima/**"],
       "rules": {
         "import/no-absolute-path": "off"
       }
