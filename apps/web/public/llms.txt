@@ -13,6 +13,7 @@
 - [Vuelta Porteña](https://menduch.com/vuelta-portena/): juego de carreras 3D por quince barrios de Buenos Aires, con niveles, derrapes, picadas entre el tránsito, salas online entre amigos y la opción de manejar con el celular como volante
 - [Ping pong](https://menduch.com/ping-pong/): ping pong contra la máquina donde el celular es la paleta; se conecta con un QR y detecta los golpes por el movimiento
 - [Boxeo](https://menduch.com/boxeo/): boxeo contra la máquina con la cámara de la computadora o del celular, que reconoce los golpes y la guardia; la imagen no sale del aparato
+- [Básquet con la cámara](https://menduch.com/basquet/): básquet de un minuto que se juega con el cuerpo; la cámara de la compu o del celular ve los brazos para tirar al aro y cubrir la pelota del defensor. También se juega sin cámara
 - [Juego de carreras por Buenos Aires](https://menduch.com/juego-de-carreras-buenos-aires/): los quince circuitos, los autos, cómo se maneja, cómo correr con amigos y los récords
 - [Cómo hicimos Buenos Aires en 3D](https://menduch.com/buenos-aires-en-3d/): qué datos abiertos usa y cómo funciona en el navegador
 - [Acerca de Menduch](https://menduch.com/acerca/): quién lo hace y cómo funciona
