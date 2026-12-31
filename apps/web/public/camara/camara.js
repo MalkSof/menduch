@@ -9,12 +9,13 @@
 // 'lista' (bodies are coming), 'esperando' (a phone with the code). error: null, 'permiso',
 // 'sinCamara', 'ocupada', 'carga' or 'conexion', with `texto` to show as it is.
 import { Enlace } from '../vuelta-portena/enlace.js';
+import { antesDeLaCamara, camaraBloqueada } from '../comun/permiso.js';
 import { Reloj, armarCuerpo, desempaquetar } from './cuerpo.js';
 
 export { dibujarCuerpo } from './cuerpo.js';
 
 const TEXTOS = {
-  permiso: 'La cámara está bloqueada. Tocá el candado al lado de la dirección y permitila.',
+  permiso: 'La cámara está apagada. Hay que permitirla para jugar así.',
   sinCamara: 'No encontré ninguna cámara acá. Podés usar la de tu celu.',
   ocupada: 'Otro programa está usando la cámara. Cerralo y probá de nuevo.',
   carga: 'No se pudo cargar el juego de cámara. Fijate la conexión y probá de nuevo.',
@@ -61,6 +62,11 @@ export class Camara {
     const turno = this.turno;
     this.poner('pidiendo');
     let s;
+    if (!(await antesDeLaCamara())) {
+      if (turno === this.turno) this.poner('apagada', 'permiso');
+      return false;
+    }
+    if (turno !== this.turno) return false;
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotFoundError');
       s = await navigator.mediaDevices.getUserMedia({
@@ -68,7 +74,10 @@ export class Camara {
         video: { facingMode: cual, width: { ideal: 640 }, height: { ideal: 480 } },
       });
     } catch (e) {
-      if (turno === this.turno) this.poner('apagada', POR_NOMBRE[e.name] ?? 'sinCamara');
+      if (turno !== this.turno) return false;
+      const error = POR_NOMBRE[e.name] ?? 'sinCamara';
+      this.poner('apagada', error);
+      if (error === 'permiso') void camaraBloqueada();
       return false;
     }
     if (turno !== this.turno) {
