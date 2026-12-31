@@ -93,7 +93,7 @@ describe('reading the body', () => {
   });
 });
 
-type Event = { que: string; d?: { falla?: string } };
+type Event = { que: string; d: { falla?: string } | undefined };
 function match(rival = 0, seed = 7) {
   const events: Event[] = [];
   let s = seed;
