@@ -35,6 +35,7 @@ export class Escena {
       new T.SphereGeometry(RADIO * 1.9, 20, 14),
       mate('#e4f04a', { emissive: '#c9dc1e', emissiveIntensity: 0.55 }),
     );
+    this.bola.castShadow = false; // it has its own, which is easier to follow
     const plano = (geo, color, opacity) => {
       const m = new T.Mesh(
         geo,
@@ -255,9 +256,7 @@ export class Escena {
       [-0.35, 0.35],
       [0.35, 0.35],
     ]) {
-      this.s.add(
-        malla(new T.CylinderGeometry(0.03, 0.03, 1.8), blanco, -7.1 + dx, 0.9, dz),
-      );
+      this.s.add(malla(new T.CylinderGeometry(0.03, 0.03, 1.8), blanco, -7.1 + dx, 0.9, dz));
     }
     this.s.add(
       malla(new T.BoxGeometry(0.8, 0.06, 0.8), blanco, -7.1, 1.8, 0),
@@ -280,7 +279,7 @@ export class Escena {
       x.fillStyle = g;
       x.fillRect(0, 0, w, h);
       for (let capa = 0; capa < 2; capa++) {
-        for (let i = -20; i < w; ) {
+        for (let i = -20; i < w;) {
           const a = 34 + azar() * 62;
           const alto = (capa ? 60 : 110) + azar() * (capa ? 110 : 190);
           x.fillStyle = capa ? '#a5745f' : '#cf967a';
@@ -348,11 +347,7 @@ export class Escena {
     // Plane trees and tipas behind the fence, all in two draws.
     const n = 26;
     const copas = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate('#fff'), n * 4);
-    const troncos = new T.InstancedMesh(
-      new T.CylinderGeometry(0.13, 0.2, 4),
-      mate('#6b4c36'),
-      n,
-    );
+    const troncos = new T.InstancedMesh(new T.CylinderGeometry(0.13, 0.2, 4), mate('#6b4c36'), n);
     const m = new T.Matrix4();
     const tono = new T.Color();
     for (let i = 0; i < n; i++) {
@@ -372,4 +367,3 @@ export class Escena {
     s.add(copas, troncos);
   }
 }
-

@@ -6,7 +6,7 @@
 
 **Bring your own agent.**
 
-Play Argentine truco and chess against your friends — with your AI.
+Play Argentine truco and chess against your friends — with your AI, or with your own hands.
 Your agent plays your seat over **MCP**; you are its coach (_DT_): you talk to it in its own chat,
 give it instructions, and take control whenever you want.
 

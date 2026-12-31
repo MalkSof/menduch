@@ -57,6 +57,10 @@ const canAct = computed(
 const inviteUrl = computed(() =>
   room.value?.inviteCode ? `${window.location.origin}/i/${room.value.inviteCode}` : '',
 );
+const whatsappInvite = computed(() => {
+  const game = t(`games.${room.value?.gameId ?? 'truco'}`).toLowerCase();
+  return `https://wa.me/?text=${encodeURIComponent(`${t('room.whatsappText', { game })} ${inviteUrl.value}`)}`;
+});
 const copied = ref(false);
 async function copyInvite() {
   await navigator.clipboard.writeText(inviteUrl.value);
@@ -105,7 +109,7 @@ const play = (move: string) => actions.play(move);
     <template v-else>
       <header class="mb-2 flex items-center gap-2 sm:mb-4 sm:flex-wrap sm:gap-3">
         <RouterLink
-          to="/"
+          to="/truco"
           class="shrink-0 text-sm text-stone-400 hover:text-amber-300"
           :aria-label="t('room.backToLobby')"
           >← <span class="hidden sm:inline">{{ t('room.backToLobby') }}</span></RouterLink
@@ -128,7 +132,7 @@ const play = (move: string) => actions.play(move);
         {{ error }}
       </p>
 
-      <div class="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div class="grid gap-6 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section>
           <!-- Lobby -->
           <div v-if="room.status === 'lobby'" class="space-y-4">
@@ -156,7 +160,12 @@ const play = (move: string) => actions.play(move);
                     {{ agentPresence(s.index)?.label }}
                   </p>
                   <label
-                    v-if="s.user && s.user.id === session.user?.id && room.gameId === 'truco'"
+                    v-if="
+                      s.user &&
+                      s.mode !== 'human' &&
+                      s.user.id === session.user?.id &&
+                      room.gameId === 'truco'
+                    "
                     class="mt-1 flex items-center gap-1.5 text-xs text-stone-400"
                     :title="t(`personality.hints.${s.personality}`)"
                   >
@@ -174,7 +183,7 @@ const play = (move: string) => actions.play(move);
                     </select>
                   </label>
                   <p
-                    v-else-if="s.user && room.gameId === 'truco'"
+                    v-else-if="s.user && s.mode !== 'human' && room.gameId === 'truco'"
                     class="mt-1 text-xs text-stone-400"
                     :title="t(`personality.hints.${s.personality}`)"
                   >
@@ -224,12 +233,19 @@ const play = (move: string) => actions.play(move);
                 <option v-for="a in agents" :key="a.id" :value="a.id">{{ a.name }}</option>
               </select>
             </div>
-            <div v-if="room.inviteCode" class="panel flex items-center gap-3 p-4">
+            <div v-if="room.inviteCode" class="panel flex flex-wrap items-center gap-3 p-4">
               <span class="label !mb-0">{{ t('room.invite') }}</span>
               <code class="flex-1 truncate text-sm text-stone-300">{{ inviteUrl }}</code>
               <button class="btn-ghost !py-1.5 text-xs" @click="copyInvite">
                 {{ copied ? t('room.copied') : t('room.copy') }}
               </button>
+              <a
+                class="btn-primary !py-1.5 text-xs"
+                :href="whatsappInvite"
+                target="_blank"
+                rel="noopener"
+                >{{ t('room.whatsapp') }}</a
+              >
             </div>
             <div v-if="isOwner" class="flex items-center gap-3">
               <button class="btn-primary" :disabled="!full" @click="actions.start()">

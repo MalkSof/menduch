@@ -97,3 +97,10 @@ Open a "New game" issue first so we can agree on variants and the move format.
 ## Reporting security issues
 
 Please don't open public issues for vulnerabilities — see [SECURITY.md](SECURITY.md).
+
+## Adding a game to the site
+
+Games that are pages of their own live in `apps/web/public/<name>/` (see `ping-pong`). To put one on the
+home page, the footer and the structured data, add one entry to `GAMES` in `apps/web/src/games.ts`, with a
+1200×750 picture under `apps/web/public/assets/<name>/`, and one line in `public/sitemap.xml` and
+`public/llms.txt`. `games.test.ts` tells you what is missing.

@@ -70,11 +70,15 @@ function cambiaCamara({ fase, error, texto }) {
   }
   if (etapa !== 'prepara') return;
   $('enlace').hidden = fase !== 'esperando' || !camara.link;
-  if (fase === 'pidiendo') decir('Prendiendo la cámara', 'Si el navegador pregunta, tocá Permitir.');
+  if (fase === 'pidiendo')
+    decir('Prendiendo la cámara', 'Si el navegador pregunta, tocá Permitir.');
   else if (fase === 'cargando') decir('Ya casi', 'La primera vez tarda unos segundos.');
   else if (fase === 'esperando' && camara.link) {
     dibujarQR($('qr'), camara.link);
-    decir('Escaneá el código con el celu', 'Después apoyalo parado, mirándote, al lado de la pantalla.');
+    decir(
+      'Escaneá el código con el celu',
+      'Después apoyalo parado, mirándote, al lado de la pantalla.',
+    );
   } else if (fase === 'esperando') decir('Preparando el código');
 }
 function llegaCuerpo(c) {
@@ -129,7 +133,7 @@ function acomodarse(c, seVe) {
   retratar(v, c, true);
   let listo = 0;
   if (!seVe) decir('Ponete frente a la cámara', 'Tienen que entrar tu cabeza y tus brazos.');
-  else if (cuerpo.escala > 0.42) decir('Alejate un poco', 'Dos pasos para atrás alcanzan.');
+  else if (cuerpo.escala > 0.36) decir('Alejate un poco', 'Dos pasos para atrás alcanzan.');
   else {
     decir('Levantá la mano con la que jugás', 'Dejala arriba hasta que se llene la barra.');
     listo = Math.min(1, cuerpo.arribaHace(c.t) / LEVANTAR);
