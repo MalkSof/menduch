@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tenis con la cámara: jugá con tu cuerpo, gratis | Menduch</title>
+    <meta
+      name="description"
+      content="Tenis gratis en el navegador que se juega con el cuerpo: la cámara sigue tus movimientos y tu brazo es la raqueta. En la compu o el celular, sin descargar nada."
+    />
+    <link rel="canonical" href="https://menduch.com/tenis/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Menduch" />
+    <meta property="og:url" content="https://menduch.com/tenis/" />
+    <meta property="og:title" content="Tenis: jugá con tu cuerpo" />
+    <meta
+      property="og:description"
+      content="La cámara te sigue y tu brazo es la raqueta. Gratis y sin descargar."
+    />
+    <meta property="og:image" content="https://menduch.com/tenis/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#b9572f" />
+    <link rel="icon" href="icono.svg" />
+    <script src="/hit.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400..900&display=swap"
+    />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <canvas id="escena" aria-hidden="true"></canvas>
+
+    <main id="menu">
+      <div class="ficha">
+        <h1>Tenis</h1>
+        <p class="bajada">Tu brazo es la raqueta. La cámara sigue tus movimientos.</p>
+        <h2 id="tRival">Elegí rival</h2>
+        <div id="rivales" role="radiogroup" aria-labelledby="tRival"></div>
+        <button class="boton" id="conCamara" type="button">Jugar con la cámara</button>
+        <p id="aviso" role="alert"></p>
+        <div class="otras">
+          <button class="suelto" id="conCelu" type="button">Usar la cámara del celu</button>
+          <button class="suelto" id="sinCamara" type="button">Jugar sin cámara</button>
+        </div>
+        <p class="nota">Tu imagen no se graba ni se manda a ningún lado.</p>
+        <a class="volver" href="/">Volver a Menduch</a>
+      </div>
+    </main>
+
+    <div id="prepara" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="paso" role="status">Prendiendo la cámara</h2>
+        <p id="detalle"></p>
+        <div id="enlace" hidden>
+          <canvas id="qr" width="328" height="328" role="img" aria-label="Código QR"></canvas>
+        </div>
+        <div id="espejo" hidden>
+          <canvas id="vista" width="640" height="480" aria-hidden="true"></canvas>
+          <div id="carga"><i></i></div>
+        </div>
+        <button class="suelto" id="cancelar" type="button">Volver</button>
+      </div>
+    </div>
+
+    <div id="juego" hidden>
+      <table id="tantos">
+        <caption>
+          Gana quien llega a 3 games
+        </caption>
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col">Games</th>
+            <th scope="col">Puntos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="fYo">
+            <th scope="row">Vos</th>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr id="fRival">
+            <th scope="row"></th>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+        </tbody>
+      </table>
+      <div id="arribaDer">
+        <button id="bSonido" type="button">Silenciar</button>
+        <button id="bPausa" type="button">Pausa</button>
+      </div>
+      <p id="cartel" role="status"></p>
+      <p id="flecha" aria-hidden="true"></p>
+      <p id="golpe"></p>
+      <canvas id="mini" width="240" height="180" aria-hidden="true" hidden></canvas>
+    </div>
+
+    <div id="pausa" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tPausa">En pausa</h2>
+        <p id="xPausa"></p>
+        <button class="boton" id="seguir" type="button">Seguir</button>
+        <button class="suelto" id="salir" type="button">Salir al menú</button>
+      </div>
+    </div>
+    <div id="fin" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tFin"></h2>
+        <p id="xFin"></p>
+        <button class="boton" id="otra" type="button">Revancha</button>
+        <p class="nota" id="mFin">También podés levantar una mano.</p>
+        <button class="suelto" id="salir2" type="button">Cambiar de rival</button>
+      </div>
+    </div>
+    <noscript>Para jugar hace falta JavaScript.</noscript>
+    <script type="module" src="juego.js"></script>
+  </body>
+</html>
