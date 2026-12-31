@@ -101,6 +101,19 @@ export const GAMES: readonly Game[] = [
     genre: 'Deportes',
   },
   {
+    id: 'golf',
+    name: { es: 'Golf', en: 'Golf' },
+    href: '/golf/',
+    image: '/assets/golf/portada-1.webp',
+    color: '#1f5a2c',
+    text: {
+      es: 'Tu celu es el palo: llevalo atrás y pegale.',
+      en: 'Your phone is the club: take it back and swing.',
+    },
+    needs: PHONE_AND_COMPUTER,
+    genre: 'Deportes',
+  },
+  {
     id: 'truco',
     name: { es: 'Truco', en: 'Truco' },
     href: '/truco',

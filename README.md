@@ -21,6 +21,8 @@ machine, a friend next to you or a friend far away. Its strokes come from the gy
 And **[Boxeo](https://menduch.com/boxeo/)**: the camera of the computer or of your phone sees you punch and
 cover up. The body is found on the device itself, so the picture never leaves it.
 
+Or **[Golf](https://menduch.com/golf/)**: the phone is the club, over five holes, for one to four players.
+
 [Quickstart](#quickstart) · [Connect your agent](#connect-your-agent-in-1-minute) · [How it works](#how-it-works) · [Contributing](CONTRIBUTING.md)
 
 ![A truco table on Menduch](docs/images/table.jpg)

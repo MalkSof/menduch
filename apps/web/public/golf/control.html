@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Palo de golf</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1f5a2c" />
+    <link rel="icon" href="icono.svg" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400..900&display=swap"
+    />
+    <link rel="stylesheet" href="control.css" />
+  </head>
+  <body>
+    <main id="entrar">
+      <h1>Tu celu es el palo</h1>
+      <ul>
+        <li>Agarralo fuerte con las dos manos, de la parte de abajo.</li>
+        <li>Fijate que no haya nadie ni nada cerca.</li>
+        <li>Mirá la pantalla de la compu, no esta.</li>
+      </ul>
+      <label id="pide" hidden
+        >El código que se ve en la compu
+        <input
+          id="codigo"
+          maxlength="6"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+      /></label>
+      <button id="conectar" type="button">Conectar</button>
+      <p id="nota" role="status"></p>
+    </main>
+    <main id="palo" hidden>
+      <div id="arriba">
+        <span id="quien">Conectado</span>
+        <button id="accion" type="button">Jugar</button>
+      </div>
+      <div id="centro">
+        <p id="dice" role="status"></p>
+        <div id="barra"><i></i><b></b></div>
+      </div>
+      <div id="apuntar">
+        <button id="izq" type="button" aria-label="Apuntar más a la izquierda">◀</button>
+        <span>Apuntar</span>
+        <button id="der" type="button" aria-label="Apuntar más a la derecha">▶</button>
+      </div>
+    </main>
+    <script type="module" src="control.js"></script>
+  </body>
+</html>

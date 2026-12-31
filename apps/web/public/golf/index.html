@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Golf con el celu como palo, gratis | Menduch</title>
+    <meta
+      name="description"
+      content="Golf gratis en el navegador: escaneás un QR y tu celular es el palo. Cinco hoyos, solo o hasta cuatro amigos. Sin descargar nada."
+    />
+    <link rel="canonical" href="https://menduch.com/golf/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Menduch" />
+    <meta property="og:url" content="https://menduch.com/golf/" />
+    <meta property="og:title" content="Golf: tu celu es el palo" />
+    <meta
+      property="og:description"
+      content="Escaneá el QR, llevá el celu para atrás y pegale. Gratis y sin descargar."
+    />
+    <meta property="og:image" content="https://menduch.com/golf/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1f5a2c" />
+    <link rel="icon" href="icono.svg" />
+    <script src="/hit.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400..900&display=swap"
+    />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <canvas id="escena" aria-hidden="true"></canvas>
+
+    <main id="menu">
+      <header>
+        <h1>Golf</h1>
+        <p>
+          Tu celu es el palo. Son cinco hoyos: metela en cada uno con la menor cantidad de golpes.
+        </p>
+        <p class="soloCelu">
+          Mejor en una compu o una tele, con el celu en la mano. Acá también podés jugar, con el
+          dedo.
+        </p>
+      </header>
+      <section class="ficha" aria-labelledby="tCelu" id="fCelu">
+        <div id="sinCelu">
+          <h2 id="tCelu">Conectá el celu</h2>
+          <div class="qr">
+            <canvas
+              id="qr"
+              width="328"
+              height="328"
+              role="img"
+              aria-label="Código QR para conectar el celu"
+              hidden
+            ></canvas>
+            <ol>
+              <li>Escaneá el código con la cámara.</li>
+              <li>Tocá <b>Conectar</b> y dejá que lea el movimiento.</li>
+              <li>Agarralo con las dos manos, apuntando al piso.</li>
+            </ol>
+          </div>
+          <p class="nota">
+            ¿No escanea? En el celu entrá a <b id="link"></b> y poné <b id="codigo">······</b>
+          </p>
+        </div>
+        <div id="conCelu" hidden>
+          <h2>Probá el palo</h2>
+          <p>Cuanto más atrás lo llevás, más lejos va. Llevalo hasta la marca amarilla y pegale.</p>
+          <div class="medidor" id="prueba"><i></i><b></b></div>
+          <p id="lectura" role="status"></p>
+        </div>
+        <p id="aviso" role="status"></p>
+      </section>
+      <section class="ficha" aria-labelledby="tCuantos">
+        <h2 id="tCuantos">¿Cuántos juegan?</h2>
+        <div id="cuantos" role="radiogroup" aria-labelledby="tCuantos"></div>
+        <p class="nota" id="notaCuantos"></p>
+        <button class="boton" id="jugar" type="button">Jugar</button>
+        <p class="nota" id="sinNada">
+          Sin celu: mantené apretada la barra espaciadora o el clic, y soltá en la marca.
+        </p>
+      </section>
+      <a class="volver" href="/">Volver a Menduch</a>
+    </main>
+
+    <div id="juego" hidden>
+      <div id="datos">
+        <b id="dHoyo"></b>
+        <span id="dGolpe"></span>
+        <span id="dVa"></span>
+      </div>
+      <div id="arribaDer">
+        <button id="bSonido" type="button">Silenciar</button>
+        <button id="bPausa" type="button">Pausa</button>
+      </div>
+      <div id="bandera" hidden></div>
+      <div id="cartel" role="status"><b></b><span></span></div>
+      <div id="abajo">
+        <p id="ayuda" role="status"></p>
+        <div class="fila">
+          <button id="izq" type="button" aria-label="Apuntar más a la izquierda">◀</button>
+          <div class="medidor" id="medidor"><i></i><b></b><u></u></div>
+          <button id="der" type="button" aria-label="Apuntar más a la derecha">▶</button>
+        </div>
+        <p id="palo"></p>
+      </div>
+    </div>
+
+    <div id="pausa" class="tapa" hidden>
+      <div class="ficha">
+        <h2>En pausa</h2>
+        <p id="xPausa"></p>
+        <button class="boton" id="seguir" type="button">Seguir</button>
+        <button class="suelto" id="salir" type="button">Salir al menú</button>
+      </div>
+    </div>
+    <div id="fin" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tFin"></h2>
+        <p id="xFin"></p>
+        <table id="tarjeta"></table>
+        <button class="boton" id="otra" type="button">Otra vuelta</button>
+        <button class="suelto" id="salir2" type="button">Volver al menú</button>
+      </div>
+    </div>
+    <noscript>Para jugar hace falta JavaScript.</noscript>
+    <script type="module" src="juego.js"></script>
+  </body>
+</html>
