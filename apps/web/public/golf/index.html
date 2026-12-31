@@ -6,7 +6,7 @@
     <title>Golf con el celu como palo, gratis | Menduch</title>
     <meta
       name="description"
-      content="Golf gratis en el navegador: escaneás un QR y tu celular es el palo. Cinco hoyos, solo o hasta cuatro amigos. Sin descargar nada."
+      content="Golf gratis en el navegador: escaneás un QR y tu celular es el palo. Solo, con amigos en tu casa o a distancia. Sin descargar nada."
     />
     <link rel="canonical" href="https://menduch.com/golf/" />
     <meta property="og:type" content="website" />
@@ -34,60 +34,143 @@
     <link rel="stylesheet" href="estilo.css" />
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <g id="cuerpo" fill="none" stroke="#1d2420" stroke-width="6" stroke-linecap="round">
+          <circle cx="40" cy="13" r="6" fill="#1d2420" />
+          <path d="M40 27v22M40 49l-9 24M40 49l9 24" />
+        </g>
+        <g id="brazo">
+          <path d="M40 28v19" stroke="#1f5a2c" stroke-width="6" stroke-linecap="round" />
+          <rect x="35.5" y="45" width="9" height="19" rx="2.5" fill="#c8322b" />
+        </g>
+      </defs>
+    </svg>
     <canvas id="escena" aria-hidden="true"></canvas>
 
     <main id="menu">
-      <header>
+      <section class="paso" data-paso="inicio">
         <h1>Golf</h1>
-        <p>
-          Tu celu es el palo. Son cinco hoyos: metela en cada uno con la menor cantidad de golpes.
-        </p>
-        <p class="soloCelu">
-          Mejor en una compu o una tele, con el celu en la mano. Acá también podés jugar, con el
-          dedo.
-        </p>
-      </header>
-      <section class="ficha" aria-labelledby="tCelu" id="fCelu">
-        <div id="sinCelu">
-          <h2 id="tCelu">Conectá el celu</h2>
-          <div class="qr">
-            <canvas
-              id="qr"
-              width="328"
-              height="328"
-              role="img"
-              aria-label="Código QR para conectar el celu"
-              hidden
-            ></canvas>
-            <ol>
-              <li>Escaneá el código con la cámara.</li>
-              <li>Tocá <b>Conectar</b> y dejá que lea el movimiento.</li>
-              <li>Agarralo con las dos manos, apuntando al piso.</li>
-            </ol>
-          </div>
-          <p class="nota">
-            ¿No escanea? En el celu entrá a <b id="link"></b> y poné <b id="codigo">······</b>
-          </p>
+        <p class="frase">Tu celu es el palo de golf.</p>
+        <div class="grandes">
+          <button class="boton" id="bJugar" type="button">Jugar</button>
+          <button class="boton claro" id="bAmigo" type="button">Con un amigo</button>
         </div>
-        <div id="conCelu" hidden>
-          <h2>Probá el palo</h2>
-          <p>Cuanto más atrás lo llevás, más lejos va. Llevalo hasta la marca amarilla y pegale.</p>
-          <div class="medidor" id="prueba"><i></i><b></b></div>
-          <p id="lectura" role="status"></p>
+        <ol class="pasos">
+          <li>
+            <svg viewBox="0 0 80 80" aria-hidden="true">
+              <use href="#cuerpo" />
+              <g class="brazo"><use href="#brazo" /></g>
+            </svg>
+            Apuntá al piso
+          </li>
+          <li>
+            <svg viewBox="0 0 80 80" aria-hidden="true">
+              <use href="#cuerpo" />
+              <g class="brazo atras"><use href="#brazo" /></g>
+            </svg>
+            Llevalo atrás
+          </li>
+          <li>
+            <svg viewBox="0 0 80 80" aria-hidden="true">
+              <use href="#cuerpo" />
+              <g class="brazo pega"><use href="#brazo" /></g>
+            </svg>
+            ¡Pegale!
+          </li>
+        </ol>
+        <a class="suelto" href="/">Volver a Menduch</a>
+        <div data-aviso="golf"></div>
+      </section>
+
+      <section class="paso ficha" data-paso="amigo" hidden>
+        <h2>¿Dónde está tu amigo?</h2>
+        <button class="boton opcion" id="bAca" type="button">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <rect x="35" y="8" width="50" height="32" rx="4" fill="#1f5a2c" />
+            <g transform="translate(0 26) scale(.68)"><use href="#cuerpo" /></g>
+            <g transform="translate(66 26) scale(.68)"><use href="#cuerpo" /></g>
+          </svg>
+          Acá, los dos juntos
+        </button>
+        <button class="boton opcion" id="bCasa" type="button">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <path
+              d="M4 38l24-22 24 22M68 38l24-22 24 22"
+              fill="none"
+              stroke="#c8322b"
+              stroke-width="6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M10 38h36v34H10zM74 38h36v34H74z"
+              fill="#fffaf0"
+              stroke="#1d2420"
+              stroke-width="3"
+            />
+            <g transform="translate(12 40) scale(.4)"><use href="#cuerpo" /></g>
+            <g transform="translate(76 40) scale(.4)"><use href="#cuerpo" /></g>
+          </svg>
+          Cada uno en su casa
+        </button>
+        <button class="suelto atras" type="button">Volver</button>
+      </section>
+
+      <section class="paso ficha" data-paso="cuantos" hidden>
+        <h2>¿Cuántos juegan?</h2>
+        <p>Se van pasando el celu.</p>
+        <div id="cuantos"></div>
+        <button class="suelto atras" type="button">Volver</button>
+      </section>
+
+      <section class="paso ficha" data-paso="mandar" hidden>
+        <h2 id="tMandar">Invitá a tu amigo</h2>
+        <button class="boton" id="mandar" type="button" disabled>Mandar el link</button>
+        <p id="notaMandar" role="status">Mandáselo por mensaje. Cuando lo abra, empiezan.</p>
+        <p class="espera"><i></i>Esperando a tu amigo</p>
+        <button class="suelto atras" type="button">Volver</button>
+      </section>
+
+      <section class="paso" data-paso="invitado" hidden>
+        <h1>Golf</h1>
+        <p class="frase">Tu amigo te invitó a jugar.</p>
+        <div class="grandes">
+          <button class="boton" id="bEntrar" type="button">Jugar</button>
         </div>
-        <p id="aviso" role="status"></p>
       </section>
-      <section class="ficha" aria-labelledby="tCuantos">
-        <h2 id="tCuantos">¿Cuántos juegan?</h2>
-        <div id="cuantos" role="radiogroup" aria-labelledby="tCuantos"></div>
-        <p class="nota" id="notaCuantos"></p>
-        <button class="boton" id="jugar" type="button">Jugar</button>
-        <p class="nota" id="sinNada">
-          Sin celu: mantené apretada la barra espaciadora o el clic, y soltá en la marca.
+
+      <section class="paso ficha" data-paso="celu" hidden>
+        <h2>Agarrá tu celu</h2>
+        <p>Apuntá la cámara del celu a este dibujo de cuadraditos y abrí el link.</p>
+        <canvas
+          id="qr"
+          width="328"
+          height="328"
+          role="img"
+          aria-label="Dibujo de cuadraditos para abrir con el celu"
+        ></canvas>
+        <p class="nota">
+          ¿No anda? En el celu entrá a <b id="link"></b> y poné <b id="codigo">······</b>
         </p>
+        <button class="suelto" id="sinCelu" type="button">Jugar sin celu</button>
+        <button class="suelto atras" type="button">Volver</button>
       </section>
-      <div data-aviso="golf" style="justify-self: start; grid-column: 1 / -1"></div>
-      <a class="volver" href="/">Volver a Menduch</a>
+
+      <section class="paso ficha" data-paso="probar" hidden>
+        <h2>Probá tu palo</h2>
+        <p>Más atrás es más fuerte. Llegá a la estrella y pegale.</p>
+        <div class="medidor" id="prueba"><i></i><b>★</b></div>
+        <p id="lectura" role="status"></p>
+        <button class="boton" id="listo" type="button">Jugar</button>
+      </section>
+
+      <section class="paso ficha" data-paso="esperar" hidden>
+        <h2>¡Ya casi!</h2>
+        <p class="espera"><i></i><span id="estadoEspera">Esperando a tu amigo</span></p>
+        <button class="suelto atras" type="button">Volver</button>
+      </section>
+      <p id="aviso" role="status"></p>
     </main>
 
     <div id="juego" hidden>
@@ -104,12 +187,11 @@
       <div id="cartel" role="status"><b></b><span></span></div>
       <div id="abajo">
         <p id="ayuda" role="status"></p>
-        <div class="fila">
+        <div class="fila" id="fila">
           <button id="izq" type="button" aria-label="Apuntar más a la izquierda">◀</button>
-          <div class="medidor" id="medidor"><i></i><b></b><u></u></div>
+          <div class="medidor" id="medidor"><i></i><b>★</b><u></u></div>
           <button id="der" type="button" aria-label="Apuntar más a la derecha">▶</button>
         </div>
-        <p id="palo"></p>
       </div>
     </div>
 
@@ -118,7 +200,7 @@
         <h2>En pausa</h2>
         <p id="xPausa"></p>
         <button class="boton" id="seguir" type="button">Seguir</button>
-        <button class="suelto" id="salir" type="button">Salir al menú</button>
+        <button class="suelto" id="salir" type="button">Salir</button>
       </div>
     </div>
     <div id="fin" class="tapa" hidden>
@@ -126,8 +208,8 @@
         <h2 id="tFin"></h2>
         <p id="xFin"></p>
         <table id="tarjeta"></table>
-        <button class="boton" id="otra" type="button">Otra vuelta</button>
-        <button class="suelto" id="salir2" type="button">Volver al menú</button>
+        <button class="boton" id="otra" type="button">Jugar otra vez</button>
+        <button class="suelto" id="salir2" type="button">Salir</button>
         <div data-aviso="golf" style="margin-top: 16px"></div>
       </div>
     </div>

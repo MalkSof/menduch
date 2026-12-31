@@ -1,9 +1,11 @@
 // The computer's side: shows the round, listens to the phone and tells it what happened.
+import { invitar } from '../comun/invitar.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Escena } from './escena.js';
 import { CANCHA, PAR } from './hoyos.js';
 import { Mando } from './mando.js';
-import { Partido, contra, nombrePuntaje } from './partido.js';
+import { Distancia } from './distancia.js';
+import { Partido, nombrePuntaje } from './partido.js';
 import { Sonido } from './sonido.js';
 import { ATRAS, LISTO, TOPE, fuerzaDe } from './swing.js';
 
@@ -35,13 +37,21 @@ await Promise.race([
 const escena = new Escena($('escena'));
 escena.poner(CANCHA[0]);
 const sonido = new Sonido();
-let jugadores = Math.min(4, Math.max(1, Number(leer('jugadores')) || 1));
+// An invitation: the address carries the code of the friend's game.
+const invitacion = /^#([a-z]{6})$/i.exec(location.hash)?.[1].toUpperCase() ?? null;
+/** 'solo', 'aca' (passing one phone) or 'lejos' (each one at home). */
+let modo = 'solo';
+let jugadores = 2;
+const soy = invitacion ? 1 : 0;
 let partido = null;
 let pausado = false;
 /** The swing with the key or the finger: how full it is, and what is left of the way down. */
 const mano = { carga: null, baja: null };
 
 const enCurso = () => !!partido && partido.fase !== 'fin';
+const lejos = () => !!partido?.alterna;
+/** Whether the stroke is made here. */
+const meToca = () => !lejos() || partido.turno === soy;
 const corto = () => !!partido?.palo.corto;
 const tope = () => (corto() ? TOPE.corto : TOPE.largo);
 
@@ -50,20 +60,19 @@ const paginaCelu = new URL('control.html', location.href);
 paginaCelu.search = paginaCelu.hash = '';
 const mando = new Mando({
   cambio() {
-    pintarMenu();
+    alCambiarMando();
     if (mando.par) {
       $('aviso').textContent = '';
       if (pausado && porCorte) pausar(false);
     } else if (enCurso()) {
-      if (!pausado) cortado('Se desconectó el celu. Tocá Conectar en el celu para volver.');
-    } else $('aviso').textContent = 'Se desconectó el celu.';
+      if (!pausado) cortado('Tu celu se fue. Tocá Conectar en el celu.');
+    } else $('aviso').textContent = 'Tu celu se fue. Abrí el dibujo otra vez.';
   },
   golpe: ({ atras, desvio }) => golpe(fuerzaDe(atras, corto()), desvio),
   orden: ordenar,
   mira: (n) => apuntar(n),
   codigo(c) {
     dibujarQR($('qr'), `${paginaCelu.href}#${c}`);
-    $('qr').hidden = false;
     $('codigo').textContent = c;
   },
   error: (t) => ($('aviso').textContent = t),
@@ -74,25 +83,98 @@ function cortado(motivo) {
   porCorte = true;
 }
 
-const ESTADO = { menu: 0, pega: 1, mira: 2, pausa: 3, fin: 4, pase: 5, vista: 6 };
+const ESTADO = { menu: 0, pega: 1, mira: 2, pausa: 3, fin: 4, pase: 5, vista: 6, ajeno: 7 };
 function contar() {
   let e = ESTADO.menu;
   if (partido) e = ESTADO[partido.fase] ?? ESTADO.mira;
+  if (partido?.fase === 'pega' && !meToca()) e = ESTADO.ajeno;
   if (pausado) e = ESTADO.pausa;
   mando.contar(
     e,
     corto(),
     (partido ? partido.ideal : PRUEBA) * tope(),
-    partido?.varios ? partido.turno + 1 : 0,
+    partido?.varios && !lejos() ? partido.turno + 1 : 0,
     partido?.golpes ?? 0,
   );
 }
 setInterval(() => {
   contar();
   if (enCurso() && !pausado && mando.par && performance.now() - mando.visto > RESPIRO) {
-    cortado('No llega la señal del celu. Fijate que tenga la pantalla prendida.');
+    cortado('Prendé la pantalla de tu celu.');
   }
 }, 100);
+
+// ---------------------------------------------------------------- a friend who is somewhere else
+let amigo = null;
+let hechos = 0; // shots of the list already shown here
+let linkAmigo = '';
+function abrirDistancia() {
+  amigo = new Distancia(invitacion, {
+    cambio() {
+      if (amigo.par && paso === 'mandar') ir('celu', true);
+      decirEspera();
+    },
+    llega: llegaAmigo,
+    codigo(c) {
+      linkAmigo = `${location.origin}${location.pathname}#${c}`;
+      $('mandar').disabled = false;
+    },
+    error(t) {
+      if (!t) return;
+      if (invitacion) poner('estadoEspera', 'Este link ya no sirve. Pedile otro a tu amigo.');
+      else $('aviso').textContent = 'No hay internet. Recargá la página.';
+    },
+  });
+  void amigo.abrir();
+}
+function decirEspera() {
+  if (partido?.fase === 'fin') poner('otra', amigo.par ? 'Jugar otra vez' : 'Tu amigo se fue');
+  poner('estadoEspera', amigo.par ? 'Esperando a tu amigo' : 'Tu amigo se fue. Esperá un momento');
+}
+function llegaAmigo() {
+  const { c } = amigo;
+  if (!c.suyo) return;
+  if (!invitacion) {
+    // Whoever invited starts the round, once both have said they are ready.
+    if (c.listo && c.suyo.listo && c.suyo.partida === c.partida && !enCurso()) {
+      c.empezar(++rondas);
+      abrirPartido();
+    }
+    return;
+  }
+  if (c.suyo.partida === c.partida) return;
+  c.empezar(c.suyo.partida);
+  if (c.partida) abrirPartido();
+  else {
+    salir();
+    ir('esperar', true);
+  }
+}
+let rondas = 0;
+const alDia = () => hechos === amigo.c.tiros.length && !amigo.c.falta;
+/** Shows the shots that came from the other side; those from long ago, all at once. */
+function repetir() {
+  if (!lejos() || pausado) return;
+  const { tiros, suyo } = amigo.c;
+  if (tiros.length - hechos > 1) {
+    partido.avisar = () => {};
+    while (hechos < tiros.length - 1) {
+      if (partido.fase !== 'pega') partido.avanzar(60);
+      else partido.repetir(tiros[hechos++]);
+    }
+    while (partido.fase !== 'pega') partido.avanzar(60);
+    partido.avisar = pasa;
+    escena.vestir(partido.turno);
+    pasa('pega');
+  }
+  if (partido.fase !== 'pega') return;
+  if (hechos < tiros.length) {
+    partido.repetir(tiros[hechos++]);
+    escena.golfista.golpear();
+    sonido.golpe(partido.ultimo.fuerza, corto());
+  } else if (!meToca() && suyo && suyo.mira !== partido.mira)
+    partido.apuntar(suyo.mira - partido.mira);
+}
 
 // ---------------------------------------------------------------- swings
 function golpe(fuerza, desvio) {
@@ -101,14 +183,20 @@ function golpe(fuerza, desvio) {
     sonido.golpe(fuerza, false);
     mando.avisar(1, 40);
     const e = fuerza - PRUEBA;
-    let t = '¡Justo en la marca!';
-    if (e > 0.08) t = 'Te pasaste un poco. Va a ir más lejos.';
-    else if (e < -0.08) t = 'Te faltó un poco. Va a quedar corta.';
+    let t = '¡Perfecto! Ya podés jugar.';
+    if (e > 0.08) t = 'Te pasaste de la estrella. Probá otra vez.';
+    else if (e < -0.08) t = 'No llegaste a la estrella. Probá otra vez.';
     $('lectura').textContent = t;
     ultima = performance.now();
     return;
   }
-  if (pausado || !partido.golpear({ fuerza, desvio })) return;
+  if (pausado || !meToca() || (lejos() && !alDia())) return;
+  const tiro = partido.golpear({ fuerza, desvio });
+  if (!tiro) return;
+  if (lejos()) {
+    hechos++;
+    amigo.anotar(tiro);
+  }
   escena.golfista.golpear();
   sonido.golpe(fuerza, corto());
   mando.avisar(1, Math.round(25 + fuerza * 40));
@@ -116,12 +204,12 @@ function golpe(fuerza, desvio) {
 }
 let ultima = -1e9;
 function apuntar(n) {
-  if (partido?.fase === 'pega' && !pausado) partido.apuntar(n);
+  if (partido?.fase === 'pega' && !pausado && meToca()) partido.apuntar(n);
 }
 function apretar() {
   if (!partido || pausado) return;
   if (partido.fase !== 'pega') partido.seguir();
-  else if (!mando.par && mano.baja === null) mano.carga = 0;
+  else if (meToca() && !mando.par && mano.baja === null) mano.carga = 0;
 }
 function largar() {
   if (mano.carga === null) return;
@@ -132,7 +220,7 @@ function largar() {
 }
 /** Moves the swing of the key, and says how far back the club is, in radians. */
 function moverMano(dt) {
-  if (partido?.fase !== 'pega' || pausado) {
+  if (partido?.fase !== 'pega' || pausado || !meToca()) {
     mano.carga = mano.baja = null;
     return 0;
   }
@@ -162,53 +250,55 @@ function cartel(titulo, texto, ms) {
 const sacarCartel = () => $('cartel').classList.remove('ve');
 const metros = (m) => (m < 10 ? `${m.toFixed(1).replace('.', ',')} m` : `${Math.round(m)} m`);
 const enLetras = (n) => (n === 1 ? '1 golpe' : `${n} golpes`);
-const nombre = (j) => `Jugador ${j + 1}`;
+function nombre(j) {
+  if (!lejos()) return `Jugador ${j + 1}`;
+  return j === soy ? 'Vos' : 'Tu amigo';
+}
 
 const PASA = {
   pase() {
     escena.cortar();
-    const como = mando.par ? 'Pasale el celu y tocá "Ya lo tengo"' : 'Tocá la pantalla o la barra';
+    const como = mando.par ? 'Pasale el celu' : 'Tocá la pantalla o la barra';
     cartel(`Juega ${nombre(partido.turno).toLowerCase()}`, como, 0);
     escena.vestir(partido.turno);
   },
   vista() {
     const h = partido.hoyo;
     escena.vestir(partido.turno);
-    const largo = Math.round(partido.alHoyo);
-    cartel(
-      h.nombre,
-      `Hoyo ${partido.n + 1}, ${largo} metros. Par ${h.par}: hacelo en ${h.par} golpes`,
-      3300,
-    );
+    cartel(`Hoyo ${partido.n + 1}`, `La meta: meterla en ${h.par} golpes`, 3300);
   },
   pega() {
     sacarCartel();
-    if (vieja !== partido.n || partido.golpes === 0) escena.cortar();
-    vieja = partido.n;
+    escena.vestir(partido.turno);
+    const clave = `${partido.n} ${partido.turno}`;
+    if (vieja !== clave || partido.golpes === 0) escena.cortar();
+    if (lejos() && vieja !== clave) cartel(meToca() ? '¡Te toca!' : 'Le toca a tu amigo', '', 1500);
+    vieja = clave;
   },
   vuela: sacarCartel,
   toca({ tipo, suelo }) {
     sonido[tipo](suelo);
-    if (tipo === 'agua')
-      cartel('¡Al agua!', 'Suma un golpe y tirás otra vez desde el mismo lugar', 2600);
-    if (tipo === 'afuera') cartel('Se fue de la cancha', 'Suma un golpe y tirás otra vez', 2600);
+    if (tipo === 'agua') cartel('¡Al agua!', 'Cuenta un golpe más. Se tira otra vez', 2600);
+    if (tipo === 'afuera')
+      cartel('Se fue de la cancha', 'Cuenta un golpe más. Se tira otra vez', 2600);
     if (tipo === 'agua' || tipo === 'afuera') mando.avisar(3, 0);
     if (tipo === 'hoyo') mando.avisar(2, 0);
   },
   queda() {
     if (partido.tiro.fin !== 'quieta') return;
-    const donde = { green: 'En el green', arena: 'En la arena', pasto: 'En el pasto alto' };
-    let t = donde[partido.apoyo] ?? 'Bien puesta';
+    const donde = { green: '¡Muy cerca!', arena: 'En la arena', pasto: 'En el pasto alto' };
+    let t = donde[partido.apoyo] ?? '¡Buen tiro!';
     if (partido.ultimo.desvio > 0.25) t = 'Se te fue a la derecha';
     else if (partido.ultimo.desvio < -0.25) t = 'Se te fue a la izquierda';
-    cartel(t, `Quedan ${metros(partido.alHoyo)}`, 1500);
+    cartel(t, `Faltan ${metros(partido.alHoyo)}`, 1500);
   },
   hoyado() {
-    const { golpes, hoyo, turno, levanta, varios } = partido;
-    if (levanta) cartel('La levantamos', `${enLetras(golpes)}. Vamos al que sigue`, 2900);
+    const { golpes, hoyo, turno, levanta, alterna } = partido;
+    const quien = alterna ? `${nombre(turno)}: ` : '';
+    if (levanta) cartel('Pasamos al que sigue', `${quien}${enLetras(golpes)} es el máximo`, 2900);
     else {
-      const va = varios ? '' : `. Venís ${contra(partido.va(turno))} en total`;
-      cartel(nombrePuntaje(golpes, hoyo.par), `${enLetras(golpes)}${va}`, 2900);
+      const texto = `${quien}${enLetras(golpes)}. La meta era ${hoyo.par}`;
+      cartel(nombrePuntaje(golpes, hoyo.par), texto, 2900);
     }
   },
   fin() {
@@ -216,26 +306,27 @@ const PASA = {
     const total = partido.total(0);
     if (partido.varios) {
       const g = partido.ganadores();
-      $('tFin').textContent =
-        g.length === 1 ? `Ganó ${nombre(g[0]).toLowerCase()}` : 'Empate en la punta';
-      $('xFin').textContent = `${enLetras(partido.total(g[0]))} en los cinco hoyos.`;
+      let t = '¡Empataron!';
+      if (g.length === 1)
+        t = lejos() && g[0] === soy ? '¡Ganaste!' : `Ganó ${nombre(g[0]).toLowerCase()}`;
+      $('tFin').textContent = t;
+      $('xFin').textContent = 'Gana el que hace menos golpes.';
     } else {
       const record = Number(leer('record')) || Infinity;
-      const v = contra(partido.va(0));
-      $('tFin').textContent =
-        total < record && record < Infinity ? '¡Récord tuyo!' : `${total} golpes`;
-      let t = v === 'par' ? 'Justo en el par.' : `${v} contra el par, que es ${PAR}.`;
-      if (total < record) guardar('record', total);
-      else t += ` Tu récord es ${record}.`;
-      $('xFin').textContent = t;
+      const nuevo = total < record;
+      $('tFin').textContent = nuevo && record < Infinity ? '¡Nuevo récord!' : `¡${total} golpes!`;
+      if (nuevo) guardar('record', total);
+      $('xFin').textContent = nuevo
+        ? `La meta era ${PAR}. La próxima, tratá de hacer menos.`
+        : `La meta era ${PAR}. Tu récord es ${record}.`;
     }
     pintarTarjeta();
-    sonido.final(true);
+    sonido.final(!lejos() || partido.ganadores().includes(soy));
     $('fin').hidden = false;
     $('otra').focus();
   },
 };
-let vieja = -1;
+let vieja = '';
 function pasa(que, d) {
   PASA[que]?.(d);
   if (que !== 'toca') contar();
@@ -253,7 +344,7 @@ const fila = (celdas, tag = 'td') => {
 function pintarTarjeta() {
   $('tarjeta').replaceChildren(
     fila([['Hoyo'], ...CANCHA.map((_, i) => [i + 1]), ['Total']], 'th'),
-    fila([['Par'], ...CANCHA.map((h) => [h.par]), [PAR]]),
+    fila([['Meta'], ...CANCHA.map((h) => [h.par]), [PAR]]),
     ...partido.tarjeta.map((g, j) =>
       fila([
         [partido.varios ? nombre(j) : 'Vos'],
@@ -266,12 +357,23 @@ function pintarTarjeta() {
 
 function empezar() {
   sonido.arrancar();
-  const p = new Partido({ jugadores });
+  if (modo !== 'lejos') return abrirPartido();
+  amigo.c.listo = true;
+  poner('otra', 'Esperando a tu amigo');
+  llegaAmigo();
+}
+function abrirPartido() {
+  const p =
+    modo === 'lejos'
+      ? new Partido({ jugadores: 2, alterna: true })
+      : new Partido({ jugadores: modo === 'aca' ? jugadores : 1 });
   partido = p;
+  hechos = 0;
   pausado = porCorte = false;
-  vieja = -1;
+  vieja = '';
   $('menu').hidden = $('fin').hidden = $('pausa').hidden = true;
   $('juego').hidden = false;
+  poner('otra', 'Jugar otra vez');
   document.activeElement?.blur();
   // Only now: there was no round to show while it was being made.
   p.avisar = pasa;
@@ -288,10 +390,13 @@ function pausar(si, motivo = '') {
   contar();
 }
 function salir() {
+  if (!invitacion) amigo?.c.empezar(0);
   partido = null;
   pausado = false;
   $('juego').hidden = $('fin').hidden = $('pausa').hidden = true;
   $('menu').hidden = false;
+  camino = [];
+  ir('inicio', true);
   escena.poner(CANCHA[0]);
   escena.vestir(0);
   escena.cortar();
@@ -299,7 +404,9 @@ function salir() {
 }
 /** The big button of the phone. */
 function ordenar() {
-  if (!enCurso()) empezar();
+  if (!partido) {
+    if (paso === 'probar') seguirSinCelu();
+  } else if (!enCurso()) empezar();
   else if (pausado) pausar(false);
   else if (partido.fase === 'pase' || partido.fase === 'vista') partido.seguir();
   else pausar(true);
@@ -318,15 +425,16 @@ function llenar(m, atras, marca, t) {
   }
 }
 function ayuda(atras) {
+  if (!meToca()) return amigo.par ? 'Le toca a tu amigo' : 'Tu amigo se fue. Lo esperamos';
   if (!mando.par) {
-    if (mano.carga !== null) return '¡Soltá en la marca amarilla!';
+    if (mano.carga !== null) return '¡Soltá en la estrella!';
     return matchMedia('(pointer: coarse)').matches
-      ? 'Mantené apretada la pantalla y soltá en la marca'
-      : 'Mantené apretada la barra y soltá en la marca';
+      ? 'Apretá la pantalla y soltá en la estrella'
+      : 'Apretá la barra espaciadora y soltá en la estrella';
   }
   if (mando.fase === ATRAS) {
     return fuerzaDe(atras, corto()) < partido.ideal - 0.06
-      ? 'Llevalo hasta la marca'
+      ? 'Llevalo hasta la estrella'
       : '¡Ahí! Pegale';
   }
   if (mando.fase === LISTO)
@@ -348,18 +456,17 @@ function escribir(atras) {
   const pega = fase === 'pega';
   poner('dHoyo', `Hoyo ${partido.n + 1} de ${CANCHA.length}`);
   const n = pega ? golpes + 1 : Math.max(1, golpes);
-  poner('dGolpe', `${varios ? `${nombre(turno)}: g` : 'G'}olpe ${n}, par ${hoyo.par}`);
-  const jugados = partido.tarjeta[turno].length;
-  poner('dVa', jugados ? `En total ${contra(partido.va(turno))}` : '');
+  poner('dGolpe', `${varios ? `${nombre(turno)}: g` : 'G'}olpe ${n}`);
+  poner('dVa', `Meta: ${hoyo.par}`);
   $('abajo').classList.toggle('no', fase !== 'pega' && fase !== 'vuela');
+  $('fila').classList.toggle('ajena', !meToca());
   const u = fase === 'vuela' ? partido.ultimo : null;
   llenar($('medidor'), pega ? atras : 0, u ? u.ideal : partido.ideal, u ? u.fuerza : null);
   if (pega) {
     poner('ayuda', ayuda(atras));
-    poner('palo', partido.palo.nombre);
   } else if (u) {
     const e = u.fuerza - u.ideal;
-    poner('ayuda', Math.abs(e) < 0.06 ? '¡Justo!' : e > 0 ? 'Un poco fuerte' : 'Un poco corta');
+    poner('ayuda', Math.abs(e) < 0.06 ? '¡Justo!' : e > 0 ? 'Un poco fuerte' : 'Un poco despacio');
   }
   const b = pega || fase === 'vista' ? escena.banderaEn() : null;
   $('bandera').hidden = !b || (corto() && partido.alHoyo < 5);
@@ -369,35 +476,78 @@ function escribir(atras) {
   }
 }
 
-// ---------------------------------------------------------------- menu
+// ---------------------------------------------------------------- menu: one step at a time
 const conDedo = matchMedia('(pointer: coarse) and (max-width: 860px)').matches;
-function pintarMenu() {
-  $('sinCelu').hidden = mando.par;
-  $('conCelu').hidden = !mando.par;
-  $('sinNada').hidden = mando.par;
-  $('jugar').textContent = mando.par || conDedo ? 'Jugar' : 'Jugar sin celu';
+if (conDedo) {
+  // On a phone the finger plays, and the drawings of the club do not apply.
+  document.querySelector('.frase').textContent = 'Apretá la pantalla y soltá en la estrella.';
+  document.querySelector('.pasos').hidden = true;
 }
-if (conDedo)
-  $('sinNada').textContent = 'Mantené apretada la pantalla y soltá en la marca amarilla.';
-function elegir(n) {
-  jugadores = n;
-  guardar('jugadores', n);
-  [...$('cuantos').children].forEach((b, i) => b.setAttribute('aria-checked', String(i + 1 === n)));
-  $('notaCuantos').textContent =
-    n === 1
-      ? 'Jugás contra tu propio récord.'
-      : 'Alcanza con un celu: se lo van pasando en cada hoyo.';
+let paso = '';
+let camino = []; // the steps gone through, to go back
+function ir(a, vuelve = false) {
+  if (paso && !vuelve) camino.push(paso);
+  paso = a;
+  for (const s of document.querySelectorAll('.paso')) s.hidden = s.dataset.paso !== a;
+  $('menu').scrollTop = 0;
+  $('aviso').textContent = '';
+  // Behind the practice the player does what the phone does: let it be seen.
+  document.body.classList.toggle('prueba', a === 'probar');
+  if (amigo) amigo.c.listo = a === 'esperar';
+  if (a === 'mandar' && amigo?.par) ir('celu', true);
+  if (a === 'celu' && conDedo) seguirSinCelu();
+  else if (a === 'celu' && mando.par) ir('probar', true);
 }
-for (let n = 1; n <= 4; n++) {
+function volver() {
+  if (amigo) amigo.c.listo = false;
+  ir(camino.pop() ?? (invitacion ? 'invitado' : 'inicio'), true);
+}
+/** The phone came or went. */
+function alCambiarMando() {
+  if (paso === 'celu' && mando.par) ir('probar', true);
+  else if (paso === 'probar' && !mando.par) ir('celu', true);
+}
+/** Ready to play: right away, or once the friend is ready too. */
+function seguirSinCelu() {
+  if (modo === 'lejos') ir('esperar', true);
+  else empezar();
+}
+function elegirModo(m) {
+  modo = m;
+  if (m === 'lejos' && !amigo) abrirDistancia();
+}
+alTocar('bJugar', () => {
+  elegirModo('solo');
+  ir('celu');
+});
+alTocar('bAmigo', () => ir('amigo'));
+alTocar('bAca', () => ir('cuantos'));
+alTocar('bCasa', () => {
+  elegirModo('lejos');
+  ir('mandar');
+});
+alTocar('bEntrar', () => ir('celu'));
+alTocar('sinCelu', seguirSinCelu);
+alTocar('listo', seguirSinCelu);
+alTocar('mandar', () => void invitar($('mandar'), linkAmigo, 'al golf', $('notaMandar')));
+for (const b of document.querySelectorAll('.atras')) b.addEventListener('click', volver);
+for (let n = 2; n <= 4; n++) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.setAttribute('role', 'radio');
+  b.className = 'boton';
   b.textContent = n;
-  b.addEventListener('click', () => elegir(n));
+  b.addEventListener('click', () => {
+    jugadores = n;
+    elegirModo('aca');
+    ir('celu');
+  });
   $('cuantos').append(b);
 }
-for (const id of ['jugar', 'otra']) alTocar(id, empezar);
-for (const id of ['salir', 'salir2']) alTocar(id, salir);
+alTocar('otra', empezar);
+for (const id of ['salir', 'salir2']) {
+  alTocar(id, () => (invitacion ? location.assign(location.pathname) : salir()));
+}
+addEventListener('hashchange', () => location.reload());
 alTocar('bPausa', () => pausar(true));
 alTocar('seguir', () => pausar(false));
 alTocar('izq', () => apuntar(-1));
@@ -431,8 +581,14 @@ document.addEventListener('visibilitychange', () => document.hidden && !pausado 
 
 $('link').textContent = (paginaCelu.host + paginaCelu.pathname).replace(/^www\./, '');
 void mando.abrir();
-elegir(jugadores);
-pintarMenu();
+if (invitacion) {
+  elegirModo('lejos');
+  ir('invitado');
+} else {
+  ir('inicio');
+  // The home page's "with a friend" lands with that already chosen.
+  if (new URLSearchParams(location.search).has('amigo')) ir('amigo');
+}
 escena.cortar();
 
 let antes = performance.now();
@@ -442,6 +598,12 @@ function cuadro(ahora) {
   antes = ahora;
   let atras = moverMano(dt);
   if (mando.par && (!partido || partido.fase === 'pega')) atras = mando.atras;
+  if (lejos()) {
+    amigo.c.atras = meToca() ? atras : 0;
+    amigo.c.mira = meToca() ? partido.mira : 0;
+    if (!meToca() && partido.fase === 'pega') atras = amigo.c.suyo?.atras ?? 0;
+    repetir();
+  }
   if (partido && !pausado) partido.avanzar(dt);
   escena.dibujar(pausado ? 0 : dt, partido, atras);
   escribir(atras);

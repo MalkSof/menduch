@@ -119,7 +119,7 @@ async function conectar() {
   void prender();
   if (!(await permiso)) {
     afuera(
-      'El celu no dio permiso para leer el movimiento. Cerrá esta página, volvé a escanear y tocá Permitir.',
+      'Cerrá esta página, abrila otra vez y tocá Permitir. Si no sale, pedile ayuda a un grande.',
     );
     return;
   }
@@ -208,8 +208,26 @@ for (const [id, paso] of [
 
 // ---------------------------------------------------------------- what the computer says
 let aviso = null;
-const BOTON = ['Jugar', 'Pausa', 'Pausa', 'Seguir', 'Otra vuelta', 'Ya lo tengo', 'Seguir'];
-const DICE = ['', '', 'Mirá la pantalla', 'En pausa', 'Terminó la vuelta', '', 'Mirá la pantalla'];
+const BOTON = [
+  'Jugar',
+  'Pausa',
+  'Pausa',
+  'Seguir',
+  'Jugar otra vez',
+  'Ya lo tengo',
+  'Seguir',
+  'Pausa',
+];
+const DICE = [
+  '',
+  '',
+  'Mirá la pantalla',
+  'En pausa',
+  '¡Terminaron!',
+  '',
+  'Mirá la pantalla',
+  'Le toca a tu amigo',
+];
 const poner = (id, t) => {
   if ($(id).textContent !== t) $(id).textContent = t;
 };
@@ -237,8 +255,7 @@ function contar([est, corto, mil, jugador, golpes, n, que, ms]) {
 function decir() {
   if (estado === 5) return 'Pasale el celu al que sigue';
   if (!escucha()) return DICE[estado] ?? '';
-  if (!muestras)
-    return 'Este celu no mide el movimiento. Jugá desde la compu con la barra espaciadora';
+  if (!muestras) return 'Este celu no puede ser el palo. Jugá con la barra espaciadora de la compu';
   if (detector.fase === SIGUE) return '¡Buen golpe!';
   if (detector.fase === ATRAS) return avisoMarca ? '¡Ahí! Pegale' : 'Más atrás';
   if (detector.fase === LISTO) return 'Listo: llevalo atrás y pegale';

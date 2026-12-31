@@ -67,129 +67,197 @@ button {
   inset: 0;
   overflow: auto;
   display: grid;
-  grid-template-columns: minmax(0, 520px) minmax(0, 380px);
   align-content: safe center;
-  justify-content: center;
-  gap: 20px 24px;
-  padding: 24px;
-  background: linear-gradient(#0d2a14d9, #0d2a1499);
+  justify-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+  background: linear-gradient(#0d2a14cc, #0d2a1488);
 }
-#menu header {
-  grid-column: 1/-1;
+/* Trying the club: the player on the screen does the same as you, to the left of the card. */
+.prueba #menu {
+  background: none;
+}
+.prueba .paso {
+  width: min(480px, 100%);
+}
+@media (min-width: 861px) {
+  .prueba #menu {
+    justify-items: end;
+    padding-right: 4vw;
+  }
+}
+.paso {
+  width: min(560px, 100%);
+  display: grid;
+  gap: 18px;
+  text-align: center;
 }
 h1 {
-  font-size: clamp(48px, min(9vw, 13vh), 104px);
+  font-size: clamp(64px, min(16vw, 18vh), 128px);
 }
-#menu header p {
-  font-size: 20px;
-  margin-top: 8px;
-}
-.soloCelu {
-  display: none;
-}
-@media (pointer: coarse) and (max-width: 860px) {
-  .soloCelu {
-    display: block;
-    font-weight: 800;
-  }
+.frase {
+  font-size: clamp(22px, 5vw, 30px);
+  font-weight: 700;
 }
 .ficha {
   background: var(--papel);
   color: var(--tinta);
-  border-radius: 10px;
-  padding: 24px;
-  display: grid;
-  gap: 16px;
-  align-content: start;
+  border-radius: 14px;
+  padding: 26px 24px;
+  font-size: 20px;
 }
-#sinCelu,
-#conCelu {
+.grandes {
   display: grid;
-  gap: 16px;
+  gap: 12px;
 }
-.qr {
+.boton {
+  min-height: 72px;
+  padding: 8px 24px;
+  border-radius: 14px;
+  background: var(--marca);
+  color: var(--tinta);
+  font-weight: 800;
+  font-size: 28px;
+}
+.boton.claro {
+  background: var(--papel);
+}
+.boton:hover:enabled {
+  filter: brightness(1.07);
+}
+.boton:disabled {
+  background: #d9ccaa;
+  color: #5d5641;
+  cursor: default;
+}
+.opcion {
   display: grid;
-  grid-template-columns: 208px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 120px 1fr;
   align-items: center;
+  gap: 16px;
+  font-size: 23px;
+  text-align: left;
+  background: #ebddb9;
 }
-.qr canvas {
-  width: 100%;
-  height: auto;
-  border-radius: 6px;
+.opcion svg {
+  width: 120px;
+  height: 80px;
 }
-.qr ol {
+#cuantos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.suelto {
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  color: inherit;
+  font-weight: 700;
+  font-size: 19px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pasos {
+  list-style: none;
   margin: 0;
-  padding-left: 1.2em;
-  grid-column: 2;
+  padding: 16px 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  border-radius: 14px;
+  background: var(--papel);
+  color: var(--tinta);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.2;
 }
-.qr li + li {
-  margin-top: 10px;
+.pasos svg {
+  display: block;
+  width: 100%;
+  height: 100px;
+  margin-bottom: 6px;
+  overflow: visible;
+}
+.brazo {
+  transform-origin: 40px 28px;
+}
+.brazo.atras {
+  transform: rotate(105deg);
+}
+.brazo.pega {
+  transform: rotate(-80deg);
+  animation: pega 1.8s ease-in infinite;
+}
+@keyframes pega {
+  0%,
+  25%,
+  100% {
+    transform: rotate(105deg);
+  }
+  45%,
+  80% {
+    transform: rotate(-80deg);
+  }
+}
+.espera {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 800;
+}
+/* A ball that bounces while they wait. */
+.espera i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--tinta);
+  animation: pica 0.7s ease-out infinite alternate;
+}
+@keyframes pica {
+  to {
+    transform: translateY(-14px);
+  }
+}
+#qr {
+  width: min(260px, 60vw, 38vh);
+  height: auto;
+  justify-self: center;
+  border-radius: 8px;
 }
 .nota {
-  font-size: 15px;
+  font-size: 18px;
   color: #4c564f;
+  overflow-wrap: anywhere;
 }
 #codigo {
   letter-spacing: 0.08em;
 }
+#aviso {
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #a3221c;
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+}
 #aviso:empty {
   display: none;
 }
-#aviso {
-  color: #a3221c;
-  font-weight: 700;
-}
 #lectura {
   font-weight: 800;
-  font-size: 20px;
-  min-height: 1.4em;
-}
-#cuantos {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-#cuantos button {
-  min-height: 60px;
-  border-radius: 8px;
-  background: #ebddb9;
-  font-weight: 800;
   font-size: 24px;
-}
-#cuantos [aria-checked='true'] {
-  background: var(--verde);
-  color: var(--papel);
-}
-.boton {
-  min-height: 56px;
-  padding: 0 28px;
-  border-radius: 8px;
-  background: var(--rojo);
-  color: #fff;
-  font-weight: 800;
-  font-size: 21px;
-}
-.boton:hover {
-  background: #ad2822;
-}
-.suelto {
-  min-height: 44px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.volver {
-  grid-column: 1/-1;
-  justify-self: start;
-  padding: 8px 0;
-  color: var(--papel);
+  min-height: 2.6em;
+  line-height: 1.3;
 }
 
 /* How far back the club is, and the mark it has to reach. */
 .medidor {
   position: relative;
-  height: 40px;
+  height: 56px;
   border-radius: 8px;
   background: #0d2a14b3;
   overflow: hidden;
@@ -214,7 +282,12 @@ h1 {
   width: 12%;
   margin-left: -6%;
   background: var(--marca);
-  opacity: 0.85;
+  opacity: 0.9;
+  color: var(--tinta);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  line-height: 1;
 }
 /* Where the last swing got to. */
 .medidor u {
@@ -242,6 +315,7 @@ h1 {
   background: var(--papel);
   color: var(--tinta);
   font-weight: 700;
+  font-size: 18px;
 }
 #dHoyo {
   font-size: 24px;
@@ -256,12 +330,12 @@ h1 {
   pointer-events: auto;
 }
 #arribaDer button {
-  min-height: 44px;
-  padding: 0 14px;
+  min-height: 56px;
+  padding: 0 18px;
   border-radius: 8px;
   background: #0d2a14b3;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 18px;
 }
 #bandera {
   position: absolute;
@@ -315,15 +389,23 @@ h1 {
 }
 .fila {
   display: grid;
-  grid-template-columns: 52px 1fr 52px;
+  grid-template-columns: 60px 1fr 60px;
   gap: 8px;
+}
+/* Somebody else's swing: only to watch. */
+.ajena button {
+  visibility: hidden;
+}
+/* Somebody else's swing: only to watch. */
+.ajena button {
+  visibility: hidden;
 }
 .fila button {
   pointer-events: auto;
   border-radius: 8px;
   background: #0d2a14b3;
-  font-size: 18px;
-  min-height: 44px;
+  font-size: 24px;
+  min-height: 56px;
 }
 #abajo.no button {
   pointer-events: none;
@@ -332,12 +414,14 @@ h1 {
   position: fixed;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: 16px;
   overflow: auto;
   background: #0d2a14b3;
 }
 .tapa .ficha {
+  display: grid;
+  gap: 14px;
   width: min(540px, 100%);
   text-align: center;
 }
@@ -366,37 +450,23 @@ th:last-child {
   color: #17702b;
   font-weight: 800;
 }
-@media (max-width: 860px) {
-  #menu {
-    grid-template-columns: minmax(0, 560px);
-    align-content: start;
+@media (max-width: 480px) {
+  .opcion {
+    grid-template-columns: 90px 1fr;
+    font-size: 20px;
+  }
+  .opcion svg {
+    width: 90px;
   }
   #dHoyo {
     font-size: 19px;
   }
   #datos {
     padding: 9px 13px;
-    font-size: 15px;
   }
-}
-/* On a phone the finger is what plays: that goes first. */
-@media (pointer: coarse) and (max-width: 860px) {
-  #fCelu {
-    order: 2;
-  }
-  .volver {
-    order: 3;
-  }
-}
-@media (max-width: 480px) {
-  .qr {
-    grid-template-columns: 1fr;
-  }
-  .qr ol {
-    grid-column: 1;
-  }
-  .qr canvas {
-    max-width: 208px;
+  #arribaDer {
+    display: grid;
+    gap: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
