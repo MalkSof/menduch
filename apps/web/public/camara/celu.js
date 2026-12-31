@@ -14,6 +14,7 @@ let cable = null;
 let adentro = false;
 let cual = 'user';
 let luz = null;
+const vistos = [false, false];
 const lienzo = $('dibujo');
 const camara = new Camara({ cuerpo: ver, estado: contar });
 $('cuadro').prepend(camara.video);
@@ -35,9 +36,20 @@ function consejo({ p, ancho }) {
 function ver(c) {
   if (!adentro) return;
   if (cable.par) cable.mandar(empaquetar(c));
-  lienzo.width = innerWidth;
-  lienzo.height = innerHeight;
-  dibujarCuerpo(lienzo, c);
+  if (!c.quien) {
+    lienzo.width = innerWidth;
+    lienzo.height = innerHeight;
+  }
+  dibujarCuerpo(lienzo, c, c.quien ? '#5ad1ff' : undefined);
+  if (camara.personas > 1) {
+    vistos[c.quien] = !!c.p;
+    if (!c.quien) return;
+    const [a, b] = vistos;
+    const falta =
+      a || b ? 'Veo a uno solo. Pónganse los dos.' : 'No los veo. Pónganse delante del celu.';
+    poner('dice', a && b ? 'Listo. Miren la pantalla del juego.' : falta);
+    return;
+  }
   poner('dice', cable.par ? consejo(c) : 'Se cortó la conexión con la compu. Esperá.');
 }
 function contar({ fase, texto }) {
@@ -73,7 +85,7 @@ async function conectar() {
   cable?.cerrar();
   const mio = (cable = new Enlace({
     par: (hay) => !hay && adentro && poner('dice', 'Se cortó la conexión con la compu. Esperá.'),
-    llega: () => {},
+    llega: ([personas]) => (camara.personas = personas === 2 ? 2 : 1),
   }));
   try {
     await mio.conectar(async () => {

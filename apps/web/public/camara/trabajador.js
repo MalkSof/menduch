@@ -2,6 +2,7 @@
 // MediaPipe loads its engine with importScripts, which module workers do not have.
 const CARPETA = '/assets/camara/1/';
 let detector = null;
+let cuantas = 1;
 
 /** The engine is served compressed: three megabytes instead of nine. */
 async function motor() {
@@ -31,11 +32,15 @@ const listo = preparar().then(
 );
 
 addEventListener('message', ({ data }) => void buscar(data));
-async function buscar({ foto, t }) {
+async function buscar({ foto, t, personas }) {
   await listo;
-  let puntos = null;
+  let puntos = [];
   try {
-    puntos = detector.detectForVideo(foto, t).landmarks[0] ?? null;
+    if (personas !== cuantas) {
+      cuantas = personas;
+      await detector.setOptions({ numPoses: personas });
+    }
+    puntos = detector.detectForVideo(foto, t).landmarks;
   } catch {
     // One bad picture: the next one will do.
   }
