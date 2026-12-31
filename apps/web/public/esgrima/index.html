@@ -96,114 +96,185 @@
     <canvas id="escena" aria-hidden="true"></canvas>
 
     <main id="menu">
-      <header>
-        <h1>Esgrima</h1>
-        <p>Tu celu es la espada. Gana el primero que toca al otro 5 veces.</p>
+      <section class="paso" id="inicio" aria-labelledby="t-inicio">
+        <h1 id="t-inicio">Esgrima</h1>
+        <p class="frase">Tu celu es la espada.</p>
         <p class="soloCelu">
-          Para jugar, abrí esta página en una compu o una tele. El celu lo vas a usar como espada.
+          Para jugar, abrí esta página en una compu. El celu va a ser tu espada.
         </p>
-      </header>
-      <section class="ficha" aria-labelledby="tCelu">
-        <div id="sinCelu">
-          <h2 id="tCelu">1. Conectá tu celu</h2>
-          <div class="qr">
-            <canvas
-              id="qr"
-              width="328"
-              height="328"
-              role="img"
-              aria-label="Código QR para conectar el celu"
-              hidden
-            ></canvas>
-            <ol>
-              <li>Abrí la cámara del celu y apuntá a este dibujo.</li>
-              <li>En el celu, tocá <b>Conectar</b>. Si pregunta algo, tocá <b>Permitir</b>.</li>
-              <li>Agarralo de abajo, como una espada.</li>
-            </ol>
-          </div>
-          <p class="nota">
-            ¿No te lo lee? En el celu entrá a <b id="link"></b> y poné <b id="codigo">······</b>
-          </p>
+        <div class="dos">
+          <button class="boton" id="bJugar" data-principal type="button">Jugar</button>
+          <button class="boton otro" id="bAmigo" type="button">Con un amigo</button>
         </div>
-        <div id="conCelu" hidden>
-          <h2>1. Probá tu espada</h2>
-          <p>Hacé los tres movimientos con el celu:</p>
-          <ul class="pasos">
-            <li id="pParada">
-              <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
-                <path d="M32 6v40M22 46h20M32 46v11" />
-              </svg>
-              <span><b>Espada parada</b>Te tapa de los golpes de costado.</span>
-            </li>
-            <li id="pAcostada">
-              <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
-                <path d="M6 32h40M46 22v20M46 32h11" />
-              </svg>
-              <span><b>Espada acostada</b>Te tapa de los golpes de arriba.</span>
-            </li>
-            <li id="pCorte">
-              <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
-                <path
-                  d="M20 44 44 20M15 34l15 15M20 44l-8 8M38 7c10 3 16 9 19 19M47 4c6 3 10 7 13 13"
-                />
-              </svg>
-              <span><b>Pegá</b>Movela fuerte, de costado o de arriba para abajo.</span>
-            </li>
-          </ul>
-          <p id="regla" role="status">Truco: primero tapate, y enseguida pegale.</p>
-        </div>
-        <p id="aviso" role="status"></p>
+        <ul class="como">
+          <li>
+            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="20" y="6" width="24" height="42" rx="4" />
+              <path d="M29 41h6M32 48v11M24 52h16" /></svg
+            >Agarrá el celu
+          </li>
+          <li>
+            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M32 6v40M22 46h20M32 46v11" /></svg
+            >Tapate
+          </li>
+          <li>
+            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+              <path
+                d="M20 44 44 20M15 34l15 15M20 44l-8 8M38 7c10 3 16 9 19 19M47 4c6 3 10 7 13 13"
+              /></svg
+            >¡Y pegale!
+          </li>
+        </ul>
+        <a class="volver" href="/">Volver a Menduch</a>
       </section>
-      <section class="ficha" id="eleccion" aria-labelledby="tRival">
-        <h2 id="tRival">2. ¿Con quién jugás?</h2>
-        <div class="modos" role="radiogroup" aria-labelledby="tRival">
-          <button id="mCompu" type="button" role="radio">Contra la compu</button>
-          <button id="mAmigo" type="button" role="radio">Con un amigo</button>
-        </div>
-        <div id="rivales" role="radiogroup" aria-label="Rival"></div>
-        <div id="amigo" hidden>
-          <div id="faltaAmigo">
-            <div class="opcion">
-              <h3>Los dos acá</h3>
-              <div class="qr chico">
-                <canvas
-                  id="qrAmigo"
-                  width="328"
-                  height="328"
-                  role="img"
-                  aria-label="Código QR para el celu de tu amigo"
-                  hidden
-                ></canvas>
-                <p>Tu amigo apunta a este dibujo con <b>su</b> celu y toca <b>Conectar</b>.</p>
-              </div>
-            </div>
-            <div class="opcion">
-              <h3>Cada uno en su casa</h3>
-              <p>Mandale el link. Tu amigo lo abre en <b>su compu</b>.</p>
-              <div class="mandar">
-                <a class="chico" id="whatsapp" target="_blank" rel="noopener" hidden>WhatsApp</a>
-                <button class="chico" id="copiar" type="button" disabled>Copiar link</button>
-              </div>
-              <p class="nota" id="linkAmigo"></p>
-            </div>
-          </div>
-          <p id="estaAmigo" hidden></p>
-        </div>
-        <button class="boton" id="jugar" type="button">Jugar</button>
-        <p class="nota" id="sinNada">
-          Sin celu, con el teclado: las flechas pegan y la barra espaciadora acuesta la espada.
-        </p>
+      <section class="ficha paso" id="nivel" aria-labelledby="t-nivel" hidden>
+        <h2 id="t-nivel">¿Contra quién jugás?</h2>
+        <div id="rivales"></div>
+        <button class="suelto" data-volver type="button">Volver</button>
       </section>
-      <section class="ficha" id="visita" aria-labelledby="tVisita" hidden>
-        <h2 id="tVisita">2. Tu amigo te invitó</h2>
-        <p id="estadoVisita" role="status">Buscando a tu amigo</p>
-        <button class="boton" id="jugarVisita" type="button" disabled>Esperando a tu amigo</button>
+      <section class="ficha paso" id="modo" aria-labelledby="t-modo" hidden>
+        <h2 id="t-modo">¿Dónde está tu amigo?</h2>
+        <div class="grandes">
+          <button id="mJuntos" type="button">
+            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="14" y="6" width="36" height="22" rx="3" />
+              <circle cx="20" cy="40" r="6" />
+              <circle cx="44" cy="40" r="6" />
+              <path d="M10 58c0-14 20-14 20 0M34 58c0-14 20-14 20 0" /></svg
+            ><b>Acá, los dos juntos</b>
+          </button>
+          <button id="mLejos" type="button">
+            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+              <path
+                d="M4 30 16 18l12 12M8 28v18h16V28M36 30l12-12 12 12M40 28v18h16V28M20 56h2M31 56h2M42 56h2"
+              /></svg
+            ><b>Cada uno en su casa</b>
+          </button>
+        </div>
+        <button class="suelto" data-volver type="button">Volver</button>
+      </section>
+      <section class="ficha paso" id="celu" aria-labelledby="t-celu" hidden>
+        <h2 id="t-celu">Agarrá tu celu</h2>
+        <div class="qr">
+          <canvas
+            id="qr"
+            width="328"
+            height="328"
+            role="img"
+            aria-label="Dibujo de cuadraditos para tu celu"
+            hidden
+          ></canvas>
+          <ol>
+            <li>Abrí la cámara del celu y apuntá a este dibujo de cuadraditos.</li>
+            <li>En el celu, tocá <b>Conectar</b>. Si pregunta algo, tocá <b>Permitir</b>.</li>
+          </ol>
+        </div>
         <p class="nota">
-          Sin celu, con el teclado: las flechas pegan y la barra espaciadora acuesta la espada.
+          ¿No anda? En el celu entrá a <b id="link"></b> y poné <b id="codigo">······</b>. O pedile
+          ayuda a un grande.
         </p>
+        <button class="suelto" id="sinCelu" type="button">Jugar sin celu</button>
+        <button class="suelto" data-volver type="button">Volver</button>
       </section>
+      <section class="ficha paso" id="amigoAca" aria-labelledby="t-amigoAca" hidden>
+        <h2 id="t-amigoAca">Ahora, el celu de tu amigo</h2>
+        <div class="qr">
+          <canvas
+            id="qrAmigo"
+            width="328"
+            height="328"
+            role="img"
+            aria-label="Dibujo de cuadraditos para el celu de tu amigo"
+            hidden
+          ></canvas>
+          <ol>
+            <li>Tu amigo apunta con <b>su</b> celu a este dibujo de cuadraditos.</li>
+            <li>En su celu, toca <b>Conectar</b>.</li>
+          </ol>
+        </div>
+        <button class="suelto" data-volver type="button">Volver</button>
+      </section>
+      <section class="ficha paso" id="amigoLejos" aria-labelledby="t-amigoLejos" hidden>
+        <h2 id="t-amigoLejos">Invitá a tu amigo</h2>
+        <div class="dibujo">
+          <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+            <path
+              d="M4 30 16 18l12 12M8 28v18h16V28M36 30l12-12 12 12M40 28v18h16V28M20 56h2M31 56h2M42 56h2"
+            />
+          </svg>
+        </div>
+        <p>Tu amigo lo tiene que abrir en <b>una compu</b>.</p>
+        <button class="boton" id="mandar" data-principal type="button" disabled>
+          Mandar el link
+        </button>
+        <p id="notaLink" role="status"></p>
+        <p class="espera" id="esperando" hidden>Esperando a tu amigo</p>
+        <button class="suelto" data-volver type="button">Volver</button>
+      </section>
+      <section class="ficha paso" id="probar" aria-labelledby="t-probar" hidden>
+        <h2 id="t-probar">Probá tu espada</h2>
+        <ul class="pasos" id="movimientos">
+          <li id="pParada">
+            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M32 6v40M22 46h20M32 46v11" /></svg
+            ><span><b>Espada parada</b>Te tapa de costado.</span>
+          </li>
+          <li id="pAcostada">
+            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M6 32h40M46 22v20M46 32h11" /></svg
+            ><span><b>Espada acostada</b>Te tapa de arriba.</span>
+          </li>
+          <li id="pCorte">
+            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+              <path
+                d="M20 44 44 20M15 34l15 15M20 44l-8 8M38 7c10 3 16 9 19 19M47 4c6 3 10 7 13 13"
+              /></svg
+            ><span><b>Pegá</b>Movela fuerte.</span>
+          </li>
+        </ul>
+        <ul class="pasos" id="teclado" hidden>
+          <li>
+            <kbd>↑</kbd><span><b>Flecha para arriba</b>Pega de arriba.</span>
+          </li>
+          <li>
+            <kbd>→</kbd><span><b>Flecha al costado</b>Pega de costado.</span>
+          </li>
+          <li>
+            <kbd class="barra"></kbd><span><b>Barra de abajo</b>Acuesta la espada.</span>
+          </li>
+        </ul>
+        <p id="regla" role="status">Truco: primero tapate, y enseguida pegale.</p>
+        <button class="boton" id="jugar" data-principal type="button">Jugar</button>
+        <button class="suelto" data-volver type="button">Volver</button>
+      </section>
+      <section class="ficha paso" id="invitado" aria-labelledby="t-invitado" hidden>
+        <h2 id="t-invitado">Tu amigo te invitó a jugar</h2>
+        <div class="dibujo">
+          <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+            <path
+              d="M4 30 16 18l12 12M8 28v18h16V28M36 30l12-12 12 12M40 28v18h16V28M20 56h2M31 56h2M42 56h2"
+            />
+          </svg>
+        </div>
+        <p id="estadoVisita" role="status">Buscando a tu amigo</p>
+        <button class="boton" id="aceptar" data-principal type="button" disabled>Jugar</button>
+        <a class="volver" href="/">Volver a Menduch</a>
+      </section>
+      <section class="ficha paso" id="espera" aria-labelledby="t-espera" hidden>
+        <h2 id="t-espera">Esperando a tu amigo</h2>
+        <div class="dibujo">
+          <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+            <path
+              d="M4 30 16 18l12 12M8 28v18h16V28M36 30l12-12 12 12M40 28v18h16V28M20 56h2M31 56h2M42 56h2"
+            />
+          </svg>
+        </div>
+        <p>Cuando tu amigo toque <b>Jugar</b>, empiezan.</p>
+        <button class="suelto" data-volver type="button">Volver</button>
+      </section>
+      <p id="aviso" role="status"></p>
       <div data-aviso="esgrima" style="justify-self: start; grid-column: 1 / -1"></div>
-      <a class="volver" href="/">Volver a Menduch</a>
     </main>
 
     <div id="juego" hidden>
@@ -226,15 +297,15 @@
         <h2 id="tPausa">En pausa</h2>
         <p id="xPausa"></p>
         <button class="boton" id="seguir" type="button">Seguir</button>
-        <button class="suelto" id="salir" type="button">Salir al menú</button>
+        <button class="suelto" id="salir" type="button">Salir</button>
       </div>
     </div>
     <div id="fin" class="tapa" hidden>
       <div class="ficha">
         <h2 id="tFin"></h2>
         <p id="xFin"></p>
-        <button class="boton" id="otra" type="button">Revancha</button>
-        <button class="suelto" id="salir2" type="button">Volver al menú</button>
+        <button class="boton" id="otra" type="button">Jugar otra vez</button>
+        <button class="suelto" id="salir2" type="button">Salir</button>
         <div data-aviso="esgrima" style="margin-top: 16px"></div>
       </div>
     </div>
