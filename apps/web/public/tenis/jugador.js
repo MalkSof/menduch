@@ -7,7 +7,7 @@ import { lienzo, malla, mate } from '../ping-pong/piezas.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const EJE = V(0, 1, 0);
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
-const HOMBRO = 0.36; // metres in one shoulder width
+const HOMBRO = 0.31; // metres in one shoulder width
 /** From the hand to the middle of the strings. */
 const CABEZA = 0.44;
 

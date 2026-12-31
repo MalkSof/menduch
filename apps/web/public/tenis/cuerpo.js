@@ -5,8 +5,8 @@
 // player's right), in image heights. Everything here is measured in shoulder widths, so it does not matter how far you are.
 
 const MANOS = { izq: 'manoI', der: 'manoD' };
-const UMBRAL = 5; // shoulder widths per second that make a swing
-const TOPE = 17;
+const UMBRAL = 6; // shoulder widths per second that make a swing
+const TOPE = 21;
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const se = (p) => !!p && p.v > 0.4;
 

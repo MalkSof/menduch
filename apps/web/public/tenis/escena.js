@@ -11,6 +11,22 @@ const VOS = 4;
 const COLORES = ['#1d6fb8', '#8f3a91', '#1f5a46'];
 /** A generator that always paints the same city. */
 const dados = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
+const piso = (geo) => geo.rotateX(-Math.PI / 2);
+/** The green canvas around the court, with something written on it. */
+const lona = (largo, pintar) =>
+  mate('#fff', {
+    map: lienzo(largo * 64, 160, (x, w, h) => {
+      x.fillStyle = '#174a39';
+      x.fillRect(0, 0, w, h);
+      x.fillStyle = '#ffffff12';
+      for (let i = 0; i < w; i += 128) x.fillRect(i, 0, 3, h);
+      x.fillStyle = '#f6ecd2';
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.font = '74px "Alfa Slab One", Georgia, serif';
+      pintar(x, w, h);
+    }),
+  });
 
 export class Escena {
   constructor(canvas) {
@@ -35,6 +51,7 @@ export class Escena {
       new T.SphereGeometry(RADIO * 1.9, 20, 14),
       mate('#e4f04a', { emissive: '#c9dc1e', emissiveIntensity: 0.55 }),
     );
+    this.bola.castShadow = false; // it has its own, which is easier to follow
     const plano = (geo, color, opacity) => {
       const m = new T.Mesh(
         geo,
@@ -43,7 +60,6 @@ export class Escena {
       this.s.add(m);
       return m;
     };
-    const piso = (geo) => geo.rotateX(-Math.PI / 2);
     this.sombra = plano(piso(new T.CircleGeometry(0.13, 24)), '#000', 0.5);
     this.lugar = plano(piso(new T.RingGeometry(0.5, 0.62, 48)), '#fff', 0.9);
     this.marca = plano(piso(new T.CircleGeometry(0.12, 20)), '#fff4d8', 0);
@@ -217,12 +233,12 @@ export class Escena {
       }
       raya(0, -s, 0, s);
     });
-    const piso = malla(
+    const suelo = malla(
       new T.PlaneGeometry(W, L).rotateX(-Math.PI / 2),
       mate('#fff', { map: tierra, roughness: 1 }),
     );
-    piso.castShadow = false;
-    this.s.add(piso);
+    suelo.castShadow = false;
+    this.s.add(suelo);
 
     const hilos = lienzo(1024, 90, (x, w, h) => {
       x.fillStyle = '#10181555';
@@ -255,9 +271,7 @@ export class Escena {
       [-0.35, 0.35],
       [0.35, 0.35],
     ]) {
-      this.s.add(
-        malla(new T.CylinderGeometry(0.03, 0.03, 1.8), blanco, -7.1 + dx, 0.9, dz),
-      );
+      this.s.add(malla(new T.CylinderGeometry(0.03, 0.03, 1.8), blanco, -7.1 + dx, 0.9, dz));
     }
     this.s.add(
       malla(new T.BoxGeometry(0.8, 0.06, 0.8), blanco, -7.1, 1.8, 0),
@@ -280,7 +294,7 @@ export class Escena {
       x.fillStyle = g;
       x.fillRect(0, 0, w, h);
       for (let capa = 0; capa < 2; capa++) {
-        for (let i = -20; i < w; ) {
+        for (let i = -20; i < w;) {
           const a = 34 + azar() * 62;
           const alto = (capa ? 60 : 110) + azar() * (capa ? 110 : 190);
           x.fillStyle = capa ? '#a5745f' : '#cf967a';
@@ -303,20 +317,6 @@ export class Escena {
     s.add(pared);
     s.background = new T.Color('#4f8fc4');
 
-    const lona = (largo, pintar) =>
-      mate('#fff', {
-        map: lienzo(largo * 64, 160, (x, w, h) => {
-          x.fillStyle = '#174a39';
-          x.fillRect(0, 0, w, h);
-          x.fillStyle = '#ffffff12';
-          for (let i = 0; i < w; i += 128) x.fillRect(i, 0, 3, h);
-          x.fillStyle = '#f6ecd2';
-          x.textAlign = 'center';
-          x.textBaseline = 'middle';
-          x.font = '74px "Alfa Slab One", Georgia, serif';
-          pintar(x, w, h);
-        }),
-      });
     const fondo = malla(
       new T.PlaneGeometry(22, 2.5),
       lona(22, (x, w, h) => {
@@ -348,11 +348,7 @@ export class Escena {
     // Plane trees and tipas behind the fence, all in two draws.
     const n = 26;
     const copas = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate('#fff'), n * 4);
-    const troncos = new T.InstancedMesh(
-      new T.CylinderGeometry(0.13, 0.2, 4),
-      mate('#6b4c36'),
-      n,
-    );
+    const troncos = new T.InstancedMesh(new T.CylinderGeometry(0.13, 0.2, 4), mate('#6b4c36'), n);
     const m = new T.Matrix4();
     const tono = new T.Color();
     for (let i = 0; i < n; i++) {
@@ -372,4 +368,3 @@ export class Escena {
     s.add(copas, troncos);
   }
 }
-

@@ -84,21 +84,44 @@ describe('the match', () => {
     expect(n).toBeGreaterThan(8);
   });
 
+  it('has your serve answered most of the times', () => {
+    for (const r of [0, 1, 2]) {
+      let serves = 0;
+      let aces = 0;
+      for (let s = 1; s <= 15; s++) {
+        const { log } = play(r, s * 31, 0.2);
+        const hits = log.filter((l) => l.que !== 'pique' && l.que !== 'saque');
+        hits.forEach((l, i) => {
+          if (l.que !== 'pega' || !l.d.saque || l.d.quien !== 'yo') return;
+          serves++;
+          if (hits[i + 1]?.que === 'punto') aces++;
+        });
+      }
+      expect(serves).toBeGreaterThan(40);
+      expect(aces / serves).toBeLessThan(0.25);
+    }
+  });
+
   it('says why a ball was lost', () => {
     const still = play(2, 5, 0.05, 0).log.filter((l) => l.que === 'punto' && l.d.quien === 'rival');
     expect(still.some((l) => l.d.motivo === 'lejos')).toBe(true);
     const p = new Partido({ rival: RIVALES[0], primero: 'rival', azar: () => 0.5 });
-    let reason = '';
+    const reasons: string[] = [];
     p.avisar = (que: string, d: { motivo: string }) => {
-      if (que === 'punto') reason ||= d.motivo;
+      if (que === 'punto') reasons.push(d.motivo);
     };
-    for (let i = 0; i < 600 && !reason; i++) p.avanzar(1 / 60, p.lugar?.x ?? 0);
-    expect(reason).toBe('pasó');
+    for (let i = 0; i < 600 && reasons.length === 0; i++) p.avanzar(1 / 60, p.lugar?.x ?? 0);
+    expect(reasons).toEqual(['pasó']);
   });
 });
 
 /** A person in front of the camera, already mirrored, `size` = shoulder width in screen heights. */
-function person(o: { x?: number; size?: number; hand?: [number, number]; left?: [number, number] }) {
+function person(o: {
+  x?: number;
+  size?: number;
+  hand?: [number, number];
+  left?: [number, number];
+}) {
   const { x = 0.9, size = 0.2, hand = [0.7, -1], left = [-0.7, -1.3] } = o;
   const at = (dx: number, dy: number) => ({ x: x + dx * size, y: 0.4 - dy * size, z: 0, v: 1 });
   return {

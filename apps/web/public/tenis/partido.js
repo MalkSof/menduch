@@ -203,14 +203,18 @@ export class Partido {
     }
   }
 
+  /** Serves go to one side and then to the other. */
+  get cruza() {
+    return (this.puntos.yo + this.puntos.rival) % 2 ? 1 : -1;
+  }
+
   /** A serve never fails: it goes to the box across, the harder the deeper. */
   sacar(fuerza) {
     const quien = this.saca;
     const s = signo(quien);
-    const cruza = (this.puntos.yo + this.puntos.rival) % 2 ? 1 : -1;
-    const ancho = quien === 'yo' ? 3.2 : Math.min(2.8, this.r.abre);
+    const ancho = quien === 'yo' ? 2.4 : Math.min(2.8, this.r.abre);
     const destino = {
-      x: s * cruza * (0.5 + this.azar() * (ancho - 0.5)),
+      x: s * this.cruza * (0.5 + this.azar() * (ancho - 0.5)),
       z: -s * (CANCHA.saque - 1.6 + 1.2 * fuerza),
     };
     const p = { x: this.x[quien] + s * 0.25, y: 2.5, z: s * (FONDO - 0.6) };
@@ -280,7 +284,9 @@ export class Partido {
     const k = Math.min(1, dt * 5);
     this.z.yo += ((this.lugar?.z ?? FONDO) - this.z.yo) * k;
     this.z.rival += ((this.plan?.p.z ?? -FONDO) - this.z.rival) * k;
-    const suyo = this.plan ? this.plan.p.x : this.fase === 'saque' ? -0.6 : 0;
+    let suyo = this.plan ? this.plan.p.x : 0;
+    // To receive, they wait on the side where the serve will go.
+    if (this.fase === 'saque') suyo = this.saca === 'yo' ? this.cruza * 1.6 : -0.6;
     const paso = this.r.corre * 1.25 * dt;
     this.x.rival += lim(suyo - this.x.rival, -paso, paso);
   }
