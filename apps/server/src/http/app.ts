@@ -440,7 +440,14 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
     });
     // These games ship plain modules with fixed names. Browsers must check each one,
     // or a deploy leaves them with old and new modules mixed; unchanged files answer 304.
-    for (const game of ['/vuelta-portena/*', '/ping-pong/*', '/camara/*', '/boxeo/*', '/tenis/*']) {
+    for (const game of [
+      '/vuelta-portena/*',
+      '/ping-pong/*',
+      '/camara/*',
+      '/boxeo/*',
+      '/tenis/*',
+      '/basquet/*',
+    ]) {
       app.use(game, async (c, next) => {
         await next();
         if (c.res.status === 200) c.res.headers.set('Cache-Control', 'no-cache');

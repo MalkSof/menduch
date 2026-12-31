@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Básquet con la cámara: tirá moviendo los brazos, gratis | Menduch</title>
+    <meta
+      name="description"
+      content="Juego de básquet gratis en el navegador que usa la cámara: levantás los brazos y tirás al aro, movés la pelota y te cubrís del defensor. Sin descargar nada."
+    />
+    <link rel="canonical" href="https://menduch.com/basquet/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Menduch" />
+    <meta property="og:url" content="https://menduch.com/basquet/" />
+    <meta property="og:title" content="Básquet: tirás moviendo los brazos" />
+    <meta
+      property="og:description"
+      content="Prendé la cámara, cubrí la pelota y tirá al aro. Gratis y sin descargar."
+    />
+    <meta property="og:image" content="https://menduch.com/basquet/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#27406f" />
+    <link rel="icon" href="icono.svg" />
+    <script src="/hit.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400..900&display=swap"
+    />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <canvas id="escena" aria-hidden="true"></canvas>
+
+    <main id="menu">
+      <div class="ficha">
+        <h1>Básquet</h1>
+        <p class="bajada">
+          La cámara ve tus brazos. Hacé todos los puntos que puedas en un minuto.
+        </p>
+        <ul class="como">
+          <li>
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="7" r="6" class="bola" />
+              <circle cx="32" cy="24" r="6" />
+              <path d="M32 34v16M32 50l-7 12M32 50l7 12M32 36l-9-8 4-14M32 36l9-8-4-14" />
+            </svg>
+            <span><b>Tirar:</b> levantá los brazos.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="11" cy="37" r="6" class="bola" />
+              <circle cx="34" cy="16" r="6" />
+              <path d="M34 26v24M34 50l-7 12M34 50l7 12M34 29l-9 11-8-1M34 29l-7 4-9 0" />
+              <path d="M60 33H47m5-5-5 5 5 5" class="mano" />
+            </svg>
+            <span><b>Cubrirte:</b> llevá la pelota al otro lado.</span>
+          </li>
+        </ul>
+        <h2 id="tRival">Elegí quién te marca</h2>
+        <div id="rivales" role="radiogroup" aria-labelledby="tRival"></div>
+        <button class="boton" id="conCamara" type="button">Jugar con la cámara</button>
+        <div class="otras">
+          <button class="suelto" id="conCelu" type="button">Usar la cámara del celu</button>
+          <button class="suelto" id="sinCamara" type="button">Jugar sin cámara</button>
+        </div>
+        <p id="aviso" role="alert"></p>
+        <p class="nota">Tu imagen no se graba ni se manda a ningún lado.</p>
+      </div>
+      <a class="volver" href="/">Volver a Menduch</a>
+    </main>
+
+    <div id="celu" class="tapa" hidden>
+      <div class="ficha">
+        <h2>Usá el celu de cámara</h2>
+        <canvas
+          id="qr"
+          width="328"
+          height="328"
+          role="img"
+          aria-label="Código QR para el celu"
+        ></canvas>
+        <p>Escaneá el código y apoyá el celu parado, mirándote.</p>
+        <p class="nota" id="linkCelu"></p>
+        <button class="suelto" id="cancelarCelu" type="button">Cancelar</button>
+      </div>
+    </div>
+
+    <div id="juego" hidden>
+      <div id="tablero">
+        <div><b id="puntos">0</b><span>puntos</span></div>
+        <div><b id="reloj">60</b><span>segundos</span></div>
+      </div>
+      <div id="arribaDer">
+        <button id="bSonido" type="button">Silenciar</button>
+        <button id="bPausa" type="button">Pausa</button>
+      </div>
+      <p id="cartel" role="status"></p>
+      <div id="orden" hidden>
+        <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M4 35 46 4v18h70v26H46v18z" /></svg>
+        <p id="xOrden"></p>
+      </div>
+      <canvas id="vista" width="240" height="180" aria-hidden="true" hidden></canvas>
+      <div id="botones" hidden>
+        <button id="aIzq" type="button" aria-label="Pelota a la izquierda">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+        </button>
+        <button id="aTirar" type="button">Tirar</button>
+        <button id="aDer" type="button" aria-label="Pelota a la derecha">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="pausa" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tPausa">En pausa</h2>
+        <p id="xPausa"></p>
+        <button class="boton" id="seguir" type="button">Seguir</button>
+        <button class="suelto" id="salir" type="button">Salir al menú</button>
+      </div>
+    </div>
+    <div id="fin" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tFin"></h2>
+        <p id="xFin"></p>
+        <p id="xMarca"></p>
+        <button class="boton" id="otra" type="button">Jugar otra</button>
+        <button class="suelto" id="salir2" type="button">Cambiar de rival</button>
+        <p class="nota" id="xOtra">También podés levantar los brazos.</p>
+      </div>
+    </div>
+    <noscript>Para jugar hace falta JavaScript.</noscript>
+    <script type="module" src="juego.js"></script>
+  </body>
+</html>
