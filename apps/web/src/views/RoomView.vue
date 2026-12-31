@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, toRef } from 'vue';
+import { computed, onMounted, ref, toRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import type { chess, truco } from '@menduch/engines';
@@ -53,6 +53,18 @@ onMounted(async () => {
 });
 
 const full = computed(() => room.value?.seats.every((s) => s.user) ?? false);
+/** Guests come to play with a friend, so all they see is how to bring them. */
+const guest = computed(() => Boolean(session.user?.isAnonymous));
+const simple = computed(() => guest.value && Boolean(room.value?.inviteCode) && isOwner.value);
+let started = false;
+watch(
+  () => simple.value && full.value && room.value?.status === 'lobby',
+  (ready) => {
+    if (!ready || started) return;
+    started = true;
+    void actions.start();
+  },
+);
 const canAct = computed(
   () => mySeatInfo.value?.mode === 'human' && room.value?.status === 'playing',
 );
@@ -138,6 +150,19 @@ const play = (move: string) => actions.play(move);
         <section>
           <!-- Lobby -->
           <div v-if="room.status === 'lobby'" class="space-y-4">
+            <div v-if="simple && !full" class="panel space-y-4 p-5 text-center sm:p-8">
+              <h2 class="font-display text-3xl font-bold">{{ t('room.friendTitle') }}</h2>
+              <div class="mx-auto grid max-w-lg gap-3">
+                <a class="go" :href="whatsappInvite" target="_blank" rel="noopener">{{
+                  t('room.whatsapp')
+                }}</a>
+                <button class="go-alt" @click="copyInvite">
+                  {{ copied ? t('room.copiedLink') : t('room.copyLink') }}
+                </button>
+              </div>
+              <p class="text-lg text-stone-300">{{ t('room.friendWait') }}</p>
+              <p class="text-sm break-all text-stone-400 select-all">{{ inviteUrl }}</p>
+            </div>
             <div class="grid gap-3 sm:grid-cols-2">
               <div v-for="s in room.seats" :key="s.index" class="panel flex items-center gap-3 p-4">
                 <div
@@ -235,7 +260,10 @@ const play = (move: string) => actions.play(move);
                 <option v-for="a in agents" :key="a.id" :value="a.id">{{ a.name }}</option>
               </select>
             </div>
-            <div v-if="room.inviteCode" class="panel flex flex-wrap items-center gap-3 p-4">
+            <div
+              v-if="room.inviteCode && !simple"
+              class="panel flex flex-wrap items-center gap-3 p-4"
+            >
               <span class="label !mb-0">{{ t('room.invite') }}</span>
               <code class="flex-1 truncate text-sm text-stone-300">{{ inviteUrl }}</code>
               <button class="btn-ghost !py-1.5 text-xs" @click="copyInvite">

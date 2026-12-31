@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { RoomChannel } from '../lib/use-room';
+import { useSession } from '../stores/session';
 
 const props = defineProps<{ channel: RoomChannel }>();
 const { t } = useI18n();
@@ -11,7 +12,14 @@ const room = c.room;
 const match = c.match;
 const mySeatInfo = c.mySeatInfo;
 const coach = c.coach;
-const chat = c.chat;
+const session = useSession();
+/** On open tables, guests (many are children) neither read what strangers write nor write to them. */
+const strangers = computed(
+  () => Boolean(session.user?.isAnonymous) && room.value?.visibility !== 'private',
+);
+const chat = computed(() =>
+  strangers.value ? c.chat.value.filter((m) => m.author.kind !== 'user') : c.chat.value,
+);
 const signals = c.signals;
 
 const chatText = ref('');
@@ -193,7 +201,7 @@ async function sendSignal() {
           <template v-else>{{ m.text }}</template>
         </p>
       </div>
-      <form class="flex gap-2" @submit.prevent="sendChat">
+      <form v-if="!strangers" class="flex gap-2" @submit.prevent="sendChat">
         <input
           v-model="chatText"
           class="input"

@@ -23,8 +23,8 @@ const form = reactive({
   targetScore: 15,
   flor: false,
   reveal: true,
-  minutes: 5,
-  private: false,
+  minutes: 10,
+  private: true, // children play here: strangers come in only if the owner opens the table
 });
 const busy = ref(false);
 
@@ -67,6 +67,13 @@ async function playNow(playbook?: Playbook) {
   } finally {
     starting.value = false;
   }
+}
+
+/** One tap: a private table with the usual rules, ready to send the link. */
+function withFriend(gameId: 'truco' | 'chess') {
+  Object.assign(form, { gameId, seats: 2, targetScore: 15, flor: false, reveal: true });
+  Object.assign(form, { minutes: 10, private: true });
+  return create();
 }
 
 async function create() {
@@ -122,9 +129,7 @@ onMounted(() => {
           <button class="go" :disabled="starting" @click="playNow()">
             {{ t('trucoPage.play') }}
           </button>
-          <button class="go-alt" :disabled="starting" @click="briefing = true">
-            {{ t('trucoPage.coach') }}
-          </button>
+          <a class="go-alt" href="#amigos">{{ t('home.friend') }}</a>
         </div>
         <p v-if="error" role="alert">{{ error }}</p>
       </div>
@@ -146,57 +151,66 @@ onMounted(() => {
       <section id="amigos" class="scroll-mt-20">
         <h2 class="text-2xl font-bold">{{ t('trucoPage.friendsTitle') }}</h2>
         <p class="mt-1 mb-4 text-stone-300">{{ t('trucoPage.friendsText') }}</p>
-        <form class="space-y-4" @submit.prevent="create">
-          <div>
-            <span class="label">{{ t('lobby.game') }}</span>
-            <div class="grid grid-cols-2 gap-2">
-              <button
-                v-for="g in ['truco', 'chess'] as const"
-                :key="g"
-                type="button"
-                class="rounded-lg px-3 py-3 text-sm font-semibold ring-1 transition"
-                :class="
-                  form.gameId === g
-                    ? 'bg-amber-400 text-stone-950 ring-amber-300'
-                    : 'bg-white/5 ring-white/10 hover:bg-white/10'
-                "
-                @click="form.gameId = g"
-              >
-                {{ g === 'truco' ? '🃏' : '♟️' }} {{ t(`games.${g}`) }}
-              </button>
-            </div>
-          </div>
-          <template v-if="form.gameId === 'truco'">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="label" for="seats">{{ t('lobby.players') }}</label>
-                <select id="seats" v-model.number="form.seats" class="input">
-                  <option v-for="n in seatOptions" :key="n" :value="n">
-                    {{ n === 2 ? '1 vs 1' : '2 vs 2' }}
-                  </option>
-                </select>
-              </div>
-              <div>
-                <label class="label" for="target">{{ t('lobby.target') }}</label>
-                <select id="target" v-model.number="form.targetScore" class="input">
-                  <option :value="15">{{ t('lobby.points', { n: 15 }) }}</option>
-                  <option :value="30">{{ t('lobby.points', { n: 30 }) }}</option>
-                </select>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <button class="friend-go" :disabled="busy" @click="withFriend('truco')">
+            <span aria-hidden="true">🃏</span> {{ t('trucoPage.friendTruco') }}
+          </button>
+          <button class="friend-go" :disabled="busy" @click="withFriend('chess')">
+            <span aria-hidden="true">♟️</span> {{ t('trucoPage.friendChess') }}
+          </button>
+        </div>
+        <p v-if="error" role="alert" class="mt-3 text-rose-300">{{ error }}</p>
+        <details class="mt-4">
+          <summary class="cursor-pointer py-2 text-stone-300">{{ t('trucoPage.more') }}</summary>
+          <form class="mt-2 space-y-4" @submit.prevent="create">
+            <div>
+              <span class="label">{{ t('lobby.game') }}</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  v-for="g in ['truco', 'chess'] as const"
+                  :key="g"
+                  type="button"
+                  class="rounded-lg px-3 py-3 text-sm font-semibold ring-1 transition"
+                  :class="
+                    form.gameId === g
+                      ? 'bg-amber-400 text-stone-950 ring-amber-300'
+                      : 'bg-white/5 ring-white/10 hover:bg-white/10'
+                  "
+                  @click="form.gameId = g"
+                >
+                  {{ g === 'truco' ? '🃏' : '♟️' }} {{ t(`games.${g}`) }}
+                </button>
               </div>
             </div>
-          </template>
+            <template v-if="form.gameId === 'truco'">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="label" for="seats">{{ t('lobby.players') }}</label>
+                  <select id="seats" v-model.number="form.seats" class="input">
+                    <option v-for="n in seatOptions" :key="n" :value="n">
+                      {{ n === 2 ? '1 vs 1' : '2 vs 2' }}
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="target">{{ t('lobby.target') }}</label>
+                  <select id="target" v-model.number="form.targetScore" class="input">
+                    <option :value="15">{{ t('lobby.points', { n: 15 }) }}</option>
+                    <option :value="30">{{ t('lobby.points', { n: 30 }) }}</option>
+                  </select>
+                </div>
+              </div>
+            </template>
 
-          <div v-else>
-            <label class="label" for="minutes">{{ t('lobby.timeControl') }}</label>
-            <select id="minutes" v-model.number="form.minutes" class="input">
-              <option v-for="n in [1, 3, 5, 10, 30]" :key="n" :value="n">
-                {{ t('lobby.minutes', { n }) }}
-              </option>
-            </select>
-          </div>
-          <details class="text-sm">
-            <summary class="cursor-pointer py-1 text-stone-300">{{ t('trucoPage.more') }}</summary>
-            <div class="mt-2 space-y-3">
+            <div v-else>
+              <label class="label" for="minutes">{{ t('lobby.timeControl') }}</label>
+              <select id="minutes" v-model.number="form.minutes" class="input">
+                <option v-for="n in [1, 3, 5, 10, 30]" :key="n" :value="n">
+                  {{ t('lobby.minutes', { n }) }}
+                </option>
+              </select>
+            </div>
+            <div class="space-y-3">
               <template v-if="form.gameId === 'truco'">
                 <label class="flex items-center gap-2 text-sm">
                   <input v-model="form.flor" type="checkbox" class="accent-amber-400" />
@@ -212,10 +226,9 @@ onMounted(() => {
                 {{ t('lobby.private') }}
               </label>
             </div>
-          </details>
-          <p v-if="error" class="text-sm text-rose-300">{{ error }}</p>
-          <button class="go w-full" :disabled="busy">{{ t('lobby.create') }}</button>
-        </form>
+            <button class="go w-full" :disabled="busy">{{ t('lobby.create') }}</button>
+          </form>
+        </details>
       </section>
 
       <section>
@@ -243,6 +256,11 @@ onMounted(() => {
             </li>
           </ul>
         </template>
+        <h2 class="text-2xl font-bold">{{ t('trucoPage.coach') }}</h2>
+        <p class="mt-1 text-stone-300">{{ t('trucoPage.coachText') }}</p>
+        <button class="btn-ghost mt-4 mb-10" :disabled="starting" @click="briefing = true">
+          {{ t('trucoPage.coachCta') }}
+        </button>
         <h2 class="text-2xl font-bold">{{ t('trucoPage.ownTitle') }}</h2>
         <p class="mt-1 text-stone-300">{{ t('trucoPage.ownText') }}</p>
         <RouterLink to="/agents" class="btn-ghost mt-4">{{ t('trucoPage.ownCta') }}</RouterLink>
@@ -258,3 +276,25 @@ onMounted(() => {
     </p>
   </div>
 </template>
+
+<style scoped>
+.friend-go {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+  padding: 12px 20px;
+  border-radius: 14px;
+  text-align: left;
+  font-size: 20px;
+  font-weight: 800;
+  color: #1a120a;
+  background: #f2c14b;
+}
+.friend-go:hover {
+  background: #ffd467;
+}
+.friend-go span {
+  font-size: 34px;
+}
+</style>

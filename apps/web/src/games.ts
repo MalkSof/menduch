@@ -49,7 +49,7 @@ export const GAMES: readonly Game[] = [
     id: 'vuelta-portena',
     name: { es: 'Vuelta Porteña', en: 'Vuelta Porteña' },
     href: '/vuelta-portena/',
-    friendHref: '/vuelta-portena/?amigos',
+    friendHref: '/vuelta-portena/?amigo',
     image: '/assets/portada-2/inicio.webp',
     color: '#7a1420',
     text: {
