@@ -78,6 +78,21 @@ export const BOXEADORES = [
     guantes: '#23262e',
     remera: musculosa('#17191f', '#c8322b', '#b97f58', '10'),
   },
+  {
+    // A friend, on another device
+    talla: 1,
+    ancho: 1,
+    piel: '#d8a27d',
+    pelo: '#3a2415',
+    peinado: 'rulos',
+    vincha: '#2a6fb0',
+    pantalon: '#2a6fb0',
+    medias: '#ffffff',
+    zapas: '#2a6fb0',
+    manga: '#d8a27d',
+    guantes: '#2a6fb0',
+    remera: musculosa('#ffffff', '#2a6fb0', '#d8a27d', 'M'),
+  },
 ];
 
 /** A glove whose knuckles look to +z. `lado`: 1 if the thumb goes to +x. */
@@ -138,8 +153,9 @@ export class Boxeador extends Persona {
     this.golpe = { t, lado, fuerza };
   }
 
-  /** `r`: what the match says they are doing. `k`: how far into it, 0 to 1. `caido`: knocked out. */
-  mover(dt, t, { estado, k, mano, caido, festeja }) {
+  /** `real`: the hands of a friend, from the nose, in arms, as they see themselves in a mirror.
+   * `r`: what the match says they are doing. `k`: how far into it, 0 to 1. `caido`: knocked out. */
+  mover(dt, t, { estado, k, mano, caido, festeja, real, ladea = 0 }) {
     const { talla } = this.p;
     const c = (n) => Math.min(1, dt * n);
     const salto = Math.sin(t * 5.2);
@@ -148,7 +164,7 @@ export class Boxeador extends Persona {
     const sacude = Math.sin(Math.min(1, (1 - duele) * 1.6) * Math.PI) * (0.5 + this.golpe.fuerza);
 
     // Weight from one foot to the other.
-    this.x = Math.sin(t * 1.3) * 0.055 - this.golpe.lado * sacude * 0.05;
+    this.x = Math.sin(t * 1.3) * 0.055 - this.golpe.lado * sacude * 0.05 - ladea * 0.3;
     const tira = estado === 'pega' ? suave(lim(k * 2.2, 0, 1)) : 0;
     const carga = estado === 'prepara' ? suave(Math.min(1, k * 2)) : 0;
     this.adelante += (tira * 0.42 - carga * 0.08 - sacude * 0.14 - this.adelante) * c(24);
@@ -176,12 +192,20 @@ export class Boxeador extends Persona {
       const suya = mano && (mano === 'I' ? 1 : -1) === lado;
       const m = V(this.x + lado * 0.1, 1.36 + salto * 0.012, 0.3); // covered
       if (estado === 'abierto' || estado === 'dolido') m.set(this.x + lado * 0.27, 1.12, 0.22);
+      if (real) {
+        const { x, y } = lado > 0 ? real.I : real.D;
+        m.set(
+          this.x + lado * lim(-lado * x * 0.3, 0.05, 0.62),
+          lim(1.47 - y * 0.3, 0.75, 1.95),
+          0.3,
+        );
+      }
       if (cansado) m.set(this.x + lado * 0.25, 1.0 + Math.sin(t * 7) * 0.02, 0.24);
       if (estado === 'prepara' || estado === 'pega') {
         if (suya) {
           m.lerp(V(this.x + lado * 0.36, 1.3, -0.08), carga || 1);
           m.lerp(V(-this.x * 0.5, 1.4, 0.62), tira);
-        } else m.set(this.x + lado * 0.15, 1.27, 0.27);
+        } else if (!real) m.set(this.x + lado * 0.15, 1.27, 0.27);
       }
       if (festeja) m.set(this.x + lado * 0.3, 1.78 + salto * 0.05, 0.05);
       if (caido) m.set(this.x + lado * 0.5, 1.2, 0.05);

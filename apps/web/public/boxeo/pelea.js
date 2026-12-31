@@ -7,6 +7,7 @@ export const RIVALES = [
   {
     id: 'flaco',
     nombre: 'El Flaco',
+    nivel: 'Fácil',
     vida: 140,
     aviso: 1,
     dano: 8,
@@ -18,6 +19,7 @@ export const RIVALES = [
   {
     id: 'tana',
     nombre: 'La Tana',
+    nivel: 'Normal',
     vida: 160,
     aviso: 0.8,
     dano: 10,
@@ -29,6 +31,7 @@ export const RIVALES = [
   {
     id: 'toro',
     nombre: 'El Toro',
+    nivel: 'Difícil',
     vida: 250,
     aviso: 0.62,
     dano: 14,
@@ -40,9 +43,9 @@ export const RIVALES = [
 ];
 export const ASALTOS = 3;
 export const DURA = 45; // seconds each round
-const PREVIA = 2.5; // before the bell
-const DESCANSO = 9;
-const RECUPERA = 12;
+export const PREVIA = 2.5; // before the bell
+export const DESCANSO = 9;
+export const RECUPERA = 12;
 /** The camera's news arrive late: a guard that comes up this long after the punch still counts. */
 export const GRACIA = 0.13;
 const LLEGA = 0.16; // seconds from the end of the warning to the face
