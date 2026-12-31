@@ -38,6 +38,7 @@ export default {
     roomName: 'Mano a mano contra la IA',
     friendsTitle: 'Con un amigo',
     friendsText: 'Elegí a qué juegan. Después le mandás el link y listo.',
+    learn: '¿No sabés jugar? Aprendé acá',
     friendTruco: 'Jugar al truco',
     friendChess: 'Jugar al ajedrez',
     more: 'Más opciones',

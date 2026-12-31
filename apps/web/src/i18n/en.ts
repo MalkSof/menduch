@@ -40,6 +40,7 @@ const en: typeof es = {
     roomName: 'Heads-up against the AI',
     friendsTitle: 'With a friend',
     friendsText: 'Choose the game. Then send your friend the link, and that is it.',
+    learn: 'New to truco? Learn here',
     friendTruco: 'Play truco',
     friendChess: 'Play chess',
     more: 'More options',

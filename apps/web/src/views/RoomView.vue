@@ -163,7 +163,7 @@ const play = (move: string) => actions.play(move);
               <p class="text-lg text-stone-300">{{ t('room.friendWait') }}</p>
               <p class="text-sm break-all text-stone-400 select-all">{{ inviteUrl }}</p>
             </div>
-            <div class="grid gap-3 sm:grid-cols-2">
+            <div v-if="!simple" class="grid gap-3 sm:grid-cols-2">
               <div v-for="s in room.seats" :key="s.index" class="panel flex items-center gap-3 p-4">
                 <div
                   class="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold"
@@ -277,7 +277,7 @@ const play = (move: string) => actions.play(move);
                 >{{ t('room.whatsapp') }}</a
               >
             </div>
-            <div v-if="isOwner" class="flex items-center gap-3">
+            <div v-if="isOwner && !simple" class="flex items-center gap-3">
               <button class="btn-primary" :disabled="!full" @click="actions.start()">
                 ▶ {{ t('room.start') }}
               </button>
@@ -339,7 +339,7 @@ const play = (move: string) => actions.play(move);
           </template>
         </section>
 
-        <RoomSidebar :channel="channel" />
+        <RoomSidebar v-if="!simple || room.status !== 'lobby'" :channel="channel" />
       </div>
     </template>
     <TransitionGroup

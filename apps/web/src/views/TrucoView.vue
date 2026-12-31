@@ -31,7 +31,8 @@ const busy = ref(false);
 const seatOptions = computed(() => (form.gameId === 'truco' ? [2, 4] : [2]));
 
 async function load() {
-  rooms.value = await api<RoomDTO[]>('/api/rooms');
+  // Only the ones with a free seat: the rest are other people's games.
+  rooms.value = (await api<RoomDTO[]>('/api/rooms')).filter((r) => r.status === 'lobby');
 }
 
 const starting = ref(false);
@@ -131,6 +132,9 @@ onMounted(() => {
           </button>
           <a class="go-alt" href="#amigos">{{ t('home.friend') }}</a>
         </div>
+        <a href="/como-jugar-al-truco/" class="mt-3 inline-block py-2 text-lg underline">{{
+          t('trucoPage.learn')
+        }}</a>
         <p v-if="error" role="alert">{{ error }}</p>
       </div>
       <div class="pointer-events-none absolute top-1/2 right-10 hidden -translate-y-1/2 lg:flex">
@@ -245,13 +249,11 @@ onMounted(() => {
                 <p class="truncate font-semibold">{{ r.name }}</p>
                 <p class="text-xs text-stone-400">
                   {{ t(`games.${r.gameId}`) }} · {{ occupied(r) }}/{{ r.seatCount }} ·
-                  <span :class="r.status === 'playing' ? 'text-emerald-300' : 'text-amber-300'">
-                    {{ t(`room.status.${r.status}`) }}
-                  </span>
+                  <span class="text-amber-300">{{ t('room.status.lobby') }}</span>
                 </p>
               </div>
               <RouterLink :to="`/r/${r.id}`" class="btn-ghost !py-1.5">
-                {{ r.status === 'lobby' ? t('lobby.enter') : t('lobby.watch') }}
+                {{ t('lobby.enter') }}
               </RouterLink>
             </li>
           </ul>
