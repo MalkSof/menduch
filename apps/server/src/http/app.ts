@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { serveStatic } from '@hono/node-server/serve-static';
@@ -438,9 +438,12 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
         c.res.headers.set('Cache-Control', 'no-cache');
       }
     });
-    // These games ship plain modules with fixed names. Browsers must check each one,
+    // The games ship plain modules with fixed names. Browsers must check each one,
     // or a deploy leaves them with old and new modules mixed; unchanged files answer 304.
-    for (const game of ['/vuelta-portena/*', '/ping-pong/*']) {
+    const folders = readdirSync(env.WEB_DIST, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && entry.name !== 'assets')
+      .map((entry) => `/${entry.name}/*`);
+    for (const game of folders) {
       app.use(game, async (c, next) => {
         await next();
         if (c.res.status === 200) c.res.headers.set('Cache-Control', 'no-cache');
@@ -469,6 +472,9 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
       if (!guides.has(dir)) return next();
       return c.redirect(`/${dir}/${new URL(c.req.url).search}`, 301);
     });
+    // Before the static files, which would send the shell with every page's text in it.
+    const homeHtml = renderShell(indexHtml, { kind: 'home' });
+    app.get('/', (c) => c.html(homeHtml));
     app.use('/*', serveStatic({ root }));
     // Client-side routes get the app shell; anything else is a real 404.
     app.get('*', (c) => {

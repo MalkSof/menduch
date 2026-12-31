@@ -86,7 +86,7 @@ export class RoomService {
     await this.ctx.db.transaction(async (tx) => {
       await tx.insert(room).values({
         id,
-        name: input.name ?? `${owner}'s ${engine.id}`,
+        name: input.name ?? `${engine.id === 'chess' ? 'Ajedrez' : 'Truco'} de ${owner}`,
         gameId: engine.id,
         config: parsed.data,
         seatCount,

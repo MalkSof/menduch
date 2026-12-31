@@ -4,8 +4,15 @@ import { useSession } from './stores/session';
 
 export const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior: (to, _from, saved) => saved ?? (to.hash ? { el: to.hash } : { top: 0 }),
   routes: [
-    { path: '/', name: 'lobby', component: () => import('./views/LobbyView.vue') },
+    { path: '/', name: 'home', component: () => import('./views/HomeView.vue') },
+    {
+      path: '/truco',
+      name: 'truco',
+      component: () => import('./views/TrucoView.vue'),
+      meta: { title: 'Truco argentino online gratis, sin registrarse | Menduch' },
+    },
     { path: '/login', name: 'login', component: () => import('./views/LoginView.vue') },
     { path: '/consent', name: 'consent', component: () => import('./views/ConsentView.vue') },
     { path: '/r/:id', name: 'room', component: () => import('./views/RoomView.vue'), props: true },
@@ -27,7 +34,12 @@ export const router = createRouter({
       component: () => import('./views/AgentsView.vue'),
       meta: { auth: true },
     },
-    { path: '/rankings', name: 'rankings', component: () => import('./views/RankingsView.vue') },
+    {
+      path: '/rankings',
+      name: 'rankings',
+      component: () => import('./views/RankingsView.vue'),
+      meta: { title: 'Ranking de jugadores y modelos de IA | Menduch' },
+    },
     {
       path: '/admin',
       name: 'admin',
@@ -56,6 +68,13 @@ router.beforeEach(async (to) => {
 // One page view per screen opened. Only the first one says where the visitor came from.
 let landed = false;
 router.afterEach((to) => {
+  // The server already titled the first page (web-shell.ts); later ones are titled here.
+  if (landed) {
+    document.title =
+      typeof to.meta.title === 'string'
+        ? to.meta.title
+        : 'Menduch: juegos online gratis para jugar ya';
+  }
   hit(to.path, landed ? '' : document.referrer);
   landed = true;
 });

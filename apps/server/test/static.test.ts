@@ -23,7 +23,7 @@ const INDEX_HTML = `<!doctype html>
     <meta property="og:title" content="Home title" />
   </head>
   <body>
-    <div id="app"><!--home--><h1>Truco online con IA</h1><!--/home--></div>
+    <div id="app"><!--only:/--><h1>Truco online con IA</h1><!--/only--><!--only:/truco--><h2>Mesas</h2><!--/only--></div>
   </body>
 </html>`;
 
@@ -95,6 +95,7 @@ describe('what search engines are told', () => {
     const html = await res.text();
     expect(html).toContain('<h1>Truco online con IA</h1>');
     expect(html).toContain('<link rel="canonical" href="https://menduch.test/" />');
+    expect(html).not.toContain('<h2>Mesas</h2>');
     expect(html).not.toContain('noindex');
     expect(res.headers.get('cache-control')).toBe('no-cache');
   });
@@ -130,6 +131,17 @@ describe('what search engines are told', () => {
     expect(html).not.toContain('Home description');
     expect(html).not.toContain('noindex');
     expect(html).not.toContain('<h1>');
+  });
+
+  it('gives the truco page its own title, address and text', async () => {
+    const html = await (await m.app.request('/truco')).text();
+    expect(html).toContain(
+      '<title>Truco argentino online gratis, sin registrarse | Menduch</title>',
+    );
+    expect(html).toContain('<link rel="canonical" href="https://menduch.test/truco" />');
+    expect(html).toContain('<h2>Mesas</h2>');
+    expect(html).not.toContain('<h1>');
+    expect(html).not.toContain('noindex');
   });
 
   it('keeps one address per page', async () => {

@@ -20,6 +20,8 @@ const liveText = ref('');
 const signalText = ref('');
 const chatBox = ref<HTMLElement | null>(null);
 
+/** The controls for directing an AI only make sense when one can play this seat. */
+const coached = computed(() => Boolean(mySeatInfo.value?.agent ?? mySeatInfo.value?.playbook));
 const playing = computed(() => room.value?.status === 'playing');
 const isTeamGame = computed(() => (room.value?.seatCount ?? 0) >= 4);
 
@@ -60,7 +62,7 @@ async function sendSignal() {
 <template>
   <aside class="flex flex-col gap-4">
     <!-- Seat control -->
-    <section v-if="mySeatInfo && match && playing" class="panel p-4">
+    <section v-if="mySeatInfo && coached && match && playing" class="panel p-4">
       <h3 class="label">{{ t('panel.control') }}</h3>
       <template v-if="mySeatInfo.agent">
         <p class="mb-3 text-sm">
@@ -107,11 +109,10 @@ async function sendSignal() {
           {{ t('dt.ownCta') }} →
         </RouterLink>
       </template>
-      <p v-else class="text-sm text-stone-400">{{ t('panel.noAgent') }}</p>
     </section>
 
     <!-- Coach panel -->
-    <section v-if="mySeatInfo && room?.status !== 'finished'" class="panel p-4">
+    <section v-if="mySeatInfo && coached && room?.status !== 'finished'" class="panel p-4">
       <h3 class="label">🧑‍🏫 {{ t('panel.coach') }}</h3>
       <ul v-if="coach?.pregame.length" class="mb-2 space-y-1 text-sm text-stone-300">
         <li v-for="n in coach.pregame" :key="n.id" class="rounded bg-white/5 px-2 py-1">

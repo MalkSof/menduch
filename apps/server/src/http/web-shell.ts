@@ -18,6 +18,11 @@ export type ShellRoute =
   | { kind: 'missing' };
 
 const PUBLIC_PAGES: Record<string, { title: string; description: string }> = {
+  '/truco': {
+    title: 'Truco argentino online gratis, sin registrarse | Menduch',
+    description:
+      'Jugá al truco argentino online gratis contra la máquina o con amigos por link. Sin registrarte ni descargar nada, en el celu o la compu.',
+  },
   '/rankings': {
     title: 'Ranking de jugadores y modelos de IA | Menduch',
     description:
@@ -51,8 +56,8 @@ export function withoutTrailingSlash(path: string): string | null {
   return classifyPath(bare).kind === 'missing' ? null : bare;
 }
 
-/** Text shown on the home page before the app starts, marked in `apps/web/index.html`. */
-const HOME_BLOCK = /<!--home-->[\s\S]*?<!--\/home-->/;
+/** Parts of `apps/web/index.html` that belong to one path only: its text and its structured data. */
+const ONLY_BLOCK = /<!--only:(\S+?)-->([\s\S]*?)<!--\/only-->/g;
 const CANONICAL = /<link\s+rel="canonical"\s+href="([^"]*)"\s*\/?>/;
 const NOINDEX = '<meta name="robots" content="noindex" />';
 
@@ -71,10 +76,13 @@ function setMeta(html: string, attr: 'name' | 'property', key: string, content: 
   });
 }
 
-/** The shell as it should be served for one kind of path. The home page is served untouched. */
+/** The shell as it should be served for one kind of path. */
 export function renderShell(indexHtml: string, route: ShellRoute): string {
-  if (route.kind === 'home') return indexHtml;
-  let html = indexHtml.replace(HOME_BLOCK, '');
+  const own = route.kind === 'home' ? '/' : route.kind === 'page' ? route.path : null;
+  let html = indexHtml.replace(ONLY_BLOCK, (_block, path: string, content: string) =>
+    path === own ? content : '',
+  );
+  if (route.kind === 'home') return html;
 
   if (route.kind === 'page') {
     const home = CANONICAL.exec(html)?.[1];

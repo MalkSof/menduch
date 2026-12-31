@@ -47,7 +47,7 @@ export function statsDay(at: number): string {
 }
 
 /** Screens of the app that are counted under their own address. */
-const APP_PAGES = new Set(['/rankings', '/login', '/agents', '/consent', '/admin']);
+const APP_PAGES = new Set(['/truco', '/rankings', '/login', '/agents', '/consent', '/admin']);
 
 /** What people do inside the racing game, which is one page: it reports each step as an address. */
 const RACE_PAGE = '/vuelta-portena/';

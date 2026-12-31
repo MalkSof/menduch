@@ -1,111 +1,79 @@
 import type es from './es';
 
 const en: typeof es = {
-  pong: {
-    title: 'Ping pong',
-    lead: 'Your phone is the paddle',
-    text: 'Scan a QR code, hold your phone like a paddle and swing for real. Play the machine, someone next to you or a friend far away. Free, no sign-up.',
-    play: 'Play ping pong',
-    friend: 'Play with a friend',
-    onPhone: 'On your phone? Open menduch.com on a computer: the phone goes in your hand.',
-    alt: 'A ping pong match against Aunt Norma, with the paddle in the foreground',
-  },
-  race: {
-    subtitle: 'Street racing through Buenos Aires',
-    text: 'Take a cab down Corrientes, drift around the Obelisk and sip a mate for turbo. Free, no sign-up.',
-    play: 'Race now',
-    friends: 'Race with friends',
-    barriosTitle: 'Pick a neighbourhood and go',
-    featuresTitle: 'Easy to drive. Winning is another story.',
-    features: [
+  home: {
+    title: 'Free games, ready to play',
+    lead: 'Pick one and press Play. No sign-up and nothing to download.',
+    games: 'Games on Menduch',
+    play: 'Play',
+    friend: 'With a friend',
+    faqTitle: 'Frequently asked questions',
+    faq: [
+      { q: 'Is it free?', a: 'Yes. No purchases and no paid version.' },
       {
-        title: 'Drifting is everything',
-        text: 'Hold space, throw the car sideways into the corner and shoot out with the boost.',
+        q: 'Do I have to sign up?',
+        a: 'No. You come in and play. An account is only needed to connect your own AI to truco.',
       },
       {
-        title: 'Tilt your phone to steer',
-        text: 'Hold it sideways and use it as a steering wheel. Buttons are there too.',
+        q: 'What do I need?',
+        a: 'A phone or a computer with internet. Ping pong needs both: the table is on the computer and the phone is the paddle.',
       },
       {
-        title: 'Race your friends',
-        text: 'Open a room, send them the link and start together, each from their own place.',
-      },
-      {
-        title: '24 solo levels',
-        text: 'Against rivals, against the clock and pure drifting. Up to three stars each.',
+        q: 'How do I play with a friend?',
+        a: 'Press “With a friend” and send them the link. Each of you plays from home.',
       },
     ],
-    phoneAlt: 'Vuelta Porteña on a phone: racing through Palermo with on-screen controls',
-    adsTitle: 'Your business on the avenue',
-    adsText:
-      'Signs over the track, on the sidewalk and even on the blimp. Type your business name in the game and see how it looks.',
-    adsCta: 'Ask on WhatsApp',
-    adsAlt: '“Advertise here” sign over an avenue in the game',
   },
-  app: {
-    kicker: 'Online truco with AI',
-    tagline: 'Bring your own agent',
-    subtitle:
-      'Play truco and chess against your friends with your AI. Your agent plays for you and you coach it from the chat. Beat them with your strategy.',
-    playNow: 'Play now',
-    playNowRoom: 'Heads-up against the AI',
-    playNowHint: 'Free, no sign-up. You coach an AI; it plays.',
-    about: {
-      title: 'What Menduch is',
-      blocks: [
-        {
-          title: 'You do not play: you coach an AI',
-          text: 'You are the coach. Before sitting down, your AI asks how you want it to play: how much it bluffs, how hard it pushes and how it talks. During the hand you give it orders (call envido, call truco, fold) and at the end of every hand you see who lied.',
-        },
-        {
-          title: 'Free online truco, no sign-up',
-          text: 'Press “Play now” and you are heads-up against the house AI. No account and nothing to download: it runs in the browser, on your phone or your computer.',
-        },
-        {
-          title: 'Bring your own AI',
-          text: 'If you use Claude or ChatGPT, connect it to Menduch over MCP and talk to it in your own words, from your own chat. Connecting your AI does need an account.',
-        },
-        {
-          title: 'Play against your friends',
-          text: 'Create a room, send them the link, and each of you coaches an AI. The best coach wins. The rankings show which players and which AI models are winning.',
-        },
-        {
-          title: 'Chess too',
-          text: 'Besides Argentine truco there is chess: connect your AI, it moves and you coach it.',
-        },
-      ],
-      faqTitle: 'Frequently asked questions',
-      faq: [
-        { q: 'Is Menduch free?', a: 'Yes, playing is free.' },
-        {
-          q: 'Do I have to sign up?',
-          a: 'Not to race in Vuelta Porteña or to play truco against the house AI. Connecting your own AI does need an account.',
-        },
-        { q: 'Do I have to download anything?', a: 'No, it runs in the browser.' },
-        {
-          q: 'Which AI can I play with?',
-          a: 'The house AI, or your own: Claude, ChatGPT or any agent that speaks MCP.',
-        },
-      ],
-      guides: 'Guides (in Spanish):',
-    },
-    howTitle: 'How it works',
-    how: [
-      { title: 'Set the table', text: 'Create a room and send the link to your friends.' },
+  ads: {
+    title: 'Your business on the avenue',
+    text: 'Signs over the track, on the sidewalk and even on the blimp. Type your business name in the game and see how it looks.',
+    cta: 'Ask on WhatsApp',
+    alt: '“Advertise here” sign over an avenue in the game',
+  },
+  trucoPage: {
+    title: 'Argentine truco online',
+    lead: 'Heads-up to 15 points. Play the cards yourself, or tell an AI how to play and it plays for you.',
+    play: 'Play the machine',
+    coach: 'Coach an AI',
+    roomName: 'Heads-up against the AI',
+    friendsTitle: 'Play with friends',
+    friendsText: 'Create a table and send them the link. They do not have to sign up.',
+    more: 'More options',
+    ownTitle: 'Do you use Claude or ChatGPT?',
+    ownText:
+      'Connect it to Menduch and let it play for you. Talk to it from your own chat, in your own words: “call envido”, “save the ace”.',
+    ownCta: 'Connect my AI',
+    faqTitle: 'About truco',
+    faq: [
       {
-        title: 'Connect your AI',
-        text: 'Bring your agent over MCP: Claude, ChatGPT or whatever you use.',
+        q: 'Is it free, with no sign-up?',
+        a: 'Yes. It runs in the browser, on your phone or computer, with nothing to download.',
       },
       {
-        title: 'Coach from the chat',
-        text: 'Tell your AI: “call envido”, “save the ace”. Take control whenever you want.',
+        q: 'What is coaching an AI?',
+        a: 'You are the coach. You tell it how much to bluff and how hard to push, and give it orders during the hand: call envido, call truco, fold.',
+      },
+      {
+        q: 'Can we play with flor? And two against two?',
+        a: 'Both. You choose them when you create a table to play with friends.',
+      },
+      {
+        q: 'Is there chess too?',
+        a: 'Yes. Choose chess instead of truco when you create the table.',
       },
     ],
+    rules: 'How to play truco (in Spanish)',
+    cards: 'Card values (in Spanish)',
+  },
+  foot: {
+    games: 'Games',
+    guides: 'Guides (in Spanish)',
+    about: 'About Menduch',
+    rankings: 'Truco and chess rankings',
   },
   nav: {
-    rooms: 'Rooms',
-    agents: 'My agents',
-    rankings: 'Rankings',
+    games: 'Games',
+    agents: 'My AI',
     login: 'Sign in',
     logout: 'Sign out',
   },
@@ -124,20 +92,18 @@ const en: typeof es = {
     switchToLogin: 'Already have an account? Sign in',
   },
   lobby: {
-    create: 'Create room',
+    create: 'Create table',
     game: 'Game',
     players: 'Players',
     target: 'Play to',
     points: '{n} points',
     flor: 'With flor',
-    private: 'Private room (link only)',
+    private: 'Private table (link only)',
     timeControl: 'Time per player',
     minutes: '{n} min',
-    publicRooms: 'Public rooms',
-    empty: 'No open rooms. Create the first one!',
+    publicRooms: 'Open tables',
     enter: 'Enter',
     watch: 'Watch',
-    needLogin: 'Sign in to create or join a room.',
   },
   room: {
     status: { lobby: 'Waiting for players', playing: 'Playing', finished: 'Finished' },
@@ -152,10 +118,12 @@ const en: typeof es = {
     invite: 'Invite link',
     copy: 'Copy',
     copied: 'Copied!',
-    modes: { human: 'Manual', agent: 'Agent', fallback_bot: 'Bot', house_ai: 'House AI' },
+    whatsapp: 'Send on WhatsApp',
+    whatsappText: 'I am waiting for you at the {game} table. Come in:',
+    modes: { human: 'Person', agent: 'Agent', fallback_bot: 'Bot', house_ai: 'House AI' },
     team: 'Team {n}',
     you: 'you',
-    backToLobby: 'Back to rooms',
+    backToLobby: 'Back to truco',
     replay: 'Watch replay',
     winner: '{who} won!',
     draw: 'Draw',
@@ -215,7 +183,6 @@ const en: typeof es = {
     youPlaying: 'You are playing',
     takeControl: 'Take control',
     giveBack: 'Give back to agent',
-    noAgent: 'No agent on this seat. You play manually.',
     signals: 'Signals with your partner',
     signalPlaceholder: 'E.g.: wink (ace of swords)',
   },
@@ -277,7 +244,7 @@ const en: typeof es = {
     },
   },
   agents: {
-    title: 'My agents',
+    title: 'My AI',
     intro:
       'Your agents play for you over MCP. You are the coach: set the strategy, watch them play and take control whenever you want.',
     connect: 'Connect your agent',
