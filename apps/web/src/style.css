@@ -362,3 +362,54 @@ body {
     flex: 1 1 auto;
   }
 }
+
+/* MalkaDigital's ad, in its own colours. guia.css has the same. */
+.malka-ad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  border-radius: 1.5rem;
+  background: linear-gradient(100deg, #0a1230, #0e2f63 60%, #1763b8);
+  padding: 1.25rem 1.5rem;
+  color: #d5ebff;
+}
+.malka-ad svg {
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+.malka-ad > div {
+  flex: 1 1 18rem;
+}
+.malka-ad .malka-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+}
+.malka-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.malka-links a {
+  display: inline-flex;
+  min-height: 44px;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #fff;
+  padding: 0 1.1rem;
+  font-weight: 700;
+  color: #0b2a57;
+}
+.malka-links a + a {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+.malka-links a:focus-visible {
+  outline: 3px solid #4fd4ff;
+  outline-offset: 3px;
+}

@@ -1,0 +1,97 @@
+// MalkaDigital's ads: the texts, the logo and the links, in one place for every game that is a
+// static page. hit.js counts the clicks, so a new game only has to
+// load this file and leave `<div data-aviso="its-folder"></div>` where the ad goes.
+
+export const AVISOS = [
+  { titulo: 'IA a tu medida', bajada: 'Asistentes que trabajan para tu negocio' },
+  { titulo: 'Sistemas a medida', bajada: 'Automatizá tu negocio y ganá tiempo' },
+  { titulo: 'Tiendas online', bajada: 'A medida y listas para vender' },
+  { titulo: 'Sitios web', bajada: 'Que convierten visitas en clientes' },
+];
+
+/** `lugar` says in MalkaDigital's own statistics where the visit came from. */
+export const enlace = (lugar) =>
+  `https://malkadigital.com/?utm_source=menduch&utm_medium=${lugar}&utm_campaign=menduch-launch`;
+
+/** The logo on a canvas: an M with three dots that make a crown. */
+export function logo(x, cx, cy, r, disco = '#fff', oscuro = '#0b4a86', claro = '#12d8e8') {
+  x.save();
+  x.translate(cx, cy);
+  x.scale(r / 73, r / 73);
+  if (disco) {
+    x.fillStyle = disco;
+    x.beginPath();
+    x.arc(0, 0, 73, 0, 7);
+    x.fill();
+  }
+  x.lineWidth = 6.5;
+  x.lineJoin = 'miter';
+  x.strokeStyle = claro;
+  x.beginPath();
+  x.moveTo(-34, 40);
+  x.lineTo(0, -28);
+  x.lineTo(35, 40);
+  x.stroke();
+  x.strokeStyle = oscuro;
+  x.beginPath();
+  x.moveTo(-37, 40);
+  x.lineTo(-37, -18);
+  x.lineTo(0, 20);
+  x.lineTo(39, -18);
+  x.lineTo(39, 40);
+  x.stroke();
+  x.fillStyle = oscuro;
+  for (const [a, b] of [
+    [-37, -21],
+    [0, -33],
+    [39, -21],
+  ]) {
+    x.beginPath();
+    x.arc(a, b, 9, 0, 7);
+    x.fill();
+  }
+  x.restore();
+}
+
+const ESTILO = `
+.malka-aviso{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:12px;
+text-align:left;text-decoration:none;color:#fff;background:linear-gradient(100deg,#0a1230,#0e2f63 60%,#1763b8)}
+.malka-aviso:hover{filter:brightness(1.15)}
+.malka-aviso canvas{width:44px;height:44px;flex:none}
+.malka-aviso span{display:grid;line-height:1.25}
+.malka-aviso b{font-size:18px;font-weight:800}
+.malka-aviso small{font-size:14px;color:#a9dcff}`;
+
+/** An ad to put on a page. `n` picks the text; leave it out for a different one each time. */
+export function aviso(lugar, n = Math.floor(Math.random() * AVISOS.length)) {
+  if (!document.getElementById('malka-estilo')) {
+    const e = document.createElement('style');
+    e.id = 'malka-estilo';
+    e.textContent = ESTILO;
+    document.head.append(e);
+  }
+  const { titulo, bajada } = AVISOS[n % AVISOS.length];
+  const a = document.createElement('a');
+  a.className = 'malka-aviso';
+  a.href = enlace(lugar);
+  a.target = '_blank';
+  a.rel = 'noopener';
+  const c = document.createElement('canvas');
+  c.width = c.height = 132;
+  c.setAttribute('aria-hidden', 'true');
+  logo(c.getContext('2d'), 66, 66, 66);
+  const s = document.createElement('span');
+  const b = document.createElement('b');
+  b.textContent = titulo;
+  const p = document.createElement('small');
+  p.textContent = `MalkaDigital · ${bajada}`;
+  s.append(b, p);
+  a.append(c, s);
+  return a;
+}
+
+if (typeof document !== 'undefined') {
+  for (const sitio of document.querySelectorAll('[data-aviso]')) {
+    sitio.append(aviso(sitio.dataset.aviso));
+  }
+}

@@ -330,6 +330,7 @@ export default {
     lobbyText:
       'Menduch lo hizo MalkaDigital. Hacemos que Claude y ChatGPT trabajen con tu sistema: ventas, facturación, stock, atención al cliente.',
     lobbyCta: 'Conocé MalkaDigital',
+    whatsapp: 'Escribinos por WhatsApp',
     agentsText:
       'Este servidor MCP lo desarrolló MalkaDigital. Conectamos el software de tu empresa a Claude, ChatGPT y otros agentes de IA.',
     agentsCta: 'Hablemos de tu proyecto',
@@ -371,6 +372,19 @@ export default {
     page: 'Página',
     source: 'Sitio',
     none: 'Todavía no hay datos.',
+    ads: {
+      title: 'Publicidad de MalkaDigital',
+      intro: 'Clics en los avisos y en los links a MalkaDigital, según dónde estaban.',
+      place: 'Lugar',
+      clicks: 'Clics',
+      places: {
+        footer: 'Pie de página',
+        lobby: 'Portada',
+        agents: 'Página de agentes',
+        consent: 'Permiso para conectar una IA',
+        result: 'Final de la partida',
+      },
+    },
     race: {
       title: 'Vuelta Porteña, paso a paso',
       intro: 'Cuántas personas llegan a cada paso, sobre las que abrieron el juego.',

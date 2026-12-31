@@ -1,24 +1,19 @@
 // La publicidad del juego: porticos sobre la avenida, carteles de vereda y el dirigible.
-// Para sumar un anunciante alcanza con agregarlo a ANUNCIOS.
+// Para sumar un anunciante alcanza con agregarlo a ANUNCIOS. Los de MalkaDigital estan en ../malka.js.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { lienzo, textura } from './mundo.js';
+import { AVISOS, logo } from '../malka.js';
+export { logo };
+
+const [ia, ...resto] = AVISOS.map(a => ({ malka: 1, ...a }));
 
 export const ANUNCIOS = [
-  { malka: 1, titulo: 'IA a tu medida', bajada: 'Asistentes que trabajan para tu negocio' },
+  ia,
   { venta: 1, titulo: 'Publicitá tu negocio acá', bajada: 'Llamanos: 11 4917-5002', pie: '11 4917-5002' },
-  { malka: 1, titulo: 'Sistemas a medida', bajada: 'Automatizá tu negocio y ganá tiempo' },
-  { malka: 1, titulo: 'Tiendas online', bajada: 'A medida y listas para vender' },
-  { malka: 1, titulo: 'Sitios web', bajada: 'Que convierten visitas en clientes' },
+  ...resto,
 ];
 const WEB = 'malkadigital.com', LETRA = 'Archivo, Arial, sans-serif';
 
-// La marca, dibujada: una M con tres puntos que forman una corona.
-export function logo(x, cx, cy, r, disco = '#fff', oscuro = '#0b4a86', claro = '#12d8e8') {
-  x.save(); x.translate(cx, cy); x.scale(r / 73, r / 73); if (disco) { x.fillStyle = disco; x.beginPath(); x.arc(0, 0, 73, 0, 7); x.fill(); }
-  x.lineWidth = 6.5; x.lineJoin = 'miter'; x.strokeStyle = claro; x.beginPath(); x.moveTo(-34, 40); x.lineTo(0, -28); x.lineTo(35, 40); x.stroke();
-  x.strokeStyle = oscuro; x.beginPath(); x.moveTo(-37, 40); x.lineTo(-37, -18); x.lineTo(0, 20); x.lineTo(39, -18); x.lineTo(39, 40); x.stroke();
-  x.fillStyle = oscuro; for (const [a, b] of [[-37, -21], [0, -33], [39, -21]]) { x.beginPath(); x.arc(a, b, 9, 0, 7); x.fill(); } x.restore();
-}
 const entra = (x, t, peso, tam, ancho) => { x.font = `${peso} ${tam}px ${LETRA}`; const w = x.measureText(t).width; if (w > ancho) { tam = Math.max(12, Math.floor(tam * ancho / w)); x.font = `${peso} ${tam}px ${LETRA}`; } return tam; };
 const renglones = (x, t, ancho) => { const l = []; let a = ''; for (const p of t.split(/\s+/)) { const b = a ? a + ' ' + p : p; if (a && x.measureText(b).width > ancho) { l.push(a); a = p; } else a = b; } return [...l, a]; };
 const fondo = (x, w, h, a) => { const g = x.createLinearGradient(0, 0, w, h); if (a.malka) { g.addColorStop(0, '#0a1230'); g.addColorStop(.6, '#0e2f63'); g.addColorStop(1, '#1763b8'); } else if (a.venta) { g.addColorStop(0, '#ffd75c'); g.addColorStop(1, '#f2ab1f'); } else { g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#ffe9b8'); } x.fillStyle = g; x.fillRect(0, 0, w, h); };
