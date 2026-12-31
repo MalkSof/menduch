@@ -14,6 +14,8 @@ export default {
     'Hi MalkaDigital, I found you on Menduch and I want to advertise my business.',
   'MalkaDigital · {0}': 'MalkaDigital · {0}',
   'Publicitá tu negocio acá': 'Advertise your business here',
+  'YouTube: @Malka_Digital': 'YouTube: @Malka_Digital',
+  'Nuestro canal de YouTube': 'Our YouTube channel',
   'Tu marca adentro de los juegos': 'Your brand inside the games',
   'IA y sistemas a medida': 'AI and custom software',
   'Escribinos por WhatsApp': 'Message us on WhatsApp',

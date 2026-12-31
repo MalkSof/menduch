@@ -5,13 +5,11 @@ import { useRoute } from 'vue-router';
 import type { chess, truco } from '@menduch/engines';
 import ChessBoard from '../components/ChessBoard.vue';
 import DtOrders from '../components/DtOrders.vue';
-import { ADVERTISE } from '../lib/malka';
-import MalkaAd from '../components/MalkaAd.vue';
-import YoutubeChannel from '../components/YoutubeChannel.vue';
+import AdsLine from '../components/AdsLine.vue';
 import RoomSidebar from '../components/RoomSidebar.vue';
 import TrucoTable from '../components/TrucoTable.vue';
 import { api } from '../lib/api';
-import { base, link } from '../lib/locale';
+import { base } from '../lib/locale';
 import type { AgentDTO, MatchSnapshot } from '../lib/types';
 import { useRoom } from '../lib/use-room';
 import { useSession } from '../stores/session';
@@ -332,13 +330,7 @@ const play = (move: string) => actions.play(move);
               :can-act="canAct"
               @move="play"
             />
-            <template v-if="resultText">
-              <MalkaAd placement="result" class="mt-4" />
-              <YoutubeChannel />
-              <a class="publicita" :href="link(ADVERTISE)">
-                <b>{{ t('ads.title') }}</b> <span>{{ t('ads.inside') }}</span>
-              </a>
-            </template>
+            <AdsLine v-if="resultText" placement="result" />
           </template>
         </section>
 

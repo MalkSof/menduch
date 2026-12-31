@@ -170,107 +170,27 @@ main video {
   font-size: 14px;
 }
 
-/* MalkaDigital's ad, in its own colours. Same as in src/style.css. */
-.malka-ad {
+/* Advertising out of the games: one quiet line. */
+.avisos {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem 1.25rem;
-  border-radius: 1.5rem;
-  background: linear-gradient(100deg, #0a1230, #0e2f63 60%, #1763b8);
-  padding: 1.25rem 1.5rem;
-  color: #d5ebff;
+  gap: 0 1.25rem;
+  margin-top: 2rem;
+  border-top: 1px solid #292524;
+  padding-top: 0.5rem;
+  font-size: 0.95rem;
+  color: #a8a29e;
 }
-.malka-ad p {
-  margin: 0;
-}
-.malka-ad svg {
-  width: 64px;
-  height: 64px;
-  flex: none;
-}
-.malka-ad > div {
-  flex: 1 1 18rem;
-}
-.malka-ad .malka-title {
-  font-size: 1.3rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: #fff;
-}
-.malka-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-.malka-links a {
+.avisos a {
   display: inline-flex;
   min-height: 44px;
-  flex: 1 1 auto;
   align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: #fff;
-  padding: 0 1.1rem;
-  font-weight: 700;
-  color: #0b2a57;
-}
-.malka-links a + a {
-  background: rgb(255 255 255 / 0.14);
-  color: #fff;
-}
-.malka-links a:focus-visible {
-  outline: 3px solid #4fd4ff;
-  outline-offset: 3px;
-}
-.malka-links a {
-  text-decoration: none;
-}
-
-/* "Advertise your business here", under MalkaDigital's ad. */
-a.publicita {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 1rem;
-  min-height: 48px;
-  margin-top: 0.75rem;
-  border-radius: 1rem;
-  background: #f2b32e;
-  padding: 0.5rem 1.5rem;
-  color: #1a0d10;
-  text-decoration: none;
-}
-a.publicita:hover {
-  background: #ffd467;
-}
-
-/* MalkaDigital's YouTube channel, under its ad. */
-.canal {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 56px;
-  margin-top: 0.75rem;
-  border: 1px solid #44403c;
-  border-radius: 1rem;
-  background: #1c1917;
-  padding: 0.5rem 1.5rem;
-  line-height: 1.35;
   color: #d6d3d1;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.canal:hover {
-  background: #292524;
-}
-.canal svg {
-  width: 40px;
-  height: 28px;
-  flex: none;
-}
-.canal b {
-  display: block;
+.avisos a:hover {
   color: #fff;
 }
 

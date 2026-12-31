@@ -13,8 +13,7 @@
     navigator.sendBeacon('/api/hit', new Blob([body], { type: 'application/json' }));
     // Clicks on MalkaDigital's ads and links, counted under the page's folder.
     addEventListener('click', function (e) {
-      var link =
-        e.target.closest && e.target.closest('.malka-ad a, a[href^="https://malkadigital.com"]');
+      var link = e.target.closest && e.target.closest('a[href^="https://malkadigital.com"]');
       var ask = e.target.closest && e.target.closest('.pedir-aviso');
       var channel = e.target.closest && e.target.closest('a[href*="youtube.com/@Malka_Digital"]');
       if (!link && !ask && !channel) return;

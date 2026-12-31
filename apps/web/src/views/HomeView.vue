@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import AdsPromo from '../components/AdsPromo.vue';
+import AdsLine from '../components/AdsLine.vue';
 import FaqList from '../components/FaqList.vue';
 import GameCard from '../components/GameCard.vue';
 import { GAMES, phoneGroup } from '../games';
@@ -23,6 +23,6 @@ const { t } = useI18n();
       </template>
     </section>
     <FaqList from="home.faq" :title="t('home.faqTitle')" />
-    <AdsPromo />
+    <AdsLine placement="lobby" />
   </div>
 </template>

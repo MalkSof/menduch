@@ -29,11 +29,8 @@ export default {
   },
   ads: {
     title: 'Publicitá tu negocio acá',
-    text: 'Vendemos carteles adentro de los juegos: en la pista, en el ring, en la cancha. Escribí el nombre de tu negocio y mirá cómo queda.',
-    cta: 'Ver mi cartel',
-    ask: 'Escribinos por WhatsApp',
-    inside: 'Tu marca adentro de los juegos',
-    alt: 'Cartel “Publicitá tu negocio acá” sobre una avenida del juego',
+    label: 'Publicidad',
+    youtube: 'Nuestro canal de YouTube',
   },
   trucoPage: {
     title: 'Truco argentino online',
@@ -146,7 +143,6 @@ export default {
     invite: 'Link de invitación',
     copy: 'Copiar',
     copied: '¡Copiado!',
-    whatsapp: 'Mandar por WhatsApp',
     whatsappText: 'Te espero en la mesa de {game}. Entrá acá:',
     modes: { human: 'Persona', agent: 'Agente', fallback_bot: 'Bot', house_ai: 'IA de la casa' },
     team: 'Equipo {n}',
@@ -359,13 +355,6 @@ export default {
   malka: {
     madeBy: 'Hecho con 🧉 por',
     tagline: 'Software a medida e IA para empresas',
-    lobbyTitle: '¿Y si tu empresa también hablara con tu IA?',
-    lobbyText:
-      'Menduch lo hizo MalkaDigital. Hacemos que Claude y ChatGPT trabajen con tu sistema: ventas, facturación, stock, atención al cliente.',
-    lobbyCta: 'Conocé MalkaDigital',
-    youtube: 'Mirá nuestro canal de YouTube',
-    youtubeText: 'Programación, emprender y crecimiento personal',
-    whatsapp: 'Escribinos por WhatsApp',
     agentsText:
       'Este servidor MCP lo desarrolló MalkaDigital. Conectamos el software de tu empresa a Claude, ChatGPT y otros agentes de IA.',
     agentsCta: 'Hablemos de tu proyecto',
@@ -448,7 +437,6 @@ export default {
       clicks: 'Clics',
       places: {
         publicitar: 'Pidieron publicitar su negocio',
-        youtube: 'Entraron al canal de YouTube',
         footer: 'Pie de página',
         lobby: 'Portada',
         agents: 'Página de agentes',

@@ -17,7 +17,12 @@ export const ANUNCIANTES = {
   esgrima: [],
 };
 
-const MALKA = { malka: true, titulo: 'MalkaDigital', bajada: 'IA y sistemas a medida' };
+// MalkaDigital's sign says one thing or the other, by visit.
+const MALKA = ['IA y sistemas a medida', 'YouTube: @Malka_Digital'].map((bajada) => ({
+  malka: true,
+  titulo: 'MalkaDigital',
+  bajada,
+}));
 const LIBRE = { titulo: 'Publicitá tu negocio acá', bajada: '11 4917-5002', fondo: '#f2b32e' };
 /** The colours of a business that is only trying it out. */
 export const MUESTRA = { fondo: '#c4242c', letra: '#fff' };
@@ -48,7 +53,8 @@ export function enCartel(juego, n = 2) {
   if (suya) return Array.from({ length: n }, () => suya);
   const clientes = ANUNCIANTES[juego];
   const desde = clientes.length > n ? Math.floor(Math.random() * clientes.length) : 0;
-  const todos = [...clientes.slice(desde), ...clientes.slice(0, desde), MALKA, LIBRE];
+  const malka = MALKA[Math.floor(Math.random() * MALKA.length)];
+  const todos = [...clientes.slice(desde), ...clientes.slice(0, desde), malka, LIBRE];
   return Array.from({ length: n }, (_, i) => todos[i % todos.length]);
 }
 

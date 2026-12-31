@@ -1,6 +1,7 @@
 import type { Dictionary } from '../translate.ts';
 
 export default {
+  'Mirá nuestro canal': 'Watch our channel',
   'Vuelta Porteña': 'Vuelta Porteña',
   '¿Le ganás a {0}?': 'Can you beat {0}?',
   '¿Me ganás?': 'Can you beat me?',

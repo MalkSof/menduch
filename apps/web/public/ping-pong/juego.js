@@ -383,7 +383,7 @@ function pintarMenu() {
   if (!mio && (paso === 'probar' || (conCelu(paso) && !listo()))) paso = 'celu';
   for (const [p, id] of Object.entries(PASOS)) $(id).hidden = p !== paso;
   $('atras').hidden = paso === 'inicio' || !!invitacion;
-  $('publi').hidden = $('links').hidden = paso !== 'inicio';
+  $('links').hidden = paso !== 'inicio';
   $('menu').classList.toggle('chico', paso !== 'inicio');
   $('siguiente').textContent = conAmigo() ? 'Seguir' : 'Jugar';
   const amigo = !!mandos.rival?.par && !invitacion;

@@ -378,10 +378,6 @@ svg {
 .paso .suelto {
   justify-self: start;
 }
-#publi,
-#publiFin {
-  width: min(420px, 100%);
-}
 #links {
   display: flex;
   flex-wrap: wrap;

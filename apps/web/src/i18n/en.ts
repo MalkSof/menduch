@@ -31,11 +31,8 @@ const en: typeof es = {
   },
   ads: {
     title: 'Advertise your business here',
-    text: 'We sell signs inside the games: on the track, in the ring, on the court. Type the name of your business and see how it looks.',
-    cta: 'See my sign',
-    ask: 'Message us on WhatsApp',
-    inside: 'Your brand inside the games',
-    alt: '“Advertise here” sign over an avenue in the game',
+    label: 'Advertisement',
+    youtube: 'Our YouTube channel',
   },
   trucoPage: {
     title: 'Argentine truco online',
@@ -148,7 +145,6 @@ const en: typeof es = {
     invite: 'Invite link',
     copy: 'Copy',
     copied: 'Copied!',
-    whatsapp: 'Send on WhatsApp',
     whatsappText: 'I am waiting for you at the {game} table. Come in:',
     modes: { human: 'Person', agent: 'Agent', fallback_bot: 'Bot', house_ai: 'House AI' },
     team: 'Team {n}',
@@ -361,13 +357,6 @@ const en: typeof es = {
   malka: {
     madeBy: 'Made with 🧉 by',
     tagline: 'Custom software and AI for businesses',
-    lobbyTitle: 'What if your company could talk to your AI too?',
-    lobbyText:
-      'Menduch is built by MalkaDigital. We make Claude and ChatGPT work with your systems: sales, invoicing, inventory, customer support.',
-    lobbyCta: 'Meet MalkaDigital',
-    youtube: 'Watch our YouTube channel',
-    youtubeText: 'Programming, starting a business and personal growth, in Spanish',
-    whatsapp: 'Message us on WhatsApp',
     agentsText:
       'This MCP server was built by MalkaDigital. We connect your company software to Claude, ChatGPT and other AI agents.',
     agentsCta: 'Talk to us about your project',
@@ -450,7 +439,6 @@ const en: typeof es = {
       clicks: 'Clicks',
       places: {
         publicitar: 'Asked to advertise their business',
-        youtube: 'Opened the YouTube channel',
         footer: 'Footer',
         lobby: 'Home page',
         agents: 'Agents page',

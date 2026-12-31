@@ -13,6 +13,7 @@ export const ANUNCIOS = [
   ia,
   { venta: 1, titulo: 'Publicitá tu negocio acá', bajada: 'Llamanos: 11 4917-5002', pie: '11 4917-5002' },
   ...resto,
+  { malka: 1, titulo: 'Mirá nuestro canal', bajada: 'YouTube: @Malka_Digital' },
 ];
 const suya = prueba(), PUESTOS = suya ? [suya] : ANUNCIOS; // suya: el negocio que escribieron en la pagina para anunciantes
 const WEB = 'malkadigital.com', LETRA = 'Archivo, Arial, sans-serif';
