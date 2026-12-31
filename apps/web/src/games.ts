@@ -7,6 +7,12 @@
 export type Locale = 'es' | 'en';
 type Text = Record<Locale, string>;
 
+/**
+ * How it plays when all you have is a phone: by touch, with its camera (or by touch), or not at
+ * all because it also takes a computer.
+ */
+export type PhonePlay = 'touch' | 'camera' | 'computer';
+
 export interface Game {
   id: string;
   name: Text;
@@ -22,28 +28,66 @@ export interface Game {
   text: Text;
   /** What people need at hand to play, in one short sentence. */
   needs: Text;
+  phone: PhonePlay;
+  /** What you do on a phone, when it is not what `text` says. */
+  phoneText?: Text;
   /** For search engines. */
   genre: string;
   /** A muted video that plays over the picture. Only the first game has one. */
   clip?: string;
 }
 
-/** Most games run on whatever the visitor is using. */
+/** For games that run on whatever the visitor is using. */
 export const ANY_DEVICE: Text = {
-  es: 'En el celu o en la compu',
+  es: 'Con el celu o con la compu',
   en: 'On your phone or computer',
 };
 /** For games where the phone is what you hold: a paddle, a sword, a golf club. */
 export const PHONE_AND_COMPUTER: Text = {
-  es: 'Necesitás una compu y tu celu',
-  en: 'You need a computer and your phone',
+  es: 'Se ve en la compu y el celu va en tu mano',
+  en: 'Watch it on the computer, hold your phone',
 };
 /** For games you play with your body in front of a camera. */
 export const CAMERA: Text = {
-  es: 'Necesitás una cámara: la de la compu o la del celu',
-  en: "You need a camera: your computer's or your phone's",
+  es: 'Con la cámara de la compu o del celu',
+  en: "With your computer's or phone's camera",
 };
 
+/** What each group says on a phone: over the group, and on each of its cards. */
+export const PHONE_GROUPS: Record<PhonePlay, { title: Text; needs: Text }> = {
+  touch: {
+    title: { es: 'Para jugar en este celu', en: 'Play on this phone' },
+    needs: { es: 'Se juega en este celu', en: 'Works on this phone' },
+  },
+  camera: {
+    title: { es: 'Con la cámara de este celu', en: "With this phone's camera" },
+    needs: { es: 'Con la cámara o tocando la pantalla', en: 'With the camera or by touch' },
+  },
+  computer: {
+    title: { es: 'Este necesita una compu', en: 'This one needs a computer' },
+    needs: { es: 'Abrilo en una compu: menduch.com', en: 'Open it on a computer: menduch.com' },
+  },
+};
+
+const phone = '<rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" />';
+/** Line drawings for "what you need", 24×24. */
+export const ICONS = {
+  any: phone,
+  touch: phone,
+  both: '<path d="M2 4h13v9H2zM6 17h5" /><rect x="17" y="8" width="5.5" height="12" rx="1.5" />',
+  computer: '<path d="M3 4h18v12H3zM8 20h8" />',
+  camera: '<path d="M3 7.5h4.5L9.5 5h5l2 2.5H21V19H3z" /><circle cx="12" cy="13" r="3.4" />',
+};
+/** The drawing for a game's `needs` on a computer. */
+export const needsIcon = (g: Game) =>
+  g.needs === CAMERA ? ICONS.camera : g.needs === PHONE_AND_COMPUTER ? ICONS.both : ICONS.any;
+/** The heading that goes before a game on a phone, when it starts a group. */
+export function phoneGroup(i: number): Text | null {
+  const kind = GAMES[i]?.phone;
+  return kind && kind !== GAMES[i - 1]?.phone ? PHONE_GROUPS[kind].title : null;
+}
+
+/** Grouped by how they play on a phone, the ones that need nothing else first. */
 export const GAMES: readonly Game[] = [
   {
     id: 'vuelta-portena',
@@ -57,6 +101,7 @@ export const GAMES: readonly Game[] = [
       en: 'Car races through the streets of Buenos Aires.',
     },
     needs: ANY_DEVICE,
+    phone: 'touch',
     genre: 'Carreras',
     clip: '/assets/portada-2/carrera-chico.mp4',
   },
@@ -71,35 +116,12 @@ export const GAMES: readonly Game[] = [
       es: 'Tu celu es la paleta: movelo y pegale a la pelota.',
       en: 'Your phone is the paddle: swing it and hit the ball.',
     },
+    phoneText: {
+      es: 'Tocá la pantalla y pegale a la pelota.',
+      en: 'Tap the screen and hit the ball.',
+    },
     needs: PHONE_AND_COMPUTER,
-    genre: 'Deportes',
-  },
-  {
-    id: 'boxeo',
-    name: { es: 'Boxeo', en: 'Boxing' },
-    href: '/boxeo/',
-    friendHref: '/boxeo/?amigo',
-    image: '/assets/boxeo/portada-1.webp',
-    color: '#1b4468',
-    text: {
-      es: 'Tirá golpes de verdad y cubrite: la cámara te ve.',
-      en: 'Throw real punches and cover up: the camera sees you.',
-    },
-    needs: CAMERA,
-    genre: 'Deportes',
-  },
-  {
-    id: 'basquet',
-    name: { es: 'Básquet', en: 'Basketball' },
-    href: '/basquet/',
-    friendHref: '/basquet/?amigo',
-    image: '/assets/basquet/portada-1.webp',
-    color: '#27406f',
-    text: {
-      es: 'Levantás los brazos y tirás al aro; la cámara te ve.',
-      en: 'Raise your arms to shoot: the camera sees you.',
-    },
-    needs: CAMERA,
+    phone: 'touch',
     genre: 'Deportes',
   },
   {
@@ -113,35 +135,12 @@ export const GAMES: readonly Game[] = [
       es: 'Tu celu es el palo: llevalo atrás y pegale.',
       en: 'Your phone is the club: take it back and swing.',
     },
-    needs: PHONE_AND_COMPUTER,
-    genre: 'Deportes',
-  },
-  {
-    id: 'tenis',
-    name: { es: 'Tenis', en: 'Tennis' },
-    href: '/tenis/',
-    friendHref: '/tenis/?amigo',
-    image: '/assets/tenis/portada-1.webp',
-    color: '#a8481f',
-    text: {
-      es: 'La cámara te sigue y tu brazo es la raqueta.',
-      en: 'The camera follows you and your arm is the racket.',
-    },
-    needs: CAMERA,
-    genre: 'Deportes',
-  },
-  {
-    id: 'esgrima',
-    name: { es: 'Esgrima', en: 'Fencing' },
-    href: '/esgrima/',
-    friendHref: '/esgrima/?amigo',
-    image: '/assets/esgrima/portada-1.webp',
-    color: '#24365f',
-    text: {
-      es: 'Tu celu es la espada: atacá y tapate.',
-      en: 'Your phone is the sword: attack and cover.',
+    phoneText: {
+      es: 'Apretá la pantalla y soltá para pegarle.',
+      en: 'Press the screen and let go to swing.',
     },
     needs: PHONE_AND_COMPUTER,
+    phone: 'touch',
     genre: 'Deportes',
   },
   {
@@ -156,7 +155,68 @@ export const GAMES: readonly Game[] = [
       en: 'The Argentine card game, against the machine or with friends.',
     },
     needs: ANY_DEVICE,
+    phone: 'touch',
     genre: 'Juego de cartas',
+  },
+  {
+    id: 'boxeo',
+    name: { es: 'Boxeo', en: 'Boxing' },
+    href: '/boxeo/',
+    friendHref: '/boxeo/?amigo',
+    image: '/assets/boxeo/portada-1.webp',
+    color: '#1b4468',
+    text: {
+      es: 'Tirá golpes de verdad y cubrite: la cámara te ve.',
+      en: 'Throw real punches and cover up: the camera sees you.',
+    },
+    needs: CAMERA,
+    phone: 'camera',
+    genre: 'Deportes',
+  },
+  {
+    id: 'basquet',
+    name: { es: 'Básquet', en: 'Basketball' },
+    href: '/basquet/',
+    friendHref: '/basquet/?amigo',
+    image: '/assets/basquet/portada-1.webp',
+    color: '#27406f',
+    text: {
+      es: 'Levantás los brazos y tirás al aro; la cámara te ve.',
+      en: 'Raise your arms to shoot: the camera sees you.',
+    },
+    needs: CAMERA,
+    phone: 'camera',
+    genre: 'Deportes',
+  },
+  {
+    id: 'tenis',
+    name: { es: 'Tenis', en: 'Tennis' },
+    href: '/tenis/',
+    friendHref: '/tenis/?amigo',
+    image: '/assets/tenis/portada-1.webp',
+    color: '#a8481f',
+    text: {
+      es: 'La cámara te sigue y tu brazo es la raqueta.',
+      en: 'The camera follows you and your arm is the racket.',
+    },
+    needs: CAMERA,
+    phone: 'camera',
+    genre: 'Deportes',
+  },
+  {
+    id: 'esgrima',
+    name: { es: 'Esgrima', en: 'Fencing' },
+    href: '/esgrima/',
+    friendHref: '/esgrima/?amigo',
+    image: '/assets/esgrima/portada-1.webp',
+    color: '#24365f',
+    text: {
+      es: 'Tu celu es la espada: atacá y tapate.',
+      en: 'Your phone is the sword: attack and cover.',
+    },
+    needs: PHONE_AND_COMPUTER,
+    phone: 'computer',
+    genre: 'Deportes',
   },
 ];
 

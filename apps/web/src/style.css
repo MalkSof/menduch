@@ -129,9 +129,29 @@ body {
   margin-top: 0.4rem;
 }
 .game .game-needs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin-bottom: 1.1rem;
-  font-size: 0.95rem;
-  color: rgb(255 255 255 / 0.8);
+  font-weight: 600;
+}
+.game-needs svg {
+  flex: none;
+  width: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.game-group {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.game-group:not(:first-child) {
+  margin-top: 1.2rem;
 }
 .game-go {
   display: flex;
@@ -200,6 +220,32 @@ body {
   }
   .games {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The same phones the games treat as "only a phone" (see juego.js of ping-pong, golf, esgrima). */
+.home .on-phone {
+  display: none;
+}
+@media (pointer: coarse) and (max-width: 860px) {
+  .home .not-phone,
+  .home .game-needs.not-phone {
+    display: none;
+  }
+  .home .on-phone {
+    display: block;
+  }
+  .home .game-needs.on-phone {
+    display: flex;
+  }
+  .game-group {
+    grid-column: 1 / -1;
+  }
+  .game-computer .go,
+  .game-computer .go-alt:not(.on-phone) {
+    display: none;
+  }
+  .home .go-alt.on-phone {
+    display: inline-flex;
   }
 }
 .home-faq {

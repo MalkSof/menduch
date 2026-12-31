@@ -1,4 +1,4 @@
-import { GAMES, GUIDES } from './games.ts';
+import { GAMES, GUIDES, ICONS, needsIcon, PHONE_GROUPS, phoneGroup } from './games.ts';
 import es from './i18n/es.ts';
 
 /**
@@ -28,16 +28,24 @@ const faqHtml = (faq: readonly { q: string; a: string }[]) =>
     .map(({ q, a }) => `<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`)
     .join('')}</dl>`;
 
+function groupHtml(i: number): string {
+  const group = phoneGroup(i);
+  return group ? `<p class="game-group on-phone">${esc(group.es)}</p>` : '';
+}
+
 function gameCards(): string {
   return GAMES.map(
-    (g, i) => `<article class="game" style="--game: ${g.color}">
+    (g, i) => `${groupHtml(i)}<article class="game game-${g.phone}" style="--game: ${g.color}">
       <a class="game-pic" href="${g.href}" tabindex="-1" aria-hidden="true"><img src="${g.image}" alt="" width="1200" height="750" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} /></a>
       <div class="game-in">
         <h2>${esc(g.name.es)}</h2>
-        <p>${esc(g.text.es)}</p>
-        <p class="game-needs">${esc(g.needs.es)}</p>
+        <p${g.phoneText ? ' class="not-phone"' : ''}>${esc(g.text.es)}</p>
+        ${g.phoneText ? `<p class="on-phone">${esc(g.phoneText.es)}</p>` : ''}
+        <p class="game-needs not-phone"><svg viewBox="0 0 24 24" aria-hidden="true">${needsIcon(g)}</svg>${esc(g.needs.es)}</p>
+        <p class="game-needs on-phone"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[g.phone]}</svg>${esc(PHONE_GROUPS[g.phone].needs.es)}</p>
         <div class="game-go">
           <a class="go" href="${g.href}" aria-label="${esc(`${es.home.play}: ${g.name.es}`)}">${esc(es.home.play)}</a>
+          ${g.phone === 'computer' ? `<a class="go-alt on-phone" href="${g.href}">${esc(es.home.look)}</a>` : ''}
           ${g.friendHref ? `<a class="go-alt" href="${g.friendHref}" aria-label="${esc(`${es.home.friend}: ${g.name.es}`)}">${esc(es.home.friend)}</a>` : ''}
         </div>
       </div>

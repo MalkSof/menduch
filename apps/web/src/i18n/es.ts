@@ -5,6 +5,7 @@ export default {
     games: 'Juegos de Menduch',
     play: 'Jugar',
     friend: 'Con un amigo',
+    look: 'Ver cómo es',
     faqTitle: 'Preguntas frecuentes',
     faq: [
       { q: '¿Es gratis?', a: 'Sí. No hay compras ni versión paga.' },
@@ -14,7 +15,11 @@ export default {
       },
       {
         q: '¿Qué necesito?',
-        a: 'Cada juego lo dice en su tarjeta. Algunos se juegan en el celu o en la compu. En otros la cámara ve cómo te movés, o el celu va en la mano y el juego se ve en la compu.',
+        a: 'Cada juego lo dice en su tarjeta. Casi siempre alcanza con un celu o una compu. No hace falta comprar nada.',
+      },
+      {
+        q: '¿Qué juegos puedo jugar solo con el celu?',
+        a: 'Casi todos. Vuelta Porteña, ping pong, golf y truco se juegan tocando la pantalla. Boxeo, básquet y tenis, con la cámara del celu o tocando. Esgrima necesita además una compu.',
       },
       {
         q: '¿Cómo juego con un amigo?',

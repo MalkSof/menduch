@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { Game } from '../games';
+import { ICONS, needsIcon, PHONE_GROUPS, type Game } from '../games';
 
 /** One game on the home page. home-html.ts writes the same markup for index.html. */
 const props = defineProps<{ game: Game; first?: boolean }>();
@@ -20,7 +20,7 @@ onMounted(() => {
 
 <template>
   <!-- Plain links: most games are pages of their own, outside the app. -->
-  <article class="game" :style="{ '--game': game.color }">
+  <article class="game" :class="`game-${game.phone}`" :style="{ '--game': game.color }">
     <a class="game-pic" :href="game.href" tabindex="-1" aria-hidden="true">
       <img
         :src="game.image"
@@ -43,11 +43,24 @@ onMounted(() => {
     </a>
     <div class="game-in">
       <h2>{{ game.name[lang] }}</h2>
-      <p>{{ game.text[lang] }}</p>
-      <p class="game-needs">{{ game.needs[lang] }}</p>
+      <p :class="{ 'not-phone': game.phoneText }">{{ game.text[lang] }}</p>
+      <p v-if="game.phoneText" class="on-phone">{{ game.phoneText[lang] }}</p>
+      <p class="game-needs not-phone">
+        <svg viewBox="0 0 24 24" aria-hidden="true" v-html="needsIcon(game)" />{{
+          game.needs[lang]
+        }}
+      </p>
+      <p class="game-needs on-phone">
+        <svg viewBox="0 0 24 24" aria-hidden="true" v-html="ICONS[game.phone]" />{{
+          PHONE_GROUPS[game.phone].needs[lang]
+        }}
+      </p>
       <div class="game-go">
         <a class="go" :href="game.href" :aria-label="`${t('home.play')}: ${game.name[lang]}`">{{
           t('home.play')
+        }}</a>
+        <a v-if="game.phone === 'computer'" class="go-alt on-phone" :href="game.href">{{
+          t('home.look')
         }}</a>
         <a
           v-if="game.friendHref"

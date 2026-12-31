@@ -7,6 +7,7 @@ const en: typeof es = {
     games: 'Games on Menduch',
     play: 'Play',
     friend: 'With a friend',
+    look: 'Take a look',
     faqTitle: 'Frequently asked questions',
     faq: [
       { q: 'Is it free?', a: 'Yes. No purchases and no paid version.' },
@@ -16,7 +17,11 @@ const en: typeof es = {
       },
       {
         q: 'What do I need?',
-        a: 'Each game says it on its card. Some run on your phone or computer. In others the camera sees you move, or you hold the phone and watch the game on the computer.',
+        a: 'Each game says it on its card. A phone or a computer is almost always enough. There is nothing to buy.',
+      },
+      {
+        q: 'Which games can I play with just my phone?',
+        a: 'Almost all of them. Vuelta Porteña, ping pong, golf and truco are played by touching the screen. Boxing, basketball and tennis use the phone camera or touch. Fencing also needs a computer.',
       },
       {
         q: 'How do I play with a friend?',
