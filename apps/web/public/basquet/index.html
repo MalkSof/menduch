@@ -37,9 +37,12 @@
     <canvas id="escena" aria-hidden="true"></canvas>
 
     <main id="menu">
-      <div class="ficha">
+      <section class="ficha" data-paso="inicio">
         <h1>Básquet</h1>
-        <p class="bajada" id="bajada">Metela en el aro todas las veces que puedas.</p>
+        <p class="bajada" id="bajada">¡Metela en el aro!</p>
+        <p class="estado" id="estadoVisita" role="status" hidden></p>
+        <button class="boton" id="jugar" type="button">Jugar</button>
+        <button class="boton otro" id="conAmigo" type="button">Con un amigo</button>
         <ul class="como">
           <li>
             <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -59,31 +62,53 @@
             <span><b>Llevala al otro lado</b> cuando te la quieren sacar.</span>
           </li>
         </ul>
-        <div class="grupo" id="gQuien">
-          <h2 id="tQuien">¿Con quién jugás?</h2>
-          <div class="opciones" id="quien" role="radiogroup" aria-labelledby="tQuien"></div>
-        </div>
-        <div class="grupo" id="gRival">
-          <h2 id="tRival">¿Qué tan difícil?</h2>
-          <div class="opciones" id="rivales" role="radiogroup" aria-labelledby="tRival"></div>
-        </div>
-        <div id="lejos" class="grupo" hidden>
-          <p id="estadoAmigo" role="status"></p>
-          <div id="mandarLink">
-            <a class="boton verde" id="whatsapp" target="_blank" rel="noopener"
-              >Mandar por WhatsApp</a
-            >
-            <button class="suelto" id="copiar" type="button">Copiar link</button>
-          </div>
-        </div>
-        <button class="boton" id="conCamara" type="button">Jugar con la cámara</button>
-        <div class="otras">
-          <button class="suelto" id="conCelu" type="button">Usar la cámara del celu</button>
-          <button class="suelto" id="sinCamara" type="button">Jugar sin cámara</button>
-        </div>
+      </section>
+
+      <section class="ficha" data-paso="amigo" hidden>
+        <h2>¿Dónde está tu amigo?</h2>
+        <button class="opcion" id="aca" type="button">
+          <svg viewBox="0 0 104 64" aria-hidden="true">
+            <circle cx="34" cy="16" r="6" />
+            <path d="M34 26v22M34 48l-7 13M34 48l7 13M34 29l-9 9M34 29l9 9" />
+            <circle cx="70" cy="16" r="6" />
+            <path d="M70 26v22M70 48l-7 13M70 48l7 13M70 29l-9 9M70 29l9 9" />
+          </svg>
+          <b>Acá, los dos juntos</b>
+        </button>
+        <button class="opcion" id="lejos" type="button">
+          <svg viewBox="0 0 104 64" aria-hidden="true">
+            <path d="M4 30 25 10l21 20v30H4zM58 30l21-20 21 20v30H58z" />
+            <circle cx="25" cy="36" r="5" />
+            <circle cx="79" cy="36" r="5" />
+            <path d="M25 44v14M79 44v14" />
+          </svg>
+          <b>Cada uno en su casa</b>
+        </button>
+        <button class="suelto volverPaso" type="button">Volver</button>
+      </section>
+
+      <section class="ficha" data-paso="link" hidden>
+        <h2>Invitá a tu amigo</h2>
+        <div id="panel"></div>
+        <button class="boton" id="jugarLejos" type="button" disabled>Jugar</button>
+        <button class="suelto volverPaso" type="button">Volver</button>
+      </section>
+
+      <section class="ficha" data-paso="rival" hidden>
+        <h2 id="tRival">¿Contra quién?</h2>
+        <div id="rivales"></div>
+        <button class="suelto volverPaso" type="button">Volver</button>
+      </section>
+
+      <section class="ficha" data-paso="camara" hidden>
+        <h2>¿Cómo jugás?</h2>
+        <button class="boton" id="conCamara" type="button">Con la cámara</button>
+        <button class="boton otro" id="conCelu" type="button">Con el celu de cámara</button>
+        <button class="boton otro" id="sinCamara" type="button">Sin cámara</button>
         <p id="aviso" role="alert"></p>
-        <p class="nota">Tu imagen no se graba ni se manda a ningún lado.</p>
-      </div>
+        <p class="nota">Tu imagen no se guarda ni se la mandamos a nadie.</p>
+        <button class="suelto volverPaso" type="button">Volver</button>
+      </section>
       <div data-aviso="basquet" style="justify-self: start; grid-column: 1 / -1"></div>
       <a class="volver" href="/">Volver a Menduch</a>
     </main>
@@ -96,11 +121,11 @@
           width="328"
           height="328"
           role="img"
-          aria-label="Código QR para el celu"
+          aria-label="Dibujo de cuadraditos para el celu"
         ></canvas>
-        <p>Escaneá el código y apoyá el celu parado, mirándote.</p>
+        <p>Apuntá la cámara del celu al dibujo de cuadraditos.</p>
         <p class="nota" id="linkCelu"></p>
-        <button class="suelto" id="cancelarCelu" type="button">Cancelar</button>
+        <button class="suelto" id="cancelarCelu" type="button">Volver</button>
       </div>
     </div>
 
@@ -111,8 +136,17 @@
         <div id="cajaOtro" hidden><b id="pOtro">0</b><span id="nOtro"></span></div>
       </div>
       <div id="arribaDer">
-        <button id="bSonido" type="button">Silenciar</button>
-        <button id="bPausa" type="button">Pausa</button>
+        <button id="bSalir" type="button">Salir</button>
+        <button id="bSonido" type="button" aria-label="Sacar el sonido">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l6 5V4L8 9z" class="lleno" />
+            <path d="M17 9a4 4 0 0 1 0 6M19.5 6a8 8 0 0 1 0 12" class="ondas" />
+            <path d="m17 9 5 6m0-6-5 6" class="cruz" />
+          </svg>
+        </button>
+        <button id="bPausa" type="button" aria-label="Pausa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+        </button>
       </div>
       <p id="cartel" role="status"></p>
       <div id="orden" hidden>
@@ -137,7 +171,7 @@
         <h2 id="tPausa">En pausa</h2>
         <p id="xPausa"></p>
         <button class="boton" id="seguir" type="button">Seguir</button>
-        <button class="suelto" id="salir" type="button">Salir al menú</button>
+        <button class="suelto" id="salir" type="button">Salir</button>
       </div>
     </div>
     <div id="fin" class="tapa" hidden>
@@ -150,7 +184,7 @@
         <p id="xFin"></p>
         <p id="xMarca"></p>
         <button class="boton" id="otra" type="button">Jugar otra</button>
-        <button class="suelto" id="salir2" type="button">Volver al menú</button>
+        <button class="suelto" id="salir2" type="button">Salir</button>
         <p class="nota" id="xOtra">O levantá los brazos.</p>
         <div data-aviso="basquet" style="margin-top: 16px"></div>
       </div>

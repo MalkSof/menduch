@@ -1,5 +1,5 @@
 // Puts it together: the menu, the camera or the keys, the two moves to learn, and the match.
-import { Amigo } from '../amigos/amigo.js';
+import { Amigo, panelAmigo } from '../amigos/amigo.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Distancia, Turnos, ganador } from './duelo.js';
 import { Escena } from './escena.js';
@@ -23,7 +23,7 @@ const guardar = (k, v) => {
     // Private windows: it just is not remembered.
   }
 };
-const DICEN = ['Fácil', 'Medio', 'Difícil'];
+const DICEN = ['Fácil', 'Normal', 'Difícil'];
 
 // The mural and the shirts are painted once, so their letters have to be there first.
 await Promise.race([
@@ -102,10 +102,8 @@ function pintarVista(c) {
 let esperando = false;
 function esperar(si) {
   esperando = si;
-  pintarMenu();
-  if (!si) return;
-  $('conCamara').disabled = true;
-  $('conCamara').textContent = 'Prendiendo la cámara';
+  for (const id of ['conCamara', 'conCelu', 'sinCamara']) $(id).disabled = si;
+  $('conCamara').textContent = si ? 'Prendiendo la cámara' : 'Con la cámara';
 }
 function estadoCamara({ fase, error, texto }) {
   if (error) {
@@ -113,9 +111,9 @@ function estadoCamara({ fase, error, texto }) {
     $('aviso').textContent = texto;
     return;
   }
-  if (fase === 'cargando' && esperando) $('conCamara').textContent = 'Preparando el juego';
+  if (fase === 'cargando' && esperando) $('conCamara').textContent = 'Ya casi...';
   if ($('celu').hidden || !cam?.link) return;
-  $('linkCelu').textContent = fase === 'esperando' ? '' : 'Celu conectado. Preparando el juego.';
+  $('linkCelu').textContent = fase === 'esperando' ? '' : '¡Listo! Ya casi...';
   $('qr').hidden = fase !== 'esperando';
   if (fase === 'esperando') dibujarQR($('qr'), cam.link);
 }
@@ -294,7 +292,7 @@ function finTurno(puntos) {
       ['Jugador 1', a, g === 'yo'],
       ['Jugador 2', b, g === 'otro'],
     ],
-    boton: { texto: 'Revancha' },
+    boton: { texto: 'Jugar otra vez' },
   });
 }
 const RESULTADO = { yo: '¡Ganaste!', otro: 'Ganó tu amigo', empate: '¡Empate!' };
@@ -319,12 +317,12 @@ function finLejos(puntos) {
     return;
   }
   let texto = '';
-  let boton = { texto: 'Revancha' };
+  let boton = { texto: 'Jugar otra vez' };
   if (!amigo.hay) {
     texto = 'Tu amigo se desconectó.';
     boton = null;
   } else if (lista > ronda) boton = { texto: 'Esperá a tu amigo', espera: true };
-  else if (suyo.lista > ronda) texto = 'Tu amigo quiere la revancha.';
+  else if (suyo.lista > ronda) texto = 'Tu amigo quiere jugar otra vez.';
   tarjeta({ titulo: RESULTADO[g], texto, duelo, boton });
 }
 /** The big button of the end card, or the arms up. */
@@ -342,7 +340,7 @@ function empezar() {
   pausado = false;
   visto = performance.now();
   if (con === 'aca' && (!turnos || turnos.termino)) turnos = new Turnos();
-  const nivel = Amigo.invitacion() ? distancia.suyo.rival : rival;
+  const nivel = visita ? distancia.suyo.rival : rival;
   escena.vestir(nivel);
   const p = new Partido({ rival: RIVALES[nivel], dura: con === 'aca' ? DURA_TURNO : DURA });
   partido = p;
@@ -398,13 +396,16 @@ function pausar(si, titulo = 'En pausa', texto = '') {
 function vigilar(ahora) {
   if (modo !== 'camara' || !enCurso()) return;
   if (!pausado && ahora - visto > 1500) {
-    pausar(true, 'No te veo', 'Ponete frente a la cámara y seguimos solos.');
+    pausar(true, 'No te veo', 'Ponete frente a la cámara y seguimos.');
     pausaSola = true;
     visto = -Infinity;
   } else if (pausado && pausaSola && gestos.hay && ahora - visto < 200) pausar(false);
 }
 function salir() {
   if (con === 'lejos') distancia.dejar();
+  // Back to the start, or to the friend who is still there.
+  if (partido) camino = con === 'lejos' && !visita ? ['inicio', 'link'] : ['inicio'];
+  mostrarPaso();
   turnos = null;
   partido = practica = modo = null;
   pausado = false;
@@ -425,24 +426,15 @@ const distancia = new Distancia({
     else if (distancia.juntos) $('pOtro').textContent = distancia.suyo.puntos;
   },
 });
-let link = '';
 const amigo = new Amigo({
-  link(url) {
-    link = url;
-    const texto = `¡Te desafío al básquet! Entrá acá y jugamos: ${url}`;
-    $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
-    pintarMenu();
-  },
   cambio(hay) {
     pintarMenu();
-    if (hay) $('aviso').textContent = '';
-    else if (partido?.fase === 'fin') pintarFin();
-    else if (partido) cartel('Tu amigo se desconectó', 'mal', 1800);
-    else if (practica?.paso === ESPERA) salir();
+    if (partido?.fase === 'fin') pintarFin();
+    else if (partido && !hay) cartel('Tu amigo se desconectó', 'mal', 1800);
   },
   llega: (d) => distancia.llega(d),
-  error: (texto) => ($('aviso').textContent = texto),
 });
+amigo.oyentes.add(() => pintarMenu());
 setInterval(() => {
   if (!amigo.hay) return;
   if (partido && partido.fase !== 'fin') {
@@ -453,68 +445,77 @@ setInterval(() => {
 }, 200);
 
 // ---------------------------------------------------------------- menu and keys
-const CON = [
-  ['solo', 'Solo', 'Contra el reloj'],
-  ['aca', 'Con un amigo acá', 'Un turno cada uno'],
-  ['lejos', 'Con un amigo lejos', 'Le mandás un link'],
-];
-function elegirCon(quien) {
-  con = quien;
+// One question per screen; `camino` is how the player got to the one they are seeing.
+const visita = Amigo.invitacion();
+let camino = ['inicio'];
+function mostrarPaso() {
+  const paso = camino.at(-1);
+  for (const e of document.querySelectorAll('[data-paso]')) e.hidden = e.dataset.paso !== paso;
   $('aviso').textContent = '';
-  CON.forEach(([id], k) => $('quien').children[k].setAttribute('aria-checked', String(id === con)));
-  if (con === 'lejos' && !amigo.soy) void amigo.invitar();
-  pintarMenu();
+  $('menu').scrollTop = 0;
+}
+function ir(paso) {
+  camino.push(paso);
+  mostrarPaso();
 }
 function pintarMenu() {
-  const lejos = con === 'lejos';
-  const falta = lejos && !amigo.hay;
-  const visita = !!Amigo.invitacion();
-  $('gQuien').hidden = $('gRival').hidden = visita;
-  $('lejos').hidden = !lejos;
-  $('mandarLink').hidden = visita || !falta || !link;
-  if (visita) $('bajada').textContent = '¡Tu amigo te invitó! Gana el que mete más.';
-  let estado = '¡Tu amigo ya está! Tocá Jugar.';
-  if (falta) estado = visita ? 'Buscando a tu amigo...' : 'Mandale el link y esperá a que entre.';
-  $('estadoAmigo').textContent = estado;
-  $('conCamara').textContent = falta ? 'Falta tu amigo' : 'Jugar con la cámara';
-  for (const id of ['conCamara', 'conCelu', 'sinCamara']) $(id).disabled = falta;
+  $('jugarLejos').disabled = !amigo.hay;
+  $('jugarLejos').textContent = amigo.hay ? 'Jugar' : 'Esperando a tu amigo';
+  if (!visita) return;
+  $('bajada').textContent = 'Tu amigo te invitó a jugar.';
+  $('conAmigo').hidden = true;
+  $('jugar').disabled = !amigo.hay;
+  $('estadoVisita').hidden = amigo.hay;
+  $('estadoVisita').textContent = amigo.texto || 'Buscando a tu amigo...';
 }
-CON.forEach(([id, nombre, dice]) => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.setAttribute('role', 'radio');
-  b.innerHTML = `<b>${nombre}</b><small>${dice}</small>`;
-  b.addEventListener('click', () => elegirCon(id));
-  $('quien').append(b);
+alTocar('jugar', () => {
+  con = visita ? 'lejos' : 'solo';
+  ir(visita ? 'camara' : 'rival');
 });
-alTocar('copiar', async () => {
-  try {
-    await navigator.clipboard.writeText(link);
-    $('copiar').textContent = '¡Copiado!';
-  } catch {
-    $('copiar').textContent = link;
-  }
-  setTimeout(() => ($('copiar').textContent = 'Copiar link'), 2500);
+alTocar('conAmigo', () => ir('amigo'));
+alTocar('aca', () => {
+  con = 'aca';
+  ir('camara');
 });
+alTocar('lejos', () => {
+  con = 'lejos';
+  amigo.invitar();
+  ir('link');
+});
+alTocar('jugarLejos', () => ir('camara'));
+for (const b of document.querySelectorAll('.volverPaso')) {
+  b.addEventListener('click', () => {
+    camino.pop();
+    mostrarPaso();
+  });
+}
 function elegir(i) {
   rival = i;
   guardar('rival', i);
-  [...$('rivales').children].forEach((b, k) => b.setAttribute('aria-checked', String(k === i)));
   escena.vestir(i);
 }
 RIVALES.forEach((r, i) => {
   const b = document.createElement('button');
   b.type = 'button';
-  b.setAttribute('role', 'radio');
-  b.innerHTML = `<b>${DICEN[i]}</b><small>${r.nombre}</small>`;
-  b.addEventListener('click', () => elegir(i));
+  b.className = 'opcion';
+  b.innerHTML = `<span class="pelotas" aria-hidden="true">${'<i></i>'.repeat(i + 1)}</span>
+    <span><b>${DICEN[i]}</b><small>${r.nombre}</small></span>`;
+  b.addEventListener('click', () => {
+    elegir(i);
+    ir('camara');
+  });
+  // They come forward while you think about it.
+  b.addEventListener('pointerenter', () => escena.vestir(i));
   $('rivales').append(b);
 });
 elegir(rival);
 addEventListener('hashchange', () => location.reload());
-const codigo = Amigo.invitacion();
-if (codigo) void amigo.entrar(codigo);
-elegirCon(codigo ? 'lejos' : new URLSearchParams(location.search).has('amigo') ? 'lejos' : 'solo');
+if (visita) amigo.entrar(visita);
+else {
+  $('panel').append(panelAmigo(amigo, { invita: '¡Te desafío al básquet! Tocá acá:' }));
+  if (new URLSearchParams(location.search).has('amigo')) ir('amigo');
+}
+pintarMenu();
 
 alTocar('conCamara', () => {
   esperar(true);
@@ -533,12 +534,13 @@ alTocar('sinCamara', () => {
   listo();
 });
 alTocar('otra', otra);
-for (const id of ['salir', 'salir2']) alTocar(id, salir);
+for (const id of ['salir', 'salir2', 'bSalir']) alTocar(id, salir);
 alTocar('bPausa', () => pausar(true));
 alTocar('seguir', () => pausar(false));
 alTocar('bSonido', () => {
   sonido.mudo = !sonido.mudo;
-  $('bSonido').textContent = sonido.mudo ? 'Activar sonido' : 'Silenciar';
+  $('bSonido').classList.toggle('mudo', sonido.mudo);
+  $('bSonido').setAttribute('aria-label', sonido.mudo ? 'Poner el sonido' : 'Sacar el sonido');
 });
 for (const [id, tecla] of [
   ['aIzq', 'izq'],
