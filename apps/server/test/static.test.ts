@@ -38,7 +38,7 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'vuelta-portena', 'juego.js'), 'export {}');
   mkdirSync(join(dir, 'ping-pong'));
   writeFileSync(join(dir, 'ping-pong', 'juego.js'), 'export {}');
-  for (const game of ['camara', 'boxeo', 'basquet', 'tenis', 'esgrima', 'golf']) {
+  for (const game of ['amigos', 'camara', 'boxeo', 'basquet', 'tenis', 'esgrima', 'golf']) {
     mkdirSync(join(dir, game));
     writeFileSync(join(dir, game, 'juego.js'), 'export {}');
   }
@@ -72,6 +72,7 @@ describe('single-origin production mode', () => {
   it.each([
     'vuelta-portena',
     'ping-pong',
+    'amigos',
     'camara',
     'boxeo',
     'basquet',

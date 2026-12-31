@@ -46,6 +46,7 @@
       "files": [
         "apps/web/public/ping-pong/**",
         "apps/web/public/esgrima/**",
+        "apps/web/public/amigos/**",
         "apps/web/public/camara/**",
         "apps/web/public/boxeo/**",
         "apps/web/public/basquet/**",

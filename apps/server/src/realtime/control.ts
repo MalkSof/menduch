@@ -6,7 +6,7 @@ import { clientIp } from './client-ip.js';
 
 /**
  * A phone as a controller, on the `/control` namespace: the steering wheel of Vuelta Porteña and
- * the paddle of the ping pong game.
+ * the paddle of the ping pong game. Also two friends' computers, when they play each other.
  *
  * The computer opens a pair and shows its code as a QR; the phone that scans it joins. Both then
  * try a direct WebRTC channel, using this server only to find each other (`signal`). When the
@@ -20,7 +20,18 @@ const CODE_LENGTH = 6;
 /** Session descriptions run to a few kB; anything larger is not one. */
 const MAX_SIGNAL = 12_000;
 
-const joinSchema = z.object({ code: z.string().max(12) });
+/** `key`: a secret each side makes up, to get its place back after losing the connection. */
+const key = z.string().min(16).max(64).optional();
+const openSchema = z
+  .object({
+    code: z
+      .string()
+      .regex(new RegExp(`^[${CODE_LETTERS}]{${CODE_LENGTH}}$`))
+      .optional(),
+    key,
+  })
+  .nullish();
+const joinSchema = z.object({ code: z.string().max(12), key });
 const signalSchema = z.string().max(MAX_SIGNAL);
 /**
  * Steering, buttons, game state or a body packed by the camera games: a few numbers, forwarded as
@@ -35,6 +46,8 @@ interface Pair {
   code: string;
   host: string;
   phone: string | null;
+  hostKey?: string | undefined;
+  phoneKey?: string | undefined;
 }
 interface ControlSocketData {
   code: string | null;
@@ -104,28 +117,43 @@ export class ControlPairs {
       );
     };
 
-    on('open', () => {
+    on('open', (payload) => {
       if (!this.joins.take(ip) || this.pairs.size >= MAX_PAIRS) {
         throw new ControlError('Hay demasiados celus conectados. Probá en un rato.');
       }
+      const asked = openSchema.parse(payload);
+      const mine = asked?.code ? this.pairs.get(asked.code) : undefined;
+      if (mine?.hostKey && mine.hostKey === asked?.key) {
+        // The same computer, back before its old connection was given up for lost.
+        if (socket.data.code !== mine.code) this.leave(socket);
+        mine.host = socket.id;
+        socket.data.code = mine.code;
+        if (mine.phone) this.ns.to(socket.id).emit('peer' as never, true);
+        return { code: mine.code };
+      }
       this.leave(socket);
-      const pair: Pair = { code: this.freeCode(), host: socket.id, phone: null };
+      // An invitation already sent keeps working: its code can be asked for again.
+      const code = asked?.code && !mine ? asked.code : this.freeCode();
+      const pair: Pair = { code, host: socket.id, phone: null, hostKey: asked?.key };
       this.pairs.set(pair.code, pair);
       socket.data.code = pair.code;
       return { code: pair.code };
     });
     on('join', (payload) => {
       if (!this.joins.take(ip)) throw new ControlError('Probá de nuevo en un minuto.');
-      const code = joinSchema.parse(payload).code.trim().toUpperCase();
+      const asked = joinSchema.parse(payload);
+      const code = asked.code.trim().toUpperCase();
       const pair = this.pairs.get(code);
       if (!pair || pair.host === socket.id) {
         throw new ControlError('Ese código ya no sirve. Escaneá el que se ve ahora en la compu.');
       }
-      if (pair.phone && pair.phone !== socket.id) {
+      const same = !!pair.phoneKey && pair.phoneKey === asked.key;
+      if (pair.phone && pair.phone !== socket.id && !same) {
         throw new ControlError('Esa compu ya tiene otro celu conectado.');
       }
       if (socket.data.code !== code) this.leave(socket);
       pair.phone = socket.id;
+      pair.phoneKey = asked.key;
       socket.data.code = code;
       this.ns.to(pair.host).emit('peer' as never, true);
       return { code };
