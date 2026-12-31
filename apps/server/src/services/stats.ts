@@ -37,6 +37,9 @@ export interface StatsGame {
   matches: number;
   /** Matches between two people or more. */
   withFriends: number;
+  /** Results sent to a friend by link, and links like those that were opened. */
+  daresSent: number;
+  daresOpened: number;
 }
 
 export interface StatsReport {
@@ -73,6 +76,11 @@ const ENGLISH_GAMES: Partial<Record<string, string>> = {
   tennis: 'tenis',
   fencing: 'esgrima',
 };
+
+/** The same names the other way round. */
+export const ENGLISH_FOLDERS: Partial<Record<string, string>> = Object.fromEntries(
+  Object.entries(ENGLISH_GAMES).map(([en, es]) => [es, en]),
+);
 
 /** What people do inside the racing game, which is one page: it reports each step as an address. */
 const RACE_PAGE = '/vuelta-portena/';
@@ -118,8 +126,16 @@ const RACE_STEPS = [
  * with a friend, the friend's side of that same match, and getting to the end.
  */
 const GAME_STEPS = ['jugo', 'con-amigo', 'invitado', 'termino'];
+/** A dare by link, from public/comun/reto.js: sent, opened by the friend, and played by them. */
+const DARE_STEPS = ['reto', 'reto-abierto', 'reto-jugado'];
+/** Truco is a screen of the app, without a folder: its matches come from the tables. */
+const isGameAt = (game: string, step: string, guides: ReadonlySet<string>) =>
+  DARE_STEPS.includes(step)
+    ? guides.has(game) || game === 'truco'
+    : GAME_STEPS.includes(step) && guides.has(game);
+const isDareStep = sql`${pageView.path} ~ ${`^/[^/]+/(${DARE_STEPS.join('|')})$`}`;
 const isGameStep = sql`${pageView.path} ~ ${`^/[^/]+/(${GAME_STEPS.join('|')})$`}`;
-const isStep = sql`(${inArray(pageView.path, RACE_STEPS)} or ${isGameStep})`;
+const isStep = sql`(${inArray(pageView.path, RACE_STEPS)} or ${isGameStep} or ${isDareStep})`;
 
 /** The game's folder, the Spanish one also for its English page. */
 const englishFolder = sql`split_part(${pageView.path}, '/', 3)`;
@@ -134,6 +150,9 @@ const isPlay = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'invitado', '
 /** The ones that open a match: the friend's side is the same match again. */
 const isMatch = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'carrera', 'carrera-con-amigos'))`;
 const isWithFriend = sql`(${isStep} and ${step} in ('con-amigo', 'carrera-con-amigos'))`;
+/** Dares sent and opened; the races have had theirs for longer. */
+const isDareSent = sql`(${isStep} and ${step} in ('reto', 'compartir'))`;
+const isDareOpened = sql`(${isStep} and ${step} = 'reto-abierto')`;
 const isEnd = sql`(${isStep} and ${step} in ('termino', 'llegada'))`;
 /** Opening the English page of the races counts as the first step too. */
 const racePath = sql<string>`case ${pageView.path} when ${sql.raw(`'${RACE_PAGE_EN}' then '${RACE_PAGE}'`)} else ${pageView.path} end`;
@@ -177,7 +196,7 @@ export function pagePath(raw: string, guides: ReadonlySet<string> = new Set()): 
     return APP_ADS.has(place) || guides.has(place) ? path : '(otra)';
   }
   const [, game = '', did = '', more] = path.split('/');
-  if (more === undefined && GAME_STEPS.includes(did) && guides.has(game)) return path;
+  if (more === undefined && isGameAt(game, did, guides)) return path;
   if (guides.has(path.slice(1))) return `${path}/`;
   return '(otra)';
 }
@@ -186,9 +205,12 @@ export function pagePath(raw: string, guides: ReadonlySet<string> = new Set()): 
 function englishPath(path: string, guides: ReadonlySet<string>): string {
   if (guides.has(path.slice(1))) return `${path}/`;
   const [, , game = '', did = '', more] = path.split('/');
-  if (more === undefined && GAME_STEPS.includes(did) && guides.has(`en/${game}`)) {
-    return `/${ENGLISH_GAMES[game] ?? game}/${did}`;
-  }
+  const spanish = ENGLISH_GAMES[game] ?? game;
+  if (
+    more === undefined &&
+    isGameAt(spanish, did, new Set([guides.has(`en/${game}`) ? spanish : '']))
+  )
+    return `/${spanish}/${did}`;
   const same = path.startsWith(`/en${AD}`) ? '(otra)' : pagePath(path.slice(3));
   return same === '(otra)' || RACE_STEPS.includes(same) ? same : `/en${same}`;
 }
@@ -349,6 +371,8 @@ export class StatsService {
           finished: peopleWho(isEnd),
           matches: timesOf(isMatch),
           withFriends: timesOf(isWithFriend),
+          daresSent: timesOf(isDareSent),
+          daresOpened: timesOf(isDareOpened),
         })
         .from(pageView)
         .where(and(inRange, sql`${pageView.path} like '/%/%'`, not(isAd)))
@@ -458,11 +482,15 @@ export class StatsService {
       days: all.slice(days),
       previous,
       games: [
-        ...gamePages,
+        // Truco is there only for its dares: the rest comes from its tables.
+        ...gamePages.filter((g) => !tables.some((t) => t.id === g.id)),
         ...tables.map((t) => {
           const who = tablePeople.find((p) => p.id === t.id);
+          const dares = gamePages.find((g) => g.id === t.id);
           return {
             ...t,
+            daresSent: dares?.daresSent ?? 0,
+            daresOpened: dares?.daresOpened ?? 0,
             opened: null,
             players: who?.players ?? 0,
             finished: who?.finished ?? 0,

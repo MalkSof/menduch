@@ -156,6 +156,23 @@ export default {
     youLose: 'Perdiste',
     spectating: 'Estás mirando como espectador',
   },
+  dare: {
+    title: 'Tu amigo te desafió',
+    friendWon: 'Le ganó {mine} a {theirs} al truco a la máquina. ¿Podés hacerlo mejor?',
+    friendLost: 'Perdió {mine} a {theirs} al truco con la máquina. ¿Vos podés?',
+    justWin: 'Ganale a la máquina y le ganás a tu amigo.',
+    goal: 'Para ganarle, terminá {goal} a {most} o mejor.',
+    perfect: 'Hizo el mejor resultado que hay. ¿Lo empatás?',
+    won: '¡Le ganaste a tu amigo!',
+    tied: '¡Empataste con tu amigo!',
+    behind: 'Todavía gana tu amigo',
+    theirs: 'Tu amigo: {mine} a {theirs}.',
+    again: 'Jugar otra vez',
+    send: 'Desafiar a un amigo',
+    sendWon: 'Le gané {mine} a {theirs} a la máquina en el truco. ¿Me ganás?',
+    sendLost: 'Perdí {mine} a {theirs} con la máquina en el truco. ¿Vos podés?',
+    chess: 'Te desafío a una partida de ajedrez. Entrá acá:',
+  },
   dt: {
     briefTitle: 'Charla técnica',
     close: 'Cerrar',
@@ -403,6 +420,7 @@ export default {
       opened: '{n} entró | {n} entraron',
       matches: '{n} partida, {friends} con un amigo | {n} partidas, {friends} con un amigo',
       finished: '{n} llegó al final | {n} llegaron al final',
+      dares: '{n} desafío mandado, {opened} abiertos | {n} desafíos mandados, {opened} abiertos',
       since:
         'Las partidas de ping pong, boxeo, básquet, tenis, golf y esgrima se cuentan desde el {day}. Antes solo se contaba cuánta gente entraba.',
       notYet:

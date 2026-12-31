@@ -158,6 +158,23 @@ const en: typeof es = {
     youLose: 'You lost',
     spectating: 'You are watching as a spectator',
   },
+  dare: {
+    title: 'Your friend dares you',
+    friendWon: 'They beat the computer {mine} to {theirs} at truco. Can you do better?',
+    friendLost: 'They lost {mine} to {theirs} to the computer at truco. Can you win?',
+    justWin: 'Beat the computer and you beat your friend.',
+    goal: 'To beat them, finish {goal} to {most} or better.',
+    perfect: 'That is the best result there is. Can you tie it?',
+    won: 'You beat your friend!',
+    tied: 'You tied with your friend!',
+    behind: 'Your friend is still ahead',
+    theirs: 'Your friend: {mine} to {theirs}.',
+    again: 'Play again',
+    send: 'Dare a friend',
+    sendWon: 'I beat the computer {mine} to {theirs} at truco. Can you beat me?',
+    sendLost: 'I lost {mine} to {theirs} to the computer at truco. Can you win?',
+    chess: 'I dare you to a game of chess. Come in:',
+  },
   dt: {
     briefTitle: 'Team talk',
     close: 'Close',
@@ -405,6 +422,7 @@ const en: typeof es = {
       opened: '{n} opened it',
       matches: '{n} match, {friends} with a friend | {n} matches, {friends} with a friend',
       finished: '{n} got to the end',
+      dares: '{n} dare sent, {opened} opened | {n} dares sent, {opened} opened',
       since:
         'Matches of ping pong, boxing, basketball, tennis, golf and fencing are counted since {day}. Before that, only visits were.',
       notYet:

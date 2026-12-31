@@ -4,6 +4,7 @@
 import { Amigo, panelAmigo } from '../amigos/amigo.js';
 import { Camara, dibujarCuerpo } from '../camara/camara.js';
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
+import { Reto } from '../comun/reto.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { dibujar } from './dibujos.js';
 import { Duelo } from './duelo.js';
@@ -44,6 +45,7 @@ let solo = false; // paused because nobody was there: goes on by itself
 let final = null;
 let teclaTapa = false;
 const invitacion = Amigo.invitacion();
+const reto = new Reto('boxeo');
 
 function ir(a) {
   donde = a;
@@ -249,6 +251,9 @@ function mostrarFin(gano, como, empate) {
   $('xOtra').hidden = modo === 'teclas';
   $('otra').disabled = false;
   poner('otra', 'Jugar otra vez');
+  // Rounded so that whoever wins has something left.
+  const vida = gano ? Math.ceil(pelea.queda('yo') * 100) : 0;
+  reto.fin(conAmigo ? null : { marca: { vida }, nivel: rival });
   firme = 0;
   $('fin').hidden = false;
   $('otra').focus();
@@ -432,13 +437,14 @@ RIVALES.forEach((r, i) => {
   const bolas = [0, 1, 2].map((k) => `<i class="${k <= i ? 'lleno' : ''}"></i>`).join('');
   b.innerHTML = `<img src="/assets/boxeo/rival-${r.id}-1.webp" width="320" height="320" alt="" />
     <b>${r.nombre}</b><span>${bolas}${r.nivel}</span>`;
-  b.addEventListener('click', () => {
-    rival = i;
-    escena.vestir(i);
-    aCamaras();
-  });
+  b.addEventListener('click', () => pelearContra(i));
   $('rivales').append(b);
 });
+function pelearContra(i) {
+  rival = i;
+  escena.vestir(i);
+  aCamaras();
+}
 $('celu').hidden = TACTIL && innerWidth < 860; // on a phone, its own camera is this one
 if (TACTIL) poner('tSin', 'Tocando la pantalla');
 poner('link', `${location.host}/camara/celu.html`.replace(/^www\./, ''));
@@ -540,3 +546,4 @@ if (invitacion) {
   abrirAmigo();
   ir('invitado');
 } else if (new URLSearchParams(location.search).has('amigo')) $('conAmigo').click();
+else reto.recibir(pelearContra);

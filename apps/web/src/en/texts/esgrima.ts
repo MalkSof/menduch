@@ -1,6 +1,8 @@
 import type { Dictionary } from '../translate.ts';
 
 export default {
+  'Este juego es para la compu. Abrí este link ahí.':
+    'This game is for a computer. Open this link there.',
   'Espada de esgrima': 'Fencing sword',
   'Tu celu es la espada': 'Your phone is the sword',
   'Agarralo fuerte de abajo, como el mango de una espada.':

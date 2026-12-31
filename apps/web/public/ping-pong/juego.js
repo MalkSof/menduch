@@ -1,5 +1,6 @@
 // The computer's side: shows the match, listens to the phones and tells them what happened.
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
+import { Reto } from '../comun/reto.js';
 import { invitar } from '../comun/invitar.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Escena } from './escena.js';
@@ -25,6 +26,7 @@ const guardar = (k, v) => {
   }
 };
 const OPCIONES = [...RIVALES, AMIGO];
+const reto = new Reto('ping-pong');
 const DIFICIL = ['Fácil', 'Normal', 'Difícil'];
 const CON_AMIGO = 3;
 const RESPIRO = 1500; // ms without news from a controller before the match stops
@@ -265,6 +267,7 @@ const PASA = {
     sonido.final(mio || juntos());
     $('tFin').textContent = mio && !juntos() ? '¡Ganaste!' : `Ganó ${nombre(quien)}`;
     $('xFin').textContent = `${p[quien]} a ${p[otro(quien)]}`;
+    reto.fin(conAmigo() ? null : { marca: { yo: p.yo, rival: p.rival }, nivel: rival });
     $('fin').hidden = false;
     $('otra').focus();
   },
@@ -425,13 +428,14 @@ RIVALES.forEach((r, i) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.innerHTML = `<b>${DIFICIL[i]}</b>${r.nombre}`;
-  b.addEventListener('click', () => {
-    elegir(i);
-    if (listo()) empezar();
-    else ir('celu');
-  });
+  b.addEventListener('click', () => jugarContra(i));
   $('rivales').append(b);
 });
+function jugarContra(i) {
+  elegir(i);
+  if (listo()) empezar();
+  else ir('celu');
+}
 alTocar('solo', () => {
   elegir(Math.min(CON_AMIGO - 1, Math.max(0, Number(leer('rival')) || 0)));
   ir('rival');
@@ -500,6 +504,7 @@ if (invitacion) {
   if (amigo) elegir(CON_AMIGO);
   if (amigo) preguntarDonde();
   else ir('inicio');
+  reto.recibir(jugarContra);
 }
 
 let antes = performance.now();

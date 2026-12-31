@@ -1,5 +1,6 @@
 // The computer's side: shows the round, listens to the phone and tells it what happened.
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
+import { Reto } from '../comun/reto.js';
 import { invitar } from '../comun/invitar.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Escena } from './escena.js';
@@ -49,6 +50,7 @@ let pausado = false;
 /** The swing with the key or the finger: how full it is, and what is left of the way down. */
 const mano = { carga: null, baja: null };
 
+const reto = new Reto('golf');
 const enCurso = () => !!partido && partido.fase !== 'fin';
 const lejos = () => !!partido?.alterna;
 /** Whether the stroke is made here. */
@@ -322,6 +324,7 @@ const PASA = {
         : `La meta era ${PAR}. Tu récord es ${record}.`;
     }
     pintarTarjeta();
+    reto.fin(partido.varios ? null : { marca: { golpes: total }, nivel: 0 });
     sonido.final(!lejos() || partido.ganadores().includes(soy));
     $('fin').hidden = false;
     $('otra').focus();
@@ -518,10 +521,11 @@ function elegirModo(m) {
   modo = m;
   if (m === 'lejos' && !amigo) abrirDistancia();
 }
-alTocar('bJugar', () => {
+function jugarSolo() {
   elegirModo('solo');
   ir('celu');
-});
+}
+alTocar('bJugar', jugarSolo);
 alTocar('bAmigo', () => ir('amigo'));
 alTocar('bAca', () => ir('cuantos'));
 alTocar('bCasa', () => {
@@ -590,6 +594,7 @@ if (invitacion) {
   ir('inicio');
   // The home page's "with a friend" lands with that already chosen.
   if (new URLSearchParams(location.search).has('amigo')) ir('amigo');
+  reto.recibir(jugarSolo);
 }
 escena.cortar();
 

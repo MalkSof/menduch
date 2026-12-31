@@ -1,6 +1,56 @@
 import type { Dictionary } from '../translate.ts';
 
 export default {
+  // marcas.js and reto.js: dares by link.
+  'en el ping pong': 'at ping pong',
+  'en el tenis': 'at tennis',
+  'en la esgrima': 'at fencing',
+  '{0} a {1}': '{0} to {1}',
+  'Le gané {0} a {1} a la máquina {2}, en {3}. ¿Me ganás?':
+    'I beat the computer {0} to {1} {2}, on {3}. Can you beat me?',
+  'Perdí {0} a {1} con la máquina {2}, en {3}. ¿Vos podés?':
+    'I lost {0} to {1} to the computer {2}, on {3}. Can you win?',
+  'Tu amigo le ganó {0} a {1} a la máquina. ¿Podés hacerlo mejor?':
+    'Your friend beat the computer {0} to {1}. Can you do better?',
+  'Tu amigo perdió {0} a {1} con la máquina. ¿Vos podés?':
+    'Your friend lost {0} to {1} to the computer. Can you win?',
+  'Ganale a la máquina y le ganás a tu amigo.': 'Beat the computer and you beat your friend.',
+  'Hizo el mejor resultado que hay. ¿Lo empatás?':
+    'That is the best result there is. Can you tie it?',
+  'Para ganarle, terminá {0} a {1} o mejor.': 'To beat them, finish {0} to {1} or better.',
+  'ganó con {0} de vida': 'won with {0} health left',
+  'perdió la pelea': 'lost the match',
+  'Gané la pelea de boxeo en {0} y me quedaron {1} de vida. ¿Me ganás?':
+    'I won the boxing match on {0} with {1} health left. Can you beat me?',
+  'Perdí la pelea de boxeo en {0}. ¿Vos podés?': 'I lost the boxing match on {0}. Can you win?',
+  'Tu amigo ganó la pelea y le quedaron {0} de vida. ¿Podés hacerlo mejor?':
+    'Your friend won the match with {0} health left. Can you do better?',
+  'Tu amigo perdió la pelea. ¿Vos podés?': 'Your friend lost the match. Can you win?',
+  'Ganá la pelea y le ganás a tu amigo.': 'Win the match and you beat your friend.',
+  'Para ganarle, ganá y que te queden más de {0} de vida.':
+    'To beat them, win with more than {0} health left.',
+  '1 punto': '1 point',
+  '{0} puntos': '{0} points',
+  'Hice {0} en el básquet, en {1}. ¿Me ganás?':
+    'I scored {0} at basketball, on {1}. Can you beat me?',
+  'Tu amigo hizo {0}. ¿Le ganás?': 'Your friend scored {0}. Can you beat that?',
+  'Para ganarle, llegá a {0}.': 'To beat them, get to {0}.',
+  '{0} golpes': '{0} shots',
+  'Terminé la cancha de golf en {0} golpes. ¿Me ganás?':
+    'I finished the golf course in {0} shots. Can you beat me?',
+  'Tu amigo terminó la cancha en {0} golpes. ¿Le ganás?':
+    'Your friend finished the course in {0} shots. Can you beat that?',
+  'En el golf gana el que hace menos. Terminá en {0} o menos.':
+    'In golf, fewer is better. Finish in {0} or fewer.',
+  '¡Empataste con tu amigo!': 'You tied with your friend!',
+  '¡Le ganaste a tu amigo!': 'You beat your friend!',
+  'Todavía gana tu amigo': 'Your friend is still ahead',
+  'Tu amigo: {0}.': 'Your friend: {0}.',
+  'Nivel: {0}': 'Level: {0}',
+  'Desafiar a un amigo': 'Dare a friend',
+  'Tu amigo te desafió': 'Your friend dares you',
+  '¡Listo! Ahora le toca a tu amigo.': 'Sent! Now it is your friend’s turn.',
+  'Pegalo en un mensaje para tu amigo.': 'Paste it in a message to your friend.',
   'Vas muy rápido, esperá un segundo.': 'You are going too fast. Wait a second.',
   'No se pudo completar.': 'That didn’t work. Try again.',
   'Hay demasiados celus conectados. Probá en un rato.':

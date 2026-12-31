@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import type { Playbook } from '@menduch/engines';
 import Briefing from '../components/Briefing.vue';
 import FaqList from '../components/FaqList.vue';
 import TrucoCard from '../components/TrucoCard.vue';
 import { api } from '../lib/api';
+import { GOAL, keepDuel, mostToAllow, readDare, RIVALS } from '../lib/dare';
+import { hit } from '../lib/hit';
 import { link } from '../lib/locale';
 import type { RoomDTO } from '../lib/types';
 import { useSession } from '../stores/session';
@@ -15,6 +17,15 @@ import { useSession } from '../stores/session';
 const { t } = useI18n();
 const session = useSession();
 const router = useRouter();
+
+/** A friend's result, if the link carries one. */
+const dare = readDare(useRoute().query);
+const howToWin = computed(() => {
+  if (!dare) return '';
+  if (dare.mine < dare.theirs) return t('dare.justWin');
+  const most = mostToAllow(dare);
+  return most === null ? t('dare.perfect') : t('dare.goal', { goal: GOAL, most });
+});
 
 const rooms = ref<RoomDTO[]>([]);
 const error = ref('');
@@ -47,17 +58,19 @@ async function playNow(playbook?: Playbook) {
   error.value = '';
   try {
     await session.signInGuest();
-    const rivals = ['chamuyero', 'picante', 'clasico'] as const;
-    const personality = rivals[Math.floor(Math.random() * rivals.length)] ?? 'chamuyero';
+    // A dare is against the same player that the friend had.
+    const rival = dare?.rival ?? Math.floor(Math.random() * RIVALS.length);
+    const personality = RIVALS[rival] ?? 'chamuyero';
     const room = await api<RoomDTO>('/api/rooms', {
       body: {
         gameId: 'truco',
         name: t('trucoPage.roomName'),
         seats: 2,
         visibility: 'private',
-        config: { targetScore: 15 },
+        config: { targetScore: GOAL },
       },
     });
+    if (!playbook) keepDuel(room.id, { rival, dare });
     await api(`/api/rooms/${room.id}/join`, { body: { seat: 0 } });
     if (playbook) await api(`/api/rooms/${room.id}/seats/0/house`, { body: { playbook } });
     await api(`/api/rooms/${room.id}/bot`, { body: { seat: 1 } });
@@ -110,6 +123,7 @@ async function create() {
 const occupied = (r: RoomDTO) => r.seats.filter((s) => s.user).length;
 
 onMounted(() => {
+  if (dare) hit('/truco/reto-abierto');
   void load();
 });
 </script>
@@ -125,13 +139,27 @@ onMounted(() => {
     />
     <section class="hero-felt truco-hero">
       <div class="relative z-10">
-        <h1>{{ t('trucoPage.title') }}</h1>
-        <p>{{ t('trucoPage.lead') }}</p>
+        <template v-if="dare">
+          <h1>{{ t('dare.title') }}</h1>
+          <p>
+            {{
+              t(dare.mine > dare.theirs ? 'dare.friendWon' : 'dare.friendLost', {
+                mine: dare.mine,
+                theirs: dare.theirs,
+              })
+            }}
+          </p>
+          <p>{{ howToWin }}</p>
+        </template>
+        <template v-else>
+          <h1>{{ t('trucoPage.title') }}</h1>
+          <p>{{ t('trucoPage.lead') }}</p>
+        </template>
         <div class="mt-6 flex flex-wrap gap-3 sm:max-w-lg">
           <button class="go" :disabled="starting" @click="playNow()">
             {{ t('trucoPage.play') }}
           </button>
-          <a class="go-alt" href="#amigos">{{ t('home.friend') }}</a>
+          <a v-if="!dare" class="go-alt" href="#amigos">{{ t('home.friend') }}</a>
         </div>
         <a :href="link('/como-jugar-al-truco/')" class="mt-3 inline-block py-2 text-lg underline">{{
           t('trucoPage.learn')

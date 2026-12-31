@@ -85,6 +85,11 @@ describe('how a page view is filed', () => {
     expect(pagePath('/boxeo/con-amigo/mas', games)).toBe('(otra)');
     expect(pagePath('/boxeo/inventado', games)).toBe('(otra)');
     expect(pagePath('/inventado/jugo', games)).toBe('(otra)');
+    expect(pagePath('/boxeo/reto', games)).toBe('/boxeo/reto');
+    expect(pagePath('/inventado/reto', games)).toBe('(otra)');
+    // Truco has no folder: its dares are counted here, its matches at the tables.
+    expect(pagePath('/truco/reto-abierto')).toBe('/truco/reto-abierto');
+    expect(pagePath('/truco/jugo')).toBe('(otra)');
     expect(pagePath('/r/abc123')).toBe('/r/*');
     expect(pagePath('/i/CODE12')).toBe('/i/*');
     expect(pagePath('/m/xyz/replay')).toBe('/m/*/replay');
@@ -103,6 +108,9 @@ describe('how a page view is filed', () => {
     expect(filed('/en/boxing/')).toBe('/en/boxing/');
     expect(filed('/en/boxing/con-amigo')).toBe('/boxeo/con-amigo');
     expect(filed('/en/ping-pong/jugo')).toBe('/ping-pong/jugo');
+    expect(filed('/en/boxing/reto-abierto')).toBe('/boxeo/reto-abierto');
+    expect(filed('/en/truco/reto')).toBe('/truco/reto');
+    expect(filed('/en/boxeo/reto')).toBe('(otra)');
     expect(filed('/en/vuelta-portena/')).toBe('/en/vuelta-portena/');
     expect(filed('/en/vuelta-portena/carrera')).toBe('/vuelta-portena/carrera');
     expect(filed('/aviso/en/boxing')).toBe('/aviso/en/boxing');
@@ -181,6 +189,8 @@ describe('counting visits', () => {
         row('beto', '/boxeo/'),
         row('beto', '/boxeo/invitado'),
         row('caro', '/boxeo/'),
+        row('ana', '/boxeo/reto', 2),
+        row('caro', '/boxeo/reto-abierto'),
       ]);
     const { body } = await owner.get<StatsReport>('/api/admin/stats?days=7');
     expect(body.games.find((g) => g.id === 'boxeo')).toEqual({
@@ -190,6 +200,8 @@ describe('counting visits', () => {
       finished: 1,
       matches: 4,
       withFriends: 1,
+      daresSent: 2,
+      daresOpened: 1,
     });
     expect(body.playsSince).toBe(day);
     // Two races from the test above.
@@ -282,6 +294,8 @@ describe('the owner dashboard', () => {
       finished: 0,
       matches: 1,
       withFriends: 1,
+      daresSent: 0,
+      daresOpened: 0,
     });
     expect(body.pages[0]).toEqual({ path: '/', views: 3, visitors: 2 });
     expect(body.sources.map((r) => r.source).toSorted()).toEqual(['instagram', 'youtube']);

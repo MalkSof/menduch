@@ -34,6 +34,16 @@ describe('the list of games', () => {
     },
   );
 
+  it.each(GAMES.filter((g) => g.href.endsWith('/') && g.id !== 'vuelta-portena').map((g) => g.id))(
+    '%s ends with a dare for a friend, and takes one',
+    (id) => {
+      const code = read(`public/${id}/juego.js`);
+      expect(code).toContain(`new Reto('${id}')`);
+      expect(code).toContain('reto.fin(');
+      expect(code).toContain('reto.recibir(');
+    },
+  );
+
   it.each(GUIDES)('the guide %s exists and is in the sitemap', (href) => {
     expect(existsSync(page(href))).toBe(true);
     expect(read('public/sitemap.xml')).toContain(`<loc>https://menduch.com${href}</loc>`);

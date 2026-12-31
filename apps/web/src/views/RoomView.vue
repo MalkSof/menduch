@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, toRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import type { chess, truco } from '@menduch/engines';
 import ChessBoard from '../components/ChessBoard.vue';
+import DareResult from '../components/DareResult.vue';
 import DtOrders from '../components/DtOrders.vue';
 import AdsLine from '../components/AdsLine.vue';
 import RoomSidebar from '../components/RoomSidebar.vue';
 import TrucoTable from '../components/TrucoTable.vue';
 import { api } from '../lib/api';
 import { base } from '../lib/locale';
-import type { AgentDTO, MatchSnapshot } from '../lib/types';
+import type { AgentDTO, MatchSnapshot, RoomDTO } from '../lib/types';
 import { useRoom } from '../lib/use-room';
 import { useSession } from '../stores/session';
 
@@ -73,7 +74,8 @@ const inviteUrl = computed(() =>
 );
 const whatsappInvite = computed(() => {
   const game = t(`games.${room.value?.gameId ?? 'truco'}`).toLowerCase();
-  return `https://wa.me/?text=${encodeURIComponent(`${t('room.whatsappText', { game })} ${inviteUrl.value}`)}`;
+  const text = 'desafio' in route.query ? t('dare.chess') : t('room.whatsappText', { game });
+  return `https://wa.me/?text=${encodeURIComponent(`${text} ${inviteUrl.value}`)}`;
 });
 const copied = ref(false);
 async function copyInvite() {
@@ -110,6 +112,32 @@ const resultText = computed(() => {
   }
   return t('room.winner', { who: winners.map((w) => seatLabel(w)).join(' & ') });
 });
+
+/** My points and the machine's, at the end of a truco match. */
+const trucoScore = computed(() => {
+  const o = match.value?.outcome;
+  if (!o?.over || room.value?.gameId !== 'truco' || mySeat.value === null) return null;
+  const score = o.score as [number, number] | undefined;
+  const [mine, theirs] = mySeat.value % 2 ? [score?.[1], score?.[0]] : [score?.[0], score?.[1]];
+  return mine === undefined || theirs === undefined ? null : { mine, theirs };
+});
+/** Chess has no machine to do better than: the dare is a new game against me. */
+const router = useRouter();
+const opening = ref(false);
+async function dareAtChess() {
+  opening.value = true;
+  try {
+    const next = await api<RoomDTO>('/api/rooms', {
+      body: { gameId: 'chess', seats: 2, visibility: 'private', config: room.value?.config },
+    });
+    await api(`/api/rooms/${next.id}/join`, { body: { seat: 0 } });
+    await router.push({ path: `/r/${next.id}`, query: { desafio: '1' } });
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : t('errors.generic');
+  } finally {
+    opening.value = false;
+  }
+}
 
 const play = (move: string) => actions.play(move);
 </script>
@@ -305,6 +333,15 @@ const play = (move: string) => actions.play(move);
               >
                 {{ t('dt.ownCta') }} →
               </RouterLink>
+            </div>
+            <DareResult v-if="trucoScore" :room-id="room.id" :score="trucoScore" />
+            <div
+              v-if="resultText && room.gameId === 'chess' && mySeat !== null"
+              class="mb-4 text-center"
+            >
+              <button class="go" :disabled="opening" @click="dareAtChess">
+                {{ t('dare.send') }}
+              </button>
             </div>
             <TrucoTable
               v-if="room.gameId === 'truco' && truSnap"

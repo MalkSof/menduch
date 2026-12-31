@@ -21,6 +21,8 @@ interface StatsGame {
   finished: number;
   matches: number;
   withFriends: number;
+  daresSent: number;
+  daresOpened: number;
 }
 interface StatsReport {
   timeZone: string;
@@ -96,7 +98,15 @@ const games = computed(() => {
     { id: 'truco', name: { es: 'Truco', en: 'Truco' } },
     { id: 'chess', name: { es: 'Ajedrez', en: 'Chess' } },
   ];
-  const none = { opened: 0, players: 0, finished: 0, matches: 0, withFriends: 0 };
+  const none = {
+    opened: 0,
+    players: 0,
+    finished: 0,
+    matches: 0,
+    withFriends: 0,
+    daresSent: 0,
+    daresOpened: 0,
+  };
   const rows = names.map(({ id, name }) => {
     const row = report.value?.games.find((g) => g.id === id);
     const table = id === 'truco' || id === 'chess';
@@ -268,6 +278,13 @@ const raceSteps = computed(() =>
                   }}</span>
                   <span>{{ count('games.finished', g.finished) }}</span>
                 </template>
+                <span v-if="g.daresSent || g.daresOpened">{{
+                  t(
+                    'admin.games.dares',
+                    { n: num(g.daresSent), opened: num(g.daresOpened) },
+                    g.daresSent,
+                  )
+                }}</span>
               </p>
             </li>
           </ul>

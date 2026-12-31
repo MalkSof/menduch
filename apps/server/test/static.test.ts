@@ -58,6 +58,10 @@ beforeAll(async () => {
     mkdirSync(join(dir, game));
     writeFileSync(join(dir, game, 'juego.js'), 'export {}');
   }
+  const ball = (title: string) => `<meta property="og:title" content="${title}" />`;
+  writeFileSync(join(dir, 'basquet', 'index.html'), ball('Básquet'));
+  mkdirSync(join(dir, 'en', 'basketball'));
+  writeFileSync(join(dir, 'en', 'basketball', 'index.html'), ball('Basketball'));
   const env = { ...TEST_ENV, WEB_DIST: dir };
   m = await createMenduch(env, {
     database: await connectPglite('memory'),
@@ -68,6 +72,33 @@ afterAll(async () => {
   await m.bots.stop();
   await m.database.close();
   rmSync(dir, { recursive: true, force: true });
+});
+
+describe('dares by link', () => {
+  const titleOf = async (path: string) => {
+    const html = await (await m.app.request(path)).text();
+    return /og:title" content="([^"]*)"/.exec(html)?.[1];
+  };
+
+  it('writes the result of the friend in the preview', async () => {
+    expect(await titleOf('/truco?reto=15-9&con=1')).toBe(
+      'Tu amigo le ganó 15 a 9 a la máquina en el truco. ¿Podés hacerlo mejor?',
+    );
+    expect(await titleOf('/en/truco?reto=9-15')).toMatch(/^Your friend lost 9 to 15/);
+    expect(await titleOf('/basquet/?reto=24&nivel=2')).toBe(
+      'Tu amigo hizo 24 puntos en el básquet. ¿Le ganás?',
+    );
+    expect(await titleOf('/en/basketball/?reto=24')).toMatch(/scored 24 points/);
+  });
+
+  it('leaves the page as it is when the result cannot be', async () => {
+    for (const reto of ['', '15-15', '99-1', '3-2', '15-9-1', '<b>', '15']) {
+      expect(await titleOf(`/truco?reto=${encodeURIComponent(reto)}`)).toMatch(/^Truco arg/);
+    }
+    for (const q of ['reto=-4', 'reto=9999', 'reto=24&nivel=7', 'reto=2.5']) {
+      expect(await titleOf(`/basquet/?${q}`)).toBe('Básquet');
+    }
+  });
 });
 
 describe('single-origin production mode', () => {

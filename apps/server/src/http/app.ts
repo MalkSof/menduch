@@ -2,6 +2,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { serveStatic } from '@hono/node-server/serve-static';
+import { DARE_GAMES } from './dare.js';
+import { ENGLISH_FOLDERS } from '../services/stats.js';
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { etag } from 'hono/etag';
@@ -30,6 +32,7 @@ import { mountMcp } from '../mcp/route.js';
 import { PERSONAL_TOKEN_PREFIX } from '../auth.js';
 import {
   classifyPath,
+  renderDare,
   renderRaceInvite,
   renderRaceRecords,
   renderShell,
@@ -464,6 +467,14 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
         const invite = renderRaceInvite(raceHtml, (key) => c.req.query(key), lang);
         return invite === null ? next() : c.html(invite);
       });
+      for (const game of DARE_GAMES.filter((g) => g !== 'truco')) {
+        const folder = lang === 'en' ? (ENGLISH_FOLDERS[game] ?? game) : game;
+        const html = read(under, folder, 'index.html');
+        app.get(join('/', under, folder, '/'), async (c, next) => {
+          const dare = renderDare(html, game, (key) => c.req.query(key), lang);
+          return dare === null ? next() : c.html(dare);
+        });
+      }
       // The page about the game shows today's records, also to search engines.
       const about = lang === 'en' ? 'buenos-aires-racing-game' : 'juego-de-carreras-buenos-aires';
       const aboutHtml = read(under, about, 'index.html');
@@ -497,7 +508,11 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
       const bare = withoutTrailingSlash(path);
       if (bare) return c.redirect(`${bare}${new URL(c.req.url).search}`, 301);
       const route = classifyPath(path);
-      return c.html(renderShell(shells[route.lang], route), route.kind === 'missing' ? 404 : 200);
+      const html = renderShell(shells[route.lang], route);
+      if (route.kind === 'page' && route.path === '/truco') {
+        return c.html(renderDare(html, 'truco', (key) => c.req.query(key), route.lang) ?? html);
+      }
+      return c.html(html, route.kind === 'missing' ? 404 : 200);
     });
   }
 

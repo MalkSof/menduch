@@ -1,3 +1,4 @@
+import { dareText } from './dare.js';
 import { nameSchema } from '../realtime/race.js';
 import { publicName } from '../services/race-scores.js';
 import { existsSync, readdirSync } from 'node:fs';
@@ -152,6 +153,19 @@ export function staticPageDirs(webDist: string): Set<string> {
     }
   }
   return dirs;
+}
+
+/** The page of a game for a dare link, so that WhatsApp shows the dare. Null if it carries none. */
+export function renderDare(
+  html: string,
+  game: string,
+  query: (key: string) => string | undefined,
+  lang: Lang = 'es',
+): string | null {
+  const dare = dareText(game, query, lang);
+  if (!html || !dare) return null;
+  const titled = setMeta(html, 'property', 'og:title', dare.title);
+  return setMeta(titled, 'property', 'og:description', dare.text);
 }
 
 /**

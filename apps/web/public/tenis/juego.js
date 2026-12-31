@@ -4,6 +4,7 @@ import { Amigo } from '../amigos/amigo.js';
 import { Camara, dibujarCuerpo } from '../camara/camara.js';
 import { empaquetar, desempaquetar } from '../camara/cuerpo.js';
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
+import { Reto } from '../comun/reto.js';
 import { invitar } from '../comun/invitar.js';
 import { Sonido } from '../ping-pong/sonido.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
@@ -44,6 +45,7 @@ let escena2 = null; // only for two people on one screen
 const sonido = new Sonido();
 
 const codigo = Amigo.invitacion();
+const reto = new Reto('tenis');
 let contra = codigo ? 'lejos' : 'maquina'; // 'maquina', 'lejos' or 'juntos'
 let rival = 0;
 const soy = codigo ? 'rival' : 'yo'; // who I am in the match; with two here, the one on the left
@@ -92,13 +94,14 @@ RIVALES.forEach((r, i) => {
   b.type = 'button';
   b.className = i ? 'boton claro' : 'boton';
   b.innerHTML = `${DICEN[i]}<small>${r.nombre}</small>`;
-  b.addEventListener('click', () => {
-    rival = i;
-    escena.vestir(i);
-    ir('pComo');
-  });
+  b.addEventListener('click', () => jugarContra(i));
   $('rivales').append(b);
 });
+function jugarContra(i) {
+  rival = i;
+  escena.vestir(i);
+  ir('pComo');
+}
 alTocar('bJugar', () => {
   contra = 'maquina';
   ir('pRival');
@@ -455,6 +458,7 @@ const PASA = {
     $('tFin').textContent = mio && !juntos ? '¡Ganaste!' : `¡Ganó ${enFrase(gano)}!`;
     $('xFin').textContent = `${p[gano]} a ${p[otro(gano)]}`;
     $('mFin').hidden = modo !== 'camara';
+    reto.fin(conAmigo() ? null : { marca: { yo: p.yo, rival: p.rival }, nivel: rival });
     $('fin').hidden = false;
     $('otra').focus();
   },
@@ -707,5 +711,6 @@ if (codigo) {
   ir('pQuien');
   // The home page's "play with a friend" lands with that already chosen.
   if (new URLSearchParams(location.search).has('amigo')) ir('pDonde');
+  reto.recibir(jugarContra);
 }
 requestAnimationFrame(cuadro);

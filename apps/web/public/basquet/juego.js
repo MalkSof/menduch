@@ -1,6 +1,7 @@
 // Puts it together: the menu, the camera or the keys, the two moves to learn, and the match.
 import { Amigo, panelAmigo } from '../amigos/amigo.js';
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
+import { Reto } from '../comun/reto.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Distancia, Turnos, ganador } from './duelo.js';
 import { Escena } from './escena.js';
@@ -237,6 +238,7 @@ const PASA = {
     if (con !== 'aca' || turnos.termino) terminaPartida();
     if (con === 'lejos') distancia.termine(partido.puntos);
     pintarFin();
+    reto.fin(con === 'solo' ? { marca: { puntos: partido.puntos }, nivel: rival } : null);
     $('fin').hidden = false;
     if (!$('otra').disabled) $('otra').focus();
   },
@@ -456,6 +458,7 @@ setInterval(() => {
 // ---------------------------------------------------------------- menu and keys
 // One question per screen; `camino` is how the player got to the one they are seeing.
 const visita = Amigo.invitacion();
+const reto = new Reto('basquet');
 let camino = ['inicio'];
 function mostrarPaso() {
   const paso = camino.at(-1);
@@ -522,6 +525,11 @@ if (visita) amigo.entrar(visita);
 else {
   $('panel').append(panelAmigo(amigo, 'al básquet'));
   if (new URLSearchParams(location.search).has('amigo')) ir('amigo');
+  reto.recibir((i) => {
+    con = 'solo';
+    elegir(i);
+    ir('camara');
+  });
 }
 pintarMenu();
 

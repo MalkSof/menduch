@@ -1,5 +1,6 @@
 // The computer's side: shows the duel, listens to the phones and tells them what happened.
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
+import { Reto } from '../comun/reto.js';
 import { invitar } from '../comun/invitar.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { ACOSTADA, AMIGO, Duelo, META, PARADA, RIVALES, otro, tapa } from './duelo.js';
@@ -12,6 +13,7 @@ import { Sonido } from './sonido.js';
 const $ = (id) => document.getElementById(id);
 const alTocar = (id, f) => $(id).addEventListener('click', f);
 const OPCIONES = [...RIVALES, AMIGO];
+const reto = new Reto('esgrima');
 const DICEN = ['Fácil', 'Normal', 'Difícil'];
 const CON_AMIGO = 3;
 const RESPIRO = 1500; // ms without news from a controller before the match stops
@@ -315,6 +317,7 @@ const PASA = {
       (partido.tapadas
         ? ` Te tapaste ${partido.tapadas} ${partido.tapadas === 1 ? 'vez' : 'veces'}.`
         : '');
+    reto.fin(conAmigo() ? null : { marca: { yo: p.yo, rival: p.rival }, nivel: rival });
     $('fin').hidden = false;
     $('otra').focus();
   },
@@ -468,12 +471,15 @@ RIVALES.forEach((r, i) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.innerHTML = `<span><b>${DICEN[i]}</b>${r.nombre}</span><i>${dibujo('pParada').repeat(i + 1)}</i>`;
-  b.addEventListener('click', () => {
-    elegir(i);
-    avanzar();
-  });
+  b.addEventListener('click', () => jugarContra(i));
   $('rivales').append(b);
 });
+function jugarContra(i) {
+  camino = 'compu';
+  paso = 'nivel';
+  elegir(i);
+  avanzar();
+}
 alTocar('bJugar', () => {
   camino = 'compu';
   ir('nivel');
@@ -538,6 +544,8 @@ if (invitacion) {
   elegir(0);
   // The home page's "with a friend" lands here.
   ir(new URLSearchParams(location.search).has('amigo') ? 'modo' : 'inicio');
+  const enCelu = matchMedia('(pointer: coarse) and (max-width: 860px)').matches;
+  reto.recibir(jugarContra, enCelu ? 'Este juego es para la compu. Abrí este link ahí.' : '');
 }
 
 let antes = performance.now();

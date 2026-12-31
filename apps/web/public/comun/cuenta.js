@@ -25,3 +25,9 @@ export function empiezaPartida(conAmigo, invitado = false) {
 
 /** Somebody got to the end of a match. */
 export const terminaPartida = () => mandar('termino');
+
+/**
+ * A dare by link (reto.js).
+ * @param {'reto' | 'reto-abierto' | 'reto-jugado'} paso sent, opened by the friend, or played by them
+ */
+export const cuentaReto = (paso) => mandar(paso);
