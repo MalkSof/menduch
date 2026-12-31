@@ -443,6 +443,7 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
     for (const game of [
       '/vuelta-portena/*',
       '/ping-pong/*',
+      '/esgrima/*',
       '/camara/*',
       '/boxeo/*',
       '/basquet/*',

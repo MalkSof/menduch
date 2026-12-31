@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Esgrima con el celu como espada, gratis | Menduch</title>
+    <meta
+      name="description"
+      content="Juego de espadas gratis en el navegador: escaneás un QR y tu celular es la espada. Movelo para atacar y taparte, contra la máquina o un amigo. Sin descargar nada."
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://menduch.com/esgrima/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Menduch" />
+    <meta property="og:url" content="https://menduch.com/esgrima/" />
+    <meta property="og:title" content="Esgrima: tu celu es la espada" />
+    <meta
+      property="og:description"
+      content="Escaneá el QR, agarrá el celu y batite a duelo. Gratis y sin descargar."
+    />
+    <meta property="og:image" content="https://menduch.com/esgrima/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1b2746" />
+    <link rel="icon" href="icono.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "@id": "https://menduch.com/esgrima/#game",
+            "name": "Esgrima",
+            "url": "https://menduch.com/esgrima/",
+            "description": "Juego de espadas gratis en el navegador donde el celular es la espada. Contra la máquina, contra alguien en la misma pantalla o con un amigo a distancia.",
+            "genre": ["Deportes", "Esgrima"],
+            "gamePlatform": ["Navegador web", "Computadora", "Celular"],
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Cualquiera con navegador web",
+            "playMode": ["SinglePlayer", "MultiPlayer"],
+            "numberOfPlayers": {
+              "@type": "QuantitativeValue",
+              "minValue": 1,
+              "maxValue": 2
+            },
+            "inLanguage": "es-AR",
+            "image": "https://menduch.com/esgrima/og.jpg",
+            "isAccessibleForFree": true,
+            "datePublished": "2026-12-31",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "ARS"
+            },
+            "author": {
+              "@type": "Organization",
+              "@id": "https://malkadigital.com/#organization",
+              "name": "MalkaDigital",
+              "url": "https://malkadigital.com/"
+            },
+            "publisher": {
+              "@id": "https://malkadigital.com/#organization"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Menduch",
+                "item": "https://menduch.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Esgrima",
+                "item": "https://menduch.com/esgrima/"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script src="/hit.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400..900&display=swap"
+    />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <canvas id="escena" aria-hidden="true"></canvas>
+
+    <main id="menu">
+      <header>
+        <h1>Esgrima</h1>
+        <p>Tu celu es la espada. Acá ves a tu rival. Gana el primero que toca 5 veces.</p>
+        <p class="soloCelu">Abrí esta página en una compu o una tele: el celu va en la mano.</p>
+      </header>
+      <section class="ficha" aria-labelledby="tCelu">
+        <div id="sinCelu">
+          <h2 id="tCelu">Conectá el celu</h2>
+          <div class="qr">
+            <canvas
+              id="qr"
+              width="328"
+              height="328"
+              role="img"
+              aria-label="Código QR para conectar el celu"
+              hidden
+            ></canvas>
+            <ol>
+              <li>Escaneá el código con la cámara.</li>
+              <li>Tocá <b>Conectar</b> y dejá que lea el movimiento.</li>
+              <li>Agarralo de la parte de abajo, como el mango de una espada.</li>
+            </ol>
+          </div>
+          <p class="nota">
+            ¿No escanea? En el celu entrá a <b id="link"></b> y poné <b id="codigo">······</b>
+          </p>
+        </div>
+        <div id="conCelu" hidden>
+          <h2>Probá la espada</h2>
+          <ul class="pasos">
+            <li id="pParada">
+              <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M32 6v40M22 46h20M32 46v11" />
+              </svg>
+              <span><b>Parada</b>Tapa lo que viene del costado y las estocadas.</span>
+            </li>
+            <li id="pAcostada">
+              <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M6 32h40M46 22v20M46 32h11" />
+              </svg>
+              <span><b>Acostada</b>Tapa lo que viene de arriba.</span>
+            </li>
+            <li id="pCorte">
+              <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
+                <path
+                  d="M20 44 44 20M15 34l15 15M20 44l-8 8M38 7c10 3 16 9 19 19M47 4c6 3 10 7 13 13"
+                />
+              </svg>
+              <span><b>Atacá</b>Un corte al aire, o una estocada para adelante.</span>
+            </li>
+          </ul>
+          <p id="regla" role="status">Cuando le frenás un ataque queda descubierto: ahí pegale.</p>
+        </div>
+        <p id="aviso" role="status"></p>
+      </section>
+      <section class="ficha" id="eleccion" aria-labelledby="tRival">
+        <h2 id="tRival">Elegí rival</h2>
+        <div id="rivales" role="radiogroup" aria-labelledby="tRival"></div>
+        <div id="amigo" hidden>
+          <div id="faltaAmigo">
+            <div class="qr chico">
+              <canvas
+                id="qrAmigo"
+                width="328"
+                height="328"
+                role="img"
+                aria-label="Código QR para el celu de tu amigo"
+                hidden
+              ></canvas>
+              <p><b>En esta pantalla:</b> tu amigo escanea este código con su celu.</p>
+            </div>
+            <p><b>A distancia:</b> mandale el link. Lo abre en su compu y conecta su celu.</p>
+            <button class="suelto" id="copiar" type="button" disabled>Copiar link</button>
+            <p class="nota" id="linkAmigo"></p>
+          </div>
+          <p id="estaAmigo" hidden><b>Tu amigo ya está conectado.</b></p>
+        </div>
+        <button class="boton" id="jugar" type="button">Jugar</button>
+        <p class="nota" id="sinNada">
+          Sin celu: flecha arriba y flecha al costado atacan, la barra acuesta la espada.
+        </p>
+      </section>
+      <section class="ficha" id="visita" aria-labelledby="tVisita" hidden>
+        <h2 id="tVisita">Te invitaron a jugar</h2>
+        <p id="estadoVisita" role="status">Buscando a tu amigo</p>
+        <p class="nota">
+          Sin celu: flecha arriba y flecha al costado atacan, la barra acuesta la espada.
+        </p>
+      </section>
+      <a class="volver" href="/">Volver a Menduch</a>
+    </main>
+
+    <div id="juego" hidden>
+      <div id="tantos" aria-live="polite">
+        <div class="lado"><span id="nYo">Vos</span><b id="pYo"></b></div>
+        <div class="lado"><b id="pRival"></b><span id="nRival"></span></div>
+      </div>
+      <div id="arribaDer">
+        <button id="bSonido" type="button">Silenciar</button>
+        <button id="bPausa" type="button">Pausa</button>
+      </div>
+      <div id="dolor"></div>
+      <p id="cartel" role="status"></p>
+      <p id="orden"></p>
+    </div>
+
+    <div id="pausa" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tPausa">En pausa</h2>
+        <p id="xPausa"></p>
+        <button class="boton" id="seguir" type="button">Seguir</button>
+        <button class="suelto" id="salir" type="button">Salir al menú</button>
+      </div>
+    </div>
+    <div id="fin" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tFin"></h2>
+        <p id="xFin"></p>
+        <button class="boton" id="otra" type="button">Revancha</button>
+        <button class="suelto" id="salir2" type="button">Cambiar de rival</button>
+      </div>
+    </div>
+    <noscript>Para jugar hace falta JavaScript.</noscript>
+    <script type="module" src="juego.js"></script>
+  </body>
+</html>
