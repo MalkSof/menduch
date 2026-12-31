@@ -1,4 +1,5 @@
 // The computer's side: shows the match, listens to the phones and tells them what happened.
+import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { invitar } from '../comun/invitar.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Escena } from './escena.js';
@@ -254,6 +255,7 @@ const PASA = {
     mostrar('cartel', t ?? 'Punto', 1500);
   },
   fin({ gano }) {
+    terminaPartida();
     const quien = gano ? 'yo' : 'rival';
     const mio = quien === soy;
     const p = partido.puntos;
@@ -281,6 +283,7 @@ function pintarTantos(cambio) {
 }
 
 function abrirMesa(p) {
+  empiezaPartida(conAmigo(), !!invitacion);
   partido = p;
   pausado = false;
   $('menu').hidden = $('fin').hidden = $('pausa').hidden = true;

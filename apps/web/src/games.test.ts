@@ -20,6 +20,19 @@ describe('the list of games', () => {
     expect(shell).toContain(`<a class="go" href="${g.href}"`);
   });
 
+  it.each(GAMES.filter((g) => g.href.endsWith('/')).map((g) => [g.id, g] as const))(
+    '%s counts its matches for /admin',
+    (id, g) => {
+      // The report files matches under the folder, and names them by the id of this list.
+      expect(g.href).toBe(`/${id}/`);
+      const code = read(`public/${id}/juego.js`);
+      // The races have steps of their own.
+      const race = id === 'vuelta-portena';
+      expect(code).toMatch(race ? /contar\(!red \? 'carrera'/ : /\bempiezaPartida\([^)]/);
+      expect(code).toContain(race ? "contar('llegada')" : 'terminaPartida();');
+    },
+  );
+
   it.each(GUIDES)('the guide %s exists and is in the sitemap', (href) => {
     expect(existsSync(page(href))).toBe(true);
     expect(read('public/sitemap.xml')).toContain(`<loc>https://menduch.com${href}</loc>`);

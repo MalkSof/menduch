@@ -1,3 +1,4 @@
+import { like } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { connectPglite } from '../src/db/client.js';
 import { pageView } from '../src/db/schema/index.js';
@@ -79,6 +80,11 @@ describe('how a page view is filed', () => {
     expect(pagePath('/aviso/result')).toBe('/aviso/result');
     expect(pagePath('/aviso/como-jugar-al-truco', guides)).toBe('/aviso/como-jugar-al-truco');
     expect(pagePath('/aviso/inventado', guides)).toBe('(otra)');
+    const games = new Set(['boxeo']);
+    expect(pagePath('/boxeo/con-amigo', games)).toBe('/boxeo/con-amigo');
+    expect(pagePath('/boxeo/con-amigo/mas', games)).toBe('(otra)');
+    expect(pagePath('/boxeo/inventado', games)).toBe('(otra)');
+    expect(pagePath('/inventado/jugo', games)).toBe('(otra)');
     expect(pagePath('/r/abc123')).toBe('/r/*');
     expect(pagePath('/i/CODE12')).toBe('/i/*');
     expect(pagePath('/m/xyz/replay')).toBe('/m/*/replay');
@@ -135,7 +141,6 @@ describe('counting visits', () => {
     await hit('/vuelta-portena/carrera');
     await hit('/vuelta-portena/carrera');
     const { body } = await owner.get<StatsReport>('/api/admin/stats?days=7');
-    expect(body.days.at(-1)?.views).toBe(before.days.at(-1)?.views);
     expect(body.pages).toEqual(before.pages);
     expect(body.race.slice(0, 3)).toEqual([
       { path: '/vuelta-portena/', times: 0, visitors: 0 },
@@ -144,9 +149,41 @@ describe('counting visits', () => {
     ]);
   });
 
+  it('tells how each game does, counting a match between two screens once', async () => {
+    const day = statsDay(Date.now());
+    const row = (visitor: string, path: string, views = 1) => ({ day, visitor, path, views });
+    await m.ctx.db
+      .insert(pageView)
+      .values([
+        row('ana', '/boxeo/'),
+        row('ana', '/boxeo/jugo', 3),
+        row('ana', '/boxeo/con-amigo'),
+        row('ana', '/boxeo/termino', 2),
+        row('beto', '/boxeo/'),
+        row('beto', '/boxeo/invitado'),
+        row('caro', '/boxeo/'),
+      ]);
+    const { body } = await owner.get<StatsReport>('/api/admin/stats?days=7');
+    expect(body.games.find((g) => g.id === 'boxeo')).toEqual({
+      id: 'boxeo',
+      opened: 3,
+      players: 2,
+      finished: 1,
+      matches: 4,
+      withFriends: 1,
+    });
+    expect(body.playsSince).toBe(day);
+    // Two races from the test above.
+    expect(body.days.at(-1)).toMatchObject({ players: 3, matches: 6 });
+    expect(body.pages.some((p) => p.path.startsWith('/boxeo/') && p.path !== '/boxeo/')).toBe(
+      false,
+    );
+    await m.ctx.db.delete(pageView).where(like(pageView.path, '/boxeo/%'));
+  });
+
   it('counts clicks on the ads by place, apart from the pages', async () => {
     const report = async () => (await owner.get<StatsReport>('/api/admin/stats?days=7')).body;
-    const before = (await report()).days.at(-1)?.views;
+    const before = (await report()).pages;
     await hit('/aviso/result');
     await hit('/aviso/result');
     await hit('/aviso/footer', { ip: '198.51.100.20' });
@@ -155,8 +192,7 @@ describe('counting visits', () => {
       { place: 'result', clicks: 2, visitors: 1 },
       { place: 'footer', clicks: 1, visitors: 1 },
     ]);
-    expect(r.days.at(-1)?.views).toBe(before);
-    expect(r.pages.some((p) => p.path.startsWith('/aviso/'))).toBe(false);
+    expect(r.pages).toEqual(before);
   });
 
   it('ignores crawlers, scripts and the owner', async () => {
@@ -195,33 +231,35 @@ describe('the owner dashboard', () => {
     const today = body.days.at(-1);
     expect(today).toMatchObject({
       day: statsDay(Date.now()),
-      views: 4,
       visitors: 2,
-      guests: 0,
       signups: 3,
-      matches: 1,
-      finished: 0,
-      players: 2,
+      // One of truco between two people, and two races of one person.
+      matches: 3,
+      players: 3,
     });
-    expect(body.days.slice(0, -1).every((d) => d.views === 0 && d.matches === 0)).toBe(true);
+    expect(body.days.slice(0, -1).every((d) => d.visitors === 0 && d.matches === 0)).toBe(true);
+    expect(body.previous).toEqual({ visitors: 0, players: 0, matches: 0, signups: 0 });
+    expect(body.games.find((g) => g.id === 'truco')).toEqual({
+      id: 'truco',
+      opened: null,
+      players: 2,
+      finished: 0,
+      matches: 1,
+      withFriends: 1,
+    });
     expect(body.pages[0]).toEqual({ path: '/', views: 3, visitors: 2 });
-    expect(body.referrers.map((r) => r.referrer).toSorted()).toEqual(['instagram', 'youtube']);
+    expect(body.sources.map((r) => r.source).toSorted()).toEqual(['instagram', 'youtube']);
     expect(body.totals).toEqual({ accounts: 3, guests: 0, matches: 1 });
   });
 
-  it('says how far the people from each network get in the racing game', async () => {
+  it('says how far the people from each network get', async () => {
     const reel = { ip: '198.51.100.77', source: 'tiktok' };
     await hit('/vuelta-portena/', reel);
     await hit('/vuelta-portena/carrera', { ip: reel.ip });
     await hit('/vuelta-portena/mitad', { ip: reel.ip });
     await hit('/vuelta-portena/', { ip: '198.51.100.78', source: 'tt' });
     const { body } = await owner.get<StatsReport>('/api/admin/stats?days=7');
-    expect(body.raceSources).toContainEqual({
-      source: 'tiktok',
-      opened: 2,
-      raced: 1,
-      finished: 0,
-    });
+    expect(body.sources).toContainEqual({ source: 'tiktok', visitors: 2, players: 1 });
     expect(body.race.find((r) => r.path === '/vuelta-portena/mitad')?.visitors).toBe(1);
   });
 });

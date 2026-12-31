@@ -1,4 +1,5 @@
 // The computer's side: shows the round, listens to the phone and tells it what happened.
+import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { invitar } from '../comun/invitar.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Escena } from './escena.js';
@@ -302,6 +303,7 @@ const PASA = {
     }
   },
   fin() {
+    terminaPartida();
     sacarCartel();
     const total = partido.total(0);
     if (partido.varios) {
@@ -363,6 +365,7 @@ function empezar() {
   llegaAmigo();
 }
 function abrirPartido() {
+  empiezaPartida(modo !== 'solo', !!invitacion);
   const p =
     modo === 'lejos'
       ? new Partido({ jugadores: 2, alterna: true })

@@ -1,5 +1,6 @@
 // Puts it together: the menu, the camera or the keys, the two moves to learn, and the match.
 import { Amigo, panelAmigo } from '../amigos/amigo.js';
+import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Distancia, Turnos, ganador } from './duelo.js';
 import { Escena } from './escena.js';
@@ -233,6 +234,7 @@ const PASA = {
     finDesde = performance.now();
     sonido.chicharra();
     if (con === 'aca') turnos.anotar(partido.puntos);
+    if (con !== 'aca' || turnos.termino) terminaPartida();
     if (con === 'lejos') distancia.termine(partido.puntos);
     pintarFin();
     $('fin').hidden = false;
@@ -345,6 +347,8 @@ function empezar() {
   pausado = false;
   visto = performance.now();
   if (con === 'aca' && (!turnos || turnos.termino)) turnos = new Turnos();
+  // The second turn is the same match.
+  if (con !== 'aca' || turnos.toca === 0) empiezaPartida(con !== 'solo', !!visita);
   const nivel = visita ? distancia.suyo.rival : rival;
   escena.vestir(nivel);
   const p = new Partido({ rival: RIVALES[nivel], dura: con === 'aca' ? DURA_TURNO : DURA });

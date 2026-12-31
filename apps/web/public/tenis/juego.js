@@ -3,6 +3,7 @@
 import { Amigo } from '../amigos/amigo.js';
 import { Camara, dibujarCuerpo } from '../camara/camara.js';
 import { empaquetar, desempaquetar } from '../camara/cuerpo.js';
+import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { invitar } from '../comun/invitar.js';
 import { Sonido } from '../ping-pong/sonido.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
@@ -445,6 +446,7 @@ const PASA = {
     cartel(t ?? 'Punto', 1900);
   },
   fin({ gano }) {
+    terminaPartida();
     etapa = 'fin';
     const mio = gano === soy;
     const juntos = contra === 'juntos';
@@ -474,6 +476,7 @@ function comoSeMueve(quien) {
   return quien === 'yo' ? 'Moverte: A y D. Pegar: W' : 'Moverte: ← y →. Pegar: ↑';
 }
 function abrir(p) {
+  empiezaPartida(conAmigo(), !!codigo);
   partido = p;
   etapa = 'juego';
   pausado = false;

@@ -3,6 +3,7 @@
 // From the check on, everything can be done from two steps away.
 import { Amigo, panelAmigo } from '../amigos/amigo.js';
 import { Camara, dibujarCuerpo } from '../camara/camara.js';
+import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { dibujar } from './dibujos.js';
 import { Duelo } from './duelo.js';
@@ -216,6 +217,7 @@ const PASA = {
   partida: () => empezarCon(duelo),
   corte: () => esperar(),
   fin({ gano, como, empate = false }) {
+    terminaPartida();
     sonido.campana(3);
     sonido.publico(0.35, 3);
     $('orden').classList.remove('ve');
@@ -259,6 +261,7 @@ function listo() {
   empezarCon(new Pelea({ rival: RIVALES[rival], avisar: (que, d) => PASA[que]?.(d) }));
 }
 function empezarCon(p) {
+  empiezaPartida(conAmigo, !!invitacion);
   ir('pelea');
   pausado = solo = suya = false;
   final = null;

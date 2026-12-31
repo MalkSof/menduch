@@ -1,4 +1,5 @@
 // The computer's side: shows the duel, listens to the phones and tells them what happened.
+import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { invitar } from '../comun/invitar.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { ACOSTADA, AMIGO, Duelo, META, PARADA, RIVALES, otro, tapa } from './duelo.js';
@@ -293,6 +294,7 @@ const PASA = {
     mostrar(`¡Te tocó! Era con la espada ${tapa(tipo)}`, 1700);
   },
   fin({ quien }) {
+    terminaPartida();
     const mio = quien === soy;
     const p = partido.puntos;
     sonido.final(mio || juntos());
@@ -330,6 +332,7 @@ function pintarTantos(cambio) {
 }
 
 function abrirSala(p) {
+  empiezaPartida(conAmigo(), !!invitacion);
   partido = p;
   pausado = false;
   $('menu').hidden = $('fin').hidden = $('pausa').hidden = true;

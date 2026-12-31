@@ -1,0 +1,26 @@
+// Counts the matches of a game for the site's own statistics (/admin). Nothing about the player is
+// sent or kept. Every game calls these two; the server files them under the game's folder.
+
+function mandar(paso) {
+  try {
+    const juego = location.pathname.split('/')[1];
+    const cuerpo = JSON.stringify({ path: `/${juego}/${paso}` });
+    navigator.sendBeacon('/api/hit', new Blob([cuerpo], { type: 'application/json' }));
+  } catch {
+    // Never get in the way of the game.
+  }
+}
+
+/**
+ * A match begins.
+ * @param {boolean} conAmigo two people play it, here or each at home
+ * @param {boolean} invitado this is the friend's side: the same match is counted at the other one
+ */
+export function empiezaPartida(conAmigo, invitado = false) {
+  let paso = conAmigo ? 'con-amigo' : 'jugo';
+  if (invitado) paso = 'invitado';
+  mandar(paso);
+}
+
+/** Somebody got to the end of a match. */
+export const terminaPartida = () => mandar('termino');

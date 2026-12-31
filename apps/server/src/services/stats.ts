@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { and, desc, gte, inArray, lt, ne, not, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, lt, min, not, sql, type SQL } from 'drizzle-orm';
 import type { Ctx } from '../context.js';
 import { match, pageView, user } from '../db/schema/index.js';
 
@@ -16,29 +16,44 @@ const BOT =
 
 export interface StatsDay {
   day: string;
-  /** Pages opened, and how many different visitors opened them. */
-  views: number;
+  /** Different people who opened the site, and who started a match of any game. */
   visitors: number;
-  /** Guest sessions started ("Jugar ahora") and accounts created. */
-  guests: number;
-  signups: number;
-  /** Matches started and finished, and how many different people sat at them. */
-  matches: number;
-  finished: number;
   players: number;
+  /** Matches started, of any game. */
+  matches: number;
+  /** Accounts created. */
+  signups: number;
+}
+
+/** What people did in one game. People are counted once a day. */
+export interface StatsGame {
+  /** The folder of its page (`ping-pong`), or the id of a game of the tables (`truco`). */
+  id: string;
+  /** People who opened its page; null for the games of the tables, which share one. */
+  opened: number | null;
+  /** People who started a match, and who got to the end of one. */
+  players: number;
+  finished: number;
+  matches: number;
+  /** Matches between two people or more. */
+  withFriends: number;
 }
 
 export interface StatsReport {
   timeZone: string;
   days: StatsDay[];
+  /** The same number of days, right before these. */
+  previous: Omit<StatsDay, 'day'>;
+  games: StatsGame[];
+  /** First day with a match counted in the games other than the races, truco and chess. */
+  playsSince: string | null;
   pages: { path: string; views: number; visitors: number }[];
-  referrers: { referrer: string; visitors: number }[];
+  /** Where people came from, and how many of them started a match in a game with its own page. */
+  sources: { source: string; visitors: number; players: number }[];
   /** The racing game step by step: opened, loaded, raced, finished; and advertiser interest. */
   race: { path: string; times: number; visitors: number }[];
   /** Clicks on MalkaDigital's ads, by the page or the part of the app that shows them. */
   ads: { place: string; clicks: number; visitors: number }[];
-  /** People who opened the racing game by where they came from, and how far they got. */
-  raceSources: { source: string; opened: number; raced: number; finished: number }[];
   /** Since the site opened. */
   totals: { accounts: number; guests: number; matches: number };
 }
@@ -56,7 +71,9 @@ const RACE_PAGE = '/vuelta-portena/';
 const RACE_STEPS = [
   '/vuelta-portena/listo',
   '/vuelta-portena/carrera',
+  // A race with friends: whoever made the room, and everybody else in it.
   '/vuelta-portena/carrera-con-amigos',
+  '/vuelta-portena/carrera-invitado',
   '/vuelta-portena/llegada',
   '/vuelta-portena/desafio-del-dia',
   '/vuelta-portena/compartir',
@@ -86,8 +103,29 @@ const RACE_STEPS = [
   '/vuelta-portena/celu-justo',
   '/vuelta-portena/celu-trabado',
 ];
-const RACED = ['/vuelta-portena/carrera', '/vuelta-portena/carrera-con-amigos'];
-const FINISHED = '/vuelta-portena/llegada';
+
+/**
+ * What the other games report from public/comun/cuenta.js, as `/<game>/<step>`: a match alone, one
+ * with a friend, the friend's side of that same match, and getting to the end.
+ */
+const GAME_STEPS = ['jugo', 'con-amigo', 'invitado', 'termino'];
+const isGameStep = sql`${pageView.path} ~ ${`^/[^/]+/(${GAME_STEPS.join('|')})$`}`;
+const isStep = sql`(${inArray(pageView.path, RACE_STEPS)} or ${isGameStep})`;
+
+const folder = sql<string>`split_part(${pageView.path}, '/', 2)`;
+const step = sql`split_part(${pageView.path}, '/', 3)`;
+/** Steps that mean that somebody is playing. */
+const isPlay = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'invitado', 'carrera', 'carrera-con-amigos', 'carrera-invitado'))`;
+/** The ones that open a match: the friend's side is the same match again. */
+const isMatch = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'carrera', 'carrera-con-amigos'))`;
+const isWithFriend = sql`(${isStep} and ${step} in ('con-amigo', 'carrera-con-amigos'))`;
+const isEnd = sql`(${isStep} and ${step} in ('termino', 'llegada'))`;
+/** Different people: the visitor is another one every day. */
+const people = sql<number>`count(distinct (${pageView.day}, ${pageView.visitor}))::int`;
+const peopleWho = (what: SQL) =>
+  sql<number>`(count(distinct (${pageView.day}, ${pageView.visitor})) filter (where ${what}))::int`;
+const timesOf = (what: SQL) =>
+  sql<number>`coalesce(sum(${pageView.views}) filter (where ${what}), 0)::int`;
 
 /** Clicks on MalkaDigital's ads: `/aviso/` and the static page's folder, or one of these. */
 const AD = '/aviso/';
@@ -120,6 +158,8 @@ export function pagePath(raw: string, guides: ReadonlySet<string> = new Set()): 
     const place = path.slice(AD.length);
     return APP_ADS.has(place) || guides.has(place) ? path : '(otra)';
   }
+  const [, game = '', did = '', more] = path.split('/');
+  if (more === undefined && GAME_STEPS.includes(did) && guides.has(game)) return path;
   if (guides.has(path.slice(1))) return `${path}/`;
   return '(otra)';
 }
@@ -163,8 +203,6 @@ export function trafficSource(
   if (host) return host;
   return NETWORKS.find(([, , , app]) => app?.test(hit.userAgent ?? ''))?.[0] ?? '';
 }
-
-const byDay = <T extends { day: string }>(rows: T[]) => new Map(rows.map((r) => [r.day, r]));
 
 export class StatsService {
   constructor(
@@ -214,85 +252,120 @@ export class StatsService {
   async report(days: number): Promise<StatsReport> {
     const db = this.ctx.db;
     const now = this.ctx.now();
-    const dayList = Array.from({ length: days }, (_, i) =>
-      statsDay(now - (days - 1 - i) * 86_400_000),
+    // Twice as many: the first half is what the last days are compared with.
+    const dayList = Array.from({ length: days * 2 }, (_, i) =>
+      statsDay(now - (days * 2 - 1 - i) * 86_400_000),
     );
-    const from = dayList[0] ?? statsDay(now);
+    const from = dayList[days] ?? statsDay(now);
+    const before = dayList[0] ?? from;
+    const inRange = gte(pageView.day, from);
 
     const userDay = sql<string>`((${user.createdAt} at time zone 'UTC') at time zone ${TZ})::date::text`;
     const matchDay = sql<string>`(${match.startedAt} at time zone ${TZ})::date::text`;
+    // The lineup is a JSON list with one entry per seat; bots have no user.
+    const seats = sql`${match} cross join lateral jsonb_array_elements(${match.lineup}) as seat_entry`;
+    const seated = sql`seat_entry ->> 'userId'`;
+    const humans = sql`(select count(distinct seat ->> 'userId') from jsonb_array_elements(${match.lineup}) as seat)`;
 
     const [
-      views,
+      visits,
       users,
-      matches,
-      players,
+      tableMatches,
+      tablePlayers,
+      gamePages,
+      tables,
+      tablePeople,
+      since,
       pages,
-      referrers,
+      visitors,
       userTotals,
       matchTotals,
       race,
-      raceVisitors,
       ads,
     ] = await Promise.all([
       db
         .select({
           day: pageView.day,
-          // Steps inside the game and clicks on ads are not pages.
-          views: sql<number>`coalesce(sum(${pageView.views}) filter (where ${notInArray(pageView.path, RACE_STEPS)} and not ${isAd}), 0)::int`,
-          visitors: sql<number>`count(distinct ${pageView.visitor})::int`,
+          visitors: people,
+          players: peopleWho(isPlay),
+          matches: timesOf(isMatch),
         })
         .from(pageView)
-        .where(gte(pageView.day, from))
+        .where(gte(pageView.day, before))
         .groupBy(pageView.day),
       db
         .select({
           day: userDay,
-          guests: sql<number>`count(*) filter (where ${user.isAnonymous})::int`,
           signups: sql<number>`count(*) filter (where not coalesce(${user.isAnonymous}, false))::int`,
         })
         .from(user)
-        .where(sql`${userDay} >= ${from}`)
+        .where(sql`${userDay} >= ${before}`)
+        .groupBy(sql`1`),
+      db
+        .select({ day: matchDay, matches: sql<number>`count(*)::int` })
+        .from(match)
+        .where(sql`${matchDay} >= ${before}`)
+        .groupBy(sql`1`),
+      db
+        .select({ day: matchDay, players: sql<number>`count(distinct ${seated})::int` })
+        .from(seats)
+        .where(sql`${matchDay} >= ${before}`)
+        .groupBy(sql`1`),
+      // Every page with a folder; the games are the ones the dashboard knows by name.
+      db
+        .select({
+          id: folder,
+          opened: peopleWho(not(isStep)),
+          players: peopleWho(isPlay),
+          finished: peopleWho(isEnd),
+          matches: timesOf(isMatch),
+          withFriends: timesOf(isWithFriend),
+        })
+        .from(pageView)
+        .where(and(inRange, sql`${pageView.path} like '/%/%'`, not(isAd)))
         .groupBy(sql`1`),
       db
         .select({
-          day: matchDay,
+          id: match.gameId,
           matches: sql<number>`count(*)::int`,
-          finished: sql<number>`count(*) filter (where ${match.status} = 'finished')::int`,
+          withFriends: sql<number>`(count(*) filter (where ${humans} > 1))::int`,
         })
         .from(match)
         .where(sql`${matchDay} >= ${from}`)
-        .groupBy(sql`1`),
-      // The lineup is a JSON list with one entry per seat; bots have no user.
+        .groupBy(match.gameId),
       db
         .select({
-          day: matchDay,
-          players: sql<number>`count(distinct seat_entry ->> 'userId')::int`,
+          id: sql<string>`${match.gameId}`,
+          players: sql<number>`count(distinct (${matchDay}, ${seated}))::int`,
+          finished: sql<number>`(count(distinct (${matchDay}, ${seated})) filter (where ${eq(match.status, 'finished')}))::int`,
         })
-        .from(sql`${match} cross join lateral jsonb_array_elements(${match.lineup}) as seat_entry`)
-        .where(sql`${matchDay} >= ${from}`)
-        .groupBy(sql`1`),
+        .from(seats)
+        .where(sql`${matchDay} >= ${from} and ${seated} is not null`)
+        .groupBy(match.gameId),
+      db
+        .select({ day: min(pageView.day) })
+        .from(pageView)
+        .where(isGameStep),
       db
         .select({
           path: pageView.path,
           views: sql<number>`sum(${pageView.views})::int`,
-          visitors: sql<number>`count(distinct (${pageView.day}, ${pageView.visitor}))::int`,
+          visitors: people,
         })
         .from(pageView)
-        .where(and(gte(pageView.day, from), notInArray(pageView.path, RACE_STEPS), not(isAd)))
+        .where(and(inRange, not(isStep), not(isAd)))
         .groupBy(pageView.path)
         .orderBy(desc(sql`3`))
         .limit(20),
+      // One row per person and day: the steps carry no referrer, only the page they landed on.
       db
         .select({
-          referrer: pageView.referrer,
-          visitors: sql<number>`count(distinct (${pageView.day}, ${pageView.visitor}))::int`,
+          source: sql<string>`coalesce(max(${pageView.referrer}), '')`,
+          played: sql<boolean>`bool_or(${isPlay})`,
         })
         .from(pageView)
-        .where(sql`${pageView.day} >= ${from} and ${ne(pageView.referrer, '')}`)
-        .groupBy(pageView.referrer)
-        .orderBy(desc(sql`2`))
-        .limit(20),
+        .where(inRange)
+        .groupBy(pageView.day, pageView.visitor),
       db
         .select({
           accounts: sql<number>`count(*) filter (where not coalesce(${user.isAnonymous}, false))::int`,
@@ -304,74 +377,77 @@ export class StatsService {
         .select({
           path: pageView.path,
           times: sql<number>`sum(${pageView.views})::int`,
-          visitors: sql<number>`count(distinct (${pageView.day}, ${pageView.visitor}))::int`,
+          visitors: people,
         })
         .from(pageView)
-        .where(and(gte(pageView.day, from), inArray(pageView.path, [RACE_PAGE, ...RACE_STEPS])))
+        .where(and(inRange, inArray(pageView.path, [RACE_PAGE, ...RACE_STEPS])))
         .groupBy(pageView.path),
-      // One row per person and day: the steps carry no referrer, only the page they landed on.
-      db
-        .select({
-          source: sql<string>`coalesce(max(${pageView.referrer}), '')`,
-          raced: sql<boolean>`bool_or(${inArray(pageView.path, RACED)})`,
-          finished: sql<boolean>`bool_or(${pageView.path} = ${FINISHED})`,
-        })
-        .from(pageView)
-        .where(gte(pageView.day, from))
-        .groupBy(pageView.day, pageView.visitor)
-        .having(sql`bool_or(${pageView.path} = ${RACE_PAGE})`),
       db
         .select({
           path: pageView.path,
           clicks: sql<number>`sum(${pageView.views})::int`,
-          visitors: sql<number>`count(distinct (${pageView.day}, ${pageView.visitor}))::int`,
+          visitors: people,
         })
         .from(pageView)
-        .where(and(gte(pageView.day, from), isAd))
+        .where(and(inRange, isAd))
         .groupBy(pageView.path)
         .orderBy(desc(sql`2`)),
     ]);
 
-    const sources = new Map<string, StatsReport['raceSources'][number]>();
-    for (const r of raceVisitors) {
+    const sources = new Map<string, StatsReport['sources'][number]>();
+    for (const v of visitors) {
       // Older rows keep the host as it came.
-      const source = r.source && trafficSource({ referrer: `https://${r.source}` }, '');
-      const row = sources.get(source || r.source) ?? {
-        source: source || r.source,
-        opened: 0,
-        raced: 0,
-        finished: 0,
-      };
-      row.opened += 1;
-      row.raced += Number(r.raced);
-      row.finished += Number(r.finished);
-      sources.set(row.source, row);
+      const source =
+        (v.source && trafficSource({ referrer: `https://${v.source}` }, '')) || v.source;
+      const row = sources.get(source) ?? { source, visitors: 0, players: 0 };
+      row.visitors += 1;
+      row.players += Number(v.played);
+      sources.set(source, row);
     }
 
-    const v = byDay(views);
-    const u = byDay(users);
-    const m = byDay(matches);
-    const p = byDay(players);
+    const all = dayList.map((day): StatsDay => {
+      const visit = visits.find((v) => v.day === day);
+      return {
+        day,
+        visitors: visit?.visitors ?? 0,
+        // Whoever plays both at a table and in a game with its own page counts in each.
+        players: (visit?.players ?? 0) + (tablePlayers.find((p) => p.day === day)?.players ?? 0),
+        matches: (visit?.matches ?? 0) + (tableMatches.find((m) => m.day === day)?.matches ?? 0),
+        signups: users.find((u) => u.day === day)?.signups ?? 0,
+      };
+    });
+    const previous = { visitors: 0, players: 0, matches: 0, signups: 0 };
+    for (const d of all.slice(0, days)) {
+      previous.visitors += d.visitors;
+      previous.players += d.players;
+      previous.matches += d.matches;
+      previous.signups += d.signups;
+    }
+
     return {
       timeZone: STATS_TIME_ZONE,
-      days: dayList.map((day) => ({
-        day,
-        views: v.get(day)?.views ?? 0,
-        visitors: v.get(day)?.visitors ?? 0,
-        guests: u.get(day)?.guests ?? 0,
-        signups: u.get(day)?.signups ?? 0,
-        matches: m.get(day)?.matches ?? 0,
-        finished: m.get(day)?.finished ?? 0,
-        players: p.get(day)?.players ?? 0,
-      })),
+      days: all.slice(days),
+      previous,
+      games: [
+        ...gamePages,
+        ...tables.map((t) => {
+          const who = tablePeople.find((p) => p.id === t.id);
+          return {
+            ...t,
+            opened: null,
+            players: who?.players ?? 0,
+            finished: who?.finished ?? 0,
+          };
+        }),
+      ],
+      playsSince: since[0]?.day ?? null,
       pages,
-      referrers,
+      sources: [...sources.values()].toSorted((a, b) => b.visitors - a.visitors).slice(0, 20),
       race: [RACE_PAGE, ...RACE_STEPS].map((path) => {
         const row = race.find((r) => r.path === path);
         return { path, times: row?.times ?? 0, visitors: row?.visitors ?? 0 };
       }),
       ads: ads.map(({ path, ...ad }) => ({ place: path.slice(AD.length), ...ad })),
-      raceSources: [...sources.values()].toSorted((a, b) => b.opened - a.opened).slice(0, 20),
       totals: {
         accounts: userTotals[0]?.accounts ?? 0,
         guests: userTotals[0]?.guests ?? 0,
