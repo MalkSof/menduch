@@ -118,6 +118,7 @@ export const GAMES: readonly Game[] = [
     id: 'tenis',
     name: { es: 'Tenis', en: 'Tennis' },
     href: '/tenis/',
+    friendHref: '/tenis/?amigo',
     image: '/assets/tenis/portada-1.webp',
     color: '#a8481f',
     text: {
