@@ -123,28 +123,98 @@ button {
 .como .mano {
   stroke: #c8322b;
 }
-#rivales {
+.opciones {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
-#rivales button {
+.opciones button {
   padding: 10px 8px;
   min-height: 60px;
   border-radius: 8px;
   background: #eee0bf;
   line-height: 1.25;
 }
-#rivales b {
+.opciones b {
   display: block;
   font-weight: 800;
 }
-#rivales small {
+.opciones small {
   font-size: 15px;
 }
-#rivales [aria-checked='true'] {
+.opciones [aria-checked='true'] {
   background: var(--azul);
   color: var(--papel);
+}
+.grupo {
+  display: grid;
+  gap: 10px;
+}
+#mandarLink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+}
+#estadoAmigo {
+  font-weight: 800;
+}
+.verde.boton {
+  display: inline-flex;
+  align-items: center;
+  background: #17723f;
+  text-decoration: none;
+}
+.verde.boton:hover {
+  background: #0f5a30;
+}
+#duelo {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+#duelo div {
+  display: grid;
+  flex: 1;
+  padding: 14px 8px;
+  border-radius: 10px;
+  background: #eee0bf;
+}
+#duelo b {
+  font:
+    400 58px/1 'Alfa Slab One',
+    Georgia,
+    serif;
+}
+#duelo .gana {
+  background: var(--azul);
+  color: var(--papel);
+}
+#duelo .gana b {
+  color: var(--oro);
+}
+#teclas {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 100px;
+  font-weight: 700;
+  text-shadow: 0 1px 6px #000c;
+  text-align: center;
+}
+@media (pointer: coarse) {
+  #teclas {
+    display: none;
+  }
+}
+#botones button.ya {
+  outline: 5px solid var(--oro);
+  animation: ya 0.5s ease-in-out infinite alternate;
+}
+@keyframes ya {
+  to {
+    transform: scale(1.1);
+  }
 }
 .boton {
   min-height: 58px;
@@ -384,6 +454,9 @@ button {
   font-size: 34px;
 }
 @media (max-width: 700px) {
+  #arribaDer {
+    flex-direction: column;
+  }
   #tablero div {
     min-width: 78px;
     padding: 8px;

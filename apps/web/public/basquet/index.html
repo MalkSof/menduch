@@ -39,9 +39,7 @@
     <main id="menu">
       <div class="ficha">
         <h1>Básquet</h1>
-        <p class="bajada">
-          La cámara ve tus brazos. Hacé todos los puntos que puedas en un minuto.
-        </p>
+        <p class="bajada" id="bajada">Metela en el aro todas las veces que puedas.</p>
         <ul class="como">
           <li>
             <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -49,7 +47,7 @@
               <circle cx="32" cy="24" r="6" />
               <path d="M32 34v16M32 50l-7 12M32 50l7 12M32 36l-9-8 4-14M32 36l9-8-4-14" />
             </svg>
-            <span><b>Tirar:</b> levantá los brazos.</span>
+            <span><b>Levantá los brazos</b> para tirar.</span>
           </li>
           <li>
             <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -58,11 +56,26 @@
               <path d="M34 26v24M34 50l-7 12M34 50l7 12M34 29l-9 11-8-1M34 29l-7 4-9 0" />
               <path d="M60 33H47m5-5-5 5 5 5" class="mano" />
             </svg>
-            <span><b>Cubrirte:</b> llevá la pelota al otro lado.</span>
+            <span><b>Llevala al otro lado</b> cuando te la quieren sacar.</span>
           </li>
         </ul>
-        <h2 id="tRival">Elegí quién te marca</h2>
-        <div id="rivales" role="radiogroup" aria-labelledby="tRival"></div>
+        <div class="grupo" id="gQuien">
+          <h2 id="tQuien">¿Con quién jugás?</h2>
+          <div class="opciones" id="quien" role="radiogroup" aria-labelledby="tQuien"></div>
+        </div>
+        <div class="grupo" id="gRival">
+          <h2 id="tRival">¿Qué tan difícil?</h2>
+          <div class="opciones" id="rivales" role="radiogroup" aria-labelledby="tRival"></div>
+        </div>
+        <div id="lejos" class="grupo" hidden>
+          <p id="estadoAmigo" role="status"></p>
+          <div id="mandarLink">
+            <a class="boton verde" id="whatsapp" target="_blank" rel="noopener"
+              >Mandar por WhatsApp</a
+            >
+            <button class="suelto" id="copiar" type="button">Copiar link</button>
+          </div>
+        </div>
         <button class="boton" id="conCamara" type="button">Jugar con la cámara</button>
         <div class="otras">
           <button class="suelto" id="conCelu" type="button">Usar la cámara del celu</button>
@@ -93,8 +106,9 @@
 
     <div id="juego" hidden>
       <div id="tablero">
-        <div><b id="puntos">0</b><span>puntos</span></div>
+        <div><b id="puntos">0</b><span id="nPuntos">puntos</span></div>
         <div><b id="reloj">60</b><span>segundos</span></div>
+        <div id="cajaOtro" hidden><b id="pOtro">0</b><span id="nOtro"></span></div>
       </div>
       <div id="arribaDer">
         <button id="bSonido" type="button">Silenciar</button>
@@ -106,6 +120,7 @@
         <p id="xOrden"></p>
       </div>
       <canvas id="vista" width="240" height="180" aria-hidden="true" hidden></canvas>
+      <p id="teclas" hidden>Flechas: mover la pelota. Barra espaciadora: tirar.</p>
       <div id="botones" hidden>
         <button id="aIzq" type="button" aria-label="Pelota a la izquierda">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
@@ -128,11 +143,15 @@
     <div id="fin" class="tapa" hidden>
       <div class="ficha">
         <h2 id="tFin"></h2>
+        <div id="duelo" hidden>
+          <div><b id="d1"></b><span id="n1"></span></div>
+          <div><b id="d2"></b><span id="n2"></span></div>
+        </div>
         <p id="xFin"></p>
         <p id="xMarca"></p>
         <button class="boton" id="otra" type="button">Jugar otra</button>
-        <button class="suelto" id="salir2" type="button">Cambiar de rival</button>
-        <p class="nota" id="xOtra">También podés levantar los brazos.</p>
+        <button class="suelto" id="salir2" type="button">Volver al menú</button>
+        <p class="nota" id="xOtra">O levantá los brazos.</p>
         <div data-aviso="basquet" style="margin-top: 16px"></div>
       </div>
     </div>
