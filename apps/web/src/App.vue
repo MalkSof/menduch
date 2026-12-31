@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import SiteFooter from './components/SiteFooter.vue';
-import { setLocale } from './i18n';
 import { loadConfig } from './lib/config';
+import { otherLanguage, remember } from './lib/locale';
 import { useSession } from './stores/session';
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const session = useSession();
 const router = useRouter();
+const route = useRoute();
 void loadConfig();
 
 async function logout() {
@@ -41,13 +42,15 @@ async function logout() {
           {{ t('nav.agents') }}
         </RouterLink>
         <div class="ml-auto flex items-center gap-3 text-sm">
-          <button
+          <a
+            :href="otherLanguage(route.fullPath)"
+            :hreflang="t('nav.otherCode')"
+            :lang="t('nav.otherCode')"
             :class="{ 'max-sm:hidden': session.loggedIn }"
-            class="rounded-md px-2 py-1 text-xs text-stone-400 ring-1 ring-white/10 hover:text-stone-100"
-            @click="setLocale(locale === 'es' ? 'en' : 'es')"
+            class="rounded-md px-2 py-1.5 text-stone-300 ring-1 ring-white/10 hover:text-stone-100"
+            @click="remember"
+            >{{ t('nav.other') }}</a
           >
-            {{ locale === 'es' ? 'EN' : 'ES' }}
-          </button>
           <template v-if="session.loggedIn">
             <span class="hidden text-stone-300 sm:inline">{{ session.user?.name }}</span>
             <RouterLink
@@ -59,7 +62,9 @@ async function logout() {
             </RouterLink>
             <button v-else class="btn-ghost !py-1.5" @click="logout">{{ t('nav.logout') }}</button>
           </template>
-          <RouterLink v-else to="/login" class="btn-ghost !py-1.5">{{ t('nav.login') }}</RouterLink>
+          <RouterLink v-else to="/login" class="btn-ghost !py-1.5 whitespace-nowrap">{{
+            t('nav.login')
+          }}</RouterLink>
         </div>
       </nav>
     </header>

@@ -11,6 +11,7 @@ import YoutubeChannel from '../components/YoutubeChannel.vue';
 import RoomSidebar from '../components/RoomSidebar.vue';
 import TrucoTable from '../components/TrucoTable.vue';
 import { api } from '../lib/api';
+import { base } from '../lib/locale';
 import type { AgentDTO, MatchSnapshot } from '../lib/types';
 import { useRoom } from '../lib/use-room';
 import { useSession } from '../stores/session';
@@ -70,7 +71,7 @@ const canAct = computed(
   () => mySeatInfo.value?.mode === 'human' && room.value?.status === 'playing',
 );
 const inviteUrl = computed(() =>
-  room.value?.inviteCode ? `${window.location.origin}/i/${room.value.inviteCode}` : '',
+  room.value?.inviteCode ? `${window.location.origin}${base}i/${room.value.inviteCode}` : '',
 );
 const whatsappInvite = computed(() => {
   const game = t(`games.${room.value?.gameId ?? 'truco'}`).toLowerCase();

@@ -16,7 +16,10 @@ const props = defineProps<{
 const { t, te } = useI18n();
 
 const moveLabel = (m: string) => (te(`truco.moves.${m}`) ? t(`truco.moves.${m}`) : m);
-const cardLabel = (c: string) => c.replace('-', ' de ');
+function cardLabel(c: string): string {
+  const [rank = '', suit = ''] = c.split('-');
+  return t('truco.card', { rank, suit: t(`truco.suits.${suit}`) });
+}
 
 const ICONS: Record<truco.HighlightKind, string> = {
   envido_bluff: '🤥',

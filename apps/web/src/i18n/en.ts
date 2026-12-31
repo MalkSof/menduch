@@ -37,7 +37,7 @@ const en: typeof es = {
   },
   trucoPage: {
     title: 'Argentine truco online',
-    lead: 'Play the machine or a friend. Free, with no sign-up.',
+    lead: 'A card game of bluffing. Play the computer or a friend, free, with no sign-up.',
     play: 'Play',
     coach: 'Coach an AI',
     coachText: 'You are the coach: you tell it how to play and it plays the cards.',
@@ -82,16 +82,19 @@ const en: typeof es = {
         a: 'Yes, to play with a friend. Tap “Play chess” and send them the link.',
       },
     ],
-    rules: 'How to play truco (in Spanish)',
-    cards: 'Card values (in Spanish)',
+    rules: 'How to play truco',
+    cards: 'Truco card rankings',
   },
   foot: {
     games: 'Games',
-    guides: 'Guides (in Spanish)',
+    guides: 'Guides',
     about: 'About Menduch',
     rankings: 'Truco and chess rankings',
   },
   nav: {
+    /** The link to this page in the other language, and that language. */
+    other: 'Español',
+    otherCode: 'es',
     games: 'Games',
     agents: 'My AI',
     login: 'Sign in',
@@ -126,6 +129,7 @@ const en: typeof es = {
     watch: 'Watch',
   },
   room: {
+    ai: 'AI',
     status: { lobby: 'Waiting for players', playing: 'Playing', finished: 'Finished' },
     seat: 'Seat {n}',
     empty: 'Free',
@@ -175,7 +179,7 @@ const en: typeof es = {
     ordersNone: 'No orders until the next hand',
     thinking: 'Your AI is about to play…',
     orders: {
-      call_envido: 'Sing envido',
+      call_envido: 'Call envido',
       call_truco: 'Call truco',
       accept_all: 'Accept everything',
       reject_all: 'Accept nothing',
@@ -211,6 +215,9 @@ const en: typeof es = {
     signalPlaceholder: 'E.g.: wink (ace of swords)',
   },
   truco: {
+    card: '{rank} of {suit}',
+    suits: { espada: 'swords', basto: 'clubs', oro: 'coins', copa: 'cups' },
+    faceDown: 'face-down card',
     us: 'Us',
     them: 'Them',
     hand: 'Hand {n}',
@@ -225,7 +232,7 @@ const en: typeof es = {
     malas: 'malas',
     buenas: 'buenas',
     lastHand: 'Previous hand',
-    sonBuenas: 'son buenas',
+    sonBuenas: 'you win',
     handValue: 'Hand is worth {n}',
     folded: 'folded',
     scored: { envido: 'Envido', flor: 'Flor', truco: 'Truco', fold_penalty: 'Early fold' },
@@ -341,7 +348,7 @@ const en: typeof es = {
   reveal: {
     title: 'The reveal',
     option: 'Reveal every hand when it ends (see all cards and who bluffed)',
-    envido_bluff: 'sang envido with {n}',
+    envido_bluff: 'called envido with {n}',
     truco_bluff: 'called {move} with nothing',
     bluff_won: 'bluff! called {move} with nothing and they backed down',
     scared: 'declined holding the {card}',
@@ -379,6 +386,7 @@ const en: typeof es = {
   replay: { title: 'Replay', move: 'Move {n} of {total}', start: 'Start' },
   errors: { generic: 'Something went wrong' },
   admin: {
+    inEnglish: 'English page',
     title: 'How Menduch is doing',
     today: 'Today',
     range: '{n} days',

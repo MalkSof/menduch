@@ -1,5 +1,6 @@
 import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue';
 import { api } from './api';
+import { allFromServer } from './from-server';
 import { emitAck, getSocket } from './socket';
 import type { ChatMessageDTO, CoachNotesView, MatchSnapshot, RoomDTO, SignalDTO } from './types';
 import { useSession } from '../stores/session';
@@ -70,16 +71,16 @@ export function useRoom(roomId: Ref<string>, inviteCode: Ref<string | undefined>
   const socket = getSocket();
   const onRoom = (dto: RoomDTO | null) => {
     if (!dto || dto.id !== roomId.value) return;
-    room.value = dto;
+    room.value = allFromServer(dto);
     if (mySeat.value !== watchedSeat.value) void rewatch();
   };
   const onSnapshot = (snap: MatchSnapshot) => {
     if (snap.roomId !== roomId.value) return;
     if (match.value && match.value.matchId === snap.matchId && snap.seq < match.value.seq) return;
-    match.value = snap;
+    match.value = allFromServer(snap);
   };
   const onChat = (m: ChatMessageDTO) => {
-    chat.value = [...chat.value.slice(-99), m];
+    chat.value = [...chat.value.slice(-99), allFromServer(m)];
   };
   const onSignal = (s: SignalDTO) => {
     signals.value = [...signals.value.slice(-49), s];

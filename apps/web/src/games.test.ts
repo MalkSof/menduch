@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { toEnglish } from './en/addresses';
 import { GAMES, GUIDES } from './games';
 import { fillShell } from './home-html';
 
@@ -44,5 +45,32 @@ describe('the list of games', () => {
     expect(data).toHaveLength(2);
     for (const [, json] of data) expect(() => JSON.parse(json ?? '') as unknown).not.toThrow();
     expect(() => fillShell('<!--part:nope-->')).toThrow('nope');
+  });
+
+  const english = fillShell(read('en.html'));
+
+  it.each([...GAMES.map((g) => g.href), ...GUIDES.map(([href]) => href), '/', '/truco'])(
+    '%s can be found in English too',
+    (href) => {
+      const url = `https://menduch.com${toEnglish(href)}`;
+      expect(read('public/sitemap.xml')).toContain(`<loc>${url}</loc>`);
+      expect(read('public/llms.txt')).toContain(`(${url})`);
+    },
+  );
+
+  it.each(GAMES)('$id is on the English home page', (g) => {
+    expect(english).toContain(`<a class="go" href="${toEnglish(g.href)}"`);
+  });
+
+  it('fills the English shell with the same marks', () => {
+    const marks = (html: string) => [...html.matchAll(/<!--part:[\w-]+-->/g)].map(([m]) => m);
+    expect(marks(read('en.html'))).toEqual(marks(read('index.html')));
+    expect(english).toMatch(/<html lang="en"/);
+    expect(english).not.toContain('<!--part:');
+    const data = [
+      ...english.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+    ];
+    expect(data).toHaveLength(2);
+    for (const [, json] of data) expect(() => JSON.parse(json ?? '') as unknown).not.toThrow();
   });
 });

@@ -35,6 +35,13 @@ header a.logo {
 header a.cta {
   margin-left: auto;
 }
+header a.idioma {
+  margin-left: auto;
+  padding: 8px 4px;
+}
+header a.idioma + a.cta {
+  margin-left: 0;
+}
 main {
   max-width: 760px;
   margin: 0 auto;

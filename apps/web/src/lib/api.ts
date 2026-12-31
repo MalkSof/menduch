@@ -1,3 +1,5 @@
+import { allFromServer } from './from-server';
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -25,5 +27,5 @@ export async function api<T>(
     const err = (data as { error?: { code?: string; message?: string } } | null)?.error;
     throw new ApiError(res.status, err?.code ?? 'error', err?.message ?? res.statusText);
   }
-  return data as T;
+  return allFromServer(data as T);
 }

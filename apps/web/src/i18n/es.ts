@@ -90,6 +90,9 @@ export default {
     rankings: 'Ranking de truco y ajedrez',
   },
   nav: {
+    /** The link to this page in the other language, and that language. */
+    other: 'English',
+    otherCode: 'en',
     games: 'Juegos',
     agents: 'Mi IA',
     login: 'Entrar',
@@ -124,6 +127,7 @@ export default {
     watch: 'Mirar',
   },
   room: {
+    ai: 'IA',
     status: { lobby: 'Esperando jugadores', playing: 'Jugando', finished: 'Terminada' },
     seat: 'Silla {n}',
     empty: 'Libre',
@@ -209,6 +213,9 @@ export default {
     signalPlaceholder: 'Ej.: guiño (ancho de espada)',
   },
   truco: {
+    card: '{rank} de {suit}',
+    suits: { espada: 'espada', basto: 'basto', oro: 'oro', copa: 'copa' },
+    faceDown: 'carta boca abajo',
     us: 'Nosotros',
     them: 'Ellos',
     hand: 'Mano {n}',
@@ -377,6 +384,7 @@ export default {
   replay: { title: 'Repetición', move: 'Jugada {n} de {total}', start: 'Inicio' },
   errors: { generic: 'Algo salió mal' },
   admin: {
+    inEnglish: 'en inglés',
     title: 'Cómo anda Menduch',
     today: 'Hoy',
     range: '{n} días',

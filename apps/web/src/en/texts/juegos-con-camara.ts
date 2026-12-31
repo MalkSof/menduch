@@ -1,0 +1,49 @@
+import type { Dictionary } from '../translate.ts';
+
+export default {
+  'Juegos con cámara web gratis: jugá moviendo el cuerpo | Menduch':
+    'Free Webcam Games: Play by Moving Your Body | Menduch',
+  'Boxeo, tenis y básquet gratis en el navegador que se juegan con la cámara de la compu o del celular. Movés el cuerpo y el juego te sigue. Sin descargar nada.':
+    'Free boxing, tennis and basketball games in your browser that you play with your computer or phone camera. You move and the game follows you. Nothing to download.',
+  'Juegos con la cámara: jugá moviendo el cuerpo': 'Webcam games: play by moving your body',
+  '¿Qué hago si la cámara no prende?': 'What do I do if the camera doesn’t turn on?',
+  'Tocá el dibujito que está al lado de la dirección, buscá "Cámara" y elegí "Permitir". Después recargá la página.':
+    'Tap the little icon next to the address, find “Camera” and choose “Allow”. Then reload the page.',
+  '¿Se puede jugar sin cámara?': 'Can I play without a camera?',
+  'Sí. Los tres tienen la opción de jugar sin cámara, con las teclas o tocando la pantalla.':
+    'Yes. All three can be played without a camera, with the keys or by tapping the screen.',
+  '¿Se puede jugar con un amigo?': 'Can I play with a friend?',
+  'Sí. Tocás "Con un amigo" y le mandás el link. En tenis y básquet también pueden jugar los dos frente a la misma pantalla.':
+    'Yes. Tap “With a friend” and send them the link. In tennis and basketball you can also both play in front of the same screen.',
+  'Estos juegos usan la cámara de la compu o del celular para ver cómo te movés. No hace falta un control ni descargar nada: te parás enfrente, tocás "Permitir" y jugás.':
+    'These games use the camera of your computer or phone to see how you move. You don’t need a controller or a download: stand in front of it, tap “Allow” and play.',
+  'Los tres juegos con cámara': 'The three webcam games',
+  'Boxeo con la cámara': 'Webcam boxing',
+  'Boxeo con la cámara en Menduch': 'Webcam boxing on Menduch',
+  'Tirás piñas al aire y tu boxeador pega. Si te tapás la cara con los puños, te cubrís. Son tres rounds de 45 segundos contra un rival fácil, uno normal o uno difícil.':
+    'You punch the air and your boxer punches. Cover your face with your fists and you block. There are three rounds of 45 seconds against an easy, a normal or a hard rival.',
+  'Jugar: Boxeo con la cámara': 'Play: Webcam boxing',
+  'Tenis con la cámara': 'Webcam tennis',
+  'Tenis con la cámara en Menduch': 'Webcam tennis on Menduch',
+  'Tu brazo es la raqueta. Te movés a los costados para llegar a la pelota y le pegás. Sirve para diestros y para zurdos: el juego se fija con qué mano arrancás.':
+    'Your arm is the racket. Move from side to side to reach the ball, and hit it. It works for right-handed and left-handed players: the game checks which hand you start with.',
+  'Jugar: Tenis con la cámara': 'Play: Webcam tennis',
+  'Básquet con la cámara': 'Webcam basketball',
+  'Básquet con la cámara en Menduch': 'Webcam basketball on Menduch',
+  'Levantás los brazos y tirás al aro. Cuando el defensor te quiere sacar la pelota, la llevás al otro lado. Cada partido dura un minuto.':
+    'Raise your arms to shoot. When the defender tries to steal the ball, move it to the other side. Each game takes one minute.',
+  'Jugar: Básquet con la cámara': 'Play: Webcam basketball',
+  'Cómo ponerte frente a la cámara': 'How to stand in front of the camera',
+  '<strong>Alejate dos pasos,</strong> hasta que se te vean la cabeza y los brazos.':
+    '<strong>Take two steps back,</strong> until your head and arms can be seen.',
+  '<strong>Buscá luz de frente.</strong> Si tenés una ventana atrás, te ve peor.':
+    '<strong>Face the light.</strong> With a window behind you, the camera sees you worse.',
+  '<strong>Hacé lugar.</strong> Fijate que no haya nadie ni nada cerca de tus brazos.':
+    '<strong>Make room.</strong> Check that nobody and nothing is close to your arms.',
+  '<strong>¿La compu no tiene cámara?</strong> Usá la del celular: escaneás el código, lo apoyás parado y listo.':
+    '<strong>No camera on your computer?</strong> Use your phone’s: scan the code, stand the phone up, and that’s it.',
+  '¿Alguien ve mi imagen?': 'Does anyone see my picture?',
+  'No. El video se analiza en tu propio aparato y no se guarda ni se manda a ningún lado. Si jugás con un amigo, le llegan solo los movimientos de tu personaje.':
+    'No. The video stays on your own device: it is not saved and not sent anywhere. If you play with a friend, they only get the movements of your character.',
+  'Jugar al boxeo': 'Play boxing',
+} satisfies Dictionary;

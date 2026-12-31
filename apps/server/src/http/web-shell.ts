@@ -11,11 +11,14 @@ import { join } from 'node:path';
  *
  * Keep the patterns in step with `apps/web/src/router.ts`.
  */
-export type ShellRoute =
+export type ShellRoute = { lang: Lang } & (
   | { kind: 'home' }
   | { kind: 'page'; path: string; title: string; description: string }
   | { kind: 'private' }
-  | { kind: 'missing' };
+  | { kind: 'missing' }
+);
+/** The English copy of a page is at the same path after `/en`, with a shell of its own. */
+export type Lang = 'es' | 'en';
 
 const PUBLIC_PAGES: Record<string, { title: string; description: string }> = {
   '/truco': {
@@ -27,6 +30,19 @@ const PUBLIC_PAGES: Record<string, { title: string; description: string }> = {
     title: 'Ranking de jugadores y modelos de IA | Menduch',
     description:
       'Ranking Elo de Menduch: los jugadores que mejor dirigen a su IA y los modelos de IA que más ganan.',
+  },
+};
+
+const PUBLIC_PAGES_EN: typeof PUBLIC_PAGES = {
+  '/truco': {
+    title: 'Play Argentine Truco Online Free, No Sign-Up | Menduch',
+    description:
+      'Play Argentine truco online for free, against the computer or with friends by link. No sign-up and nothing to download, on your phone or computer.',
+  },
+  '/rankings': {
+    title: 'Rankings of Players and AI Models | Menduch',
+    description:
+      'The Elo rankings of Menduch: the players who coach their AI best, and the AI models that win the most.',
   },
 };
 
@@ -42,11 +58,13 @@ const PRIVATE_ROUTES = [
 ];
 
 export function classifyPath(path: string): ShellRoute {
-  if (path === '/') return { kind: 'home' };
-  const page = PUBLIC_PAGES[path];
-  if (page) return { kind: 'page', path, ...page };
-  if (PRIVATE_ROUTES.some((re) => re.test(path))) return { kind: 'private' };
-  return { kind: 'missing' };
+  const lang: Lang = /^\/en(?:\/|$)/.test(path) ? 'en' : 'es';
+  const bare = lang === 'en' ? path.slice(3) : path;
+  if (bare === '/') return { lang, kind: 'home' };
+  const page = (lang === 'en' ? PUBLIC_PAGES_EN : PUBLIC_PAGES)[bare];
+  if (page) return { lang, kind: 'page', path: bare, ...page };
+  if (PRIVATE_ROUTES.some((re) => re.test(bare))) return { lang, kind: 'private' };
+  return { lang, kind: 'missing' };
 }
 
 /** `/rankings/` and `/rankings` are the same screen: the form without the slash is the one kept. */
@@ -56,9 +74,11 @@ export function withoutTrailingSlash(path: string): string | null {
   return classifyPath(bare).kind === 'missing' ? null : bare;
 }
 
-/** Parts of `apps/web/index.html` that belong to one path only: its text and its structured data. */
+/** Parts of `apps/web/index.html` and `en.html` that belong to one path only: its text and its structured data. */
 const ONLY_BLOCK = /<!--only:(\S+?)-->([\s\S]*?)<!--\/only-->/g;
 const CANONICAL = /<link\s+rel="canonical"\s+href="([^"]*)"\s*\/?>/;
+/** Where each language has the page. In a shell, the home page. */
+const ALTERNATE = /(<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href=")([^"]*)("\s*\/?>)\s*/g;
 const NOINDEX = '<meta name="robots" content="noindex" />';
 
 function escapeHtml(text: string): string {
@@ -87,7 +107,12 @@ export function renderShell(indexHtml: string, route: ShellRoute): string {
   if (route.kind === 'page') {
     const home = CANONICAL.exec(html)?.[1];
     if (home) {
-      const url = new URL(route.path, home).href;
+      // The home page ends in a slash, `/` or `/en/`, and the paths start with one.
+      const at = (base: string) => new URL(route.path.slice(1), base).href;
+      const url = at(home);
+      html = html.replace(ALTERNATE, (_m, before: string, to: string, after: string) => {
+        return `${before}${at(to)}${after}\n    `;
+      });
       html = html.replace(CANONICAL, `<link rel="canonical" href="${url}" />`);
       html = setMeta(html, 'property', 'og:url', url);
     }
@@ -101,12 +126,12 @@ export function renderShell(indexHtml: string, route: ShellRoute): string {
   }
 
   // Private screens and unknown paths: no canonical pointing at the home page, and not indexed.
-  html = html.replace(CANONICAL, NOINDEX);
+  html = html.replace(CANONICAL, NOINDEX).replace(ALTERNATE, '');
   if (!html.includes(NOINDEX)) html = html.replace('</head>', `${NOINDEX}</head>`);
   if (route.kind === 'missing') {
     html = html.replace(
       /<title>[\s\S]*?<\/title>/,
-      '<title>Página no encontrada | Menduch</title>',
+      `<title>${route.lang === 'en' ? 'Page not found' : 'Página no encontrada'} | Menduch</title>`,
     );
   }
   return html;
@@ -114,14 +139,16 @@ export function renderShell(indexHtml: string, route: ShellRoute): string {
 
 /**
  * Static pages built as `<name>/index.html` (the guides). Their address ends in a slash, and the
- * form without it redirects there so each page has a single URL.
+ * form without it redirects there so each page has a single URL. English ones are `en/<name>`.
  */
 export function staticPageDirs(webDist: string): Set<string> {
   const dirs = new Set<string>();
   if (!existsSync(webDist)) return dirs;
-  for (const entry of readdirSync(webDist, { withFileTypes: true })) {
-    if (entry.isDirectory() && existsSync(join(webDist, entry.name, 'index.html'))) {
-      dirs.add(entry.name);
+  for (const parent of ['', 'en/']) {
+    if (!existsSync(join(webDist, parent))) continue;
+    for (const entry of readdirSync(join(webDist, parent), { withFileTypes: true })) {
+      const dir = parent + entry.name;
+      if (entry.isDirectory() && existsSync(join(webDist, dir, 'index.html'))) dirs.add(dir);
     }
   }
   return dirs;
@@ -134,14 +161,36 @@ export function staticPageDirs(webDist: string): Set<string> {
 export function renderRaceInvite(
   html: string,
   query: (key: string) => string | undefined,
+  lang: Lang = 'es',
 ): string | null {
   const score = Number(query('reto'));
   const circuit = CIRCUIT_NAMES[query('barrio') ?? ''];
   if (!circuit || !Number.isInteger(score) || score <= 0 || score > 1_800_000) return null;
-  const who = publicName(nameSchema.catch('Piloto').parse(query('de')?.trim() || 'Tu amigo'));
+  const en = lang === 'en';
+  const who = publicName(
+    nameSchema
+      .catch(en ? 'Driver' : 'Piloto')
+      .parse(query('de')?.trim() || (en ? 'Your friend' : 'Tu amigo')),
+  );
   const seconds = score / 1000;
-  const rest = (seconds % 60).toFixed(2).padStart(5, '0').replace('.', ',');
-  const time = `${Math.floor(seconds / 60)}:${rest}`;
+  const time = lapTime(seconds, lang);
+  if (en) {
+    const place = circuit.replace(/^el /, '');
+    const points = score.toLocaleString('en-US');
+    const done = {
+      derrape: `scored ${points} drift points in ${place}`,
+      picada: `raced through traffic in ${place} and got ${time}`,
+    }[query('modo') ?? ''];
+    const dare = `${who} ${done ?? `got ${time} in ${place}`}. Can you beat that?`;
+    const how = query('modo') === 'picada' ? 'Dodge the traffic' : 'Race against their car';
+    const about = `${how} in the streets of Buenos Aires. Free, on your phone or computer.`;
+    return setMeta(
+      setMeta(html, 'property', 'og:title', dare),
+      'property',
+      'og:description',
+      about,
+    );
+  }
   const mark =
     query('modo') === 'derrape'
       ? `sumó ${score.toLocaleString('es-AR')} puntos derrapando en ${circuit}`
@@ -155,16 +204,30 @@ export function renderRaceInvite(
   return setMeta(setMeta(html, 'property', 'og:title', title), 'property', 'og:description', text);
 }
 
+/** `1:02,35`, or `1:02.35` in English. */
+function lapTime(seconds: number, lang: Lang): string {
+  const rest = (seconds % 60).toFixed(2).padStart(5, '0');
+  return `${Math.floor(seconds / 60)}:${lang === 'en' ? rest : rest.replace('.', ',')}`;
+}
+
 /** The best lap of each circuit as a table for the page about the game. Empty without any lap. */
-export function renderRaceRecords(rows: { circuit: string; name: string; score: number }[]) {
+export function renderRaceRecords(
+  rows: { circuit: string; name: string; score: number }[],
+  lang: Lang = 'es',
+) {
   if (!rows.length) return '';
   const cells = rows.map(({ circuit, name, score }) => {
-    const rest = ((score / 1000) % 60).toFixed(2).padStart(5, '0').replace('.', ',');
-    const time = `${Math.floor(score / 60_000)}:${rest}`;
+    const time = lapTime(score / 1000, lang);
     const place = CIRCUIT_NAMES[circuit]?.replace(/^el /, '') ?? circuit;
-    const link = `<a href="/vuelta-portena/?barrio=${circuit}">${place}</a>`;
+    const link = `<a href="${lang === 'en' ? '/en' : ''}/vuelta-portena/?barrio=${circuit}">${place}</a>`;
     return `<tr><td>${link}</td><td>${escapeHtml(name)}</td><td>${time}</td></tr>`;
   });
+  if (lang === 'en') {
+    return `<h2>The record of each neighborhood</h2>
+<p>The fastest lap anyone has done on each circuit, as of today.</p>
+<table><thead><tr><th>Neighborhood</th><th>Record by</th><th>Time</th></tr></thead>
+<tbody>${cells.join('')}</tbody></table>`;
+  }
   return `<h2>Los récords de cada barrio</h2>
 <p>La vuelta más rápida que marcó alguien en cada circuito, al día de hoy.</p>
 <table><thead><tr><th>Barrio</th><th>Récord de</th><th>Tiempo</th></tr></thead>

@@ -35,6 +35,7 @@ import {
   renderShell,
   staticPageDirs,
   withoutTrailingSlash,
+  type Lang,
 } from './web-shell.js';
 
 type Vars = { user: AuthUser | null };
@@ -421,7 +422,12 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
   // ---------- web app (production, single origin) ----------
   if (env.WEB_DIST && existsSync(join(env.WEB_DIST, 'index.html'))) {
     const root = relative(process.cwd(), env.WEB_DIST) || '.';
-    const indexHtml = readFileSync(join(env.WEB_DIST, 'index.html'), 'utf8');
+    const read = (...path: string[]) => {
+      const file = join(env.WEB_DIST ?? '', ...path);
+      return existsSync(file) ? readFileSync(file, 'utf8') : '';
+    };
+    const spanish = read('index.html');
+    const shells: Record<Lang, string> = { es: spanish, en: read('en.html') || spanish };
     // Hashed or versioned names: cache them forever. It is also the only path the CDN keeps, so
     // the heavy files of the racing game and the home page live here too.
     app.use('/assets/*', async (c, next) => {
@@ -450,31 +456,38 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
       });
       app.use(game, etag());
     }
-    const racePage = join(env.WEB_DIST, 'vuelta-portena', 'index.html');
-    const raceHtml = existsSync(racePage) ? readFileSync(racePage, 'utf8') : '';
-    app.get('/vuelta-portena/', async (c, next) => {
-      const invite = renderRaceInvite(raceHtml, (key) => c.req.query(key));
-      return invite === null ? next() : c.html(invite);
-    });
-    // The page about the game shows today's records, also to search engines.
-    const aboutRace = join(env.WEB_DIST, 'juego-de-carreras-buenos-aires', 'index.html');
-    const aboutRaceHtml = existsSync(aboutRace) ? readFileSync(aboutRace, 'utf8') : '';
-    app.get('/juego-de-carreras-buenos-aires/', async (c, next) => {
-      if (!aboutRaceHtml) return next();
-      const table = renderRaceRecords(await services.raceScores.records().catch(() => []));
-      return c.html(aboutRaceHtml.replace('<!--records-->', () => table));
-    });
+    for (const lang of ['es', 'en'] as const) {
+      const under = lang === 'en' ? 'en' : '';
+      const raceHtml = read(under, 'vuelta-portena', 'index.html');
+      app.get(join('/', under, 'vuelta-portena/'), async (c, next) => {
+        const invite = renderRaceInvite(raceHtml, (key) => c.req.query(key), lang);
+        return invite === null ? next() : c.html(invite);
+      });
+      // The page about the game shows today's records, also to search engines.
+      const about = lang === 'en' ? 'buenos-aires-racing-game' : 'juego-de-carreras-buenos-aires';
+      const aboutHtml = read(under, about, 'index.html');
+      app.get(join('/', under, about, '/'), async (c, next) => {
+        if (!aboutHtml) return next();
+        const rows = await services.raceScores.records().catch(() => []);
+        return c.html(aboutHtml.replace('<!--records-->', () => renderRaceRecords(rows, lang)));
+      });
+    }
     // One address per page: the guides end in a slash, and `/index.html` is the home page.
     const guides = staticPageDirs(env.WEB_DIST);
     app.get('/index.html', (c) => c.redirect('/', 301));
-    app.get('/:dir', async (c, next) => {
-      const dir = c.req.param('dir');
-      if (!guides.has(dir)) return next();
-      return c.redirect(`/${dir}/${new URL(c.req.url).search}`, 301);
+    app.on('GET', ['/en', '/en.html'], (c) => {
+      return c.redirect(`/en/${new URL(c.req.url).search}`, 301);
+    });
+    app.on('GET', ['/:dir', '/en/:dir'], async (c, next) => {
+      if (!guides.has(c.req.path.slice(1))) return next();
+      return c.redirect(`${c.req.path}/${new URL(c.req.url).search}`, 301);
     });
     // Before the static files, which would send the shell with every page's text in it.
-    const homeHtml = renderShell(indexHtml, { kind: 'home' });
-    app.get('/', (c) => c.html(homeHtml));
+    for (const home of ['/', '/en/']) {
+      const route = classifyPath(home);
+      const html = renderShell(shells[route.lang], route);
+      app.get(home, (c) => c.html(html));
+    }
     app.use('/*', serveStatic({ root }));
     // Client-side routes get the app shell; anything else is a real 404.
     app.get('*', (c) => {
@@ -483,7 +496,7 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
       const bare = withoutTrailingSlash(path);
       if (bare) return c.redirect(`${bare}${new URL(c.req.url).search}`, 301);
       const route = classifyPath(path);
-      return c.html(renderShell(indexHtml, route), route.kind === 'missing' ? 404 : 200);
+      return c.html(renderShell(shells[route.lang], route), route.kind === 'missing' ? 404 : 200);
     });
   }
 

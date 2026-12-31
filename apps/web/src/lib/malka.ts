@@ -1,4 +1,5 @@
 import { hit } from './hit';
+import { locale } from './locale';
 
 /**
  * Links to MalkaDigital (the studio behind Menduch), tagged with UTM parameters so
@@ -15,10 +16,10 @@ export function malkaUrl(placement: MalkaPlacement): string {
   return `https://malkadigital.com/?${params.toString()}`;
 }
 
-export const malkaWhatsapp = `https://wa.me/5491169014504?text=${encodeURIComponent('Hola MalkaDigital, vengo de Menduch.')}`;
+export const malkaWhatsapp = `https://wa.me/5491169014504?text=${encodeURIComponent(locale === 'en' ? 'Hi MalkaDigital, I found you on Menduch.' : 'Hola MalkaDigital, vengo de Menduch.')}`;
 
 /** Where other businesses ask to advertise on Menduch. */
-export const advertiseWhatsapp = `https://wa.me/5491169014504?text=${encodeURIComponent('Hola MalkaDigital, vengo de Menduch y quiero publicitar mi negocio.')}`;
+export const advertiseWhatsapp = `https://wa.me/5491169014504?text=${encodeURIComponent(locale === 'en' ? 'Hi MalkaDigital, I found you on Menduch and I want to advertise my business.' : 'Hola MalkaDigital, vengo de Menduch y quiero publicitar mi negocio.')}`;
 
 /** MalkaDigital's channel: programming, starting a business and personal growth. */
 export const malkaYoutube = 'https://www.youtube.com/@Malka_Digital';

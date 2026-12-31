@@ -4,6 +4,7 @@ import { createAuthClient } from 'better-auth/vue';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { api } from '../lib/api';
+import { base, locale } from '../lib/locale';
 import { reconnectSocket } from '../lib/socket';
 
 // oauthProviderClient carries the signed OAuth query through sign-in, so an MCP
@@ -12,6 +13,9 @@ export const authClient = createAuthClient({
   basePath: '/api/auth',
   plugins: [oauthProviderClient(), anonymousClient()],
 });
+
+/** For the rare failure that comes without a reason. */
+const sorry = (text: string) => (locale === 'en' ? 'That didn’t work. Try again.' : text);
 
 /** When an OAuth flow is in progress, auth responses tell us where to go next. */
 function followOAuthRedirect(data: unknown): boolean {
@@ -27,9 +31,9 @@ function followOAuthRedirect(data: unknown): boolean {
 async function signInGoogle(next = '/') {
   const { error } = await authClient.signIn.social({
     provider: 'google',
-    callbackURL: `${window.location.origin}${next}`,
+    callbackURL: `${window.location.origin}${base}${next.replace(/^\//, '')}`,
   });
-  if (error) throw new Error(error.message ?? 'No se pudo entrar con Google');
+  if (error) throw new Error(error.message ?? sorry('No se pudo entrar con Google'));
 }
 
 export interface SessionUser {
@@ -53,7 +57,7 @@ export const useSession = defineStore('session', () => {
 
   async function signIn(email: string, password: string): Promise<boolean> {
     const { data, error } = await authClient.signIn.email({ email, password });
-    if (error) throw new Error(error.message ?? 'No se pudo iniciar sesión');
+    if (error) throw new Error(error.message ?? sorry('No se pudo iniciar sesión'));
     if (followOAuthRedirect(data)) return true;
     await refresh();
     reconnectSocket();
@@ -62,7 +66,7 @@ export const useSession = defineStore('session', () => {
 
   async function signUp(name: string, email: string, password: string): Promise<boolean> {
     const { data, error } = await authClient.signUp.email({ name, email, password });
-    if (error) throw new Error(error.message ?? 'No se pudo crear la cuenta');
+    if (error) throw new Error(error.message ?? sorry('No se pudo crear la cuenta'));
     if (followOAuthRedirect(data)) return true;
     await refresh();
     reconnectSocket();
@@ -73,7 +77,7 @@ export const useSession = defineStore('session', () => {
   async function signInGuest() {
     if (user.value) return;
     const { error } = await authClient.signIn.anonymous();
-    if (error) throw new Error(error.message ?? 'No se pudo entrar como invitado');
+    if (error) throw new Error(error.message ?? sorry('No se pudo entrar como invitado'));
     await refresh();
     reconnectSocket();
   }

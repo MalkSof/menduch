@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AdsPromo from '../components/AdsPromo.vue';
 import FaqList from '../components/FaqList.vue';
 import GameCard from '../components/GameCard.vue';
 import { GAMES, phoneGroup } from '../games';
+import { locale as lang } from '../lib/locale';
 
 /** The home page: pick a game and play. Games are listed in games.ts. */
-const { t, locale } = useI18n();
-const lang = computed(() => (locale.value === 'en' ? 'en' : 'es'));
+const { t } = useI18n();
 </script>
 
 <template>

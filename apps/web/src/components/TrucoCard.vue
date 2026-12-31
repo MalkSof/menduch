@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
+import { useI18n } from 'vue-i18n';
 import FigureArt from './cards/FigureArt.vue';
 import SuitShape from './cards/SuitShape.vue';
 
@@ -18,12 +19,7 @@ const props = withDefaults(
 defineEmits<{ play: [] }>();
 
 const uid = useId();
-const SUIT_NAME: Record<string, string> = {
-  espada: 'espada',
-  basto: 'basto',
-  oro: 'oro',
-  copa: 'copa',
-};
+const { t } = useI18n();
 const INK: Record<string, string> = {
   espada: '#24496b',
   basto: '#3d5a12',
@@ -111,8 +107,8 @@ const width = computed(
     :disabled="!playable"
     :aria-label="
       parsed && !faceDown
-        ? `${parsed.rank} de ${SUIT_NAME[parsed.suit] ?? parsed.suit}`
-        : 'carta boca abajo'
+        ? t('truco.card', { rank: parsed.rank, suit: t(`truco.suits.${parsed.suit}`) })
+        : t('truco.faceDown')
     "
     class="card-btn relative shrink-0 select-none"
     :class="[width, playable ? 'is-playable' : 'cursor-default']"

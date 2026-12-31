@@ -57,10 +57,13 @@ const mountTable = (seat: number | null, canAct: boolean) =>
 
 describe('TrucoCard', () => {
   it('renders rank and suit, and hides face-down cards', () => {
-    const up = mount(TrucoCard, { props: { card: '7-oro' } });
+    const up = mount(TrucoCard, { props: { card: '7-oro' }, global: { plugins: [i18n] } });
     expect(up.attributes('aria-label')).toBe('7 de oro');
     expect(up.text()).toContain('7');
-    const down = mount(TrucoCard, { props: { card: null, faceDown: true } });
+    const down = mount(TrucoCard, {
+      props: { card: null, faceDown: true },
+      global: { plugins: [i18n] },
+    });
     expect(down.attributes('aria-label')).toBe('carta boca abajo');
     expect(down.text()).not.toContain('7');
   });

@@ -1,3 +1,5 @@
+import { toEnglish } from './en/addresses.ts';
+
 /**
  * The games of Menduch, in the order the home page shows them. This list is the only place to add
  * one: the home page, its plain-HTML copy for search engines (home-html.ts), its structured data
@@ -32,7 +34,7 @@ export interface Game {
   /** What you do on a phone, when it is not what `text` says. */
   phoneText?: Text;
   /** For search engines. */
-  genre: string;
+  genre: Text;
   /** A muted video that plays over the picture. Only the first game has one. */
   clip?: string;
 }
@@ -102,7 +104,7 @@ export const GAMES: readonly Game[] = [
     },
     needs: ANY_DEVICE,
     phone: 'touch',
-    genre: 'Carreras',
+    genre: { es: 'Carreras', en: 'Racing' },
     clip: '/assets/portada-2/carrera-chico.mp4',
   },
   {
@@ -122,7 +124,7 @@ export const GAMES: readonly Game[] = [
     },
     needs: PHONE_AND_COMPUTER,
     phone: 'touch',
-    genre: 'Deportes',
+    genre: { es: 'Deportes', en: 'Sports' },
   },
   {
     id: 'golf',
@@ -141,7 +143,7 @@ export const GAMES: readonly Game[] = [
     },
     needs: PHONE_AND_COMPUTER,
     phone: 'touch',
-    genre: 'Deportes',
+    genre: { es: 'Deportes', en: 'Sports' },
   },
   {
     id: 'truco',
@@ -152,11 +154,11 @@ export const GAMES: readonly Game[] = [
     color: '#0f4d2e',
     text: {
       es: 'Truco argentino contra la máquina o con amigos.',
-      en: 'The Argentine card game, against the machine or with friends.',
+      en: 'The Argentine card game, against the computer or with friends.',
     },
     needs: ANY_DEVICE,
     phone: 'touch',
-    genre: 'Juego de cartas',
+    genre: { es: 'Juego de cartas', en: 'Card game' },
   },
   {
     id: 'boxeo',
@@ -171,7 +173,7 @@ export const GAMES: readonly Game[] = [
     },
     needs: CAMERA,
     phone: 'camera',
-    genre: 'Deportes',
+    genre: { es: 'Deportes', en: 'Sports' },
   },
   {
     id: 'basquet',
@@ -186,7 +188,7 @@ export const GAMES: readonly Game[] = [
     },
     needs: CAMERA,
     phone: 'camera',
-    genre: 'Deportes',
+    genre: { es: 'Deportes', en: 'Sports' },
   },
   {
     id: 'tenis',
@@ -201,7 +203,7 @@ export const GAMES: readonly Game[] = [
     },
     needs: CAMERA,
     phone: 'camera',
-    genre: 'Deportes',
+    genre: { es: 'Deportes', en: 'Sports' },
   },
   {
     id: 'esgrima',
@@ -216,23 +218,53 @@ export const GAMES: readonly Game[] = [
     },
     needs: PHONE_AND_COMPUTER,
     phone: 'computer',
-    genre: 'Deportes',
+    genre: { es: 'Deportes', en: 'Sports' },
   },
 ];
 
-/** Static pages in Spanish (apps/web/public), linked from the footer. */
-export const GUIDES: readonly (readonly [href: string, label: string])[] = [
-  ['/como-jugar-al-truco/', 'Cómo jugar al truco'],
-  ['/valor-de-las-cartas-del-truco/', 'Valor de las cartas del truco'],
-  ['/como-se-cuenta-el-envido/', 'Cómo se cuenta el envido'],
-  ['/senas-del-truco/', 'Las señas del truco'],
-  ['/truco-con-inteligencia-artificial/', 'Truco con inteligencia artificial'],
-  ['/truco-con-chatgpt-y-claude/', 'Truco con ChatGPT o Claude'],
-  ['/juegos-para-jugar-con-amigos/', 'Juegos para jugar con amigos'],
-  ['/juegos-con-camara/', 'Juegos con la cámara'],
-  ['/juegos-con-el-celular-como-control/', 'Juegos con el celular como control'],
-  ['/ajedrez-online-con-un-amigo/', 'Ajedrez online con un amigo'],
-  ['/ping-pong-con-el-celular/', 'Ping pong con el celular'],
-  ['/juego-de-carreras-buenos-aires/', 'Juego de carreras por Buenos Aires'],
-  ['/buenos-aires-en-3d/', 'Cómo hicimos Buenos Aires en 3D'],
+/** Static pages (apps/web/public), linked from the footer. */
+export const GUIDES: readonly (readonly [href: string, label: Text])[] = [
+  ['/como-jugar-al-truco/', { es: 'Cómo jugar al truco', en: 'How to play truco' }],
+  [
+    '/valor-de-las-cartas-del-truco/',
+    { es: 'Valor de las cartas del truco', en: 'Truco card rankings' },
+  ],
+  ['/como-se-cuenta-el-envido/', { es: 'Cómo se cuenta el envido', en: 'How to count envido' }],
+  ['/senas-del-truco/', { es: 'Las señas del truco', en: 'The truco signals' }],
+  [
+    '/truco-con-inteligencia-artificial/',
+    { es: 'Truco con inteligencia artificial', en: 'Truco with AI' },
+  ],
+  [
+    '/truco-con-chatgpt-y-claude/',
+    { es: 'Truco con ChatGPT o Claude', en: 'Truco with ChatGPT or Claude' },
+  ],
+  [
+    '/juegos-para-jugar-con-amigos/',
+    { es: 'Juegos para jugar con amigos', en: 'Games to play with friends' },
+  ],
+  ['/juegos-con-camara/', { es: 'Juegos con la cámara', en: 'Webcam games' }],
+  [
+    '/juegos-con-el-celular-como-control/',
+    { es: 'Juegos con el celular como control', en: 'Games with your phone as the controller' },
+  ],
+  [
+    '/ajedrez-online-con-un-amigo/',
+    { es: 'Ajedrez online con un amigo', en: 'Play chess online with a friend' },
+  ],
+  [
+    '/ping-pong-con-el-celular/',
+    { es: 'Ping pong con el celular', en: 'Ping pong with your phone' },
+  ],
+  [
+    '/juego-de-carreras-buenos-aires/',
+    { es: 'Juego de carreras por Buenos Aires', en: 'Buenos Aires racing game' },
+  ],
+  [
+    '/buenos-aires-en-3d/',
+    { es: 'Cómo hicimos Buenos Aires en 3D', en: 'How we built Buenos Aires in 3D' },
+  ],
 ];
+
+/** An address of the site as the pages in `lang` link to it. This file has the Spanish ones. */
+export const hrefIn = (lang: Locale, href: string) => (lang === 'en' && toEnglish(href)) || href;

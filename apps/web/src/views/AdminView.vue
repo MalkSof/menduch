@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AdminBars from '../components/AdminBars.vue';
+import { toSpanish } from '../en/addresses';
 import { GAMES, GUIDES } from '../games';
 import { api, ApiError } from '../lib/api';
 
@@ -149,8 +150,10 @@ const APP_PAGES: Record<string, string> = {
 function pageName(path: string): string {
   const app = APP_PAGES[path];
   if (app) return t(`admin.pageNames.${app}`);
+  const spanish = toSpanish(path);
+  if (spanish) return `${pageName(spanish)} (${t('admin.inEnglish')})`;
   const game = GAMES.find((g) => g.href === path);
-  return game?.name[lang.value] ?? GUIDES.find(([href]) => href === path)?.[1] ?? path;
+  return game?.name[lang.value] ?? GUIDES.find(([href]) => href === path)?.[1][lang.value] ?? path;
 }
 const adPlace = (place: string) =>
   te(`admin.ads.places.${place}`) ? t(`admin.ads.places.${place}`) : pageName(`/${place}/`);

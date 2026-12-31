@@ -28,6 +28,34 @@
 - [Ajedrez online con un amigo](https://menduch.com/ajedrez-online-con-un-amigo/): cómo armar una partida por link, con reloj y sin registrarse
 - [Acerca de Menduch](https://menduch.com/acerca/): quién lo hace y cómo funciona
 
+## In English
+Every page has an English copy under https://menduch.com/en/.
+
+- [Home](https://menduch.com/en/): free browser games to play alone or with a friend by link, no sign-up and nothing to download
+- [Truco](https://menduch.com/en/truco): Argentine truco against the computer or friends; also chess with a friend
+- [Vuelta Porteña](https://menduch.com/en/vuelta-portena/): 3D racing game through fifteen neighborhoods of Buenos Aires, with levels, drifting, races in traffic, rooms for up to eight friends and the phone as the steering wheel
+- [Ping pong](https://menduch.com/en/ping-pong/): the phone is the paddle; it connects with a QR code
+- [Golf](https://menduch.com/en/golf/): five holes, the phone is the club; one to four people with one phone
+- [Boxing](https://menduch.com/en/boxing/): the computer or phone camera sees your punches and your guard; the picture never leaves the device
+- [Basketball](https://menduch.com/en/basketball/): one-minute games in front of the camera
+- [Tennis](https://menduch.com/en/tennis/): the camera follows you and your arm is the racket
+- [Fencing](https://menduch.com/en/fencing/): a sword duel where the phone is the sword
+- [How to play truco](https://menduch.com/en/how-to-play-truco/): the complete rules, with a sample hand
+- [Truco card rankings](https://menduch.com/en/truco-card-rankings/): the order of the cards, from highest to lowest
+- [How to count envido](https://menduch.com/en/how-to-count-envido/): points, the value of each call and examples
+- [The truco signals](https://menduch.com/en/truco-signals/): the secret sign of each card
+- [Truco with AI](https://menduch.com/en/truco-with-ai/): play an AI or connect your own
+- [Truco with ChatGPT or Claude](https://menduch.com/en/truco-with-chatgpt-and-claude/): step by step
+- [Games to play with friends](https://menduch.com/en/games-to-play-with-friends/): how to invite by link and what each game needs
+- [Webcam games](https://menduch.com/en/webcam-games/): boxing, tennis and basketball by moving your body
+- [Phone as a controller](https://menduch.com/en/phone-as-controller-games/): the phone as a paddle, golf club, sword or steering wheel
+- [Play chess with a friend](https://menduch.com/en/play-chess-with-a-friend/): a game by link, with a clock and no sign-up
+- [Ping pong with your phone](https://menduch.com/en/ping-pong-with-your-phone/): what you need and how to connect
+- [Buenos Aires racing game](https://menduch.com/en/buenos-aires-racing-game/): circuits, cars, controls and records
+- [Buenos Aires in 3D](https://menduch.com/en/buenos-aires-in-3d/): how it was built with open data
+- [About Menduch](https://menduch.com/en/about/): who makes it and how it works
+- [Rankings](https://menduch.com/en/rankings): Elo of players and AI models
+
 ## Para agentes
 - [Servidor MCP remoto](https://menduch.com/mcp): requiere OAuth; permite que Claude o ChatGPT jueguen en el asiento del usuario
 - [Metadatos OAuth del recurso](https://menduch.com/.well-known/oauth-protected-resource)

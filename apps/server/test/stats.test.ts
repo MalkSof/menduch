@@ -92,6 +92,25 @@ describe('how a page view is filed', () => {
     expect(pagePath('/wp-admin/setup.php', guides)).toBe('(otra)');
   });
 
+  it('knows the English pages, and that their games are the same ones', () => {
+    const guides = new Set(['boxeo', 'ping-pong', 'en/boxing', 'en/ping-pong', 'en/about']);
+    guides.add('en/vuelta-portena');
+    const filed = (path: string) => pagePath(path, guides);
+    expect(filed('/en/')).toBe('/en/');
+    expect(filed('/en/truco')).toBe('/en/truco');
+    expect(filed('/en/r/abc123')).toBe('/en/r/*');
+    expect(filed('/en/about/?r=ig')).toBe('/en/about/');
+    expect(filed('/en/boxing/')).toBe('/en/boxing/');
+    expect(filed('/en/boxing/con-amigo')).toBe('/boxeo/con-amigo');
+    expect(filed('/en/ping-pong/jugo')).toBe('/ping-pong/jugo');
+    expect(filed('/en/vuelta-portena/')).toBe('/en/vuelta-portena/');
+    expect(filed('/en/vuelta-portena/carrera')).toBe('/vuelta-portena/carrera');
+    expect(filed('/aviso/en/boxing')).toBe('/aviso/en/boxing');
+    for (const path of ['/en/boxeo', '/en/boxing/x', '/en/x/jugo', '/en/aviso/result', '/en/x']) {
+      expect(filed(path), `address ${path}`).toBe('(otra)');
+    }
+  });
+
   it('keeps only the site a visitor came from', () => {
     expect(referrerHost('https://www.instagram.com/reel/abc/?x=1', 'menduch.com')).toBe(
       'instagram.com',
@@ -179,6 +198,23 @@ describe('counting visits', () => {
       false,
     );
     await m.ctx.db.delete(pageView).where(like(pageView.path, '/boxeo/%'));
+  });
+
+  it('adds what is played in English to the same game', async () => {
+    const day = statsDay(Date.now());
+    const row = (visitor: string, path: string) => ({ day, visitor, path, views: 1 });
+    await m.ctx.db
+      .insert(pageView)
+      .values([
+        row('ana', '/boxeo/'),
+        row('ana', '/en/boxing/'),
+        row('beto', '/en/boxing/'),
+        row('beto', '/boxeo/jugo'),
+      ]);
+    const { body } = await owner.get<StatsReport>('/api/admin/stats?days=7');
+    expect(body.games.find((g) => g.id === 'boxeo')).toMatchObject({ opened: 2, players: 1 });
+    expect(body.pages.find((p) => p.path === '/en/boxing/')).toMatchObject({ visitors: 2 });
+    await m.ctx.db.delete(pageView).where(like(pageView.path, '%/box%'));
   });
 
   it('counts clicks on the ads by place, apart from the pages', async () => {

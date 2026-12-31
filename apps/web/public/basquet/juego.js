@@ -360,9 +360,9 @@ function empezar() {
   document.body.classList.toggle('manual', modo === 'manual');
   document.body.classList.remove('practica');
   $('puntos').textContent = 0;
-  $('nPuntos').textContent = { solo: 'puntos', aca: `Jugador ${turnos?.toca + 1}`, lejos: 'vos' }[
-    con
-  ];
+  let mios = con === 'solo' ? 'puntos' : 'vos';
+  if (con === 'aca') mios = `Jugador ${turnos.toca + 1}`;
+  $('nPuntos').textContent = mios;
   $('cajaOtro').hidden = con === 'solo' || (con === 'aca' && turnos.meta === null);
   $('nOtro').textContent = con === 'aca' ? 'Jugador 1' : 'tu amigo';
   $('pOtro').textContent = (con === 'aca' && turnos.meta) || 0;

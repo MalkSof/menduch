@@ -203,6 +203,12 @@ describe('challenge laps', () => {
     );
     expect(preview({ barrio: 'narnia', reto: '125340' })).toBeNull();
     expect(preview({ barrio: 'palermo' })).toBeNull();
+    const dare: Record<string, string> = { barrio: 'centro', reto: '125340', de: 'Uri' };
+    expect(renderRaceInvite(page, (k) => dare[k], 'en')).toContain(
+      'content="Uri got 2:05.34 in Centro. Can you beat that?"',
+    );
+    const row = { circuit: 'centro', name: 'Uri', score: 125_340 };
+    expect(renderRaceRecords([row], 'en')).toContain('<td>Uri</td><td>2:05.34</td>');
   });
 });
 

@@ -1,5 +1,6 @@
 // El cable invisible entre la compu y el celu que hace de volante. Primero intenta hablar directo (sin demora, por el wifi);
 // si no se puede, los mensajes pasan por el servidor de Menduch. Cada mensaje trae el estado entero: si uno se pierde, no pasa nada.
+import { delServidor } from '../comun/servidor.js';
 export class Enlace {
   constructor(a) { this.a = a; this.n = 0; this.visto = 0; this.par = false; } // a: { par(hay), llega(datos), corte() }
   async conectar(ahora) { // ahora: se corre cada vez que hay conexion, tambien al volver de un corte
@@ -10,7 +11,7 @@ export class Enlace {
   }
   avisar(v) { if (this.par !== v) { this.par = v; this.a.par(v); } }
   get directo() { return this.c?.readyState === 'open'; }
-  async pedir(ev, d = null) { let r; try { r = await this.s.timeout(7000).emitWithAck(ev, d); } catch { throw new Error('El servidor no contesta. Probá de nuevo.'); } if (!r.ok) throw new Error(r.error); return r.data; }
+  async pedir(ev, d = null) { let r; try { r = await this.s.timeout(7000).emitWithAck(ev, d); } catch { throw new Error('El servidor no contesta. Probá de nuevo.'); } if (!r.ok) throw new Error(delServidor(r.error)); return r.data; }
   recibir(d) { if (d[0] < this.visto && this.visto - d[0] < 1e4) return; this.visto = d[0]; this.a.llega(d.slice(1)); }
   mandar(d) { const m = [++this.n, ...d]; if (this.directo) { try { this.c.send(JSON.stringify(m)); return; } catch { /* sigue por el servidor */ } } if (this.s?.connected) this.s.volatile.emit('m', m); }
   // ---- la charla directa: la compu llama, el celu atiende

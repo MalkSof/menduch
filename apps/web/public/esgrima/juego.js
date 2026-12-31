@@ -291,7 +291,12 @@ const PASA = {
     $('dolor').classList.remove('ve');
     void $('dolor').offsetWidth;
     $('dolor').classList.add('ve');
-    mostrar(`¡Te tocó! Era con la espada ${tapa(tipo)}`, 1700);
+    mostrar(
+      tapa(tipo) === ACOSTADA
+        ? '¡Te tocó! Era con la espada acostada'
+        : '¡Te tocó! Era con la espada parada',
+      1700,
+    );
   },
   fin({ quien }) {
     terminaPartida();

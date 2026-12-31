@@ -4,5 +4,7 @@ Disallow: /api/
 Disallow: /mcp
 Disallow: /consent
 Disallow: /login
+Disallow: /en/consent
+Disallow: /en/login
 
 Sitemap: https://menduch.com/sitemap.xml

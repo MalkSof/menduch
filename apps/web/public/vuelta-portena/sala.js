@@ -1,4 +1,5 @@
 // Conexion con las salas online (namespace /race del servidor de Menduch).
+import { delServidor } from '../comun/servidor.js';
 export class Sala {
   constructor(avisos) { this.a = avisos; this.sala = null; this.yo = null; this.desfase = 0; }
   get ahora() { return Date.now() + this.desfase; }
@@ -21,7 +22,7 @@ export class Sala {
     let mejor = Infinity;
     for (let i = 0; i < 5; i++) { const t0 = Date.now(), t = await this.pedir('time'), rtt = Date.now() - t0; if (rtt < mejor) { mejor = rtt; this.desfase = t + rtt / 2 - Date.now(); } }
   }
-  async pedir(ev, d = null) { let r; try { r = await this.s.timeout(7000).emitWithAck(ev, d); } catch { throw new Error('El servidor no contesta. Probá de nuevo.'); } if (!r.ok) throw new Error(r.error); return r.data; }
+  async pedir(ev, d = null) { let r; try { r = await this.s.timeout(7000).emitWithAck(ev, d); } catch { throw new Error('El servidor no contesta. Probá de nuevo.'); } if (!r.ok) throw new Error(delServidor(r.error)); return r.data; }
   async entrar(ev, d) { await this.conectar(); const r = await this.pedir(ev, d); this.yo = r.me; this.sala = r.room; this.a.sala(r.room); return r.room; }
   salir() { this.sala = null; if (this.s?.connected) this.s.emit('leave', null); }
   mandar(e) { this.s?.volatile.emit('s', e); }

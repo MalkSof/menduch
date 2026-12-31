@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   name: string;
@@ -49,13 +52,13 @@ const ring = computed(() =>
       <span
         v-if="kind === 'agent'"
         class="absolute -right-1 -bottom-1 rounded-full bg-sky-500 px-1 text-[0.6rem] font-bold text-white ring-2 ring-stone-900"
-        >IA</span
+        >{{ t('room.ai') }}</span
       >
     </div>
     <div class="leading-tight">
       <p class="text-sm font-semibold whitespace-nowrap text-white drop-shadow">
         <span v-if="icon" :title="icon">{{ icon }}</span> {{ name }}
-        <span v-if="you" class="text-amber-300">· vos</span>
+        <span v-if="you" class="text-amber-300">· {{ t('room.you') }}</span>
       </p>
       <p class="flex items-center gap-1.5 text-[0.7rem] text-emerald-100/80">
         <span v-if="mano" class="rounded bg-amber-400/90 px-1.5 py-px font-bold text-stone-900"

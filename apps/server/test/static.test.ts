@@ -27,11 +27,27 @@ const INDEX_HTML = `<!doctype html>
   </body>
 </html>`;
 
+/** The other shell of the app, as the web's en.html is to index.html. */
+const EN_HTML = INDEX_HTML.replace('lang="es"', 'lang="en"')
+  .replaceAll('menduch.test/"', 'menduch.test/en/"')
+  .replace('Truco online con IA</h1>', 'Truco online with AI</h1>')
+  .replace('Mesas', 'Tables')
+  .replace(
+    '<meta property="og:url"',
+    `<link rel="alternate" hreflang="es" href="https://menduch.test/" />
+    <link rel="alternate" hreflang="en" href="https://menduch.test/en/" />
+    <meta property="og:url"`,
+  );
+
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), 'menduch-web-'));
   mkdirSync(join(dir, 'assets'));
   mkdirSync(join(dir, 'como-jugar-al-truco'));
   writeFileSync(join(dir, 'index.html'), INDEX_HTML);
+  writeFileSync(join(dir, 'en.html'), EN_HTML);
+  mkdirSync(join(dir, 'en', 'boxing'), { recursive: true });
+  writeFileSync(join(dir, 'en', 'boxing', 'index.html'), '<h1>Boxing</h1>');
+  writeFileSync(join(dir, 'en', 'boxing', 'juego.js'), 'export {}');
   writeFileSync(join(dir, 'como-jugar-al-truco', 'index.html'), '<h1>Cómo jugar al truco</h1>');
   writeFileSync(join(dir, 'assets', 'app-abc123.js'), 'console.log(1)');
   mkdirSync(join(dir, 'vuelta-portena'));
@@ -170,6 +186,47 @@ describe('what search engines are told', () => {
     const index = await m.app.request('/index.html');
     expect(index.status).toBe(301);
     expect(index.headers.get('location')).toBe('/');
+  });
+
+  it('serves the English site under /en/, each page with its own address', async () => {
+    const home = await (await m.app.request('/en/')).text();
+    expect(home).toContain('<h1>Truco online with AI</h1>');
+    expect(home).toContain('<link rel="canonical" href="https://menduch.test/en/" />');
+    expect(home).not.toContain('<h2>Tables</h2>');
+
+    const truco = await (await m.app.request('/en/truco')).text();
+    expect(truco).toContain(
+      '<title>Play Argentine Truco Online Free, No Sign-Up | Menduch</title>',
+    );
+    expect(truco).toContain('<link rel="canonical" href="https://menduch.test/en/truco" />');
+    expect(truco).toContain('hreflang="es" href="https://menduch.test/truco"');
+    expect(truco).toContain('hreflang="en" href="https://menduch.test/en/truco"');
+    expect(truco).toContain('<h2>Tables</h2>');
+
+    const table = await m.app.request('/en/r/abc123');
+    expect(table.status).toBe(200);
+    const html = await table.text();
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('noindex');
+    expect(html).not.toContain('hreflang');
+
+    const missing = await m.app.request('/en/zzz');
+    expect(missing.status).toBe(404);
+    expect(await missing.text()).toContain('<title>Page not found | Menduch</title>');
+
+    expect(await (await m.app.request('/en/boxing/')).text()).toContain('Boxing');
+    const code = await m.app.request('/en/boxing/juego.js');
+    expect(code.headers.get('cache-control')).toBe('no-cache');
+    for (const [from, to] of [
+      ['/en?r=ig', '/en/?r=ig'],
+      ['/en.html', '/en/'],
+      ['/en/boxing?amigo', '/en/boxing/?amigo'],
+      ['/en/truco/', '/en/truco'],
+    ] as const) {
+      const res = await m.app.request(from);
+      expect(res.status, `address ${from}`).toBe(301);
+      expect(res.headers.get('location')).toBe(to);
+    }
   });
 
   it('sends the baseline security headers on pages and API alike', async () => {

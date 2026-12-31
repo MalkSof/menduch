@@ -1,4 +1,5 @@
 import { io, type Socket } from 'socket.io-client';
+import { allFromServer } from './from-server';
 
 let socket: Socket | null = null;
 const reconnectListeners = new Set<() => void>();
@@ -28,5 +29,5 @@ export type AckResponse<T> =
 export async function emitAck<T>(event: string, payload: unknown): Promise<T> {
   const res = (await getSocket().timeout(8000).emitWithAck(event, payload)) as AckResponse<T>;
   if (!res.ok) throw Object.assign(new Error(res.error.message), { code: res.error.code });
-  return res.data;
+  return allFromServer(res.data);
 }

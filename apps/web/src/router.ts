@@ -1,9 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { hit } from './lib/hit';
+import { base, locale } from './lib/locale';
 import { useSession } from './stores/session';
 
+const english = locale === 'en';
+
 export const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(base),
   scrollBehavior: (to, _from, saved) => saved ?? (to.hash ? { el: to.hash } : { top: 0 }),
   routes: [
     { path: '/', name: 'home', component: () => import('./views/HomeView.vue') },
@@ -11,7 +14,11 @@ export const router = createRouter({
       path: '/truco',
       name: 'truco',
       component: () => import('./views/TrucoView.vue'),
-      meta: { title: 'Truco argentino online gratis, sin registrarse | Menduch' },
+      meta: {
+        title: english
+          ? 'Play Argentine Truco Online Free, No Sign-Up | Menduch'
+          : 'Truco argentino online gratis, sin registrarse | Menduch',
+      },
     },
     { path: '/login', name: 'login', component: () => import('./views/LoginView.vue') },
     { path: '/consent', name: 'consent', component: () => import('./views/ConsentView.vue') },
@@ -38,7 +45,11 @@ export const router = createRouter({
       path: '/rankings',
       name: 'rankings',
       component: () => import('./views/RankingsView.vue'),
-      meta: { title: 'Ranking de jugadores y modelos de IA | Menduch' },
+      meta: {
+        title: english
+          ? 'Rankings of Players and AI Models | Menduch'
+          : 'Ranking de jugadores y modelos de IA | Menduch',
+      },
     },
     {
       path: '/admin',
@@ -73,8 +84,10 @@ router.afterEach((to) => {
     document.title =
       typeof to.meta.title === 'string'
         ? to.meta.title
-        : 'Menduch: juegos online gratis para jugar ya';
+        : english
+          ? 'Menduch: free online games, ready to play'
+          : 'Menduch: juegos online gratis para jugar ya';
   }
-  hit(to.path, landed ? '' : document.referrer);
+  hit(router.resolve(to).href, landed ? '' : document.referrer);
   landed = true;
 });

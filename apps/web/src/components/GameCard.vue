@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ICONS, needsIcon, PHONE_GROUPS, type Game } from '../games';
+import { hrefIn, ICONS, needsIcon, PHONE_GROUPS, type Game } from '../games';
+import { link, locale as lang } from '../lib/locale';
 
 /** One game on the home page. home-html.ts writes the same markup for index.html. */
 const props = defineProps<{ game: Game; first?: boolean }>();
-const { t, locale } = useI18n();
-const lang = computed(() => (locale.value === 'en' ? 'en' : 'es'));
+const { t } = useI18n();
 
 /** The clip starts after the picture is up, and never for people who asked for less motion or data. */
 const clip = ref('');
@@ -21,9 +21,9 @@ onMounted(() => {
 <template>
   <!-- Plain links: most games are pages of their own, outside the app. -->
   <article class="game" :class="`game-${game.phone}`" :style="{ '--game': game.color }">
-    <a class="game-pic" :href="game.href" tabindex="-1" aria-hidden="true">
+    <a class="game-pic" :href="link(game.href)" tabindex="-1" aria-hidden="true">
       <img
-        :src="game.image"
+        :src="hrefIn(lang, game.image)"
         alt=""
         width="1200"
         height="750"
@@ -56,16 +56,19 @@ onMounted(() => {
         }}
       </p>
       <div class="game-go">
-        <a class="go" :href="game.href" :aria-label="`${t('home.play')}: ${game.name[lang]}`">{{
-          t('home.play')
-        }}</a>
-        <a v-if="game.phone === 'computer'" class="go-alt on-phone" :href="game.href">{{
+        <a
+          class="go"
+          :href="link(game.href)"
+          :aria-label="`${t('home.play')}: ${game.name[lang]}`"
+          >{{ t('home.play') }}</a
+        >
+        <a v-if="game.phone === 'computer'" class="go-alt on-phone" :href="link(game.href)">{{
           t('home.look')
         }}</a>
         <a
           v-if="game.friendHref"
           class="go-alt"
-          :href="game.friendHref"
+          :href="link(game.friendHref)"
           :aria-label="`${t('home.friend')}: ${game.name[lang]}`"
           >{{ t('home.friend') }}</a
         >

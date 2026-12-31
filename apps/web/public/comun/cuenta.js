@@ -3,8 +3,9 @@
 
 function mandar(paso) {
   try {
-    const juego = location.pathname.split('/')[1];
-    const cuerpo = JSON.stringify({ path: `/${juego}/${paso}` });
+    // `/boxeo/`, or `/en/boxing/` in English: the server knows that they are the same game.
+    const juego = location.pathname.replace(/\/[^/]*$/, '');
+    const cuerpo = JSON.stringify({ path: `${juego}/${paso}` });
     navigator.sendBeacon('/api/hit', new Blob([cuerpo], { type: 'application/json' }));
   } catch {
     // Never get in the way of the game.

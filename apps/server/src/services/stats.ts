@@ -66,8 +66,17 @@ export function statsDay(at: number): string {
 /** Screens of the app that are counted under their own address. */
 const APP_PAGES = new Set(['/truco', '/rankings', '/login', '/agents', '/consent', '/admin']);
 
+/** English pages of games whose folder has another name. The dashboard has one row per game. */
+const ENGLISH_GAMES: Partial<Record<string, string>> = {
+  boxing: 'boxeo',
+  basketball: 'basquet',
+  tennis: 'tenis',
+  fencing: 'esgrima',
+};
+
 /** What people do inside the racing game, which is one page: it reports each step as an address. */
 const RACE_PAGE = '/vuelta-portena/';
+const RACE_PAGE_EN = '/en/vuelta-portena/';
 const RACE_STEPS = [
   '/vuelta-portena/listo',
   '/vuelta-portena/carrera',
@@ -112,7 +121,13 @@ const GAME_STEPS = ['jugo', 'con-amigo', 'invitado', 'termino'];
 const isGameStep = sql`${pageView.path} ~ ${`^/[^/]+/(${GAME_STEPS.join('|')})$`}`;
 const isStep = sql`(${inArray(pageView.path, RACE_STEPS)} or ${isGameStep})`;
 
-const folder = sql<string>`split_part(${pageView.path}, '/', 2)`;
+/** The game's folder, the Spanish one also for its English page. */
+const englishFolder = sql`split_part(${pageView.path}, '/', 3)`;
+const folder = sql<string>`case when ${pageView.path} like '/en/%' then case ${englishFolder} ${sql.raw(
+  Object.entries(ENGLISH_GAMES)
+    .map(([en, es]) => `when '${en}' then '${es}'`)
+    .join(' '),
+)} else ${englishFolder} end else split_part(${pageView.path}, '/', 2) end`;
 const step = sql`split_part(${pageView.path}, '/', 3)`;
 /** Steps that mean that somebody is playing. */
 const isPlay = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'invitado', 'carrera', 'carrera-con-amigos', 'carrera-invitado'))`;
@@ -120,6 +135,8 @@ const isPlay = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'invitado', '
 const isMatch = sql`(${isStep} and ${step} in ('jugo', 'con-amigo', 'carrera', 'carrera-con-amigos'))`;
 const isWithFriend = sql`(${isStep} and ${step} in ('con-amigo', 'carrera-con-amigos'))`;
 const isEnd = sql`(${isStep} and ${step} in ('termino', 'llegada'))`;
+/** Opening the English page of the races counts as the first step too. */
+const racePath = sql<string>`case ${pageView.path} when ${sql.raw(`'${RACE_PAGE_EN}' then '${RACE_PAGE}'`)} else ${pageView.path} end`;
 /** Different people: the visitor is another one every day. */
 const people = sql<number>`count(distinct (${pageView.day}, ${pageView.visitor}))::int`;
 const peopleWho = (what: SQL) =>
@@ -149,6 +166,7 @@ const isAd = sql`${pageView.path} like ${`${AD}%`}`;
 export function pagePath(raw: string, guides: ReadonlySet<string> = new Set()): string {
   const path = (raw.split(/[?#]/)[0] ?? '').slice(0, 200).replace(/\/+$/, '') || '/';
   if (path === '/') return '/';
+  if (/^\/en(?:\/|$)/.test(path)) return englishPath(path, guides);
   if (`${path}/` === RACE_PAGE) return RACE_PAGE;
   if (/^\/r\/[^/]+$/.test(path)) return '/r/*';
   if (/^\/i\/[^/]+$/.test(path)) return '/i/*';
@@ -162,6 +180,17 @@ export function pagePath(raw: string, guides: ReadonlySet<string> = new Set()): 
   if (more === undefined && GAME_STEPS.includes(did) && guides.has(game)) return path;
   if (guides.has(path.slice(1))) return `${path}/`;
   return '(otra)';
+}
+
+/** English pages keep their own address; what people do in a game goes with the Spanish ones. */
+function englishPath(path: string, guides: ReadonlySet<string>): string {
+  if (guides.has(path.slice(1))) return `${path}/`;
+  const [, , game = '', did = '', more] = path.split('/');
+  if (more === undefined && GAME_STEPS.includes(did) && guides.has(`en/${game}`)) {
+    return `/${ENGLISH_GAMES[game] ?? game}/${did}`;
+  }
+  const same = path.startsWith(`/en${AD}`) ? '(otra)' : pagePath(path.slice(3));
+  return same === '(otra)' || RACE_STEPS.includes(same) ? same : `/en${same}`;
 }
 
 /** The site a visitor came from, without the page or the query: `instagram.com`. */
@@ -375,13 +404,13 @@ export class StatsService {
       db.select({ matches: sql<number>`count(*)::int` }).from(match),
       db
         .select({
-          path: pageView.path,
+          path: racePath,
           times: sql<number>`sum(${pageView.views})::int`,
           visitors: people,
         })
         .from(pageView)
-        .where(and(inRange, inArray(pageView.path, [RACE_PAGE, ...RACE_STEPS])))
-        .groupBy(pageView.path),
+        .where(and(inRange, inArray(pageView.path, [RACE_PAGE, RACE_PAGE_EN, ...RACE_STEPS])))
+        .groupBy(racePath),
       db
         .select({
           path: pageView.path,

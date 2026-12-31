@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { link } from '../lib/locale';
 import { advertiseWhatsapp } from '../lib/malka';
 import MalkaAd from './MalkaAd.vue';
 import YoutubeChannel from './YoutubeChannel.vue';
@@ -11,7 +12,7 @@ const { t } = useI18n();
 <template>
   <section id="publicitar" class="race-ads mt-14 scroll-mt-20">
     <img
-      src="/assets/portada-2/cartel.webp"
+      :src="link('/assets/portada-2/cartel.webp')"
       :alt="t('ads.alt')"
       width="800"
       height="480"
