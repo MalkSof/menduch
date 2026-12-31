@@ -5,7 +5,6 @@ import { useRoute } from 'vue-router';
 import type { chess, truco } from '@menduch/engines';
 import ChessBoard from '../components/ChessBoard.vue';
 import DtOrders from '../components/DtOrders.vue';
-import MalkaAd from '../components/MalkaAd.vue';
 import RoomSidebar from '../components/RoomSidebar.vue';
 import TrucoTable from '../components/TrucoTable.vue';
 import { api } from '../lib/api';
@@ -301,7 +300,6 @@ const play = (move: string) => actions.play(move);
               :can-act="canAct"
               @move="play"
             />
-            <MalkaAd v-if="resultText" placement="result" class="mt-4" />
           </template>
         </section>
 

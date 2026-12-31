@@ -74,9 +74,6 @@ describe('how a page view is filed', () => {
     expect(pagePath('/como-jugar-al-truco', guides)).toBe('/como-jugar-al-truco/');
     expect(pagePath('/rankings')).toBe('/rankings');
     expect(pagePath('/rankings/')).toBe('/rankings');
-    expect(pagePath('/aviso/result')).toBe('/aviso/result');
-    expect(pagePath('/aviso/como-jugar-al-truco', guides)).toBe('/aviso/como-jugar-al-truco');
-    expect(pagePath('/aviso/inventado', guides)).toBe('(otra)');
     expect(pagePath('/r/abc123')).toBe('/r/*');
     expect(pagePath('/i/CODE12')).toBe('/i/*');
     expect(pagePath('/m/xyz/replay')).toBe('/m/*/replay');
@@ -140,21 +137,6 @@ describe('counting visits', () => {
       { path: '/vuelta-portena/listo', times: 1, visitors: 1 },
       { path: '/vuelta-portena/carrera', times: 2, visitors: 1 },
     ]);
-  });
-
-  it('counts clicks on the ads by place, apart from the pages', async () => {
-    const report = async () => (await owner.get<StatsReport>('/api/admin/stats?days=7')).body;
-    const before = (await report()).days.at(-1)?.views;
-    await hit('/aviso/result');
-    await hit('/aviso/result');
-    await hit('/aviso/footer', { ip: '198.51.100.20' });
-    const r = await report();
-    expect(r.ads).toEqual([
-      { place: 'result', clicks: 2, visitors: 1 },
-      { place: 'footer', clicks: 1, visitors: 1 },
-    ]);
-    expect(r.days.at(-1)?.views).toBe(before);
-    expect(r.pages.some((p) => p.path.startsWith('/aviso/'))).toBe(false);
   });
 
   it('ignores crawlers, scripts and the owner', async () => {

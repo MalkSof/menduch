@@ -1,5 +1,4 @@
 // The computer's side: shows the match, listens to the phones and tells them what happened.
-import { aviso } from '../malka.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Escena } from './escena.js';
 import { Espejo, contarMarcha, contarTiro } from './espejo.js';
@@ -241,7 +240,6 @@ const PASA = {
     $('tFin').textContent = mio && !juntos() ? 'Ganaste' : `Ganó ${nombre(quien)}`;
     $('xFin').textContent =
       `${p[quien]} a ${p[otro(quien)]}. El peloteo más largo fue de ${partido.mejorPeloteo} golpes.`;
-    $('publiFin').replaceChildren(aviso('ping-pong'));
     $('fin').hidden = false;
     $('otra').focus();
   },
@@ -386,7 +384,6 @@ addEventListener('keydown', (e) => {
 });
 document.addEventListener('visibilitychange', () => document.hidden && !pausado && pausar(true));
 
-$('publi').append(aviso('ping-pong'));
 $('link').textContent = (paginaCelu.host + paginaCelu.pathname).replace(/^www\./, '');
 crearMando(soy, 'qr', (c) => ($('codigo').textContent = c));
 if (invitacion) {

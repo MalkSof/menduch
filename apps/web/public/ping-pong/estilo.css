@@ -219,10 +219,6 @@ h1 {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-#publi {
-  grid-column: 1/-1;
-  justify-self: start;
-}
 .volver {
   grid-column: 1/-1;
   justify-self: start;

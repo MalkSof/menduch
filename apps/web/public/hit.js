@@ -11,15 +11,6 @@
       source: source || undefined,
     });
     navigator.sendBeacon('/api/hit', new Blob([body], { type: 'application/json' }));
-    // Clicks on MalkaDigital's ads and links, counted under the page's folder.
-    addEventListener('click', function (e) {
-      var link =
-        e.target.closest && e.target.closest('.malka-ad a, a[href^="https://malkadigital.com"]');
-      if (!link) return;
-      var path = '/aviso/' + location.pathname.split('/')[1];
-      var click = new Blob([JSON.stringify({ path: path })], { type: 'application/json' });
-      navigator.sendBeacon('/api/hit', click);
-    });
   } catch {
     // Never get in the way of the page.
   }

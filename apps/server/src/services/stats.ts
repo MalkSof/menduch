@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { and, desc, gte, inArray, lt, ne, not, notInArray, sql } from 'drizzle-orm';
+import { and, desc, gte, inArray, lt, ne, notInArray, sql } from 'drizzle-orm';
 import type { Ctx } from '../context.js';
 import { match, pageView, user } from '../db/schema/index.js';
 
@@ -35,8 +35,6 @@ export interface StatsReport {
   referrers: { referrer: string; visitors: number }[];
   /** The racing game step by step: opened, loaded, raced, finished; and advertiser interest. */
   race: { path: string; times: number; visitors: number }[];
-  /** Clicks on MalkaDigital's ads, by the page or the part of the app that shows them. */
-  ads: { place: string; clicks: number; visitors: number }[];
   /** People who opened the racing game by where they came from, and how far they got. */
   raceSources: { source: string; opened: number; raced: number; finished: number }[];
   /** Since the site opened. */
@@ -89,11 +87,6 @@ const RACE_STEPS = [
 const RACED = ['/vuelta-portena/carrera', '/vuelta-portena/carrera-con-amigos'];
 const FINISHED = '/vuelta-portena/llegada';
 
-/** Clicks on MalkaDigital's ads: `/aviso/` and the static page's folder, or one of these. */
-const AD = '/aviso/';
-const APP_ADS = new Set(['footer', 'lobby', 'agents', 'consent', 'result']);
-const isAd = sql`${pageView.path} like ${`${AD}%`}`;
-
 /**
  * The page a view is filed under. Tables, invites and replays are grouped, so the report shows
  * "people opened a table" instead of one line per table. `guides` are the static pages the
@@ -108,10 +101,6 @@ export function pagePath(raw: string, guides: ReadonlySet<string> = new Set()): 
   if (/^\/i\/[^/]+$/.test(path)) return '/i/*';
   if (/^\/m\/[^/]+\/replay$/.test(path)) return '/m/*/replay';
   if (APP_PAGES.has(path) || RACE_STEPS.includes(path)) return path;
-  if (path.startsWith(AD)) {
-    const place = path.slice(AD.length);
-    return APP_ADS.has(place) || guides.has(place) ? path : '(otra)';
-  }
   if (guides.has(path.slice(1))) return `${path}/`;
   return '(otra)';
 }
@@ -225,13 +214,12 @@ export class StatsService {
       matchTotals,
       race,
       raceVisitors,
-      ads,
     ] = await Promise.all([
       db
         .select({
           day: pageView.day,
-          // Steps inside the game and clicks on ads are not pages.
-          views: sql<number>`coalesce(sum(${pageView.views}) filter (where ${notInArray(pageView.path, RACE_STEPS)} and not ${isAd}), 0)::int`,
+          // Steps inside the game are not pages.
+          views: sql<number>`coalesce(sum(${pageView.views}) filter (where ${notInArray(pageView.path, RACE_STEPS)}), 0)::int`,
           visitors: sql<number>`count(distinct ${pageView.visitor})::int`,
         })
         .from(pageView)
@@ -271,7 +259,7 @@ export class StatsService {
           visitors: sql<number>`count(distinct (${pageView.day}, ${pageView.visitor}))::int`,
         })
         .from(pageView)
-        .where(and(gte(pageView.day, from), notInArray(pageView.path, RACE_STEPS), not(isAd)))
+        .where(and(gte(pageView.day, from), notInArray(pageView.path, RACE_STEPS)))
         .groupBy(pageView.path)
         .orderBy(desc(sql`3`))
         .limit(20),
@@ -312,16 +300,6 @@ export class StatsService {
         .where(gte(pageView.day, from))
         .groupBy(pageView.day, pageView.visitor)
         .having(sql`bool_or(${pageView.path} = ${RACE_PAGE})`),
-      db
-        .select({
-          path: pageView.path,
-          clicks: sql<number>`sum(${pageView.views})::int`,
-          visitors: sql<number>`count(distinct (${pageView.day}, ${pageView.visitor}))::int`,
-        })
-        .from(pageView)
-        .where(and(gte(pageView.day, from), isAd))
-        .groupBy(pageView.path)
-        .orderBy(desc(sql`2`)),
     ]);
 
     const sources = new Map<string, StatsReport['raceSources'][number]>();
@@ -362,7 +340,6 @@ export class StatsService {
         const row = race.find((r) => r.path === path);
         return { path, times: row?.times ?? 0, visitors: row?.visitors ?? 0 };
       }),
-      ads: ads.map(({ path, ...ad }) => ({ place: path.slice(AD.length), ...ad })),
       raceSources: [...sources.values()].toSorted((a, b) => b.opened - a.opened).slice(0, 20),
       totals: {
         accounts: userTotals[0]?.accounts ?? 0,

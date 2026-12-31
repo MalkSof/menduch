@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import MalkaAd from './MalkaAd.vue';
+import { malkaUrl } from '../lib/malka';
 
 /** Advertising on the home page: signs inside the racing game, and the studio that made the site. */
 const { t } = useI18n();
@@ -26,5 +26,22 @@ const whatsapp =
       </p>
     </div>
   </section>
-  <MalkaAd placement="lobby" class="mt-8" />
+  <aside
+    class="malka mt-8 flex flex-col items-start gap-4 rounded-2xl p-6 md:flex-row md:items-center"
+  >
+    <div class="flex-1">
+      <p class="font-display text-lg font-bold text-stone-100">{{ t('malka.lobbyTitle') }}</p>
+      <p class="mt-1 max-w-2xl text-sm text-stone-400">{{ t('malka.lobbyText') }}</p>
+    </div>
+    <a :href="malkaUrl('lobby')" target="_blank" rel="noopener" class="btn-ghost shrink-0">
+      {{ t('malka.lobbyCta') }} →
+    </a>
+  </aside>
 </template>
+
+<style scoped>
+.malka {
+  background: linear-gradient(120deg, rgb(28 25 23 / 0.9), rgb(20 83 45 / 0.25));
+  border: 1px solid rgb(255 255 255 / 0.06);
+}
+</style>

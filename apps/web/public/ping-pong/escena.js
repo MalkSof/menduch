@@ -1,7 +1,6 @@
 // What you see: the club, the table, the rival, your paddle and the ball. Everything is drawn here
 // with simple shapes and painted canvases, so there is nothing to download but three.js.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
-import { logo } from '../malka.js';
 import { FONDO, MESA, RADIO } from './fisica.js';
 import { otro } from './partido.js';
 import { PERSONAS, Persona } from './persona.js';
@@ -312,38 +311,6 @@ export class Escena {
             -4 + dz,
           ),
         );
-      }
-    }
-    // The advertiser's boards, behind each player and to the sides, where the ball never hides them.
-    const valla = lienzo(1024, 300, (x, w, h) => {
-      const g = x.createLinearGradient(0, 0, w, 0);
-      g.addColorStop(0, '#0a1230');
-      g.addColorStop(1, '#1763b8');
-      x.fillStyle = g;
-      x.fillRect(0, 0, w, h);
-      logo(x, 150, h / 2, 105);
-      x.textBaseline = 'middle';
-      x.fillStyle = '#fff';
-      x.font = '800 112px Archivo, Arial, sans-serif';
-      x.fillText('MalkaDigital', 290, 118, 700);
-      x.fillStyle = '#4fd4ff';
-      x.font = '700 62px Archivo, Arial, sans-serif';
-      x.fillText('IA y sistemas a medida', 294, 216, 690);
-    });
-    const cartel = mate('#fff', { map: valla, emissive: '#fff', emissiveMap: valla });
-    cartel.emissiveIntensity = 0.25;
-    const canto = mate('#0a1230');
-    for (const z of [-1, 1]) {
-      for (const lado of [-1, 1]) {
-        const v = malla(
-          new T.BoxGeometry(2.4, 0.7, 0.05),
-          [canto, canto, canto, canto, cartel, canto],
-          lado * 2.4,
-          0.36,
-          z * 3.7,
-        );
-        if (z > 0) v.rotation.y = Math.PI;
-        s.add(v);
       }
     }
     const colores = ['#c8322b', '#fff3cf', '#2a6fb0', '#f2c14b', '#1f5a46'];

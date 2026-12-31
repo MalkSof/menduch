@@ -20,12 +20,11 @@ interface StatsReport {
   pages: { path: string; views: number; visitors: number }[];
   referrers: { referrer: string; visitors: number }[];
   race: { path: string; times: number; visitors: number }[];
-  ads: { place: string; clicks: number; visitors: number }[];
   raceSources: { source: string; opened: number; raced: number; finished: number }[];
   totals: { accounts: number; guests: number; matches: number };
 }
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const range = ref(30);
 const report = ref<StatsReport | null>(null);
 const forbidden = ref(false);
@@ -224,32 +223,6 @@ const shortDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
                 </td>
                 <td class="text-right" :class="tone(d.finished)">{{ d.finished }}</td>
                 <td class="text-right" :class="tone(d.players)">{{ d.players }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-
-        <section class="panel p-5">
-          <h2 class="font-semibold">{{ t('admin.ads.title') }}</h2>
-          <p class="mb-3 text-xs text-stone-400">{{ t('admin.ads.intro') }}</p>
-          <p v-if="!report.ads.length" class="text-sm text-stone-400">{{ t('admin.none') }}</p>
-          <table v-else class="w-full text-sm">
-            <thead class="text-left text-xs text-stone-400">
-              <tr>
-                <th>{{ t('admin.ads.place') }}</th>
-                <th class="text-right">{{ t('admin.visitors') }}</th>
-                <th class="text-right">{{ t('admin.ads.clicks') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="a in report.ads" :key="a.place" class="border-t border-white/5">
-                <td class="py-1.5 text-stone-300">
-                  {{
-                    te(`admin.ads.places.${a.place}`) ? t(`admin.ads.places.${a.place}`) : a.place
-                  }}
-                </td>
-                <td class="text-right">{{ a.visitors }}</td>
-                <td class="text-right">{{ a.clicks }}</td>
               </tr>
             </tbody>
           </table>
