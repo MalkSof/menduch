@@ -87,6 +87,10 @@ h1 {
   .soloCelu {
     display: block;
     font-weight: 800;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--oro);
+    color: var(--tinta);
   }
 }
 #menu header p {
@@ -188,9 +192,62 @@ h1 {
 #regla {
   font-weight: 700;
 }
-#rivales {
+.modos {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.modos button {
+  min-height: 64px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #e9dcb8;
+  font-weight: 800;
+  font-size: 19px;
+}
+.modos [aria-checked='true'] {
+  background: var(--azul);
+  color: var(--papel);
+}
+.opcion {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #e9dcb8;
+}
+h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+.mandar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mandar .chico {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: var(--azul);
+  color: var(--papel);
+  font-weight: 800;
+  text-decoration: none;
+}
+.mandar #whatsapp {
+  background: #146c43;
+}
+#estaAmigo {
+  padding: 14px;
+  border-radius: 8px;
+  background: #3ddc84;
+  font-weight: 800;
+}
+#rivales {
+  display: grid;
   gap: 8px;
 }
 #rivales button {
@@ -294,6 +351,20 @@ h1 {
     scale: 2.4;
   }
 }
+/* Side by side, each half has its own orders. */
+.juntos .orden {
+  font-size: clamp(18px, 2vw, 28px);
+  max-width: 46%;
+}
+.juntos #ordenYo {
+  left: 25%;
+}
+.juntos #ordenRival {
+  left: 75%;
+}
+.orden.espera {
+  background: #c9ccd6;
+}
 /* Side by side: a line between both views. */
 .juntos #juego::before {
   content: '';
@@ -318,7 +389,7 @@ h1 {
   font-size: 15px;
 }
 /* What to do right now, with a drawing of the sword. */
-#orden {
+.orden {
   position: absolute;
   bottom: max(28px, env(safe-area-inset-bottom));
   left: 50%;
@@ -336,18 +407,18 @@ h1 {
   opacity: 0;
   transition: opacity 0.1s;
 }
-#orden.ve {
+.orden.ve {
   opacity: 1;
 }
-#orden svg {
+.orden svg {
   width: 1.9em;
   height: 1.9em;
   flex: none;
 }
-#orden.bien {
+.orden.bien {
   background: #3ddc84;
 }
-#orden.pega {
+.orden.pega {
   background: var(--oro);
 }
 .gesto {

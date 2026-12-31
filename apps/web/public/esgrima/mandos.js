@@ -84,8 +84,9 @@ export class Mando {
     this.que = que;
     this.ms = ms;
   }
-  contar(estado, mios, suyos) {
-    if (this.par) this.enlace.mandar([estado, mios, suyos, this.nAviso, this.que, this.ms]);
+  /** `lado`: which half of a shared screen is theirs, 1 left, 2 right, or 0. */
+  contar(estado, mios, suyos, lado) {
+    if (this.par) this.enlace.mandar([estado, mios, suyos, this.nAviso, this.que, this.ms, lado]);
   }
 }
 
