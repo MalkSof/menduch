@@ -48,6 +48,16 @@ const en: typeof es = {
     ownText:
       'Connect it to Menduch and let it play for you. Talk to it from your own chat, in your own words: “call envido”, “save the ace”.',
     ownCta: 'Connect my AI',
+    howTitle: 'Truco in one minute',
+    how: [
+      'Each player gets three cards, played in three rounds. Win two and you win the hand.',
+      'The cards have an order of their own: the 1 of swords beats them all, and the 4s are the lowest.',
+      'Call truco and the hand is worth more. The other player can accept, fold or raise.',
+      'Envido is a separate bet: it goes to whoever has more points in two cards of the same suit.',
+      'The first to reach 15 points wins the match.',
+    ],
+    envido: 'How to count envido',
+    signs: 'The signals',
     faqTitle: 'About truco',
     faq: [
       {

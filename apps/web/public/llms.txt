@@ -1,6 +1,6 @@
 # Menduch
 
-> Juegos gratis en el navegador, en español rioplatense, sin registrarse ni descargar nada: Vuelta Porteña (carreras 3D por Buenos Aires), ping pong con el celular como paleta, y truco argentino y ajedrez, donde jugás vos o dirigís a una IA. Hecho por MalkaDigital.
+> Juegos gratis en el navegador, en español rioplatense, sin registrarse ni descargar nada. Todos se pueden jugar con un amigo por link: Vuelta Porteña (carreras 3D por Buenos Aires), ping pong, golf y esgrima con el celular en la mano, boxeo, tenis y básquet con la cámara, truco argentino y ajedrez. En truco y ajedrez jugás vos o dirigís a una IA. Hecho por MalkaDigital.
 
 ## Páginas
 - [Inicio](https://menduch.com/): todos los juegos
@@ -14,13 +14,18 @@
 - [Vuelta Porteña](https://menduch.com/vuelta-portena/): juego de carreras 3D por quince barrios de Buenos Aires, con niveles, derrapes, picadas entre el tránsito, salas online entre amigos y la opción de manejar con el celular como volante
 - [Ping pong](https://menduch.com/ping-pong/): ping pong contra la máquina donde el celular es la paleta; se conecta con un QR y detecta los golpes por el movimiento
 - [Ping pong con el celular](https://menduch.com/ping-pong-con-el-celular/): qué hace falta, cómo se conecta el celular y cómo jugar con un amigo
-- [Boxeo](https://menduch.com/boxeo/): boxeo contra la máquina con la cámara de la computadora o del celular, que reconoce los golpes y la guardia; la imagen no sale del aparato
+- [Boxeo](https://menduch.com/boxeo/): boxeo contra la máquina o un amigo con la cámara de la computadora o del celular, que reconoce los golpes y la guardia; la imagen no sale del aparato
 - [Golf](https://menduch.com/golf/): golf de cinco hoyos donde el celular es el palo; se conecta con un QR y mide el swing por el movimiento. Juegan de una a cuatro personas con un solo celular. También se juega sin celular
-- [Tenis con la cámara](https://menduch.com/tenis/): tenis contra la máquina que se juega con el cuerpo; la cámara de la compu o del celular sigue los movimientos y el brazo es la raqueta
+- [Tenis con la cámara](https://menduch.com/tenis/): tenis contra la máquina o un amigo que se juega con el cuerpo; la cámara de la compu o del celular sigue los movimientos y el brazo es la raqueta
 - [Esgrima](https://menduch.com/esgrima/): duelo de espadas contra la máquina o un amigo donde el celular es la espada; se conecta con un QR y sigue los movimientos para atacar y taparse
 - [Básquet con la cámara](https://menduch.com/basquet/): básquet de un minuto que se juega con el cuerpo; la cámara de la compu o del celular ve los brazos para tirar al aro y cubrir la pelota del defensor. También se juega sin cámara
 - [Juego de carreras por Buenos Aires](https://menduch.com/juego-de-carreras-buenos-aires/): los quince circuitos, los autos, cómo se maneja, cómo correr con amigos y los récords
 - [Cómo hicimos Buenos Aires en 3D](https://menduch.com/buenos-aires-en-3d/): qué datos abiertos usa y cómo funciona en el navegador
+- [Las señas del truco](https://menduch.com/senas-del-truco/): las señas de cada carta, con tabla y consejos
+- [Juegos para jugar con amigos](https://menduch.com/juegos-para-jugar-con-amigos/): cómo se invita por link y qué hace falta para cada juego
+- [Juegos con la cámara](https://menduch.com/juegos-con-camara/): boxeo, tenis y básquet moviendo el cuerpo, y qué pasa con la imagen
+- [Juegos con el celular como control](https://menduch.com/juegos-con-el-celular-como-control/): el celular como paleta, palo de golf, espada o volante
+- [Ajedrez online con un amigo](https://menduch.com/ajedrez-online-con-un-amigo/): cómo armar una partida por link, con reloj y sin registrarse
 - [Acerca de Menduch](https://menduch.com/acerca/): quién lo hace y cómo funciona
 
 ## Para agentes

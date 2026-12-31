@@ -269,13 +269,36 @@ onMounted(() => {
       </section>
     </div>
 
+    <section class="mt-12 grid items-start gap-8 lg:grid-cols-2">
+      <div>
+        <h2 class="text-2xl font-bold">{{ t('trucoPage.howTitle') }}</h2>
+        <ol class="mt-3 list-decimal space-y-3 pl-6 text-lg text-stone-200">
+          <li v-for="(_, i) in 5" :key="i">{{ t(`trucoPage.how[${i}]`) }}</li>
+        </ol>
+        <p class="mt-4 flex flex-wrap gap-x-6 text-amber-300">
+          <a href="/como-jugar-al-truco/" class="py-1.5 underline">{{ t('trucoPage.rules') }}</a>
+          <a href="/valor-de-las-cartas-del-truco/" class="py-1.5 underline">{{
+            t('trucoPage.cards')
+          }}</a>
+          <a href="/como-se-cuenta-el-envido/" class="py-1.5 underline">{{
+            t('trucoPage.envido')
+          }}</a>
+          <a href="/senas-del-truco/" class="py-1.5 underline">{{ t('trucoPage.signs') }}</a>
+        </p>
+      </div>
+      <a href="/valor-de-las-cartas-del-truco/">
+        <img
+          src="/assets/truco/cartas-orden-1.webp"
+          width="1200"
+          height="1235"
+          loading="lazy"
+          class="h-auto w-full max-w-md rounded-2xl"
+          :alt="t('trucoPage.cards')"
+        />
+      </a>
+    </section>
+
     <FaqList from="trucoPage.faq" :title="t('trucoPage.faqTitle')" />
-    <p class="mt-6 flex flex-wrap gap-x-6 text-amber-300">
-      <a href="/como-jugar-al-truco/" class="py-1.5 hover:underline">{{ t('trucoPage.rules') }}</a>
-      <a href="/valor-de-las-cartas-del-truco/" class="py-1.5 hover:underline">{{
-        t('trucoPage.cards')
-      }}</a>
-    </p>
   </div>
 </template>
 

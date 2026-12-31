@@ -59,6 +59,8 @@ const trucoBody = () => `<div class="home">
   </section>
   <section><h2>${esc(es.trucoPage.friendsTitle)}</h2><p>${esc(es.trucoPage.friendsText)}</p></section>
   <section><h2>${esc(es.trucoPage.ownTitle)}</h2><p>${esc(es.trucoPage.ownText)}</p></section>
+  <section><h2>${esc(es.trucoPage.howTitle)}</h2><ol>${es.trucoPage.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+  <p><a href="/como-jugar-al-truco/">${esc(es.trucoPage.rules)}</a> · <a href="/valor-de-las-cartas-del-truco/">${esc(es.trucoPage.cards)}</a> · <a href="/como-se-cuenta-el-envido/">${esc(es.trucoPage.envido)}</a> · <a href="/senas-del-truco/">${esc(es.trucoPage.signs)}</a></p></section>
   <section class="home-faq"><h2>${esc(es.trucoPage.faqTitle)}</h2>${faqHtml(es.trucoPage.faq)}</section>
 </div>`;
 
