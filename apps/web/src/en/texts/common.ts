@@ -9,6 +9,7 @@ export default {
   'A medida y listas para vender': 'Custom-made and ready to sell',
   'Sitios web': 'Websites',
   'Que convierten visitas en clientes': 'That turn visitors into customers',
+  'Hola MalkaDigital, vengo de Menduch.': 'Hi MalkaDigital, I found you on Menduch.',
   'Hola MalkaDigital, vengo de Menduch y quiero publicitar mi negocio.':
     'Hi MalkaDigital, I found you on Menduch and I want to advertise my business.',
   'MalkaDigital · {0}': 'MalkaDigital · {0}',

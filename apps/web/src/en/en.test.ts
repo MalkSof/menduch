@@ -62,6 +62,10 @@ describe('the English copy of every page and game', () => {
     for (const folder of Object.keys(TEXTS)) expect(FOLDERS).toHaveProperty(folder);
   });
 
+  it('opens WhatsApp with a message in English', () => {
+    for (const file of files) expect(englishCopy(root, file).text).not.toContain('text=Hola');
+  });
+
   it('joins a Spanish page with its copy', () => {
     const page = readFileSync(join(root, 'boxeo/index.html'), 'utf8');
     const html = joinPages(page, '/boxeo/', 'es');

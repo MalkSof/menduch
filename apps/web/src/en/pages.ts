@@ -36,6 +36,12 @@ function relink(root: string, from: string) {
   };
   return (address: string): string => {
     if (address.startsWith(SITE)) return SITE + linked(address.slice(SITE.length) || '/');
+    // The message that WhatsApp opens with, written for whoever sends it.
+    const [chat, message] = address.split('?text=');
+    if (chat?.startsWith('https://wa.me/') && message) {
+      const spanish = decodeURIComponent(message);
+      return `${chat}?text=${encodeURIComponent(common[spanish] ?? spanish)}`;
+    }
     if (/^(?:[a-z][\w+.-]*:|#|\/\/|\{|$)/i.test(address)) return address;
     if (address.startsWith('/')) return linked(address);
     const slash = address.endsWith('/') ? '/' : '';
