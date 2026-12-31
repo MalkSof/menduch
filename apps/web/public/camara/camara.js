@@ -5,12 +5,15 @@
 //   const cam = new Camara({ cuerpo: (c) => juego.mirar(c), estado: (e) => pintar(e) });
 //   boton.onclick = () => cam.prenderAca();   // or cam.conCelu(), and show cam.codigo / cam.link
 //
+// With `personas: 2`, two people in front of the same camera: every picture brings two bodies, one
+// call each, with `quien` 0 (left of the screen) and 1 (right), and `p` null for whoever is missing.
+//
 // `estado` gets { fase, error, texto }. fase: 'apagada', 'pidiendo' (the permission), 'cargando',
 // 'lista' (bodies are coming), 'esperando' (a phone with the code). error: null, 'permiso',
 // 'sinCamara', 'ocupada', 'carga' or 'conexion', with `texto` to show as it is.
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { antesDeLaCamara, camaraBloqueada } from '../comun/permiso.js';
-import { Reloj, armarCuerpo, desempaquetar } from './cuerpo.js';
+import { Pareja, Reloj, armarCuerpo, desempaquetar } from './cuerpo.js';
 
 export { dibujarCuerpo } from './cuerpo.js';
 
@@ -32,8 +35,9 @@ const POR_NOMBRE = {
 const LADO = 480; // pixels: more does not find the body any better
 
 export class Camara {
-  /** @param {{ cuerpo: (c: any) => void, estado?: (e: any) => void }} a */
-  constructor({ cuerpo, estado = () => {} }) {
+  /** @param {{ cuerpo: (c: any) => void, estado?: (e: any) => void, personas?: number }} a */
+  constructor({ cuerpo, estado = () => {}, personas = 1 }) {
+    this.personas = personas; // can be changed at any time
     this.a = { cuerpo, estado };
     this.video = document.createElement('video');
     this.video.muted = this.video.playsInline = true;
@@ -120,13 +124,20 @@ export class Camara {
         else if (data.error) falla(data.error);
         else {
           this.ocupado = false;
-          if (this.corriente) this.a.cuerpo(armarCuerpo(data.puntos, this.ancho, data.t));
+          if (this.corriente) this.repartir(data);
         }
       });
     });
     return this.despierto;
   }
+  repartir({ puntos, t }) {
+    const { ancho } = this;
+    if (this.personas < 2) return this.a.cuerpo({ ...armarCuerpo(puntos[0], ancho, t), quien: 0 });
+    const cuerpos = puntos.map((p) => armarCuerpo(p, ancho, t));
+    for (const c of this.pareja.repartir(cuerpos, ancho, t)) this.a.cuerpo(c);
+  }
   mirar(turno) {
+    this.pareja = new Pareja();
     const v = this.video;
     let visto = -1;
     this.ocupado = false;
@@ -149,7 +160,7 @@ export class Camara {
           resizeHeight: Math.round(v.videoHeight * e),
         });
         this.ancho = v.videoWidth / v.videoHeight;
-        this.obrero.postMessage({ foto: f, t }, [f]);
+        this.obrero.postMessage({ foto: f, t, personas: this.personas }, [f]);
       } catch {
         this.ocupado = false;
       }
@@ -177,6 +188,8 @@ export class Camara {
       },
     }));
     enlace.llama = true;
+    // The phone finds the bodies: it has to know how many.
+    this.pide = setInterval(() => enlace.par && enlace.mandar([this.personas]), 1000);
     try {
       await enlace.conectar(async () => {
         try {
@@ -198,6 +211,7 @@ export class Camara {
     this.turno++;
     for (const p of this.corriente?.getTracks() ?? []) p.stop();
     this.corriente = this.video.srcObject = null;
+    clearInterval(this.pide);
     this.enlace?.cerrar();
     this.enlace = this.codigo = null;
   }

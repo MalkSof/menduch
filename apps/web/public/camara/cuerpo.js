@@ -1,7 +1,7 @@
 // A body, as every camera game sees it: 13 named points, already mirrored, the way people see
 // themselves in a mirror. No DOM needed except to draw, so it can be tested.
 //
-// { t, ancho, p }: `t` in ms of this page's performance.now(); `p` is null when nobody is there.
+// { t, ancho, p, quien }: `quien` is 0, or 1 for the player at the right when there are two; `t` in ms of this page's performance.now(); `p` is null when nobody is there.
 // Each point is { x, y, z, v }. The unit is the height of the picture for all three axes: x goes
 // from 0 to `ancho`, y grows downwards, z is negative towards the camera, v is how visible it is.
 
@@ -48,9 +48,74 @@ export function armarCuerpo(puntos, ancho, t) {
   return { t, ancho, p };
 }
 
+const OLVIDA = 1500; // ms after which a place is free again
+const centro = ({ hombroI: a, hombroD: b }) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+const lejos = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** Where somebody would be by now, had they kept walking: that is how people cross. */
+const sigue = (l, t) => {
+  const dt = Math.min(400, t - l.t);
+  return { x: l.x + l.vx * dt, y: l.y + l.vy * dt };
+};
+const mover = (l, m, t) => {
+  if (!l) return { ...m, t, vx: 0, vy: 0 };
+  const dt = Math.max(1, t - l.t);
+  const k = Math.min(1, dt / 120);
+  return {
+    ...m,
+    t,
+    vx: l.vx + ((m.x - l.x) / dt - l.vx) * k,
+    vy: l.vy + ((m.y - l.y) / dt - l.vy) * k,
+  };
+};
+
+/**
+ * Two people in front of the same camera: says who is who, always the same. 0 is the one who
+ * started at the left of the screen and 1 the one at the right, also after crossing or while the
+ * other cannot be seen.
+ */
+export class Pareja {
+  constructor() {
+    this.lugar = [null, null]; // where each one was, and when
+  }
+  /** `cuerpos`: the ones found in one picture, zero to two or more. Returns two, with `quien`. */
+  repartir(cuerpos, ancho, t) {
+    const hay = [];
+    for (const c of cuerpos) {
+      const m = centro(c.p);
+      const talla = lejos(c.p.hombroI, c.p.hombroD);
+      // The same person found twice.
+      if (hay.length < 2 && !hay.some((o) => lejos(o.m, m) < Math.max(talla, o.talla) * 0.5)) {
+        hay.push({ c, m, talla });
+      }
+    }
+    this.lugar = this.lugar.map((l) => (l && t - l.t < OLVIDA ? l : null));
+    const [a, b] = this.lugar;
+    // How far each one would have moved; an empty place takes whoever is on its side.
+    const cuesta = ({ m }, i) => {
+      if (this.lugar[i]) return lejos(m, sigue(this.lugar[i], t));
+      const suyo = m.x < ancho / 2 === (i === 0);
+      return a || b ? ancho * 0.4 : suyo ? 0 : ancho;
+    };
+    let orden = [null, null];
+    if (hay.length === 1)
+      orden = cuesta(hay[0], 0) <= cuesta(hay[0], 1) ? [hay[0], null] : [null, hay[0]];
+    else if (hay.length === 2) {
+      const [x, y] = hay;
+      if (!a && !b) orden = x.m.x < y.m.x ? [x, y] : [y, x];
+      else orden = cuesta(x, 0) + cuesta(y, 1) <= cuesta(y, 0) + cuesta(x, 1) ? [x, y] : [y, x];
+    }
+    return orden.map((o, quien) => {
+      if (o) this.lugar[quien] = mover(this.lugar[quien], o.m, t);
+      return { t, ancho, p: o?.c.p ?? null, quien };
+    });
+  }
+}
+
 // ---------------------------------------------------------------- from the phone to the computer
 // The server only relays short lists of numbers, so a whole body travels packed in nine of them,
-// 52 bits each: 13 points of 12 + 12 + 8 + 2 bits, then time, width and whether somebody is there.
+// 52 bits each: 13 points of 12 + 12 + 8 + 2 bits, then time, width, which player it is and
+// whether somebody is there.
 const CAMPOS = [
   ['x', 12, (v) => (v + 1) * 1024, (n) => n / 1024 - 1],
   ['y', 12, (v) => (v + 1) * 1024, (n) => n / 1024 - 1],
@@ -71,7 +136,8 @@ export function empaquetar(c) {
     for (const [k, bits, a] of CAMPOS) poner(c.p ? a(c.p[n][k]) : 0, bits);
   }
   poner(Math.round(c.t) % VUELTA, 16);
-  poner(c.ancho * 128, 9);
+  poner(c.ancho * 64, 8);
+  poner(c.quien ?? 0, 1);
   poner(c.p ? 1 : 0, 1);
   const r = [];
   for (let i = 0; i < TROZOS; i++) {
@@ -90,14 +156,15 @@ export function desempaquetar(d) {
     return n;
   };
   const hay = sacar(1) === 1;
-  const ancho = sacar(9) / 128;
+  const quien = sacar(1);
+  const ancho = sacar(8) / 64;
   const t = sacar(16);
   const p = {};
   for (const n of PUNTOS.toReversed()) {
     const o = (p[n] = {});
     for (const [k, bits, , de] of CAMPOS.toReversed()) o[k] = de(sacar(bits));
   }
-  return { t, ancho, p: hay ? p : null };
+  return { t, ancho, p: hay ? p : null, quien };
 }
 
 /**
