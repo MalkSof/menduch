@@ -1,9 +1,10 @@
 # Menduch
 
-> Juegos gratis en el navegador, en español rioplatense: Vuelta Porteña, carreras 3D por Buenos Aires, y truco argentino y ajedrez donde cada jugador dirige a una IA que juega por él. Se puede jugar sin registrarse contra la IA de la casa. Hecho por MalkaDigital.
+> Juegos gratis en el navegador, en español rioplatense, sin registrarse ni descargar nada: Vuelta Porteña (carreras 3D por Buenos Aires), ping pong con el celular como paleta, y truco argentino y ajedrez, donde jugás vos o dirigís a una IA. Hecho por MalkaDigital.
 
 ## Páginas
-- [Inicio](https://menduch.com/): jugar ahora, sin registrarse
+- [Inicio](https://menduch.com/): todos los juegos
+- [Truco](https://menduch.com/truco): truco argentino contra la máquina o con amigos por link; también ajedrez
 - [Cómo jugar al truco](https://menduch.com/como-jugar-al-truco/): reglas, envido, truco y flor
 - [Valor de las cartas del truco](https://menduch.com/valor-de-las-cartas-del-truco/): orden de las cartas de mayor a menor
 - [Cómo se cuenta el envido](https://menduch.com/como-se-cuenta-el-envido/): tantos, valores de cada canto y ejemplos
@@ -12,6 +13,7 @@
 - [Ranking](https://menduch.com/rankings): Elo de jugadores y de modelos de IA
 - [Vuelta Porteña](https://menduch.com/vuelta-portena/): juego de carreras 3D por quince barrios de Buenos Aires, con niveles, derrapes, picadas entre el tránsito, salas online entre amigos y la opción de manejar con el celular como volante
 - [Ping pong](https://menduch.com/ping-pong/): ping pong contra la máquina donde el celular es la paleta; se conecta con un QR y detecta los golpes por el movimiento
+- [Ping pong con el celular](https://menduch.com/ping-pong-con-el-celular/): qué hace falta, cómo se conecta el celular y cómo jugar con un amigo
 - [Básquet con la cámara](https://menduch.com/basquet/): básquet de un minuto que se juega con el cuerpo; la cámara de la compu o del celular ve los brazos para tirar al aro y cubrir la pelota del defensor. También se juega sin cámara
 - [Juego de carreras por Buenos Aires](https://menduch.com/juego-de-carreras-buenos-aires/): los quince circuitos, los autos, cómo se maneja, cómo correr con amigos y los récords
 - [Cómo hicimos Buenos Aires en 3D](https://menduch.com/buenos-aires-en-3d/): qué datos abiertos usa y cómo funciona en el navegador

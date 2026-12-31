@@ -24,6 +24,65 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#1f5a46" />
     <link rel="icon" href="icono.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "@id": "https://menduch.com/ping-pong/#game",
+            "name": "Ping pong",
+            "url": "https://menduch.com/ping-pong/",
+            "description": "Ping pong gratis en el navegador donde el celular es la paleta. Contra la máquina, contra alguien en la misma pantalla o con un amigo a distancia.",
+            "genre": ["Deportes", "Tenis de mesa"],
+            "gamePlatform": ["Navegador web", "Computadora", "Celular"],
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Cualquiera con navegador web",
+            "playMode": ["SinglePlayer", "MultiPlayer"],
+            "numberOfPlayers": {
+              "@type": "QuantitativeValue",
+              "minValue": 1,
+              "maxValue": 2
+            },
+            "inLanguage": "es-AR",
+            "image": "https://menduch.com/ping-pong/og.jpg",
+            "isAccessibleForFree": true,
+            "datePublished": "2026-12-30",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "ARS"
+            },
+            "author": {
+              "@type": "Organization",
+              "@id": "https://malkadigital.com/#organization",
+              "name": "MalkaDigital",
+              "url": "https://malkadigital.com/"
+            },
+            "publisher": {
+              "@id": "https://malkadigital.com/#organization"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Menduch",
+                "item": "https://menduch.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Ping pong",
+                "item": "https://menduch.com/ping-pong/"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <script src="/hit.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -103,6 +162,7 @@
         <p class="nota">Si no tenés el celu a mano, se juega con la barra espaciadora o el clic.</p>
       </section>
       <a class="volver" href="/">Volver a Menduch</a>
+      <a class="volver" href="/ping-pong-con-el-celular/">Cómo se juega</a>
     </main>
 
     <div id="juego" hidden>
