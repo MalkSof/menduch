@@ -31,8 +31,10 @@ const en: typeof es = {
   },
   ads: {
     title: 'Advertise your business here',
-    text: 'Your brand on Menduch: signs inside the games and ads on the pages. In the racing game you can type your business name and see how it looks.',
-    cta: 'Ask on WhatsApp',
+    text: 'We sell signs inside the games: on the track, in the ring, on the court. Type the name of your business and see how it looks.',
+    cta: 'See my sign',
+    ask: 'Message us on WhatsApp',
+    inside: 'Your brand inside the games',
     alt: '“Advertise here” sign over an avenue in the game',
   },
   trucoPage: {

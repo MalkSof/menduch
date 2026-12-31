@@ -1,6 +1,7 @@
 // The ground of a hole and what stands on it. The grass, sand and water are painted by the graphics
 // card from the same ellipses the ball uses, so the edges stay sharp however close the camera gets.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { carteles } from '../comun/carteles.js';
 import { lienzo, malla, mate } from '../ping-pong/piezas.js';
 import { ANCHO, BORDE, alto, casaDe } from './hoyos.js';
 
@@ -280,6 +281,32 @@ function casa(h) {
   return g;
 }
 
+/** The advertisers: at both sides of the way out of the tee, and between the green and the house. */
+function avisos(h, g) {
+  const poner = carteles('golf');
+  const pata = mate('#5a3a22');
+  const plantar = (i, x, z, giro, ancho) => {
+    const p = new T.Group();
+    p.position.set(x, alto(h, x, z), z);
+    p.rotation.y = giro;
+    p.add(poner(i, ancho, 0, 0.7 + ancho * 0.15, 0));
+    for (const l of [-1, 1]) {
+      p.add(malla(new T.BoxGeometry(0.14, 1.4, 0.14), pata, l * ancho * 0.4, 0.5, -0.1));
+    }
+    g.add(p);
+  };
+  // Closer together on an upright phone, or they stay out of the picture.
+  const [lado, ancho] = innerWidth < innerHeight ? [8.4, 6] : [12.5, 7];
+  plantar(0, -lado, -34, 0.25, ancho);
+  plantar(1, lado, -34, -0.25, ancho);
+  const { x, z, dx, dz } = casaDe(h);
+  for (const l of [-1, 1]) {
+    // Sideways to the hole is (-dz, dx).
+    const [a, b] = [x - dx * 30 - dz * l * 5.5, z - dz * 30 + dx * l * 5.5];
+    plantar(l > 0 ? 1 : 0, a, b, Math.atan2(-dx, -dz), 9);
+  }
+}
+
 /** Sky and mountains, on a drum that goes along with the camera. */
 export function cielo() {
   const tela = lienzo(4096, 1024, (c, w, a) => {
@@ -362,6 +389,7 @@ export function armar(h, reloj) {
   const b = bandera(h);
   g.add(pisar(h, reloj), b, casa(h));
   arbolar(h, g);
+  avisos(h, g);
   for (const x of [-2.6, 2.6]) {
     g.add(malla(new T.SphereGeometry(0.13, 18, 12), mate('#e2342b'), x, 0.11, -0.3));
   }

@@ -1,6 +1,7 @@
 // What you see: the playground, the hoop, the defender, and your hands with the ball. Everything is
 // drawn here with simple shapes and painted canvases; there is nothing to download but three.js.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { carteles } from '../comun/carteles.js';
 import { lienzo, malla, mate } from '../ping-pong/piezas.js';
 import { JUGADORES, Jugador } from './jugadores.js';
 import { ARO, BOLA, LUGARES, enMano } from './partido.js';
@@ -82,6 +83,7 @@ export class Escena {
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.r.setSize(innerWidth, innerHeight, false);
     this.c.aspect = innerWidth / innerHeight;
+    this.poner.acomodar(this.c.aspect);
     // Upright phones open up until both sides of the defender fit.
     this.c.fov = 56 + Math.max(0, 1 - this.c.aspect) * 26;
     this.c.updateProjectionMatrix();
@@ -365,6 +367,12 @@ export class Escena {
       mate('#d8c7a4'),
     ];
     g.add(malla(new T.BoxGeometry(12.4, 6.2, 5), pared, 0, 3.1, -11));
+    // The advertisers, hanging from the fence behind the hoop.
+    const poner = (this.poner = carteles('basquet'));
+    g.add(
+      poner(0, 3, -2.9, 1.15, -3.9, 0, [2.3, -1.6, 1.2]),
+      poner(1, 3, 2.9, 1.15, -3.9, 0, [2.3, 1.6, 1.2]),
+    );
     // The sides and the back of the block, seen when shooting from a corner.
     for (const l of [-1, 1]) {
       for (let i = 0; i < 4; i++) {

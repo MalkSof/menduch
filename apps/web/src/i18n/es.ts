@@ -29,8 +29,10 @@ export default {
   },
   ads: {
     title: 'Publicitá tu negocio acá',
-    text: 'Tu marca en Menduch: carteles adentro de los juegos y avisos en las páginas. En el juego de carreras podés escribir el nombre de tu negocio y ver cómo queda.',
-    cta: 'Consultar por WhatsApp',
+    text: 'Vendemos carteles adentro de los juegos: en la pista, en el ring, en la cancha. Escribí el nombre de tu negocio y mirá cómo queda.',
+    cta: 'Ver mi cartel',
+    ask: 'Escribinos por WhatsApp',
+    inside: 'Tu marca adentro de los juegos',
     alt: 'Cartel “Publicitá tu negocio acá” sobre una avenida del juego',
   },
   trucoPage: {

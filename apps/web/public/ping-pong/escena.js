@@ -1,15 +1,11 @@
 // What you see: the club, the table, the rival, your paddle and the ball. Everything is drawn here
 // with simple shapes and painted canvases, so there is nothing to download but three.js.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
-import { logo } from '../malka.js';
+import { carteles } from '../comun/carteles.js';
 import { FONDO, MESA, RADIO } from './fisica.js';
 import { otro } from './partido.js';
 import { PERSONAS, Persona } from './persona.js';
 import { lienzo, malla, mate, paleta } from './piezas.js';
-
-/** A printed board, lit enough to be read. */
-const impresa = (map) =>
-  mate('#fff', { map, emissive: '#fff', emissiveMap: map, emissiveIntensity: 0.25 });
 
 /** One end of the table: who stands there, their paddle seen from their eyes, and those eyes. */
 class Puesto {
@@ -165,6 +161,7 @@ export class Escena {
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.r.setSize(innerWidth, innerHeight, false);
     const ancho = innerWidth / this.vistas.length;
+    this.poner.acomodar(ancho / innerHeight);
     for (const v of this.vistas) this.puestos[v].encuadrar(ancho / innerHeight);
   }
   vestir(i) {
@@ -318,48 +315,22 @@ export class Escena {
         );
       }
     }
-    // The advertisers' boards (MalkaDigital on the left, free on the right), behind each player and to the sides, where the ball never hides them.
-    const valla = lienzo(1024, 300, (x, w, h) => {
-      const g = x.createLinearGradient(0, 0, w, 0);
-      g.addColorStop(0, '#0a1230');
-      g.addColorStop(1, '#1763b8');
-      x.fillStyle = g;
-      x.fillRect(0, 0, w, h);
-      logo(x, 150, h / 2, 105);
-      x.textBaseline = 'middle';
-      x.fillStyle = '#fff';
-      x.font = '800 112px Archivo, Arial, sans-serif';
-      x.fillText('MalkaDigital', 290, 118, 700);
-      x.fillStyle = '#4fd4ff';
-      x.font = '700 62px Archivo, Arial, sans-serif';
-      x.fillText('IA y sistemas a medida', 294, 216, 690);
-    });
-    const libre = lienzo(1024, 300, (x, w, h) => {
-      x.fillStyle = '#f2b32e';
-      x.fillRect(0, 0, w, h);
-      x.textAlign = 'center';
-      x.textBaseline = 'middle';
-      x.fillStyle = '#1a0d10';
-      x.font = '800 104px Archivo, Arial, sans-serif';
-      x.fillText('Publicitá', w / 2, 78, 940);
-      x.fillText('tu negocio acá', w / 2, 178, 940);
-      x.fillStyle = '#7a1420';
-      x.font = '700 58px Archivo, Arial, sans-serif';
-      x.fillText('11 4917-5002', w / 2, 256, 940);
-    });
-    const caras = { [-1]: impresa(valla), 1: impresa(libre) };
-    const canto = mate('#0a1230');
+    // The advertisers' boards, behind each player and to the sides, where the ball never hides them.
+    const poner = (this.poner = carteles('ping-pong'));
     for (const z of [-1, 1]) {
       for (const lado of [-1, 1]) {
-        const v = malla(
-          new T.BoxGeometry(2.4, 0.7, 0.05),
-          [canto, canto, canto, canto, caras[lado * -z], canto],
-          lado * 2.4,
-          0.36,
-          z * 3.7,
+        const angosta = [1.6, lado * 1.45, 0.36];
+        s.add(
+          poner(
+            lado * -z < 0 ? 0 : 1,
+            2.4,
+            lado * 2.4,
+            0.36,
+            z * 3.7,
+            z > 0 ? Math.PI : 0,
+            angosta,
+          ),
         );
-        if (z > 0) v.rotation.y = Math.PI;
-        s.add(v);
       }
     }
     const colores = ['#c8322b', '#fff3cf', '#2a6fb0', '#f2c14b', '#1f5a46'];

@@ -2,6 +2,7 @@
 // ball. Simple shapes and painted canvases, so there is nothing to download but three.js.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { PERSONAS } from '../ping-pong/persona.js';
+import { carteles } from '../comun/carteles.js';
 import { lienzo, malla, mate } from '../ping-pong/piezas.js';
 import { CANCHA, FONDO, RADIO } from './fisica.js';
 import { Tenista } from './jugador.js';
@@ -87,6 +88,7 @@ export class Escena {
     this.r.setSize(w, h, false);
     const a = w / h;
     this.c.aspect = a;
+    this.poner.acomodar(a);
     this.c.fov = 28 + Math.max(0, 1.5 - a) * 17;
     this.c.updateProjectionMatrix();
   }
@@ -329,15 +331,18 @@ export class Escena {
 
     const fondo = malla(
       new T.PlaneGeometry(22, 2.5),
-      lona(22, (x, w, h) => {
-        x.fillText('MENDUCH', w * 0.2, h * 0.52);
-        x.fillText('MENDUCH', w * 0.8, h * 0.52);
-      }),
+      lona(22, () => undefined),
       0,
       1.25,
       -18.2,
     );
     s.add(fondo);
+    // The advertisers, on the canvas behind the rival.
+    const poner = (this.poner = carteles('tenis'));
+    s.add(
+      poner(0, 6, -7, 1.25, -18.1, 0, [6, -4.9, 1.25]),
+      poner(1, 6, 7, 1.25, -18.1, 0, [6, 4.9, 1.25]),
+    );
     for (const lado of [-1, 1]) {
       const l = malla(
         new T.PlaneGeometry(32, 1.3),

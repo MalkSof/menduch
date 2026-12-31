@@ -1,5 +1,6 @@
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { NIVELES, CATEGORIAS, NOMBRES, objetivos, estrellas, min } from './niveles.js';
+import { MUESTRA, prueba as probado } from '../comun/anunciantes.js';
 import { avisos, probarAviso, Dirigible, apaisado, ANUNCIOS } from './avisos.js';
 import { fundir, quieto, Recorte } from './liviano.js';
 import { lienzo, textura, ajuste, fusion, Pista, edificios, techos, filas, piso, arboles, cielo } from './mundo.js';
@@ -751,9 +752,9 @@ function dejarPrueba() { if (!antes) return; probarAviso(null, dirigible); ({ mo
 // ---------------------------------------------------------------- pantallas
 // ---------------------------------------------------------------- publicidad
 const LINK = (medio) => `https://malkadigital.com/?utm_source=menduch&utm_medium=${medio}&utm_campaign=vuelta-portena`, WSP = (t) => `https://wa.me/5491169014504?text=${encodeURIComponent(t)}`;
-const suAviso = () => ({ titulo: $('pubNombre').value.trim() || 'Tu negocio', bajada: $('pubRubro').value.trim() });
+const suAviso = () => ({ ...MUESTRA, titulo: $('pubNombre').value.trim() || 'Tu negocio', bajada: $('pubRubro').value.trim() });
 function pintarAviso() { const c = $('pubMuestra'); apaisado(c.getContext('2d'), c.width, c.height, suAviso()); const n = $('pubNombre').value.trim(), q = $('pubRubro').value.trim(); $('pubWsp').href = WSP(`Hola MalkaDigital, vengo de Vuelta Porteña y quiero publicitar mi negocio en el juego.${n ? ` Se llama ${n}${q ? ` (${q})` : ''}.` : ''}`); }
-function verPubli() { if (red) return; if (estado !== 'menu') alMenu(); mostrar('publi'); contar('publicitar'); pintarAviso(); if (!tactil) $('pubNombre').focus(); }
+function verPubli() { if (red) return; if (estado !== 'menu') alMenu(); mostrar('publi'); contar('publicitar'); if (!$('pubNombre').value) { const p = probado(); $('pubNombre').value = p?.titulo ?? ''; $('pubRubro').value = p?.bajada ?? ''; } pintarAviso(); if (!tactil) $('pubNombre').focus(); }
 async function probarEnCalle() { if (cargando) return; son.arrancar(); await prepararCelu(); antes ||= { modo, vueltas, momento }; modo = 'libre'; crearYo(); grilla(); ubicar(0, primerPortico - 95); probarAviso(suAviso(), dirigible); empezar(); cuenta = 3.6; }
 function avisoFinal() { const m = ANUNCIOS.filter(a => a.malka), a = m[carreras % m.length]; $('finAvT').textContent = a.titulo; $('finAvB').textContent = a.bajada; }
 function volarDirigible(dt) {

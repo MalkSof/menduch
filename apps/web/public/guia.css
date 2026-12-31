@@ -273,3 +273,38 @@ a.publicita:hover {
   display: block;
   color: #fff;
 }
+
+/* The page for advertisers. */
+.anunciantes .pedir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.4rem;
+}
+.anunciantes .box h2 {
+  margin-top: 0;
+}
+.anunciantes .campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem;
+  text-align: left;
+}
+.anunciantes input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  border: 2px solid #a8a29e;
+  border-radius: 10px;
+  background: #0c0a09;
+  padding: 0 0.8rem;
+  font: inherit;
+  color: #fff;
+}
+.anunciantes canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}

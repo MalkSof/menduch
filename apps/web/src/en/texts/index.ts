@@ -16,6 +16,7 @@ import juegosConElCelularComoControl from './juegos-con-el-celular-como-control.
 import juegosParaJugarConAmigos from './juegos-para-jugar-con-amigos.ts';
 import pingPong from './ping-pong.ts';
 import pingPongConElCelular from './ping-pong-con-el-celular.ts';
+import publicidadEnLosJuegos from './publicidad-en-los-juegos.ts';
 import senasDelTruco from './senas-del-truco.ts';
 import tenis from './tenis.ts';
 import trucoConChatgptYClaude from './truco-con-chatgpt-y-claude.ts';
@@ -41,6 +42,7 @@ export const TEXTS: Readonly<Record<string, Dictionary>> = {
   'juegos-para-jugar-con-amigos': juegosParaJugarConAmigos,
   'ping-pong': pingPong,
   'ping-pong-con-el-celular': pingPongConElCelular,
+  'publicidad-en-los-juegos': publicidadEnLosJuegos,
   'senas-del-truco': senasDelTruco,
   tenis: tenis,
   'truco-con-chatgpt-y-claude': trucoConChatgptYClaude,

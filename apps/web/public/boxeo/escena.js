@@ -1,5 +1,6 @@
 // What the boxer sees: the club's ring, the rival in front and their own gloves.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { carteles } from '../comun/carteles.js';
 import { lienzo, malla, mate } from '../ping-pong/piezas.js';
 import { BOXEADORES, Boxeador, guante } from './boxeador.js';
 
@@ -53,6 +54,7 @@ export class Escena {
     this.r.setSize(innerWidth, innerHeight, false);
     const a = innerWidth / innerHeight;
     this.c.aspect = a;
+    this.poner.acomodar(a);
     this.c.fov = a < 0.8 ? 62 : 50;
     this.atras = a < 0.8 ? 0.25 : 0;
     this.c.updateProjectionMatrix();
@@ -94,6 +96,12 @@ export class Escena {
     });
     const pared = malla(new T.PlaneGeometry(14, 5.4), mate('#fff', { map: fondo }), 0, 2.1, -5.4);
     s.add(pared);
+    // The advertisers, on the wall at each side of the rival.
+    const poner = (this.poner = carteles('boxeo'));
+    s.add(
+      poner(0, 2.6, -2.5, 2.1, -5.3, 0, [2.6, 0, 3.7]),
+      poner(1, 2.6, 2.5, 2.1, -5.3, 0, [2.6, 0, 2.85]),
+    );
     for (const l of [-1, 1]) {
       const p = malla(new T.PlaneGeometry(12, 5.4), mate('#1b4468'), l * 6.6, 2.1, 0);
       p.rotation.y = -l * (Math.PI / 2);

@@ -1,6 +1,7 @@
 import type { Dictionary } from '../translate.ts';
 
 export default {
+  BOXEO: 'BOXING',
   'Boxeo gratis en el navegador: la cámara de la compu o del celu ve tus piñas y cuándo te tapás. Contra la máquina o con un amigo, cada uno en su casa.':
     'Free boxing game in your browser: your computer or phone camera sees your punches and your guard. Fight the computer or a friend, each at home.',
   'Boxeo con la cámara': 'Boxing with your camera',

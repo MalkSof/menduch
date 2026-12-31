@@ -26,6 +26,7 @@
 - [Juegos con la cámara](https://menduch.com/juegos-con-camara/): boxeo, tenis y básquet moviendo el cuerpo, y qué pasa con la imagen
 - [Juegos con el celular como control](https://menduch.com/juegos-con-el-celular-como-control/): el celular como paleta, palo de golf, espada o volante
 - [Ajedrez online con un amigo](https://menduch.com/ajedrez-online-con-un-amigo/): cómo armar una partida por link, con reloj y sin registrarse
+- [Publicidad adentro de los juegos](https://menduch.com/publicidad-en-los-juegos/): cómo poner la marca de un negocio en los carteles de los juegos
 - [Acerca de Menduch](https://menduch.com/acerca/): quién lo hace y cómo funciona
 
 ## In English
@@ -53,6 +54,7 @@ Every page has an English copy under https://menduch.com/en/.
 - [Ping pong with your phone](https://menduch.com/en/ping-pong-with-your-phone/): what you need and how to connect
 - [Buenos Aires racing game](https://menduch.com/en/buenos-aires-racing-game/): circuits, cars, controls and records
 - [Buenos Aires in 3D](https://menduch.com/en/buenos-aires-in-3d/): how it was built with open data
+- [Advertise inside the games](https://menduch.com/en/advertise-in-games/): how a business can put its brand on the signs of the games
 - [About Menduch](https://menduch.com/en/about/): who makes it and how it works
 - [Rankings](https://menduch.com/en/rankings): Elo of players and AI models
 

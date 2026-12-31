@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { GAMES, GUIDES } from '../games';
 import { link, locale as lang, otherLanguage, remember } from '../lib/locale';
-import { malkaUrl, malkaYoutube } from '../lib/malka';
+import { ADVERTISE, malkaUrl, malkaYoutube } from '../lib/malka';
 
 /** home-html.ts writes the same links for index.html. */
 const { t } = useI18n();
@@ -26,7 +26,7 @@ const route = useRoute();
         <a :href="link('/acerca/')">{{ t('foot.about') }}</a>
         <RouterLink to="/rankings">{{ t('foot.rankings') }}</RouterLink>
         <RouterLink to="/agents">{{ t('trucoPage.ownCta') }}</RouterLink>
-        <RouterLink to="/#publicitar">{{ t('ads.title') }}</RouterLink>
+        <a :href="link(ADVERTISE)">{{ t('ads.title') }}</a>
         <a
           :href="otherLanguage(route.fullPath)"
           :hreflang="t('nav.otherCode')"

@@ -14,6 +14,8 @@ export default {
     'Hi MalkaDigital, I found you on Menduch and I want to advertise my business.',
   'MalkaDigital · {0}': 'MalkaDigital · {0}',
   'Publicitá tu negocio acá': 'Advertise your business here',
+  'Tu marca adentro de los juegos': 'Your brand inside the games',
+  'IA y sistemas a medida': 'AI and custom software',
   'Escribinos por WhatsApp': 'Message us on WhatsApp',
   Publicidad: 'Advertisement',
   MalkaDigital: 'MalkaDigital',
@@ -214,8 +216,8 @@ export default {
   'Probalo ahora': 'Try it now',
   'Es gratis y no hay que registrarse ni descargar nada.':
     'It is free, with no sign-up and nothing to download.',
-  '<b>Publicitá tu negocio acá</b> <span>Escribinos por WhatsApp</span>':
-    '<b>Advertise your business here</b> <span>Message us on WhatsApp</span>',
+  '<b>Publicitá tu negocio acá</b> <span>Tu marca adentro de los juegos</span>':
+    '<b>Advertise your business here</b> <span>Your brand inside the games</span>',
   'Una mano contra la IA de la casa te lleva menos de un minuto.':
     'A hand against the house AI takes less than a minute.',
   'Qué necesitás': 'What you need',
@@ -244,8 +246,8 @@ export default {
     '<b>Watch our YouTube channel</b> Coding, starting a business and personal growth, in Spanish',
   '<span><b>Mirá nuestro canal de YouTube</b> Programación, emprender y crecimiento personal</span></a>':
     '<span><b>Watch our YouTube channel</b> Coding, starting a business and personal growth, in Spanish</span></a>',
-  '<span><b>Mirá nuestro canal de YouTube</b> Programación, emprender y crecimiento personal</span></a> <a><b>Publicitá tu negocio acá</b> <span>Escribinos por WhatsApp</span></a>':
-    '<span><b>Watch our YouTube channel</b> Coding, starting a business and personal growth, in Spanish</span></a> <a><b>Advertise your business here</b> <span>Message us on WhatsApp</span></a>',
+  '<span><b>Mirá nuestro canal de YouTube</b> Programación, emprender y crecimiento personal</span></a> <a><b>Publicitá tu negocio acá</b> <span>Tu marca adentro de los juegos</span></a>':
+    '<span><b>Watch our YouTube channel</b> Coding, starting a business and personal growth, in Spanish</span></a> <a><b>Advertise your business here</b> <span>Your brand inside the games</span></a>',
   'menduch.com': 'menduch.com',
   pasó: 'pasó',
   'wasm {0}': 'wasm {0}',

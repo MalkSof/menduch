@@ -73,8 +73,8 @@ text-align:left;text-decoration:none;font-size:15px;line-height:1.25;color:#e8ed
 .canal svg{width:30px;height:21px;flex:none}
 .canal b{display:block;font-weight:800}`;
 
-/** Where other businesses ask to advertise here. */
-export const WSP_PUBLICITAR = `https://wa.me/5491169014504?text=${encodeURIComponent('Hola MalkaDigital, vengo de Menduch y quiero publicitar mi negocio.')}`;
+/** What other businesses get: signs inside the games, with pictures and where to ask. */
+export const PUBLICITAR = '/publicidad-en-los-juegos/';
 
 /** MalkaDigital's channel: programming, starting a business and personal growth. */
 export const CANAL = 'https://www.youtube.com/@Malka_Digital';
@@ -115,13 +115,13 @@ export function publicita() {
   estilo();
   const a = document.createElement('a');
   a.className = 'publicita';
-  a.href = WSP_PUBLICITAR;
+  a.href = PUBLICITAR;
   a.target = '_blank';
   a.rel = 'noopener';
   const b = document.createElement('b');
   b.textContent = 'Publicitá tu negocio acá';
   const s = document.createElement('span');
-  s.textContent = 'Escribinos por WhatsApp';
+  s.textContent = 'Tu marca adentro de los juegos';
   a.append(b, s);
   return a;
 }

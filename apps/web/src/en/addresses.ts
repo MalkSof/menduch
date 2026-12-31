@@ -25,6 +25,7 @@ export const FOLDERS: Readonly<Record<string, string>> = {
   'ping-pong-con-el-celular': 'ping-pong-with-your-phone',
   'juego-de-carreras-buenos-aires': 'buenos-aires-racing-game',
   'buenos-aires-en-3d': 'buenos-aires-in-3d',
+  'publicidad-en-los-juegos': 'advertise-in-games',
   acerca: 'about',
   // Pieces that the games share. People do not see these addresses, but for the camera's.
   camara: 'camera',
@@ -41,6 +42,13 @@ export const PICTURES: Readonly<Record<string, string>> = {
   '/assets/ping-pong/portada-1.webp': '/assets/en/ping-pong-1.webp',
   '/assets/boxeo/portada-1.webp': '/assets/en/boxing-1.webp',
   '/assets/basquet/portada-1.webp': '/assets/en/basketball-1.webp',
+  '/assets/publicidad/vuelta-portena-1.webp': '/assets/en/sign-race-1.webp',
+  '/assets/publicidad/ping-pong-1.webp': '/assets/en/sign-ping-pong-1.webp',
+  '/assets/publicidad/boxeo-1.webp': '/assets/en/sign-boxing-1.webp',
+  '/assets/publicidad/basquet-1.webp': '/assets/en/sign-basketball-1.webp',
+  '/assets/publicidad/tenis-1.webp': '/assets/en/sign-tennis-1.webp',
+  '/assets/publicidad/golf-1.webp': '/assets/en/sign-golf-1.webp',
+  '/assets/publicidad/esgrima-1.webp': '/assets/en/sign-fencing-1.webp',
   '/assets/portada-2/cartel.webp': '/assets/en/sign-1.webp',
 };
 /** Files with an English copy that has another name, or that are not in a folder. */

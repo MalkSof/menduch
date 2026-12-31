@@ -15,7 +15,7 @@
     addEventListener('click', function (e) {
       var link =
         e.target.closest && e.target.closest('.malka-ad a, a[href^="https://malkadigital.com"]');
-      var ask = e.target.closest && e.target.closest('.publicita');
+      var ask = e.target.closest && e.target.closest('.pedir-aviso');
       var channel = e.target.closest && e.target.closest('a[href*="youtube.com/@Malka_Digital"]');
       if (!link && !ask && !channel) return;
       var place = channel

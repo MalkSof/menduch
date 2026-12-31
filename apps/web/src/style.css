@@ -461,7 +461,7 @@ body {
 }
 
 /* "Advertise your business here", under MalkaDigital's ad. */
-a.publicita:not(.race-go) {
+a.publicita {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -474,7 +474,7 @@ a.publicita:not(.race-go) {
   padding: 0.5rem 1.5rem;
   color: #1a0d10;
 }
-a.publicita:not(.race-go):hover {
+a.publicita:hover {
   background: #ffd467;
 }
 

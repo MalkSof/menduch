@@ -1,6 +1,7 @@
 // What you see: the hall, the rival, your sword and the sparks. Everything is drawn here with simple
 // shapes and painted canvases, so there is nothing to download but three.js.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { carteles } from '../comun/carteles.js';
 import { lienzo, malla, mate } from '../ping-pong/piezas.js';
 import { PARADA, otro } from './duelo.js';
 import { ESGRIMISTAS, Esgrimista, espada } from './esgrimista.js';
@@ -210,6 +211,7 @@ export class Escena {
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.r.setSize(innerWidth, innerHeight, false);
     const ancho = innerWidth / this.vistas.length;
+    this.poner.acomodar(ancho / innerHeight);
     for (const v of this.vistas) this.puestos[v].encuadrar(ancho / innerHeight);
   }
   vestir(i) {
@@ -405,6 +407,7 @@ export class Escena {
       x.font = '64px "Alfa Slab One", Georgia, serif';
       x.fillText('MENDUCH', w / 2, h * 0.72);
     });
+    const poner = (this.poner = carteles('esgrima'));
     for (const lado of [-1, 1]) {
       const pared = malla(
         new T.PlaneGeometry(12, 5),
@@ -425,6 +428,13 @@ export class Escena {
         );
         if (lado > 0) b.rotation.y = Math.PI;
         s.add(b);
+      }
+      // The advertisers, on the panelling under the cloths.
+      for (const [i, x] of [-1.9, 1.9].entries()) {
+        const angosta = [1.7, Math.sign(x) * 1.2, 1.15];
+        s.add(
+          poner(lado < 0 ? i : 1 - i, 2.2, x, 1.05, lado * 5.5, lado > 0 ? Math.PI : 0, angosta),
+        );
       }
       for (const x of [-3.5, 0, 3.5]) this.farol(x, 2.5, lado * 5.5);
       const costado = malla(

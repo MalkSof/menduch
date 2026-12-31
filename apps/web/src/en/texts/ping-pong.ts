@@ -20,8 +20,6 @@ export default {
   'Terminó el partido': 'The match is over',
   'Otra vez': 'Again',
   'TENIS DE MESA': 'TABLE TENNIS',
-  'IA y sistemas a medida': 'AI and custom software',
-  'tu negocio acá': 'your business here',
   'Ping pong gratis en el navegador: escaneás un QR y tu celular es la paleta. Pegale de derecha, de revés o con efecto. Sin descargar nada.':
     'Free ping pong game in your browser: scan a QR code and your phone becomes the paddle. Forehand, backhand or spin. Play solo or with a friend, nothing to download.',
   'Ping pong: tu celu es la paleta': 'Ping pong: your phone is the paddle',
