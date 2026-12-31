@@ -50,7 +50,8 @@
         "apps/web/public/boxeo/**",
         "apps/web/public/basquet/**",
         "apps/web/public/tenis/**",
-        "apps/web/public/golf/**"
+        "apps/web/public/golf/**",
+        "apps/web/public/amigos/**"
       ],
       "rules": {
         "import/no-absolute-path": "off"
