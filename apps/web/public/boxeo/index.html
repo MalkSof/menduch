@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Boxeo con la cámara, gratis: tirá golpes de verdad | Menduch</title>
+    <meta
+      name="description"
+      content="Boxeo gratis en el navegador: la cámara de la compu o del celu ve tus golpes y tu guardia. Pegá, cubrite y ganale al rival. Sin descargar nada."
+    />
+    <link rel="canonical" href="https://menduch.com/boxeo/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Menduch" />
+    <meta property="og:url" content="https://menduch.com/boxeo/" />
+    <meta property="og:title" content="Boxeo con la cámara" />
+    <meta
+      property="og:description"
+      content="Tirá golpes de verdad y cubrite: la cámara te ve. Gratis y sin descargar."
+    />
+    <meta property="og:image" content="https://menduch.com/boxeo/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0f1d2e" />
+    <link rel="icon" href="icono.svg" />
+    <script src="/hit.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400..900&display=swap"
+    />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <canvas id="escena" aria-hidden="true"></canvas>
+    <div id="dolor"></div>
+
+    <main id="menu" class="pagina">
+      <header>
+        <h1>Boxeo</h1>
+        <p>Tirá golpes de verdad. La cámara te ve.</p>
+      </header>
+      <section aria-labelledby="tRival">
+        <h2 id="tRival">1. Elegí rival</h2>
+        <div id="rivales" role="radiogroup" aria-labelledby="tRival"></div>
+      </section>
+      <section aria-labelledby="tCamara">
+        <h2 id="tCamara">2. Elegí la cámara</h2>
+        <div id="camaras">
+          <button class="boton" id="aca" type="button">Usar esta cámara</button>
+          <button class="boton claro" id="celu" type="button">Usar la del celu</button>
+        </div>
+        <p id="aviso" role="status"></p>
+        <p class="nota">
+          La imagen no se guarda ni se manda a ningún lado.
+          <button class="suelto" id="sin" type="button">Jugar sin cámara</button>
+        </p>
+      </section>
+      <a class="volver" href="/">Volver a Menduch</a>
+    </main>
+
+    <main id="prueba" class="pagina" hidden>
+      <section id="paraCelu" hidden>
+        <h2>Escaneá con el celu</h2>
+        <canvas
+          id="qr"
+          width="328"
+          height="328"
+          role="img"
+          aria-label="Código QR para usar la cámara del celu"
+        ></canvas>
+        <p>Apoyá el celu parado al lado de la pantalla.</p>
+        <p class="nota">
+          ¿No escanea? En el celu entrá a <b id="link"></b> y poné <b id="codigo">······</b>
+        </p>
+      </section>
+      <section id="ensayo" hidden>
+        <h2 id="tEnsayo" role="status">Prendiendo la cámara</h2>
+        <div id="espejo"><canvas id="cuerpo"></canvas></div>
+        <ol id="pasos">
+          <li id="pI">Pegá con la izquierda</li>
+          <li id="pD">Pegá con la derecha</li>
+          <li id="pG">Cubrite: los dos puños en la cara</li>
+        </ol>
+      </section>
+      <div id="abajo">
+        <button class="boton" id="saltar" type="button" hidden>Empezar</button>
+        <button class="suelto" id="atras" type="button">Volver</button>
+      </div>
+    </main>
+
+    <div id="juego" hidden>
+      <div id="barras">
+        <div class="barra">
+          <span>Vos</span>
+          <div><i id="vYo"></i></div>
+        </div>
+        <div id="reloj"><b id="seg">45</b><small id="asalto">Asalto 1</small></div>
+        <div class="barra der">
+          <span id="nRival"></span>
+          <div><i id="vRival"></i></div>
+        </div>
+      </div>
+      <p id="cartel" role="status"></p>
+      <p id="orden"></p>
+      <canvas id="mini" width="200" height="150" aria-hidden="true"></canvas>
+      <p id="teclas" hidden></p>
+      <button id="cubrir" type="button" hidden>Cubrirse</button>
+      <div id="botones">
+        <button id="bSonido" type="button">Silenciar</button>
+        <button id="bPausa" type="button">Pausa</button>
+      </div>
+    </div>
+
+    <div id="pausa" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tPausa">En pausa</h2>
+        <p id="xPausa"></p>
+        <button class="boton" id="seguir" type="button">Seguir</button>
+        <button class="suelto" id="salir" type="button">Salir al menú</button>
+      </div>
+    </div>
+    <div id="fin" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tFin"></h2>
+        <p id="xFin"></p>
+        <dl>
+          <div>
+            <dt>Golpes que tiraste</dt>
+            <dd id="fTirados"></dd>
+          </div>
+          <div>
+            <dt>Los que entraron</dt>
+            <dd id="fMetidos"></dd>
+          </div>
+          <div>
+            <dt>Los que tapaste</dt>
+            <dd id="fTapados"></dd>
+          </div>
+        </dl>
+        <button class="boton" id="otra" type="button">Revancha</button>
+        <p class="nota" id="xOtra">O cubrite dos segundos para la revancha.</p>
+        <button class="suelto" id="salir2" type="button">Cambiar de rival</button>
+      </div>
+    </div>
+    <noscript>Para jugar hace falta JavaScript.</noscript>
+    <script type="module" src="juego.js"></script>
+  </body>
+</html>

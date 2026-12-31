@@ -48,6 +48,10 @@ describe('phone as a controller', () => {
     phone.emit('m', ['x']);
     phone.emit('m', [1, -0.5, 3]);
     expect(await steer).toEqual([1, -0.5, 3]);
+    // The camera games pack a whole body in numbers of 52 bits.
+    const body = next(pc, 'm');
+    phone.emit('m', [2, 2 ** 52 - 1]);
+    expect(await body).toEqual([2, 2 ** 52 - 1]);
     const back = next(phone, 'm');
     pc.emit('m', [2, 1]);
     expect(await back).toEqual([2, 1]);

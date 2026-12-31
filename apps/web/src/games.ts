@@ -75,6 +75,19 @@ export const GAMES: readonly Game[] = [
     genre: 'Deportes',
   },
   {
+    id: 'boxeo',
+    name: { es: 'Boxeo', en: 'Boxing' },
+    href: '/boxeo/',
+    image: '/assets/boxeo/portada-1.webp',
+    color: '#1b4468',
+    text: {
+      es: 'Tirá golpes de verdad y cubrite: la cámara te ve.',
+      en: 'Throw real punches and cover up: the camera sees you.',
+    },
+    needs: CAMERA,
+    genre: 'Deportes',
+  },
+  {
     id: 'basquet',
     name: { es: 'Básquet', en: 'Basketball' },
     href: '/basquet/',
