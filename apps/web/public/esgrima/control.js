@@ -200,8 +200,8 @@ $('centrar').addEventListener('click', centrar);
 // ---------------------------------------------------------------- what the computer says
 let aviso = null;
 const DICE = [
-  'Apuntá a la pantalla de la compu y tocá Jugar',
-  'Mirá la compu',
+  'Apuntá con el celu a la pantalla de la compu y tocá Jugar',
+  '',
   '',
   'En pausa',
   'Terminó el duelo',
@@ -210,7 +210,8 @@ const BOTON = ['Jugar', 'Pausa', 'Pausa', 'Seguir', 'Revancha'];
 const poner = (id, t) => {
   if ($(id).textContent !== t) $(id).textContent = t;
 };
-function contar([estado, mios, suyos, n, que, ms]) {
+const LADO = ['Mirá la compu', 'Jugador 1: mirá la izquierda', 'Jugador 2: mirá la derecha'];
+function contar([estado, mios, suyos, n, que, ms, lado = 0]) {
   if (aviso === null) aviso = n;
   else if (n !== aviso) {
     aviso = n;
@@ -222,6 +223,6 @@ function contar([estado, mios, suyos, n, que, ms]) {
     }
   }
   poner('tantos', estado === 0 ? '' : `${mios}-${suyos}`);
-  poner('dice', DICE[estado] ?? '');
+  poner('dice', estado === 1 ? LADO[lado] : (DICE[estado] ?? ''));
   poner('accion', BOTON[estado] ?? 'Jugar');
 }
