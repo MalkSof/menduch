@@ -16,8 +16,10 @@
       var link =
         e.target.closest && e.target.closest('.malka-ad a, a[href^="https://malkadigital.com"]');
       var ask = e.target.closest && e.target.closest('.publicita');
-      if (!link && !ask) return;
-      var path = '/aviso/' + (ask ? 'publicitar' : location.pathname.split('/')[1]);
+      var channel = e.target.closest && e.target.closest('a[href*="youtube.com/@Malka_Digital"]');
+      if (!link && !ask && !channel) return;
+      var place = channel ? 'youtube' : ask ? 'publicitar' : location.pathname.split('/')[1];
+      var path = '/aviso/' + place;
       var click = new Blob([JSON.stringify({ path: path })], { type: 'application/json' });
       navigator.sendBeacon('/api/hit', click);
     });

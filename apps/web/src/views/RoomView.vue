@@ -7,6 +7,7 @@ import ChessBoard from '../components/ChessBoard.vue';
 import DtOrders from '../components/DtOrders.vue';
 import { advertiseWhatsapp } from '../lib/malka';
 import MalkaAd from '../components/MalkaAd.vue';
+import YoutubeChannel from '../components/YoutubeChannel.vue';
 import RoomSidebar from '../components/RoomSidebar.vue';
 import TrucoTable from '../components/TrucoTable.vue';
 import { api } from '../lib/api';
@@ -332,6 +333,7 @@ const play = (move: string) => actions.play(move);
             />
             <template v-if="resultText">
               <MalkaAd placement="result" class="mt-4" />
+              <YoutubeChannel />
               <a class="publicita" :href="advertiseWhatsapp" target="_blank" rel="noopener">
                 <b>{{ t('ads.title') }}</b> <span>{{ t('ads.cta') }}</span>
               </a>

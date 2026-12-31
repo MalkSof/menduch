@@ -20,11 +20,15 @@ export const malkaWhatsapp = `https://wa.me/5491169014504?text=${encodeURICompon
 /** Where other businesses ask to advertise on Menduch. */
 export const advertiseWhatsapp = `https://wa.me/5491169014504?text=${encodeURIComponent('Hola MalkaDigital, vengo de Menduch y quiero publicitar mi negocio.')}`;
 
-/** Counts clicks on the ads and on every link to MalkaDigital, for the ads table of /admin. */
+/** MalkaDigital's channel: programming, starting a business and personal growth. */
+export const malkaYoutube = 'https://www.youtube.com/@Malka_Digital';
+
+/** Counts clicks on the ads, the YouTube channel and every link to MalkaDigital, for the ads table of /admin. */
 export function countMalkaClicks(): void {
   document.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
     if (e.target.closest('.publicita')) return hit('/aviso/publicitar');
+    if (e.target.closest(`a[href="${malkaYoutube}"]`)) return hit('/aviso/youtube');
     const link = e.target.closest<HTMLAnchorElement>(
       '.malka-ad a, a[href^="https://malkadigital.com"]',
     );

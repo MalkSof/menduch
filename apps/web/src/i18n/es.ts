@@ -339,6 +339,8 @@ export default {
     lobbyText:
       'Menduch lo hizo MalkaDigital. Hacemos que Claude y ChatGPT trabajen con tu sistema: ventas, facturación, stock, atención al cliente.',
     lobbyCta: 'Conocé MalkaDigital',
+    youtube: 'Mirá nuestro canal de YouTube',
+    youtubeText: 'Programación, emprender y crecimiento personal',
     whatsapp: 'Escribinos por WhatsApp',
     agentsText:
       'Este servidor MCP lo desarrolló MalkaDigital. Conectamos el software de tu empresa a Claude, ChatGPT y otros agentes de IA.',
@@ -388,6 +390,7 @@ export default {
       clicks: 'Clics',
       places: {
         publicitar: 'Pidieron publicitar su negocio',
+        youtube: 'Entraron al canal de YouTube',
         footer: 'Pie de página',
         lobby: 'Portada',
         agents: 'Página de agentes',

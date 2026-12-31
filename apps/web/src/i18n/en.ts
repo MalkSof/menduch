@@ -341,6 +341,8 @@ const en: typeof es = {
     lobbyText:
       'Menduch is built by MalkaDigital. We make Claude and ChatGPT work with your systems: sales, invoicing, inventory, customer support.',
     lobbyCta: 'Meet MalkaDigital',
+    youtube: 'Watch our YouTube channel',
+    youtubeText: 'Programming, starting a business and personal growth, in Spanish',
     whatsapp: 'Message us on WhatsApp',
     agentsText:
       'This MCP server was built by MalkaDigital. We connect your company software to Claude, ChatGPT and other AI agents.',
@@ -390,6 +392,7 @@ const en: typeof es = {
       clicks: 'Clicks',
       places: {
         publicitar: 'Asked to advertise their business',
+        youtube: 'Opened the YouTube channel',
         footer: 'Footer',
         lobby: 'Home page',
         agents: 'Agents page',

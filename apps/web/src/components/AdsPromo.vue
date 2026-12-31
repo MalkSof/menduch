@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n';
 import { advertiseWhatsapp } from '../lib/malka';
 import MalkaAd from './MalkaAd.vue';
+import YoutubeChannel from './YoutubeChannel.vue';
 
 /** Advertising on the home page: the space for other businesses, and the studio that made the site. */
 const { t } = useI18n();
@@ -28,4 +29,5 @@ const { t } = useI18n();
     </div>
   </section>
   <MalkaAd placement="lobby" class="mt-8" />
+  <YoutubeChannel />
 </template>
