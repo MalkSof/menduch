@@ -106,12 +106,12 @@ describe('the match', () => {
     const still = play(2, 5, 0.05, 0).log.filter((l) => l.que === 'punto' && l.d.quien === 'rival');
     expect(still.some((l) => l.d.motivo === 'lejos')).toBe(true);
     const p = new Partido({ rival: RIVALES[0], primero: 'rival', azar: () => 0.5 });
-    let reason = '';
+    const reasons: string[] = [];
     p.avisar = (que: string, d: { motivo: string }) => {
-      if (que === 'punto') reason ||= d.motivo;
+      if (que === 'punto') reasons.push(d.motivo);
     };
-    for (let i = 0; i < 600 && !reason; i++) p.avanzar(1 / 60, p.lugar?.x ?? 0);
-    expect(reason).toBe('pasó');
+    for (let i = 0; i < 600 && reasons.length === 0; i++) p.avanzar(1 / 60, p.lugar?.x ?? 0);
+    expect(reasons).toEqual(['pasó']);
   });
 });
 

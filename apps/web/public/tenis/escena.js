@@ -11,6 +11,22 @@ const VOS = 4;
 const COLORES = ['#1d6fb8', '#8f3a91', '#1f5a46'];
 /** A generator that always paints the same city. */
 const dados = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
+const piso = (geo) => geo.rotateX(-Math.PI / 2);
+/** The green canvas around the court, with something written on it. */
+const lona = (largo, pintar) =>
+  mate('#fff', {
+    map: lienzo(largo * 64, 160, (x, w, h) => {
+      x.fillStyle = '#174a39';
+      x.fillRect(0, 0, w, h);
+      x.fillStyle = '#ffffff12';
+      for (let i = 0; i < w; i += 128) x.fillRect(i, 0, 3, h);
+      x.fillStyle = '#f6ecd2';
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.font = '74px "Alfa Slab One", Georgia, serif';
+      pintar(x, w, h);
+    }),
+  });
 
 export class Escena {
   constructor(canvas) {
@@ -44,7 +60,6 @@ export class Escena {
       this.s.add(m);
       return m;
     };
-    const piso = (geo) => geo.rotateX(-Math.PI / 2);
     this.sombra = plano(piso(new T.CircleGeometry(0.13, 24)), '#000', 0.5);
     this.lugar = plano(piso(new T.RingGeometry(0.5, 0.62, 48)), '#fff', 0.9);
     this.marca = plano(piso(new T.CircleGeometry(0.12, 20)), '#fff4d8', 0);
@@ -218,12 +233,12 @@ export class Escena {
       }
       raya(0, -s, 0, s);
     });
-    const piso = malla(
+    const suelo = malla(
       new T.PlaneGeometry(W, L).rotateX(-Math.PI / 2),
       mate('#fff', { map: tierra, roughness: 1 }),
     );
-    piso.castShadow = false;
-    this.s.add(piso);
+    suelo.castShadow = false;
+    this.s.add(suelo);
 
     const hilos = lienzo(1024, 90, (x, w, h) => {
       x.fillStyle = '#10181555';
@@ -302,20 +317,6 @@ export class Escena {
     s.add(pared);
     s.background = new T.Color('#4f8fc4');
 
-    const lona = (largo, pintar) =>
-      mate('#fff', {
-        map: lienzo(largo * 64, 160, (x, w, h) => {
-          x.fillStyle = '#174a39';
-          x.fillRect(0, 0, w, h);
-          x.fillStyle = '#ffffff12';
-          for (let i = 0; i < w; i += 128) x.fillRect(i, 0, 3, h);
-          x.fillStyle = '#f6ecd2';
-          x.textAlign = 'center';
-          x.textBaseline = 'middle';
-          x.font = '74px "Alfa Slab One", Georgia, serif';
-          pintar(x, w, h);
-        }),
-      });
     const fondo = malla(
       new T.PlaneGeometry(22, 2.5),
       lona(22, (x, w, h) => {
