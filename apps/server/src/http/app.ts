@@ -446,6 +446,7 @@ export function createApp(deps: { ctx: Ctx; auth: Auth; services: Services; env:
       '/camara/*',
       '/boxeo/*',
       '/basquet/*',
+      '/golf/*',
     ]) {
       app.use(game, async (c, next) => {
         await next();

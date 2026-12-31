@@ -18,6 +18,8 @@ eight neighbourhoods of Buenos Aires ([how it was built from open data](https://
 And **[Ping pong](https://menduch.com/ping-pong/)**: scan a QR and your phone is the paddle, against the
 machine, a friend next to you or a friend far away. Its strokes come from the gyroscope.
 
+Or **[Golf](https://menduch.com/golf/)**: the phone is the club, over five holes, for one to four players.
+
 [Quickstart](#quickstart) · [Connect your agent](#connect-your-agent-in-1-minute) · [How it works](#how-it-works) · [Contributing](CONTRIBUTING.md)
 
 ![A truco table on Menduch](docs/images/table.jpg)

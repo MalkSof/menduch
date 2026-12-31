@@ -40,6 +40,8 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'ping-pong', 'juego.js'), 'export {}');
   mkdirSync(join(dir, 'basquet'));
   writeFileSync(join(dir, 'basquet', 'juego.js'), 'export {}');
+  mkdirSync(join(dir, 'golf'));
+  writeFileSync(join(dir, 'golf', 'juego.js'), 'export {}');
   const env = { ...TEST_ENV, WEB_DIST: dir };
   m = await createMenduch(env, {
     database: await connectPglite('memory'),
@@ -67,7 +69,7 @@ describe('single-origin production mode', () => {
     expect(res.headers.get('cache-control')).toContain('immutable');
   });
 
-  it.each(['vuelta-portena', 'ping-pong', 'basquet'])(
+  it.each(['vuelta-portena', 'ping-pong', 'basquet', 'golf'])(
     'revalidates the files of %s, so a deploy never mixes old and new modules',
     async (game) => {
       const first = await m.app.request(`/${game}/juego.js`);
