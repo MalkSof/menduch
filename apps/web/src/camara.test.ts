@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 // The camera shared by the games (apps/web/public/camara) ships as plain modules, without types.
 import {
   PUNTOS,
+  Pareja,
   Reloj,
   armarCuerpo,
   desempaquetar,
@@ -37,6 +38,7 @@ describe('camera bodies', () => {
     expect(sent.every(Number.isSafeInteger)).toBe(true);
     const back: Body = desempaquetar(JSON.parse(JSON.stringify(sent)));
     expect(back.t).toBe(70_123 % 65_536);
+    expect(desempaquetar(empaquetar({ ...c, quien: 1 })).quien).toBe(1);
     expect(back.ancho).toBeCloseTo(9 / 16, 2);
     for (const n of PUNTOS as string[]) {
       expect(back.p![n]!.x).toBeCloseTo(c.p![n]!.x, 2);
@@ -62,5 +64,29 @@ describe('camera bodies', () => {
     const got = late.map((d, i) => clock.pasar((65_450 + i * 33) % 65_536, 1000 + i * 33 + d));
     for (let i = 2; i < got.length; i++) expect(got[i]! - got[i - 1]!).toBeCloseTo(33, -0.5);
     expect(got.at(-1)).toBeLessThanOrEqual(1000 + 6 * 33 + 5);
+  });
+
+  it('knows who is who with two people, also when they cross or one hides', () => {
+    const at = (x: number) => ({
+      p: { hombroI: { x: x - 0.1, y: 0.4 }, hombroD: { x: x + 0.1, y: 0.4 } },
+    });
+    const pair = new Pareja();
+    let t = 0;
+    const see = (...xs: number[]) =>
+      (pair.repartir(xs.map(at), 1.6, (t += 40)) as { p: { hombroI: { x: number } } | null }[]).map(
+        (c) => c.p && Math.round((c.p.hombroI.x + 0.1) * 100) / 100,
+      );
+    expect(see(1.2, 0.4)).toEqual([0.4, 1.2]);
+    // The first one walks to the other side, passing by, and the detector's order means nothing.
+    for (let x = 0.4; x < 1.1; x += 0.05) see(1.2 - (x - 0.4), x);
+    const [first, second] = see(0.5, 1.1);
+    expect([first, second]).toEqual([1.1, 0.5]);
+    expect(see(0.52)).toEqual([null, 0.52]);
+    expect(see(1.08)).toEqual([1.08, null]);
+    expect(see(1.08, 1.1, 0.5)).toEqual([1.08, 0.5]); // the same person twice
+    expect(see()).toEqual([null, null]);
+    // Long gone: the sides count again.
+    t += 5000;
+    expect(see(1.2)).toEqual([null, 1.2]);
   });
 });

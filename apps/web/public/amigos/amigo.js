@@ -2,7 +2,7 @@
 // that explains it, the same in every game. What the messages say is each game's business.
 //
 //   const amigo = new Amigo({ cambio: (hay) => {}, llega: (numeros) => {} });
-//   ficha.append(panelAmigo(amigo));
+//   ficha.append(panelAmigo(amigo, 'al boxeo'));
 //   const codigo = Amigo.invitacion();          // the page was opened from an invitation
 //   if (codigo) amigo.entrar(codigo); else amigo.invitar();
 //   amigo.mandar([1, 2, 3]);                    // up to 9 numbers
@@ -10,6 +10,7 @@
 // Messages can get lost, so each one has to carry the whole state. The one that invites is
 // `soy === 'anfitrion'` and runs the match. Neither side has to do anything after a cut: both keep
 // trying, `cambio(false)` and `cambio(true)` say how it goes, and the link stays the same.
+import { invitar } from '../comun/invitar.js';
 import { Enlace } from '../vuelta-portena/enlace.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 
@@ -145,19 +146,19 @@ const ESTILO = `
 .amigo-dice::before{content:'';flex:none;width:16px;height:16px;border-radius:50%;background:#e39a12}
 .amigo.esta .amigo-dice::before{background:#1f9d4d}
 .amigo-manda{display:grid;gap:14px}
-.amigo-botones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.amigo-botones a,.amigo-botones button{display:grid;place-items:center;min-height:60px;padding:8px 16px;border:0;border-radius:10px;
-font:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer;background:#dfe6ec;color:#14202c}
-.amigo-botones a{background:#117a3d;color:#fff}
+.amigo button{min-height:64px;padding:8px 16px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:22px;cursor:pointer;
+background:#f2c14b;color:#16202c}
+.amigo button:focus-visible{outline:3px solid #1c6fd1;outline-offset:3px}
+.amigo-nota:empty{display:none}
+.amigo-nota{overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .amigo-lado{display:flex;align-items:center;gap:14px}
-.amigo-lado canvas{width:128px;height:128px;flex:none;border-radius:6px}
-.amigo-link{overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}`;
+.amigo-lado canvas{width:128px;height:128px;flex:none;border-radius:6px}`;
 
 /**
- * How to bring a friend, with the buttons to do it. Follows the connection by itself. `invita`
- * is the message that goes with the link.
+ * How to bring a friend, with the button to do it. Follows the connection by itself. `juego` is
+ * as in "Te invito a jugar al boxeo".
  */
-export function panelAmigo(amigo, { invita = '¡Jugá conmigo en Menduch! Tocá acá:' } = {}) {
+export function panelAmigo(amigo, juego) {
   if (!document.getElementById('amigo-estilo')) {
     const e = document.createElement('style');
     e.id = 'amigo-estilo';
@@ -169,22 +170,19 @@ export function panelAmigo(amigo, { invita = '¡Jugá conmigo en Menduch! Tocá 
   d.innerHTML = `
     <p class="amigo-dice" role="status"></p>
     <div class="amigo-manda">
-      <div class="amigo-botones">
-        <a target="_blank" rel="noopener">Mandar por WhatsApp</a>
-        <button type="button">Copiar el link</button>
-      </div>
-      <p class="amigo-link" hidden></p>
+      <button type="button">Mandar el link</button>
+      <p class="amigo-nota" role="status"></p>
       <div class="amigo-lado">
-        <canvas width="328" height="328" role="img" aria-label="Código QR para que entre tu amigo"></canvas>
-        <p><b>¿Está al lado tuyo?</b><br />Que apunte la cámara de su celu acá.</p>
+        <canvas width="328" height="328" role="img" aria-label="Dibujo de cuadraditos para que entre tu amigo"></canvas>
+        <p><b>¿Tu amigo está al lado?</b><br />Que apunte la cámara de su celu a este dibujo.</p>
       </div>
     </div>`;
   const ver = (q) => d.querySelector(q);
   let dibujado = null;
   const pintar = () => {
-    const anfitrion = amigo.soy !== 'visita';
-    let t = anfitrion ? 'Mandale el link a tu amigo' : 'Buscando a tu amigo';
-    if (anfitrion && !amigo.link) t = 'Preparando el link';
+    let t = 'Esperando a tu amigo';
+    if (amigo.soy === 'visita') t = 'Buscando a tu amigo';
+    else if (!amigo.link) t = 'Preparando el link';
     if (amigo.texto) t = amigo.texto;
     if (amigo.hay) t = '¡Tu amigo ya está!';
     if (ver('.amigo-dice').textContent !== t) ver('.amigo-dice').textContent = t;
@@ -192,20 +190,11 @@ export function panelAmigo(amigo, { invita = '¡Jugá conmigo en Menduch! Tocá 
     ver('.amigo-manda').hidden = amigo.hay || !amigo.link;
     if (amigo.link && amigo.link !== dibujado) {
       dibujado = amigo.link;
-      ver('a').href = `https://wa.me/?text=${encodeURIComponent(`${invita} ${amigo.link}`)}`;
-      ver('.amigo-link').textContent = amigo.link;
       dibujarQR(ver('canvas'), amigo.link);
     }
   };
-  ver('button').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(amigo.link);
-      ver('button').textContent = 'Link copiado';
-      setTimeout(() => (ver('button').textContent = 'Copiar el link'), 2000);
-    } catch {
-      ver('.amigo-link').hidden = false; // to copy by hand
-    }
-  });
+  const boton = ver('button');
+  boton.addEventListener('click', () => void invitar(boton, amigo.link, juego, ver('.amigo-nota')));
   amigo.oyentes.add(pintar);
   pintar();
   return d;

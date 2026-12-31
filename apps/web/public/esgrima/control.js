@@ -119,7 +119,7 @@ $('conectar').addEventListener('click', () => void conectar());
 async function conectar() {
   if (codigo.length !== 6 || !$('pide').hidden) codigo = $('codigo').value.trim().toUpperCase();
   if (!/^[A-Z]{6}$/.test(codigo)) {
-    $('nota').textContent = 'El código tiene 6 letras.';
+    $('nota').textContent = 'Son 6 letras. Fijate en la compu.';
     return;
   }
   $('conectar').disabled = true;
@@ -129,9 +129,7 @@ async function conectar() {
   void pantalla();
   void prender();
   if (!(await permiso)) {
-    afuera(
-      'El celu no dio permiso para leer el movimiento. Cerrá esta página, volvé a escanear y tocá Permitir.',
-    );
+    afuera('Falta tocar Permitir. Cerrá esta página, apuntá otra vez al dibujo y tocá Permitir.');
     return;
   }
   cable?.cerrar();
@@ -200,17 +198,18 @@ $('centrar').addEventListener('click', centrar);
 // ---------------------------------------------------------------- what the computer says
 let aviso = null;
 const DICE = [
-  'Apuntá a la pantalla de la compu y tocá Jugar',
-  'Mirá la compu',
+  'Apuntá con el celu a la pantalla de la compu y tocá Jugar',
+  '',
   '',
   'En pausa',
   'Terminó el duelo',
 ];
-const BOTON = ['Jugar', 'Pausa', 'Pausa', 'Seguir', 'Revancha'];
+const BOTON = ['Jugar', 'Pausa', 'Pausa', 'Seguir', 'Jugar otra vez'];
 const poner = (id, t) => {
   if ($(id).textContent !== t) $(id).textContent = t;
 };
-function contar([estado, mios, suyos, n, que, ms]) {
+const LADO = ['Mirá la compu', 'Jugador 1: mirá la izquierda', 'Jugador 2: mirá la derecha'];
+function contar([estado, mios, suyos, n, que, ms, lado = 0]) {
   if (aviso === null) aviso = n;
   else if (n !== aviso) {
     aviso = n;
@@ -222,6 +221,6 @@ function contar([estado, mios, suyos, n, que, ms]) {
     }
   }
   poner('tantos', estado === 0 ? '' : `${mios}-${suyos}`);
-  poner('dice', DICE[estado] ?? '');
+  poner('dice', estado === 1 ? LADO[lado] : (DICE[estado] ?? ''));
   poner('accion', BOTON[estado] ?? 'Jugar');
 }

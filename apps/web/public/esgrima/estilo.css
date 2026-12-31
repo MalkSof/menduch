@@ -21,7 +21,7 @@ body {
   background: var(--noche);
   color: var(--papel);
   font:
-    500 17px/1.4 Archivo,
+    500 19px/1.4 Archivo,
     system-ui,
     sans-serif;
   -webkit-user-select: none;
@@ -66,15 +66,12 @@ button {
   inset: 0;
   overflow: auto;
   display: grid;
-  grid-template-columns: minmax(0, 520px) minmax(0, 400px);
+  grid-template-columns: minmax(0, 600px);
   align-content: safe center;
   justify-content: center;
-  gap: 20px 24px;
+  gap: 24px;
   padding: 24px;
   background: #0b1120d9;
-}
-#menu header {
-  grid-column: 1/-1;
 }
 h1 {
   font-size: clamp(48px, min(9vw, 13vh), 104px);
@@ -87,11 +84,11 @@ h1 {
   .soloCelu {
     display: block;
     font-weight: 800;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--oro);
+    color: var(--tinta);
   }
-}
-#menu header p {
-  font-size: 20px;
-  margin-top: 8px;
 }
 .ficha {
   background: var(--papel);
@@ -101,11 +98,6 @@ h1 {
   display: grid;
   gap: 16px;
   align-content: start;
-}
-#sinCelu,
-#conCelu {
-  display: grid;
-  gap: 16px;
 }
 .qr {
   display: grid;
@@ -127,33 +119,20 @@ h1 {
   margin-top: 10px;
 }
 .nota {
-  font-size: 15px;
+  font-size: 18px;
   color: #4c564f;
 }
 #codigo {
   letter-spacing: 0.08em;
 }
-#faltaAmigo {
-  display: grid;
-  gap: 12px;
-}
-.qr.chico {
-  grid-template-columns: 124px minmax(0, 1fr);
-}
-#amigo .suelto {
-  justify-self: start;
-}
-#linkAmigo {
-  overflow-wrap: anywhere;
-  user-select: text;
-  -webkit-user-select: text;
-}
-#aviso:empty,
-#linkAmigo:empty {
+#aviso:empty {
   display: none;
 }
 #aviso {
-  color: #98202f;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--oro);
+  color: var(--tinta);
   font-weight: 700;
 }
 /* The three things to know, each ticked once it has been done. */
@@ -188,37 +167,136 @@ h1 {
 #regla {
   font-weight: 700;
 }
-#rivales {
+/* The first screen: two buttons and three drawings. */
+#inicio {
+  display: grid;
+  gap: 20px;
+  text-align: center;
+  justify-items: center;
+}
+.frase {
+  font-size: 26px;
+  font-weight: 700;
+}
+.dos {
+  display: grid;
+  gap: 14px;
+  width: min(420px, 100%);
+}
+.dos .boton {
+  min-height: 84px;
+  font-size: 30px;
+}
+.como {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 20px;
+  font-weight: 800;
+}
+.como svg {
+  display: block;
+  width: 72px;
+  margin: 0 auto 8px;
+}
+.ficha h2 {
+  font-size: 32px;
+}
+.grandes {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 12px;
+}
+.grandes button {
+  padding: 18px 12px;
+  border-radius: 12px;
+  background: #e9dcb8;
+  font-size: 22px;
+}
+.grandes svg,
+.dibujo svg {
+  display: block;
+  width: 110px;
+  margin: 0 auto 10px;
+}
+.grandes button:hover {
+  background: var(--oro);
+}
+kbd {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 3px solid currentColor;
+  border-radius: 10px;
+  font: 800 28px/1 system-ui;
+}
+kbd.barra {
+  width: 56px;
+  height: 24px;
+}
+#notaLink:empty {
+  display: none;
+}
+#notaLink {
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.espera {
+  padding: 14px;
+  border-radius: 10px;
+  background: #e9dcb8;
+  font-weight: 800;
+  text-align: center;
+}
+#rivales {
+  display: grid;
+  gap: 12px;
 }
 #rivales button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: #e9dcb8;
+  font-size: 19px;
   text-align: left;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: #ebddb9;
-  min-height: 60px;
 }
 #rivales b {
   display: block;
+  font-size: 26px;
   font-weight: 800;
 }
-#rivales small {
-  font-size: 15px;
+#rivales button:hover {
+  background: var(--oro);
 }
-#rivales [aria-checked='true'] {
-  background: var(--azul);
-  color: var(--papel);
+/* As many swords as it is hard. */
+#rivales i {
+  display: flex;
+}
+#rivales svg {
+  width: 38px;
+  height: 38px;
 }
 .boton {
-  min-height: 56px;
+  min-height: 68px;
   padding: 0 28px;
-  border-radius: 8px;
-  background: var(--rojo);
-  color: #fff;
+  border-radius: 14px;
+  background: #f2c14b;
+  color: #16202c;
   font-weight: 800;
-  font-size: 21px;
+  font-size: 26px;
+}
+.boton.otro {
+  background: var(--papel);
 }
 .boton:disabled {
   background: #cdbf98;
@@ -226,19 +304,21 @@ h1 {
   cursor: default;
 }
 .boton:hover:enabled {
-  background: #98202f;
+  background: #ffd36b;
 }
 .suelto {
-  min-height: 44px;
+  min-height: 56px;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .volver {
-  grid-column: 1/-1;
-  justify-self: start;
+  justify-self: center;
   padding: 8px 0;
   color: var(--papel);
+}
+.ficha .volver {
+  color: inherit;
 }
 
 #juego {
@@ -294,6 +374,20 @@ h1 {
     scale: 2.4;
   }
 }
+/* Side by side, each half has its own orders. */
+.juntos .orden {
+  font-size: clamp(18px, 2vw, 28px);
+  max-width: 46%;
+}
+.juntos #ordenYo {
+  left: 25%;
+}
+.juntos #ordenRival {
+  left: 75%;
+}
+.orden.espera {
+  background: #c9ccd6;
+}
 /* Side by side: a line between both views. */
 .juntos #juego::before {
   content: '';
@@ -310,15 +404,15 @@ h1 {
   pointer-events: auto;
 }
 #arribaDer button {
-  min-height: 44px;
+  min-height: 56px;
   padding: 0 14px;
   border-radius: 8px;
   background: #0b1120b3;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 18px;
 }
 /* What to do right now, with a drawing of the sword. */
-#orden {
+.orden {
   position: absolute;
   bottom: max(28px, env(safe-area-inset-bottom));
   left: 50%;
@@ -336,18 +430,18 @@ h1 {
   opacity: 0;
   transition: opacity 0.1s;
 }
-#orden.ve {
+.orden.ve {
   opacity: 1;
 }
-#orden svg {
+.orden svg {
   width: 1.9em;
   height: 1.9em;
   flex: none;
 }
-#orden.bien {
+.orden.bien {
   background: #3ddc84;
 }
-#orden.pega {
+.orden.pega {
   background: var(--oro);
 }
 .gesto {
@@ -400,10 +494,6 @@ h1 {
   font-size: 36px;
 }
 @media (max-width: 860px) {
-  #menu {
-    grid-template-columns: minmax(0, 560px);
-    align-content: start;
-  }
   .lado span {
     width: auto;
     font-size: 14px;
