@@ -22,8 +22,14 @@ const MAX_SIGNAL = 12_000;
 
 const joinSchema = z.object({ code: z.string().max(12) });
 const signalSchema = z.string().max(MAX_SIGNAL);
-/** Steering, buttons or game state: a few numbers, forwarded as they came. */
-const messageSchema = z.array(z.number().min(-1e6).max(1e6)).min(1).max(10);
+/**
+ * Steering, buttons, game state or a body packed by the camera games: a few numbers, forwarded as
+ * they came.
+ */
+const messageSchema = z
+  .array(z.number().min(-Number.MAX_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER))
+  .min(1)
+  .max(10);
 
 interface Pair {
   code: string;

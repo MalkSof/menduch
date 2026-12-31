@@ -43,7 +43,11 @@
   },
   "overrides": [
     {
-      "files": ["apps/web/public/ping-pong/**"],
+      "files": [
+        "apps/web/public/ping-pong/**",
+        "apps/web/public/camara/**",
+        "apps/web/public/boxeo/**"
+      ],
       "rules": {
         "import/no-absolute-path": "off"
       }

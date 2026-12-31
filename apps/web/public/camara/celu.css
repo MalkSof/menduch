@@ -1,0 +1,108 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1d2420;
+  color: #f6ecd2;
+  font:
+    600 18px/1.4 Archivo,
+    system-ui,
+    sans-serif;
+}
+h1 {
+  font:
+    400 clamp(36px, 11vmin, 60px)/1.02 'Alfa Slab One',
+    Georgia,
+    serif;
+  margin: 0;
+}
+p {
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+  font-weight: 800;
+  border: 0;
+  border-radius: 10px;
+  min-height: 56px;
+  padding: 0 20px;
+  background: #f6ecd2;
+  color: #1d2420;
+}
+button:disabled {
+  opacity: 0.6;
+}
+#entrar {
+  height: 100%;
+  overflow: auto;
+  display: grid;
+  align-content: safe center;
+  gap: 22px;
+  padding: 28px;
+}
+#entrar ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+#entrar li + li {
+  margin-top: 8px;
+}
+#prender {
+  background: #ffd23f;
+  font-size: 22px;
+}
+#codigo {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 28px;
+}
+#nota:empty {
+  display: none;
+}
+.chico {
+  font-size: 15px;
+  opacity: 0.8;
+}
+#vista {
+  height: 100%;
+}
+#cuadro,
+#cuadro video,
+#cuadro canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#cuadro video {
+  transform: scaleX(-1);
+}
+#dice {
+  position: fixed;
+  inset: max(16px, env(safe-area-inset-top)) 16px auto;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #1d2420e6;
+  text-align: center;
+  font-size: 22px;
+}
+#botones {
+  position: fixed;
+  inset: auto 16px max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
