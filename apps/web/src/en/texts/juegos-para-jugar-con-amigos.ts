@@ -39,6 +39,7 @@ export default {
   Sí: 'Yes',
   'Compu y celular': 'Computer and phone',
   'Sí, por turnos': 'Yes, taking turns',
+  'Sí, uno tira y el otro la frena': 'Yes: one shoots, the other blocks',
   'Para jugar ya, solo con el celular': 'To play right now, with just your phone',
   'Carreras por Buenos Aires en Menduch': 'Buenos Aires racing on Menduch',
   'Una carrera corta por las calles del Centro, Palermo, Recoleta o San Telmo. Entran hasta ocho en la misma carrera.':

@@ -46,8 +46,8 @@ export default {
     'The camera sees your punches and your guard. There is an easy rival, a normal one and a hard one.',
   'Jugar: Boxeo': 'Play: Boxing',
   'Básquet en Menduch': 'Basketball on Menduch',
-  'Levantás los brazos para tirar. Cuando te quieren sacar la pelota, la llevás al otro lado.':
-    'Raise your arms to shoot. When they try to take the ball, move it to the other side.',
+  'Levantás los brazos para tirar. Cuando te quieren sacar la pelota, la llevás al otro lado. Con un amigo al lado, uno tira y el otro la frena.':
+    'Raise your arms to shoot. When they try to take the ball, move it to the other side. With a friend next to you, one shoots and the other blocks.',
   'Jugar: Básquet': 'Play: Basketball',
   'Tenis en Menduch': 'Tennis on Menduch',
   'Te movés a los costados y le pegás con el brazo. No hay que saber contar como en el tenis de verdad: cada pelota vale un punto.':

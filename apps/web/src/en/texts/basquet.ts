@@ -113,8 +113,10 @@ export default {
     'The camera sees your arms. Raise them and the ball flies to the hoop. When the defender tries to take it, move it to the other side.',
   'Cada partido dura un minuto. Hay un rival fácil, uno normal y uno difícil.':
     'Each game takes one minute. There is an easy rival, a normal one and a hard one.',
-  'Con un amigo pueden jugar en la misma pantalla o cada uno en su casa, con un link.':
-    'With a friend, play on the same screen or each at home, with a link.',
+  'Con un amigo al lado, uno tira y el otro levanta los brazos para frenarla. Después cambian.':
+    'With a friend next to you, one shoots and the other raises their arms to block it. Then you switch.',
+  'También pueden jugar cada uno en su casa, con un link.':
+    'You can also play each at home, with a link.',
   '¿No tenés cámara? Jugás con los botones de la pantalla o con las flechas y la barra de la compu.':
     'No camera? Play with the buttons on the screen, or with the arrow keys and the space bar on a computer.',
 } satisfies Dictionary;
