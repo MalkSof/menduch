@@ -633,6 +633,15 @@ kbd.barra {
     line-height: 1.1;
     text-align: left !important;
   }
+  /* Under the score there is no room for the buttons. */
+  #arribaDer {
+    top: auto;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .conDedo #arribaDer {
+    right: auto;
+    left: 16px;
+  }
   .orden {
     bottom: calc(max(28px, env(safe-area-inset-bottom)) + 110px);
     width: calc(100% - 32px);

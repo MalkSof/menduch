@@ -483,6 +483,8 @@ const DEL_BRAZO = {
   [PARADA]: ['¡Brazo para arriba!', figura('parada')],
   [ACOSTADA]: ['¡Brazo acostado!', figura('acostada')],
   ya: ['¡Ahora, pegale!', figura('pega'), 'pega'],
+  costado: ['Pegale de costado', figura('pega')],
+  arriba: ['Pegale de arriba', figura('pega')],
 };
 const ORDENES = {
   [PARADA]: ['¡Pará la espada!', dibujo('pParada')],
@@ -632,6 +634,7 @@ function abrirSala(p) {
   document.body.classList.toggle('juntos', juntos());
   document.body.classList.toggle('conCamara', modo === 'camara');
   $('mini').hidden = modo !== 'camara';
+  document.body.classList.toggle('conDedo', modo === 'teclas' && TACTIL);
   $('acostar').hidden = modo !== 'teclas' || !TACTIL;
   video.empieza(modo === 'camara');
   void prenderLuz();
@@ -694,7 +697,7 @@ function salir() {
 /** The big button of any of the controllers: the same as the big button on the screen. */
 function ordenar(quien) {
   if (invitacion && partido) visita.ordenar();
-  else if (enCurso()) pausar(!pausado);
+  else if (enCurso()) pausar(!pausado, mandos[quien].remoto ? 'Tu amigo frenó un momento.' : '');
   else if (partido) empezar();
   else if (mandos[quien].remoto) {
     listos.rival = true;
@@ -755,10 +758,10 @@ function volver() {
 function revisarPaso() {
   if (sobra(paso)) return avanzar();
   if (paso !== 'probar' && paso !== 'espera') return;
-  const falta = CAMINOS[camino]
+  const sinHacer = CAMINOS[camino]
     .slice(0, -1)
     .find((p) => (p === 'celu' || p.startsWith('amigo')) && !sobra(p));
-  if (falta) ir(falta);
+  if (sinHacer) ir(sinHacer);
   else if (listos.yo && listos.rival) empezar();
 }
 function elegir(i) {
@@ -887,6 +890,8 @@ $('link').textContent = (paginaCelu.host + paginaCelu.pathname).replace(/^www\./
 $('linkCamara').textContent = `${location.host}/camara/celu.html`.replace(/^www\./, '');
 if (TACTIL) $('tSinNada').textContent = 'Tocando la pantalla';
 if (ES_CELU) {
+  // This phone is the camera and the screen: there is nothing else to hold.
+  $('camaraCelu').hidden = $('celuEspada').hidden = true;
   $('xComo').textContent = 'Apoyá el celu parado y alejate dos pasos. La cámara ve cómo te movés.';
 }
 if (invitacion) {
@@ -909,6 +914,7 @@ function cuadro(ahora) {
   antes = ahora;
   if (invitacion && partido && espejo.pausado !== pausado) {
     mostrarPausa(espejo.pausado, espejo.pausado ? ausencia : '');
+    if (!pausado) solo = false;
   }
   if (modo === 'camara') vigilar(ahora, dt);
   const espadas = { yo: espadaDe('yo'), rival: espadaDe('rival') };

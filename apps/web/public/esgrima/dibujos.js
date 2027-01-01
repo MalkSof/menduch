@@ -16,7 +16,9 @@ const FIGURAS = {
     '<rect x="19" y="5" width="26" height="46" rx="4"/><circle cx="32" cy="14" r="2.5" fill="currentColor"/><path d="M10 59h44"/>',
   flechas:
     '<rect x="23" y="12" width="18" height="17" rx="3"/><rect x="3" y="33" width="18" height="17" rx="3"/><rect x="23" y="33" width="18" height="17" rx="3"/><rect x="43" y="33" width="18" height="17" rx="3"/>',
-  dedo: '<rect x="16" y="4" width="32" height="56" rx="5"/><path d="M23 40c4-10 10-16 18-20M33 18l8 2-1 8"/>',
+  dedo: '<rect x="16" y="4" width="32" height="56" rx="5"/><path d="M32 15v32M23 38l9 9 9-9"/>',
+  dedoCruza:
+    '<rect x="16" y="4" width="32" height="56" rx="5"/><path d="M23 32h18M30 24l-7 8 7 8M34 24l7 8-7 8"/>',
 };
 export const figura = (cual) =>
   `<svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">${FIGURAS[cual]}</svg>`;

@@ -1,8 +1,6 @@
 import type { Dictionary } from '../translate.ts';
 
 export default {
-  'Este juego es para la compu. Abrí este link ahí.':
-    'This game is for a computer. Open this link there.',
   'Espada de esgrima': 'Fencing sword',
   'Tu celu es la espada': 'Your phone is the sword',
   'Agarralo fuerte de abajo, como el mango de una espada.':
@@ -30,10 +28,6 @@ export default {
   Esgrima: 'Fencing',
   'Juego de espadas gratis en el navegador donde el celular es la espada. Contra la máquina, contra alguien en la misma pantalla o con un amigo a distancia.':
     'Free browser sword fighting game where your phone is the sword. Play the computer, someone on the same screen, or a friend far away.',
-  'Tu celu es la espada.': 'Your phone is the sword.',
-  'Para jugar, abrí esta página en una compu. El celu va a ser tu espada.':
-    'To play, open this page on a computer. Your phone will be your sword.',
-  'Agarrá el celu': 'Grab your phone',
   Tapate: 'Block',
   '¡Y pegale!': 'And strike!',
   'Dibujo de cuadraditos para tu celu': 'Square code for your phone',
@@ -87,8 +81,6 @@ export default {
   'si nuevo': 'si nuevo',
   '{0} de {1}': '{0} of {1}',
   'a la esgrima': 'fencing',
-  'Juego de espadas online gratis: el celular es la espada | Menduch':
-    'Sword Fighting Game With Your Phone as the Sword, Free | Menduch',
   '<b>Flecha para arriba</b>Pega de arriba.': '<b>Up arrow</b>Strikes from above.',
   '<b>Flecha al costado</b>Pega de costado.': '<b>Side arrow</b>Strikes from the side.',
   '{0}Fin': '{0}Fin',
@@ -105,4 +97,78 @@ export default {
     'With a friend, play on the same screen, each with a phone, or far apart with a link.',
   'Hace falta una compu para ver el juego. Sin celu, se puede jugar con el teclado.':
     'You need a computer to see the game. Without a phone, you can play with the keyboard.',
+  // The camera: the arm is the sword.
+  'Juego de espadas online gratis, con la cámara | Menduch':
+    'Free Online Sword Fighting Game, With Your Camera | Menduch',
+  'Juego de espadas gratis en el navegador: la cámara del celu o de la compu te ve y tu brazo es la espada. Contra la máquina o un amigo, sin descargar nada.':
+    'Free sword fighting game in your browser: the camera on your phone or computer sees you and your arm is the sword. Play the computer or a friend, nothing to download.',
+  'Esgrima: tu brazo es la espada': 'Fencing: your arm is the sword',
+  'Batite a duelo moviendo el brazo: la cámara te ve. Gratis y sin descargar.':
+    'Duel by moving your arm: the camera sees you. Free, nothing to download.',
+  'Juego de espadas gratis en el navegador: la cámara te ve y tu brazo es la espada. Contra la máquina, contra alguien en la misma pantalla o con un amigo a distancia.':
+    'Free browser sword fighting game: the camera sees you and your arm is the sword. Play the computer, someone on the same screen, or a friend far away.',
+  'Tu brazo es la espada: el juego te ve.': 'Your arm is the sword: the game sees you.',
+  'Tapate de costado': 'Block the side',
+  'Tapate de arriba': 'Block above',
+  'Te parás frente a la cámara del celu o de la compu y tu brazo es la espada. Si lo levantás, te tapa de costado. Si lo acostás, te tapa de arriba. Si lo movés fuerte, pega.':
+    'Stand in front of the camera on your phone or computer: your arm is the sword. Hold it up to block the side. Hold it flat to block above. Swing it hard to strike.',
+  'Con un amigo pueden jugar en la misma pantalla o a distancia con un link, cada uno con su celu o su compu.':
+    'With a friend, play on the same screen, or far apart with a link, each on your own phone or computer.',
+  'La imagen de la cámara no sale de tu aparato. También se puede jugar sin cámara: con el celu en la mano como espada, tocando la pantalla o con el teclado.':
+    'The camera picture never leaves your device. You can also play without a camera: with your phone in your hand as the sword, by touch or with the keyboard.',
+  'Tu brazo es la espada': 'Your arm is the sword',
+  'Alejate dos pasos de la pantalla. La cámara ve cómo te movés.':
+    'Take two steps back from the screen. The camera sees how you move.',
+  'Apoyá el celu parado y alejate dos pasos. La cámara ve cómo te movés.':
+    'Stand your phone up and take two steps back. The camera sees how you move.',
+  'Jugar con la cámara': 'Play with the camera',
+  'Hacé lugar: que no haya nadie cerca. Nadie ve tu imagen.':
+    'Make room: nobody should be close to you. Nobody sees your picture.',
+  'Jugar de otra forma': 'Play another way',
+  'Con la cámara del celu': 'With your phone’s camera',
+  'Con el celu en la mano': 'With your phone in your hand',
+  'Con las flechas': 'With the arrow keys',
+  'Tocando la pantalla': 'By touch',
+  'Apuntá tu celu a este dibujo': 'Point your phone at this code',
+  'Dibujo de cuadraditos para usar la cámara del celu': 'Square code to use your phone’s camera',
+  'Después apoyá el celu parado, al lado de la pantalla.':
+    'Then stand your phone up, next to the screen.',
+  '¿No anda? En el celu entrá a <b></b> y poné <b>······</b>':
+    'Not working? On your phone, go to <b></b> and type <b>······</b>',
+  'Prendiendo la cámara': 'Turning on the camera',
+  'Brazo para arriba': 'Arm up',
+  'Brazo acostado': 'Arm flat',
+  '¡Pegá fuerte!': 'Strike hard!',
+  'Saltar la prueba': 'Skip the practice',
+  'Tu amigo lo abre en su celu o en su compu.': 'Your friend opens it on a phone or a computer.',
+  '<b>Deslizá el dedo para abajo</b>Pega de arriba.':
+    '<b>Slide your finger down</b>Strikes from above.',
+  '<b>Deslizá el dedo al costado</b>Pega de costado.':
+    '<b>Slide your finger sideways</b>Strikes from the side.',
+  '<b>Dejá apretado Acostar</b>Te tapa de arriba.': '<b>Hold down Flat</b>Blocks from above.',
+  Acostar: 'Flat',
+  'O levantá los dos brazos y contá hasta dos.': 'Or raise both arms and count to two.',
+  '¡Brazo para arriba!': 'Arm up!',
+  '¡Brazo acostado!': 'Arm flat!',
+  '¡Te tocó! Era con el brazo acostado': 'They hit you! Hold your arm flat for that one',
+  '¡Te tocó! Era con el brazo para arriba': 'They hit you! Hold your arm up for that one',
+  'No llega nada de tu amigo. Esperalo un momento.':
+    'Nothing is coming from your friend. Wait a moment.',
+  'Tu amigo frenó un momento.': 'Your friend stopped for a moment.',
+  'En pausa': 'Paused',
+  '¡Bien! Prendé la cámara en el celu': 'Good! Turn on the camera on your phone',
+  'Pónganse los dos frente a la cámara': 'Both of you, stand in front of the camera',
+  'No te veo. Ponete adelante de la cámara': 'I can’t see you. Stand in front of the camera',
+  'Veo a uno solo. Vayan los dos para atrás': 'I only see one of you. Both step back',
+  'Sepárense, así no se pegan de verdad': 'Move apart, so you don’t really hit each other',
+  'Sepárense, así no se pegan de verdad.': 'Move apart, so you don’t really hit each other.',
+  'Están muy cerca. Un paso para atrás': 'You are too close. Take a step back',
+  'Estás muy cerca. Alejate un paso': 'You are too close. Take a step back',
+  'Ahora hagan esto los dos': 'Now both of you do this',
+  '¡Te veo! Ahora hacé esto': 'I see you! Now do this',
+  '¡Listo!': 'Done!',
+  'No te veo. Fijate que el celu tenga la pantalla prendida.':
+    'I can’t see you. Make sure the phone’s screen is on.',
+  'No te veo. Ponete adelante de la cámara y sigue.':
+    'I can’t see you. Stand in front of the camera and it goes on.',
 } satisfies Dictionary;

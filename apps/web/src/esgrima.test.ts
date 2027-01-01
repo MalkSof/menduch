@@ -202,7 +202,7 @@ function arm(steps: [Pose, number, number?][], { fps = 24, left = false, size = 
   }
   return { cuts: out, b };
 }
-const EVERY = [12, 18, 30].flatMap((fps) => [
+const EVERY = [8, 12, 18, 30].flatMap((fps) => [
   { fps, left: false },
   { fps, left: true },
   { fps, left: false, size: 0.1 },

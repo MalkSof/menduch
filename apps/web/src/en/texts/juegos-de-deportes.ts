@@ -39,7 +39,7 @@ export default {
   'Con más puntos en un minuto': 'Score more in one minute',
   'El celu es el palo': 'Your phone is the club',
   'Con menos golpes en 5 hoyos': 'Take fewer strokes over 5 holes',
-  'El celu es la espada': 'Your phone is the sword',
+  'El brazo es la espada': 'Your arm is the sword',
   'Llegando a 5 toques': 'Reach 5 touches',
   'Boxeo en Menduch': 'Boxing on Menduch',
   'La cámara ve tus piñas y cuándo te tapás. Hay un rival fácil, uno normal y uno difícil.':
@@ -58,8 +58,8 @@ export default {
     'The game chooses the club and aims for you. You decide how hard to hit.',
   'Jugar: Golf': 'Play: Golf',
   'Si no tenés cámara ni compu': 'If you have no camera or computer',
-  'En el celu, todos menos la esgrima se pueden jugar tocando la pantalla.':
-    'On a phone, all of them except fencing can be played by touch.',
+  'En el celu, todos se pueden jugar tocando la pantalla.':
+    'On a phone, all of them can be played by touch.',
   'También hay <a>carreras de autos</a> por las calles de Buenos Aires.':
     'There is also <a>car racing</a> through the streets of Buenos Aires.',
   'Elegir un deporte': 'Choose a sport',

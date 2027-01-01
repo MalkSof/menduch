@@ -211,11 +211,10 @@ export const GAMES: readonly Game[] = [
     image: '/assets/esgrima/portada-2.webp',
     color: '#24365f',
     text: {
-      es: 'Tu celu es la espada: atacá y tapate.',
-      en: 'Your phone is the sword: attack and cover.',
+      es: 'Tu brazo es la espada: atacá y tapate.',
+      en: 'Your arm is the sword: attack and block.',
     },
-    needs: PHONE_AND_COMPUTER,
-    phone: 'computer',
+    phone: 'camera',
     genre: { es: 'Deportes', en: 'Sports' },
   },
 ];

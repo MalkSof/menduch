@@ -124,7 +124,7 @@ export class Brazo {
 
   buscar(t) {
     const pasos = this.pasos[this.mano];
-    if (pasos.length < 3 || t - this.ultimo.t < DESCANSO) return;
+    if (pasos.length < 2 || t - this.ultimo.t < DESCANSO) return;
     const b = pasos.at(-1);
     let mejor = null;
     for (const a of pasos) {
