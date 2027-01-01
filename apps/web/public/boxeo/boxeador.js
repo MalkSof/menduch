@@ -3,8 +3,14 @@
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { Persona } from '../ping-pong/persona.js';
 import { malla, mate } from '../ping-pong/piezas.js';
+import { telas, modelo } from '../comun/modelo.js';
+import { Piel, traer } from '../comun/piel.js';
+
+const CARPETA = '/assets/boxeo/modelos';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+const ALERTA = new T.Color('#ff3020');
+const BASE = new T.Matrix4();
 const suave = (k) => k * k * (3 - 2 * k);
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -32,6 +38,8 @@ const musculosa = (fondo, vivo, piel, letra) => (x, w, h) => {
 export const BOXEADORES = [
   {
     // El Flaco
+    modelo: 'flaco',
+    tinte: 'b',
     talla: 1.02,
     ancho: 0.88,
     piel: '#d8a27d',
@@ -46,6 +54,8 @@ export const BOXEADORES = [
   },
   {
     // La Tana
+    modelo: 'tana',
+    tinte: 'c',
     talla: 0.98,
     ancho: 1,
     cadera: 1.08,
@@ -64,6 +74,8 @@ export const BOXEADORES = [
   },
   {
     // El Toro
+    modelo: 'toro',
+    tinte: 'd',
     talla: 1.1,
     ancho: 1.28,
     panza: 1.14,
@@ -80,6 +92,8 @@ export const BOXEADORES = [
   },
   {
     // A friend, on another device
+    modelo: 'amigo',
+    tinte: 'b',
     talla: 1,
     ancho: 1,
     piel: '#d8a27d',
@@ -120,6 +134,38 @@ export function guante(color, lado) {
   return g;
 }
 
+const formas = {};
+const cueros = {};
+let reflejo = null;
+const puestos = [];
+/** What the leather reflects, for the gloves there are and those to come. */
+export function espejar(envMap, envMapIntensity) {
+  reflejo = { envMap, envMapIntensity };
+  for (const m of puestos) Object.assign(m, reflejo).needsUpdate = true;
+}
+/** The glove made with Blender. `tinte`: 'a' red, 'b' blue, 'c' orange, 'd' black. */
+export async function guanteBueno(tinte, lado) {
+  formas.guante ??= modelo(`${CARPETA}/guante`);
+  cueros[tinte] ??= telas(`${CARPETA}/guante`, `-${tinte}`);
+  const [forma, tela] = await Promise.all([formas.guante, cueros[tinte]]);
+  const g = new T.Group();
+  const cuero = tela.clone(); // each one lights up on its own
+  cuero.emissiveIntensity = 0;
+  cuero.emissive.set('#ff2a1a');
+  puestos.push(cuero);
+  if (reflejo) Object.assign(cuero, reflejo);
+  const m = malla(forma.mallas.guante, cuero);
+  m.scale.x = lado;
+  g.add(m);
+  g.cuero = cuero;
+  return g;
+}
+/** The player's own forearm, bandaged. */
+export async function brazoBueno() {
+  const [forma, tela] = await Promise.all([modelo(`${CARPETA}/brazo`), telas(`${CARPETA}/brazo`)]);
+  return malla(forma.mallas.brazo, tela);
+}
+
 export class Boxeador extends Persona {
   constructor(p) {
     super(p);
@@ -148,6 +194,22 @@ export class Boxeador extends Persona {
     this.golpe = { t: -9, lado: 1, fuerza: 0 };
     this.adelante = 0;
   }
+  /** Puts on the body made with Blender. Without it, the simple one stays. */
+  async vestir() {
+    const { modelo: nombre, tinte } = this.p;
+    const [partes, ...punos] = await Promise.all([
+      traer(`${CARPETA}/${nombre}`),
+      ...this.brazos.map((b) => guanteBueno(tinte, -b.lado)),
+    ]);
+    this.buena = new Piel(partes, this);
+    this.g.clear();
+    this.brazos.forEach((b, i) => {
+      b.puno = punos[i];
+      b.puno.scale.setScalar(1.06);
+      this.g.add(b.puno);
+    });
+    this.g.add(this.buena.g);
+  }
   /** Took one: `lado` is where it came from, seen from the player. */
   recibir(t, lado, fuerza) {
     this.golpe = { t, lado, fuerza };
@@ -175,7 +237,7 @@ export class Boxeador extends Persona {
     const cadera = V(this.x, 0.86 - baja, 0);
     this.torso.position.copy(cadera);
     this.torso.rotation.set(
-      0.12 + (cansado ? 0.12 + Math.sin(t * 7) * 0.02 : 0) + tira * 0.14 - sacude * 0.3,
+      0.12 + (cansado ? 0.12 + Math.sin(t * 7) * 0.02 : 0) + tira * 0.14 - sacude * 0.17,
       this.torsion,
       this.golpe.lado * sacude * 0.12,
       'YXZ',
@@ -183,8 +245,8 @@ export class Boxeador extends Persona {
     this.torso.updateMatrix();
     this.caminar(dt, cadera, 0);
     this.mirar(dt, t, { bola: { x: 0, y: 1.55 * talla, z: 2 } }, talla);
-    this.cabeza.rotation.x -= sacude * 0.5;
-    this.cabeza.rotation.y -= this.golpe.lado * sacude * 0.55;
+    this.cabeza.rotation.x -= sacude * 0.22;
+    this.cabeza.rotation.y -= this.golpe.lado * sacude * 0.6;
     if (duele > 0.3 || caido) for (const q of this.parpados) q.rotation.x = 0.55;
 
     for (const b of this.brazos) {
@@ -213,14 +275,41 @@ export class Boxeador extends Persona {
       this.estirar(b, V(lado * 0.7, -0.9, -0.3));
       // Knuckles up when covering, forwards when hitting.
       const frente = b.mano.clone().sub(b.bajo.position).normalize();
-      b.puno.quaternion.setFromUnitVectors(V(0, 0, 1), frente);
-      const brilla = suya && carga ? 0.25 + 0.65 * carga : 0.12;
-      b.puno.cuero.emissiveIntensity += (brilla - b.puno.cuero.emissiveIntensity) * c(14);
-      b.puno.cuero.emissive.set(suya && carga ? '#ff2a1a' : this.p.guantes);
+      // The back of the hand, to the front when the fist is up and upwards when it goes out.
+      const dorso = V(0, 0.25 + frente.z, 0.9 - frente.z * 0.6);
+      const canto = dorso.cross(frente).normalize();
+      b.puno.quaternion.setFromRotationMatrix(
+        BASE.makeBasis(canto, frente.clone().cross(canto), frente),
+      );
+      const avisa = suya && carga ? carga : 0;
+      const { cuero } = b.puno;
+      if (this.buena) {
+        // Red, whatever the colour of the leather.
+        cuero.emissiveIntensity += (avisa * 0.6 - cuero.emissiveIntensity) * c(14);
+        cuero.color.setRGB(1, 1, 1).lerp(ALERTA, Math.min(1, cuero.emissiveIntensity / 0.6));
+      } else {
+        cuero.emissiveIntensity += (0.12 + 0.78 * avisa - cuero.emissiveIntensity) * c(14);
+        cuero.emissive.set(avisa ? '#ff2a1a' : this.p.guantes);
+      }
     }
+    this.gestos(dt, t, { estado, duele, cansado, caido, festeja });
 
     this.cae += ((caido ? 1 : 0) - this.cae) * c(caido ? 3.4 : 8);
     this.g.rotation.x = -this.cae * 1.45;
     this.g.position.set(0, this.cae * 0.13, this.adelante - this.cae * 0.35);
+  }
+
+  /** What the face says. */
+  gestos(dt, t, { estado, duele, cansado, caido, festeja }) {
+    if (!this.buena) return;
+    let a = { boca: 0.05, enojo: 0.35, pena: 0, ojos: 0.85 };
+    if (estado === 'prepara') a = { boca: 0.35, enojo: 1, pena: 0, ojos: 0.8 };
+    else if (estado === 'pega') a = { boca: 0.6, enojo: 1, pena: 0, ojos: 0.9 };
+    else if (cansado) a = { boca: 0.6 + Math.sin(t * 7) * 0.3, enojo: 0, pena: 0.8, ojos: 0.45 };
+    else if (estado === 'abierto') a = { boca: 0.15, enojo: 0, pena: 0.15, ojos: 1 };
+    if (duele > 0.1) a = { boca: 0.75, enojo: 0, pena: 1, ojos: 0 };
+    if (festeja) a = { boca: 0.6, enojo: 0, pena: 0.1, ojos: 0.9 };
+    if (caido) a = { boca: 0.7, enojo: 0, pena: 1, ojos: 0 };
+    this.buena.seguir(dt, a);
   }
 }

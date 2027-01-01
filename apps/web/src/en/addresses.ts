@@ -46,7 +46,7 @@ export const PICTURES: Readonly<Record<string, string>> = {
   '/vuelta-portena/og.jpg': '/assets/en/og-race-1.jpg',
   '/assets/truco/cartas-orden-1.webp': '/assets/en/truco-cards-1.webp',
   '/assets/ping-pong/portada-1.webp': '/assets/en/ping-pong-1.webp',
-  '/assets/boxeo/portada-1.webp': '/assets/en/boxing-1.webp',
+  '/assets/boxeo/portada-2.webp': '/assets/en/boxing-2.webp',
   '/assets/basquet/portada-1.webp': '/assets/en/basketball-1.webp',
   '/assets/publicidad/vuelta-portena-1.webp': '/assets/en/sign-race-1.webp',
   '/assets/publicidad/ping-pong-1.webp': '/assets/en/sign-ping-pong-1.webp',

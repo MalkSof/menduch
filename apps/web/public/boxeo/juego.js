@@ -461,7 +461,7 @@ RIVALES.forEach((r, i) => {
   const b = document.createElement('button');
   b.type = 'button';
   const bolas = [0, 1, 2].map((k) => `<i class="${k <= i ? 'lleno' : ''}"></i>`).join('');
-  b.innerHTML = `<img src="/assets/boxeo/rival-${r.id}-1.webp" width="320" height="320" alt="" />
+  b.innerHTML = `<img src="/assets/boxeo/rival-${r.id}-2.webp" width="320" height="320" alt="" />
     <b>${r.nombre}</b><span>${bolas}${r.nivel}</span>`;
   b.addEventListener('click', () => pelearContra(i));
   $('rivales').append(b);

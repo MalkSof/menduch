@@ -1,0 +1,373 @@
+"""The people of Menduch, as solids: a body in a boxing stance, with a big head that can be read from
+far away. `persona(p)` gives a dict of parts, each with its distance and its colour."""
+
+import numpy as np
+from scipy.spatial import cKDTree
+from sdf import A, box, cone, chain, ell, rot, sphere, smax, smin, step, torus, union
+
+CADERA = A(0, 0.86, 0)
+CAB = A(0, 0.86 + 0.578, 0.014)  # where the head starts
+GRANDE = 1.12  # and how much bigger it is made
+OJO, R_OJO = (0.0385, 0.1235, 0.0725), 0.0262  # in head units
+
+
+def color(h):
+    """sRGB '#rrggbb' as 0..1."""
+    return np.array([int(h[i : i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
+
+
+def doblar(ini, fin, a, b, polo):
+    """The same as in persona.js: where the elbow or the knee goes."""
+    d = fin - ini
+    l = np.clip(np.linalg.norm(d), abs(a - b) + 0.01, a + b - 0.004)
+    d = d / np.linalg.norm(d)
+    k = (a * a - b * b + l * l) / (2 * l)
+    s = polo - d * (polo @ d)
+    s = s / np.linalg.norm(s)
+    return ini + d * k + s * np.sqrt(max(0, a * a - k * k)), ini + d * l
+
+
+def huesos(p):
+    """Joints in the resting pose. Right hand first (-x), as in the game."""
+    an = p.get("ancho", 1)
+    r = {}
+    for i, l in enumerate((-1, 1)):
+        h = CADERA + A(l * 0.175 * an, 0.44, 0)
+        # In guard; or, for the public, quiet or cheering.
+        alto, bajo = {"quieto": (A(l * 0.22, -0.95, 0.12), A(-l * 0.45, -0.1, 0.8)),
+                      "festejo": (A(l * 0.62, 0.72, 0.12), A(-l * 0.12, 0.95, 0.18))}.get(
+            p.get("pose"), (A(l * 0.5, -0.85, -0.05), A(-l * 0.25, 0.55, 0.8)))
+        d = alto
+        codo = h + d / np.linalg.norm(d) * 0.27
+        d = bajo
+        r[f"hombro{i}"], r[f"codo{i}"] = h, codo
+        r[f"mano{i}"] = codo + d / np.linalg.norm(d) * 0.25
+        c = A(l * 0.085, 0.80, 0)
+        rod, tob = doblar(c, A(l * 0.2, 0.075, -0.02), 0.42, 0.42, A(l * 0.25, 0, 1))
+        r[f"cadera{i}"], r[f"rodilla{i}"], r[f"tobillo{i}"] = c, rod, tob
+    return r
+
+
+def cabeza(p, P):
+    """The bare head, in its own units: 0 is the top of the neck, +z the face."""
+    q = (P - CAB) / GRANDE
+    s = q.copy()
+    s[:, 0] = np.abs(s[:, 0])  # both sides at once
+    g = p.get("cara", {})
+    j = g.get("mandibula", 1)
+    d = ell(s, (0, 0.134, -0.008), (0.099, 0.103, 0.108))
+    d = smin(d, ell(s, (0, 0.078, 0.022), (0.078 * (0.5 + 0.5 * j), 0.074, 0.074)), 0.05)
+    d = smin(d, sphere(s, (0.040 * j, 0.040, 0.030), 0.034 * j), 0.045)  # jaw
+    d = smin(d, ell(s, (0, 0.022, 0.060), (0.026 * j, 0.019, 0.022)), 0.03)  # chin
+    d = smin(d, ell(s, (0.046, 0.088, 0.068), (0.027, 0.021, 0.024)), 0.03)  # cheek
+    d = smin(d, cone(s, (0.012, 0.149, 0.099), (0.060, 0.149, 0.074), 0.013, 0.012), 0.022)  # brow
+    d = smax(d, -ell(s, (0.040, 0.124, 0.112), (0.027, 0.021, 0.024)), 0.018)  # socket
+    n = g.get("nariz", 1)
+    d = smin(d, cone(s, (0, 0.139, 0.099), (0, 0.101, 0.117), 0.0075, 0.010 * n), 0.014)
+    d = smin(d, ell(s, (0, 0.094, 0.120), (0.0155 * n, 0.0125 * n, 0.0145)), 0.010)
+    d = smin(d, ell(s, (0.0135 * n, 0.090, 0.109), (0.009, 0.008, 0.011)), 0.007)
+    d = smax(d, -ell(s, (0.0065 * n, 0.083, 0.116), (0.0035, 0.003, 0.005)), 0.004)  # nostril
+    # Muzzle, lips and the open mouth between them.
+    d = smin(d, ell(s, (0, 0.058, 0.076), (0.034, 0.023, 0.022)), 0.025)
+    d = smax(d, -cone(s, (0, 0.074, 0.110), (0, 0.082, 0.114), 0.003, 0.003), 0.008)
+    lab = g.get("labios", 1)
+    sup = chain(s, [(0, 0.0650, 0.0975), (0.011, 0.0662, 0.0965), (0.0365, 0.0625, 0.0800)],
+                [0.0060 * lab, 0.0058 * lab, 0.0026], 0.004)
+    inf = chain(s, [(0, 0.0478, 0.0965), (0.013, 0.0490, 0.0945), (0.0365, 0.0618, 0.0798)],
+                [0.0072 * lab, 0.0066 * lab, 0.0026], 0.004)
+    hueco = ell(s - A(0, 1, 0) * (s[:, :1] ** 2 * 3.5), (0, 0.0568, 0.092), (0.0290, 0.0058, 0.024))
+    d = smax(d, -hueco, 0.003)
+    boca = smax(smin(sup, inf, 0.001), -hueco, 0.0015)
+    # Lids: a skin over the eyeball, open like an almond.
+    d = smin(d, sphere(s, OJO, R_OJO + 0.0032), 0.007)
+    d = np.maximum(d, -sphere(s, OJO, R_OJO + 0.0004))
+    ab = g.get("ojos", 1)
+    w = rot("z", 0.10)
+    d = smax(d, -ell(s, (OJO[0] + 0.001, OJO[1] + 0.001, 0.103), (0.0235, 0.0160 * ab, 0.030), w), 0.0025)
+    # Ears: a shell with a fold.
+    R = rot("y", -0.45)
+    o = ell(s, (0.103, 0.112, -0.010), (0.011, 0.028, 0.019), R)
+    o = smax(o, -ell(s, (0.113, 0.114, -0.004), (0.008, 0.019, 0.012), R), 0.006)
+    o = smin(o, ell(s, (0.104, 0.108, -0.003), (0.007, 0.011, 0.007), R), 0.006)
+    d = smin(d, o, 0.008)
+    return q, s, d * GRANDE, boca * GRANDE, hueco * GRANDE
+
+
+def pelo(p, q, s, d):
+    """Hair, in head units; None for a shaven head. `d` is the head itself."""
+    t = p["peinado"]
+    casco = ell(q, (0, 0.139, -0.014), (0.1055, 0.1075, 0.113))
+    frente = s[:, 1] + 0.05 * step(0.03, 0.10, s[:, 0]) * 0.6
+    if t == "rulos":
+        # The hairline in front and above the ears.
+        borde = smin(0.184 - frente, q[:, 2] - 0.022, 0.02)
+        nuca = 0.062 - s[:, 1]
+        out = smax(smax(casco - 0.004, borde, 0.01), nuca, 0.012)
+        # Only the dots close to the scalp can touch a curl.
+        cerca = np.nonzero(np.abs(casco) < 0.04)[0]
+        if len(cerca) == 0:
+            return out
+        w = out[cerca]
+        arbol = cKDTree(q[cerca])
+        rng = np.random.default_rng(4)
+        for i in range(330):
+            y = 1 - (i / 330) * 1.55
+            a = i * 2.39996
+            r = np.sqrt(max(0, 1 - y * y))
+            c = A(np.cos(a) * r, y, np.sin(a) * r)
+            eje, gordo = A(*rng.normal(size=3)) * 0.35 + c, 0.0105 + rng.random() * 0.003
+            if c[2] > 0.20 and c[1] < 0.50 + 0.25 * abs(c[0]):
+                continue
+            if c[2] > -0.1 and c[1] < 0.06 or c[1] < -0.52:
+                continue
+            # Each curl is a small ring lying on the head.
+            m = A(0, 0.139, -0.014) + c * A(0.109, 0.113, 0.117)
+            k = arbol.query_ball_point(m, 0.034)
+            if k:
+                w[k] = smin(w[k], torus(q[cerca[k]], m, eje, gordo, 0.0078), 0.005)
+        out[cerca] = w
+        return out
+    if t == "rodete":
+        borde = smin(smax(0.186 - 0.11 * step(0.03, 0.1, s[:, 0]) - s[:, 1], q[:, 2] - 0.090, 0.01), q[:, 2] - 0.015, 0.02)
+        nuca = 0.070 - 0.5 * np.maximum(0, -q[:, 2] - 0.06) - s[:, 1]
+        out = smax(smax(casco - 0.002, borde, 0.012), nuca, 0.012)
+        # Combed back: grooves that run from the forehead to the bun.
+        a = np.arctan2(q[:, 0], q[:, 1] - 0.10)
+        out = out + 0.0016 * np.sin(a * 34 + 3 * np.sin(a * 5)) * step(0.03, 0.06, q[:, 1] - 0.10)
+        c = A(0, 0.262, -0.060)
+        r = q - c
+        out = smin(out, ell(q, (0, 0.238, -0.050), (0.030, 0.020, 0.030)), 0.012)
+        bun = ell(q, c, (0.046, 0.039, 0.045))
+        b = np.arctan2(r[:, 2], r[:, 0])
+        bun = bun + 0.0026 * np.sin(b * 3 + r[:, 1] * 190)
+        out = smin(out, bun, 0.004)
+        for l in (-1, 1):  # two loose locks in front of the ears
+            out = smin(out, chain(q, [(l * 0.088, 0.165, 0.040), (l * 0.099, 0.125, 0.036),
+                                      (l * 0.090, 0.082, 0.044), (l * 0.094, 0.062, 0.050)],
+                                  [0.010, 0.008, 0.006, 0.0015], 0.004), 0.006)
+        return out
+    if t == "pelado":
+        # What is left: a band around the back, cut short, and the sideburns.
+        banda = smax(smax(casco + 0.0015, s[:, 1] - 0.150 - 0.2 * np.maximum(0, -q[:, 2]) * 0.3, 0.008),
+                     q[:, 2] - 0.012, 0.008)
+        out = smax(banda, 0.060 - s[:, 1], 0.010)
+        return smin(out, smax(chain(s, [(0.0955, 0.14, 0.012), (0.0915, 0.088, 0.020)],
+                                    [0.009, 0.006]), casco - 0.004, 0.004), 0.006)
+    # 'jopo': short at the sides, locks combed up and back.
+    borde = smin(0.184 - s[:, 1], q[:, 2] - 0.022, 0.02)
+    out = smax(smax(casco, borde, 0.01), 0.058 - s[:, 1], 0.012)
+    for k in range(17):
+        u = k / 16 - 0.5
+        f = (k * 7) % 5 / 5
+        ini = A(u * 0.150, 0.205 - u * u * 0.18, 0.070 - u * u * 0.20)
+        alto = 0.030 + 0.012 * f - u * u * 0.05
+        out = smin(out, chain(q, [ini, ini + A(0.012, alto, 0.008), ini + A(0.028, alto * 1.1, -0.035),
+                                  ini + A(0.030, alto * 0.7, -0.090)],
+                              [0.014, 0.016, 0.014, 0.004], 0.006), 0.005)
+    return out
+
+
+def sueltas(p, P):
+    """What the game moves on its own: eyebrow and upper lid of the left eye (+x), in head units."""
+    g = p.get("cara", {})
+    e = g.get("cejas", 1)
+    c = chain(P, [(0.013, 0.1560, 0.1075), (0.036, 0.1620, 0.1035), (0.068, 0.1530, 0.0800)],
+              [0.0064 * e, 0.0070 * e, 0.0030 * e], 0.004)
+    lid = np.maximum(sphere(P, OJO, R_OJO + 0.0016), -sphere(P, OJO, R_OJO + 0.0003))
+    return c, np.maximum(lid, -(P[:, 1] - OJO[1]))
+
+
+def persona(p):
+    """Gives f(P) -> dict name -> distance. The order matters only for who wins a tie."""
+    H = huesos(p)
+    an = p.get("ancho", 1)
+    fz = p.get("fuerza", 1)  # muscle
+    pz = p.get("panza", 1)
+    cd = p.get("cadera", 1)
+    mujer = p.get("mujer", False)
+    Y = 0.86
+
+    def cuerpo(P):
+        s = P.copy()
+        s[:, 0] = np.abs(s[:, 0])
+        d = ell(s, (0, Y + 0.335, -0.008), (0.158 * an, 0.150, 0.108))  # ribs
+        d = smin(d, ell(s, (0, Y + 0.13, 0.002), (0.128 * an * (0.94 if mujer else 1), 0.15, 0.094)), 0.08)
+        if pz > 1:
+            d = smin(d, ell(s, (0, Y + 0.15, 0.032), (0.135 * an, 0.135, 0.105 * pz)), 0.07)
+        d = smin(d, ell(s, (0.03, Y + 0.0, -0.004), (0.120 * an * cd, 0.10, 0.104)), 0.06)
+        h = H["hombro1"]
+        d = smin(d, cone(s, (0.045, Y + 0.478, -0.018), h + A(-0.02, 0.012, -0.006), 0.046 * fz, 0.046), 0.06)
+        d = smin(d, cone(s, (0, Y + 0.42, -0.012), (0, Y + 0.64, 0.010), 0.060 * (0.5 + fz / 2), 0.050 * (0.45 + fz * 0.55)), 0.04)
+        if mujer:
+            d = smin(d, ell(s, (0.050 * an, Y + 0.345, 0.066), (0.058, 0.052, 0.042)), 0.06)
+        else:
+            d = smin(d, ell(s, (0.068 * an, Y + 0.370, 0.074), (0.066 * an, 0.044, 0.030 * fz)), 0.022)
+        return d
+
+    def brazos(P, d):
+        """Deltoid, biceps and forearm, joined to the torso `d`."""
+        for i in (0, 1):
+            a, c, m = H[f"hombro{i}"], H[f"codo{i}"], H[f"mano{i}"]
+            l = -1 if i == 0 else 1
+            b = ell(P, a + (c - a) * 0.10 + A(l * 0.006, 0.004, 0), (0.058 * fz, 0.062 * fz, 0.057 * fz))
+            b = smin(b, cone(P, a, c, 0.046 * fz, 0.036 * (0.4 + 0.6 * fz)), 0.03)
+            n = np.cross(c - a, m - c)
+            fr = np.cross(n, c - a)
+            fr = fr / np.linalg.norm(fr)
+            me = a + (c - a) * 0.56
+            b = smin(b, ell(P, me + fr * 0.016, (0.036 * fz, 0.056, 0.036 * fz)), 0.025)
+            b = smin(b, ell(P, me - fr * 0.014, (0.034 * fz, 0.060, 0.034 * fz)), 0.025)
+            e = cone(P, c, m, 0.037 * (0.4 + 0.6 * fz), 0.026)
+            e = smin(e, cone(P, c + (m - c) * 0.16, c + (m - c) * 0.42, 0.041 * fz, 0.035 * fz), 0.03)
+            b = smin(b, e, 0.018)
+            if p.get("pose"):  # bare fists
+                b = smin(b, ell(P, m + (m - c) * 0.10, (0.036, 0.040, 0.036)), 0.012)
+            d = smin(d, b, 0.028)
+        return d
+
+    def piernas(P):
+        d = None
+        for i in (0, 1):
+            c, r, t = H[f"cadera{i}"], H[f"rodilla{i}"], H[f"tobillo{i}"]
+            b = cone(P, c, r, 0.094 * (0.5 + fz / 2), 0.055)
+            b = smin(b, sphere(P, r + A(0, 0.004, 0.010), 0.044), 0.02)
+            b = smin(b, cone(P, r, t, 0.049, 0.036), 0.02)
+            b = smin(b, ell(P, r + (t - r) * 0.32 + A(0, 0, -0.022), (0.047 * fz, 0.095, 0.047 * fz)), 0.03)
+            d = b if d is None else smin(d, b, 0.02)
+        return d
+
+    def botas(P):
+        d = suela = cord = None
+        for i, l in enumerate((-1, 1)):
+            t = H[f"tobillo{i}"]
+            R = rot("y", l * 0.25)
+            q = (P - A(t[0], 0, -0.02)) @ R
+            k = H[f"rodilla{i}"]
+            b = cone(P, t + (k - t) * 0.02, t + (k - t) * 0.36, 0.045, 0.051)
+            b = smax(b, -((t + (k - t) * 0.40)[1] - P[:, 1]), 0.006)
+            b = smin(b, ell(q, (0, 0.044, 0.060), (0.050, 0.042, 0.105)), 0.035)
+            b = smin(b, ell(q, (0, 0.050, -0.022), (0.044, 0.046, 0.046)), 0.02)
+            b = smax(b, 0.014 - P[:, 1], 0.006)
+            so = np.maximum(smax(b - 0.006, P[:, 1] - 0.026, 0.004), 0.001 - P[:, 1])
+            u = np.clip((q[:, 1] - 0.065) / 0.15, 0, 1)
+            z = 0.030 + 0.062 * (1 - u) ** 2.2
+            lz = np.full(len(P), 1.0, np.float32)
+            for n in range(7):
+                v = n / 6
+                zz = 0.034 + 0.066 * (1 - v) ** 2.2
+                yy = 0.074 + v * 0.13
+                lean = (k - t) / np.linalg.norm(k - t) * (yy - t[1])
+                c = A(t[0] + lean[0], yy, -0.02 + lean[2] + zz * 0.98)
+                lz = np.minimum(lz, cone(P, c + A(-0.016, 0, -0.004), c + A(0.016, 0.006, -0.004), 0.0042, 0.0042))
+            d = b if d is None else np.minimum(d, b)
+            suela = so if suela is None else np.minimum(suela, so)
+            cord = lz if cord is None else np.minimum(cord, lz)
+        return d, suela, cord
+
+    def short(P):
+        """Wide and shiny, with folds that hang from the waistband."""
+        d = ell(P, (0, Y + 0.0, 0.0), (0.142 * an * cd, 0.13, 0.122 * max(1, pz * 0.97)))
+        for i, l in enumerate((-1, 1)):
+            c, r = H[f"cadera{i}"], H[f"rodilla{i}"]
+            u = (r - c) / np.linalg.norm(r - c)
+            f = c + u * 0.300
+            b = cone(P, c + A(l * 0.004, 0.02, 0), f, 0.104, 0.122)
+            h = (P - c) @ u
+            a = np.arctan2(P[:, 0] - c[0], P[:, 2] - c[2])
+            b = b + step(0.02, 0.26, h) * 0.0055 * (np.sin(a * 7 + h * 9 + l) + 0.5 * np.sin(a * 12 - h * 14))
+            b = smax(b, h - 0.285, 0.008)
+            b = smax(b, -smax(cone(P, c - u * 0.02, f + u * 0.02, 0.080, 0.102), 0.25 - h, 0.01), 0.005)
+            d = smin(d, b, 0.018)
+        d = smax(d, P[:, 1] - (Y + 0.085), 0.01)
+        return d
+
+    def cinto(P):
+        y = P[:, 1] - (Y + 0.075)
+        d = ell(np.stack([P[:, 0], P[:, 1] * 0 + Y, P[:, 2]], 1), (0, Y, 0.0),
+                (0.143 * an * (0.5 + cd / 2) * (1.03 if pz > 1 else 1), 0.2, 0.116 * (1.16 if pz > 1 else 1)))
+        d = smax(d, np.abs(y) - 0.030, 0.012)
+        a = np.arctan2(P[:, 0], P[:, 2])
+        return d + 0.0012 * np.sin(y * 420) + 0.0009 * np.sin(a * 60)
+
+    def remera(P, c):
+        """A tank top over the body: everything that is not neck, armholes or below the waist."""
+        s = P.copy()
+        s[:, 0] = np.abs(s[:, 0])
+        y = s[:, 1] - Y
+        pliegue = 0.0022 * np.sin(y * 62 + s[:, 0] * 40 + P[:, 0] * 25) * step(0.34, 0.12, y)
+        d = c - 0.0075 + pliegue
+        h = H["hombro1"]
+        sisa = ell(s, h + A(0.040, -0.030, 0), (0.082 if not mujer else 0.078, 0.128, 0.16))
+        d = smax(d, -sisa, 0.004)
+        esc = ell(s, (0, Y + 0.540, 0.055), (0.082, 0.112, 0.12))
+        esc = np.minimum(esc, ell(s, (0, Y + 0.57, -0.05), (0.080, 0.085, 0.10)))
+        d = smax(d, -esc, 0.004)
+        vivo = np.maximum(np.abs(np.minimum(sisa, esc)) - 0.0085, c - 0.0098)
+        vivo = np.maximum(vivo, -np.minimum(sisa, esc))
+        t = np.maximum(d, -(y - 0.045))
+        return t, np.maximum(vivo, -(y - 0.3))
+
+    def f(P):
+        r = {}
+        q, s, cab, boca, hueco = cabeza(p, P)
+        to = cuerpo(P)
+        cu = brazos(P, to)
+        r["piel"] = np.minimum(smin(cu, cab, 0.022), piernas(P))
+        r["labio"] = boca
+        # The mouthguard, seen when the mouth opens.
+        prot = ell(s, (0, 0.0605, 0.0745), (0.0270, 0.0095, 0.0215)) * GRANDE
+        r["bucal"] = prot
+        h = pelo(p, q, s, cab)
+        r["pelo"] = h * GRANDE
+        if p.get("bigote"):
+            rng = np.random.default_rng(2)
+            b = None
+            for k in range(9):
+                u = k / 8
+                e = chain(s, [(0.002 + 0.020 * u, 0.0790 - 0.006 * u * u, 0.1085 - 0.012 * u),
+                              (0.014 + 0.028 * u, 0.0695 - 0.002 * u, 0.1075 - 0.016 * u),
+                              (0.025 + 0.036 * u, 0.0560 + 0.010 * u, 0.1000 - 0.024 * u)],
+                          [0.0062, 0.0075, 0.0016], 0.003)
+                b = e if b is None else smin(b, e, 0.0012)
+            r["pelo"] = np.minimum(r["pelo"], b * GRANDE)
+        if p.get("vincha"):
+            g = np.minimum(cab / GRANDE, h)
+            n = A(0, 0.97, -0.24)
+            y = (q - A(0, 0.176, 0.06)) @ n
+            banda = smax(smin(ell(q, (0, 0.137, -0.010), (0.1085, 0.1125, 0.1175)), cab / GRANDE - 0.005, 0.004), np.abs(y) - 0.0155, 0.006)
+            r["vincha"] = banda * GRANDE
+        if p.get("aros"):
+            r["oro"] = torus(s, (0.104, 0.072, -0.008), (1, 0, 0.3), 0.0105, 0.0026) * GRANDE
+        t, v = remera(P, to)
+        r["remera"], r["vivo"] = t, v
+        if p.get("pose"):  # the public wears sleeves
+            for i in (0, 1):
+                a, c = H[f"hombro{i}"], H[f"codo{i}"]
+                u = (c - a) / 0.27
+                largo = p.get("manga", 0.17)
+                m = smax(cu - 0.008, (P - a) @ u - largo, 0.005)
+                m = np.maximum(m, cone(P, a - u * 0.01, c + u * 0.02, 0.085 * fz, 0.07))
+                r["remera"] = np.minimum(r["remera"], m)
+            r["vivo"] = np.full(len(P), 1.0, np.float32)
+        r["short"] = short(P)
+        r["cinto"] = cinto(P)
+        b, so, co = botas(P)
+        r["bota"], r["suela"], r["cordon"] = b, so, co
+        return r
+
+    return f, H
+
+
+BOXEADORES = {
+    "flaco": dict(ancho=0.90, fuerza=0.88, peinado="rulos", piel="#dca07a", pelo="#6a3719", remera="#f3ead2", vivo="#1f7a5c",
+                  short="#1f7a5c", cinto="#f3ead2", bota="#f4f1e6", letra="F", guantes="#2a6fb0", 
+                  cara=dict(cejas=0.95, pecas=1, mandibula=0.86, nariz=1.08)),
+    "tana": dict(ancho=0.94, fuerza=0.93, cadera=1.06, mujer=True, peinado="rodete", piel="#e2a684", pelo="#231512", remera="#5b2c83", vivo="#f2b92f",
+                 short="#5b2c83", cinto="#f2b92f", bota="#f2b92f", letra="T", labio="#b23a48", vincha="#f2b92f", aros=True, guantes="#e08a1e",
+                 cara=dict(cejas=0.75, mandibula=0.80, nariz=0.86, labios=1.2)),
+    "toro": dict(ancho=1.24, fuerza=1.26, panza=1.16, peinado="pelado", bigote=True, piel="#b8774c", pelo="#1a1311", remera="#1b1d24", vivo="#c8322b",
+                 short="#c8322b", cinto="#1b1d24", bota="#1b1d24", letra="10", guantes="#2b2e37",
+                 cara=dict(cejas=1.35, barba=1, ojos=0.86, mandibula=1.18, nariz=1.3)),
+    "amigo": dict(ancho=1.0, fuerza=1.0, peinado="jopo", piel="#d39a74", pelo="#3a2415", remera="#f5f5f0", vivo="#2a6fb0",
+                  short="#2a6fb0", cinto="#f5f5f0", bota="#2a6fb0", letra="M", vincha="#2a6fb0", guantes="#2a6fb0", cara={}),
+}

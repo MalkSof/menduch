@@ -180,7 +180,7 @@ export const GAMES: readonly Game[] = [
     name: { es: 'Boxeo', en: 'Boxing' },
     href: '/boxeo/',
     friendHref: '/boxeo/?amigo',
-    image: '/assets/boxeo/portada-1.webp',
+    image: '/assets/boxeo/portada-2.webp',
     color: '#1b4468',
     text: {
       es: 'Tirá golpes de verdad y cubrite: la cámara te ve.',
