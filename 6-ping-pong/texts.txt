@@ -1,0 +1,26 @@
+TITLE
+Camera Ping Pong
+
+SHORT DESCRIPTION
+Your hand is the paddle: swing it in front of your webcam.
+
+DESCRIPTION
+Your hand moves the paddle. Swing it and hit the ball back.
+
+Play against the computer with a computer webcam or a phone camera. No camera? You can play without it too. Your picture never leaves your device.
+
+Make some room before you move!
+
+Want to play with a friend, each at home? Play it free at https://menduch.com/en/ping-pong/?utm_source=itch&utm_medium=portal&utm_campaign=ficha
+There are 10 free games there, no sign-up.
+
+Want to advertise your business in our games? WhatsApp (English is fine): https://wa.me/5491169014504
+
+GENRE
+Sports
+
+TAGS
+table-tennis, ping-pong, webcam, motion-controls, 3d, singleplayer, casual, family-friendly
+
+AI DISCLOSURE
+Yes: code and graphics
