@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Juego de ping pong online gratis: tu celu es la paleta | Menduch</title>
+    <title>Juego de ping pong online gratis, con la cámara | Menduch</title>
     <meta
       name="description"
-      content="Ping pong gratis en el navegador: escaneás un QR y tu celular es la paleta. Pegale de derecha, de revés o con efecto. Sin descargar nada."
+      content="Ping pong gratis en el navegador que se juega con la cámara: tu mano es la paleta. En la compu o en el celu, solo o con un amigo, sin descargar nada."
     />
     <link rel="canonical" href="https://menduch.com/ping-pong/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_AR" />
     <meta property="og:site_name" content="Menduch" />
     <meta property="og:url" content="https://menduch.com/ping-pong/" />
-    <meta property="og:title" content="Ping pong: tu celu es la paleta" />
+    <meta property="og:title" content="Ping pong con la cámara: tu mano es la paleta" />
     <meta
       property="og:description"
-      content="Escaneá el QR, agarrá el celu y pegale. Gratis y sin descargar."
+      content="La cámara te ve, movés la mano y le pegás. Gratis y sin descargar."
     />
     <meta property="og:image" content="https://menduch.com/ping-pong/og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -33,7 +33,7 @@
             "@id": "https://menduch.com/ping-pong/#game",
             "name": "Ping pong",
             "url": "https://menduch.com/ping-pong/",
-            "description": "Ping pong gratis en el navegador donde el celular es la paleta. Contra la máquina, contra alguien en la misma pantalla o con un amigo a distancia.",
+            "description": "Ping pong gratis en el navegador que se juega con la cámara: la mano es la paleta. Contra la máquina, contra alguien en la misma pantalla o con un amigo a distancia.",
             "genre": ["Deportes", "Tenis de mesa"],
             "gamePlatform": ["Navegador web", "Computadora", "Celular"],
             "applicationCategory": "GameApplication",
@@ -99,7 +99,7 @@
       <header>
         <button id="atras" type="button" hidden>Volver</button>
         <h1>Ping pong</h1>
-        <p id="bajada">Tu celu es la paleta.</p>
+        <p id="bajada">Tu mano es la paleta.</p>
       </header>
 
       <section class="paso" id="pasoInicio" hidden>
@@ -145,31 +145,25 @@
         <ol class="como">
           <li>
             <svg viewBox="0 0 160 150" aria-hidden="true">
-              <rect class="tele" x="8" y="14" width="98" height="70" rx="6" />
-              <path class="linea" d="M57 84v16M36 102h42" />
-              <path
-                class="tinta"
-                d="M30 26h16v16H30zM68 26h16v16H68zM30 58h16v16H30zM54 46h8v8h-8zM68 58h8v8h-8zM78 66h6v8h-6z"
-              />
-              <rect class="celu" x="112" y="62" width="40" height="76" rx="7" />
-              <path class="linea" d="M121 84v-9h8M143 84v-9h-8M121 100v9h8M143 100v9h-8" />
+              <rect class="tele" x="6" y="44" width="62" height="44" rx="5" />
+              <path class="linea" d="M37 88v14M20 104h34" />
+              <circle class="tecla" cx="37" cy="53" r="4" />
+              <path class="linea punteada" d="M76 56l22-20M76 76l22 26" />
+              <circle class="piel" cx="124" cy="40" r="15" />
+              <path class="cara" d="M100 148v-50q0-34 24-34t24 34v50z" />
             </svg>
-            Apuntá con el celu
+            La cámara te ve
           </li>
           <li>
             <svg viewBox="0 0 160 150" aria-hidden="true">
-              <path class="linea" d="M22 62q14-40 54-48M22 62l-6-15M22 62l13-9" />
-              <g transform="rotate(14 96 80)">
-                <rect class="celu" x="70" y="14" width="52" height="98" rx="8" />
-                <rect class="goma" x="76" y="21" width="40" height="58" rx="3" />
-                <rect class="madera" x="76" y="79" width="40" height="26" rx="2" />
-                <path
-                  class="mano"
-                  d="M64 88q0-7 8-7h34q6 0 6 5t-6 5h6q7 0 7 5t-7 5h-2q6 0 6 5t-6 5h-4q-1 8-9 14v18H76v-20q-12-8-12-22z"
-                />
-              </g>
+              <circle class="piel" cx="62" cy="30" r="17" />
+              <path class="cara" d="M34 148v-52q0-38 28-38t28 38v52z" />
+              <path class="brazo" d="M84 74l24-4 14-34" />
+              <circle class="goma" cx="128" cy="22" r="17" />
+              <path class="madera" d="M118 34l7 5-7 13-8-5z" />
+              <path class="linea" d="M98 10q-10 6-12 16M150 42q-2 12-12 18" />
             </svg>
-            Agarralo como paleta
+            Tu mano es la paleta
           </li>
           <li>
             <svg viewBox="0 0 160 150" aria-hidden="true">
@@ -202,6 +196,28 @@
           </svg>
           <span><b>Cada uno en su casa</b>Le mandás un link</span>
         </button>
+      </section>
+
+      <section class="paso" id="pasoComo" aria-labelledby="tComo" hidden>
+        <h2 id="tComo"></h2>
+        <div class="agarre">
+          <svg viewBox="0 0 160 150" aria-hidden="true">
+            <circle class="piel" cx="62" cy="30" r="17" />
+            <path class="cara" d="M34 148v-52q0-38 28-38t28 38v52z" />
+            <path class="brazo" d="M84 74l24-4 14-34" />
+            <circle class="goma" cx="128" cy="22" r="17" />
+            <path class="madera" d="M118 34l7 5-7 13-8-5z" />
+            <path class="linea" d="M98 10q-10 6-12 16M150 42q-2 12-12 18" />
+          </svg>
+          <p id="xComo"></p>
+        </div>
+        <button class="boton" id="conCamara" type="button">Jugar con la cámara</button>
+        <button class="suelto" id="otraForma" type="button">Jugar de otra forma</button>
+        <div id="otras" hidden>
+          <button class="boton claro" id="camCelu" type="button">Usar la cámara del celu</button>
+          <button class="boton claro" id="conPaleta" type="button">Usar el celu como paleta</button>
+          <button class="boton claro" id="sinCamara" type="button"></button>
+        </div>
       </section>
 
       <section class="paso" id="pasoCelu" aria-labelledby="tCelu" hidden>
@@ -237,7 +253,6 @@
           ¿No anda? Pedile ayuda a un grande: en el celu hay que entrar a <b id="link"></b> y poner
           <b id="codigo">······</b>
         </p>
-        <p class="enCelu">Si tenés una compu, abrí el juego ahí: tu celu va a ser la paleta.</p>
         <button class="suelto" id="sinCelu" type="button">Jugar sin celu</button>
       </section>
 
@@ -297,14 +312,9 @@
         <button class="boton" id="jugar" type="button">Jugar</button>
       </section>
 
-      <section class="paso" id="pasoInvitado" aria-labelledby="tInvitado" hidden>
-        <h2 id="tInvitado">Tu amigo te invitó a jugar</h2>
-        <button class="boton" id="aceptar" type="button">Jugar</button>
-      </section>
-
       <section class="paso" id="pasoVisita" aria-labelledby="tVisita" hidden>
         <h2 id="tVisita">¡Ya estás!</h2>
-        <p id="xVisita">Mirá esta pantalla. Empieza cuando tu amigo toque <b>Jugar</b>.</p>
+        <p id="xVisita">Mirá esta pantalla. Ya empieza el partido.</p>
       </section>
 
       <section class="paso" id="pasoOnline" aria-labelledby="tOnline" hidden>
@@ -322,6 +332,29 @@
       </nav>
     </main>
 
+    <div id="prepara" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tPrepara" role="status">Prendiendo la cámara</h2>
+        <p id="xPrepara"></p>
+        <div id="enlace" hidden>
+          <canvas
+            id="qrCamara"
+            width="328"
+            height="328"
+            role="img"
+            aria-label="Dibujo de cuadraditos para el celu"
+          ></canvas>
+        </div>
+        <div id="espejo" hidden>
+          <canvas id="vista" width="640" height="480" aria-hidden="true"></canvas>
+          <div class="carga"><i></i></div>
+          <div class="carga der" hidden><i></i></div>
+        </div>
+        <button class="suelto" id="cancelar" type="button">Volver</button>
+        <button class="suelto" id="prepSin" type="button">Jugar sin cámara</button>
+      </div>
+    </div>
+
     <div id="juego" hidden>
       <div id="tantos" aria-live="polite">
         <div class="lado"><span id="nYo">Vos</span><b id="pYo">0</b></div>
@@ -334,6 +367,7 @@
       <p id="buscando" hidden>Buscando rival…</p>
       <p id="cartel" role="status"></p>
       <p id="golpe"></p>
+      <canvas id="mini" width="240" height="180" aria-hidden="true" hidden></canvas>
     </div>
 
     <div id="pausa" class="tapa" hidden>
@@ -357,6 +391,7 @@
         <h2 id="tFin"></h2>
         <p id="xFin"></p>
         <button class="boton" id="otra" type="button">Jugar otra vez</button>
+        <p class="nota" id="mFin">También podés levantar una mano.</p>
         <button class="suelto" id="salir2" type="button">Volver al inicio</button>
       </div>
     </div>

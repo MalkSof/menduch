@@ -132,4 +132,60 @@ export default {
   '{0} se fue.': '{0} left.',
   '{0} se desconectó. Esperá un momento o buscá otro rival.':
     '{0} got disconnected. Wait a moment or find another rival.',
+  'Juego de ping pong online gratis, con la cámara | Menduch':
+    'Free Online Ping Pong Game With Your Webcam | Menduch',
+  'Ping pong gratis en el navegador que se juega con la cámara: tu mano es la paleta. En la compu o en el celu, solo o con un amigo, sin descargar nada.':
+    'Free ping pong game in your browser that you play with your camera: your hand is the paddle. On a computer or a phone, solo or with a friend, nothing to download.',
+  'Ping pong con la cámara: tu mano es la paleta':
+    'Ping pong with your camera: your hand is the paddle',
+  'La cámara te ve, movés la mano y le pegás. Gratis y sin descargar.':
+    'The camera sees you, you move your hand and hit the ball. Free, nothing to download.',
+  'Ping pong gratis en el navegador que se juega con la cámara: la mano es la paleta. Contra la máquina, contra alguien en la misma pantalla o con un amigo a distancia.':
+    'Free browser ping pong game played with a camera: your hand is the paddle. Play the computer, someone on the same screen, or a friend far away.',
+  'Tu mano es la paleta.': 'Your hand is the paddle.',
+  'La cámara te ve': 'The camera sees you',
+  'Tu mano es la paleta': 'Your hand is the paddle',
+  'Jugar con la cámara': 'Play with the camera',
+  'Jugar de otra forma': 'Play another way',
+  'Usar la cámara del celu': 'Use the phone’s camera',
+  'Usar el celu como paleta': 'Use the phone as the paddle',
+  'Mirá esta pantalla. Ya empieza el partido.': 'Watch this screen. The match is about to start.',
+  'Jugar sin cámara': 'Play without a camera',
+  'También podés levantar una mano.': 'You can also raise a hand.',
+  'No te veo. Ponete frente a la cámara': 'I can’t see you. Stand in front of the camera',
+  'No los veo a los dos. Pónganse frente a la cámara y sigue solo.':
+    'I can’t see you both. Stand in front of the camera and it goes on by itself.',
+  'No te veo. Ponete frente a la cámara y sigue solo.':
+    'I can’t see you. Stand in front of the camera and it goes on by itself.',
+  'mové la mano': 'swing your hand',
+  'No te veo. Ponete frente a la cámara.': 'I can’t see you. Stand in front of the camera.',
+  '¡Jueguen los dos!': 'Play together!',
+  '¡Llegó tu amigo!': 'Your friend is here!',
+  'La cámara los ve a los dos: cada uno pega con su mano.':
+    'The camera sees you both: each of you hits with your own hand.',
+  'La cámara te ve. Mové la mano y pegale a la pelota.':
+    'The camera sees you. Swing your hand and hit the ball.',
+  '¡Tu mano es la paleta!': 'Your hand is the paddle!',
+  'Apoyá el celu parado': 'Stand your phone up',
+  'Ponete adelante: se tienen que ver tu cabeza y tus brazos.':
+    'Stand in front of it: your head and your arms have to be seen.',
+  'Se está preparando…': 'They are getting ready…',
+  'Jugar tocando la pantalla': 'Play by tapping the screen',
+  'Jugar con el teclado': 'Play with the keyboard',
+  'Ya casi': 'Almost there',
+  'La primera vez tarda un ratito.': 'The first time takes a little while.',
+  'Apuntá la cámara del celu acá': 'Point your phone’s camera here',
+  'Después dejalo parado, mirándote.': 'Then stand it up, facing you.',
+  'Acostá el celu': 'Turn the phone sideways',
+  'Así entran los dos.': 'That way you both fit.',
+  'Pónganse los dos frente a la cámara': 'Both of you, stand in front of the camera',
+  'Uno al lado del otro, bien separados.': 'Side by side, well apart.',
+  'Ponete frente a la cámara': 'Stand in front of the camera',
+  'Se tienen que ver tu cabeza y tus brazos.': 'Your head and your arms have to be seen.',
+  'Aléjense dos pasos': 'Both of you, take two steps back',
+  'Alejate dos pasos': 'Take two steps back',
+  'Levanten la mano con la que juegan': 'Raise the hand you play with, both of you',
+  'Levantá la mano con la que jugás': 'Raise the hand you play with',
+  'Los dos, hasta que se llene la barra.': 'Both of you, until the bar fills up.',
+  'Esa mano va a ser tu paleta.': 'That hand will be your paddle.',
 } satisfies Dictionary;

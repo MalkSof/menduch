@@ -11,9 +11,14 @@ const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const se = (p) => !!p && p.v > 0.4;
 
 export class Cuerpo {
-  /** @param {(g: { t: number, fuerza: number, efecto: number, lado: number }) => void} golpe */
-  constructor(golpe = () => {}) {
+  /**
+   * @param {(g: { t: number, fuerza: number, efecto: number, lado: number }) => void} golpe
+   * @param {{ umbral?: number, tope?: number }} [o] the speeds of the softest and the hardest swing
+   */
+  constructor(golpe = () => {}, { umbral = UMBRAL, tope = TOPE } = {}) {
     this.golpe = golpe;
+    this.umbral = umbral;
+    this.tope = tope;
     this.mano = 'der';
     this.borrar();
   }
@@ -92,9 +97,9 @@ export class Cuerpo {
     const v = Math.hypot(vx, vy);
     let g = this.swing;
     // A new swing: also right after another one that went the other way (back, and then through).
-    if (g?.dado && (v < UMBRAL * 0.6 || g.vx * vx + g.vy * vy < 0)) g = this.swing = null;
+    if (g?.dado && (v < this.umbral * 0.6 || g.vx * vx + g.vy * vy < 0)) g = this.swing = null;
     if (!g) {
-      if (v < UMBRAL) return;
+      if (v < this.umbral) return;
       g = this.swing = { empezo: t, v: 0, dado: false };
     }
     if (g.dado) return;
@@ -104,7 +109,7 @@ export class Cuerpo {
     g.dado = true;
     this.golpe({
       t: g.t,
-      fuerza: lim((g.v - UMBRAL) / (TOPE - UMBRAL), 0, 1) * 0.9 + 0.1,
+      fuerza: lim((g.v - this.umbral) / (this.tope - this.umbral), 0, 1) * 0.9 + 0.1,
       efecto: lim((g.vy / g.v) * 1.1, -1, 1),
       lado: lim((g.vx / g.v) * 1.2, -1, 1),
     });

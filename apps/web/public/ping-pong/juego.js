@@ -1,15 +1,18 @@
-// The computer's side: shows the match, listens to the phones and tells them what happened.
+// The screen: shows the match, and listens to whoever plays. The hand in front of the camera is the
+// paddle (ojos.js); a phone can be it too (mandos.js), or a tap and the keyboard.
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { Reto } from '../comun/reto.js';
 import { invitar } from '../comun/invitar.js';
 import { Buscador, leerOnline, linkOnline } from '../comun/online.js';
 import { Duelos } from '../juntos/duelos.js';
+import { Video } from '../comun/video.js';
 import { lugarDe } from '../juntos/juegos.js';
 import { Sala } from '../juntos/sala.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Escena } from './escena.js';
 import { Espejo, contarMarcha, contarTiro } from './espejo.js';
 import { Mando, Visita } from './mandos.js';
+import { COLORES, Ojos } from './ojos.js';
 import { AMIGO, Partido, RIVALES, TARDE, TEMPRANO, otro } from './partido.js';
 import { Sonido } from './sonido.js';
 
@@ -33,6 +36,8 @@ const OPCIONES = [...RIVALES, AMIGO];
 const reto = new Reto('ping-pong');
 const DIFICIL = ['Fácil', 'Normal', 'Difícil'];
 const CON_AMIGO = 3;
+const FACIL = 1.2; // the camera sees a stroke later than a phone feels it: more margin
+const BAJAR = 1200; // ms to put the hand down after raising it, without serving
 const RESPIRO = 1500; // ms without news from a controller before the match stops
 
 // The club's sign is painted on the wall, so its letters have to be there first.
@@ -56,6 +61,112 @@ let partido = null;
 let pausado = false;
 let partidas = 0;
 let primero = 'yo';
+/** How whoever is here plays: 'camara', 'celu' or 'mano' (keyboard, or tapping). @type {string | null} */
+let modo = null;
+let empezo = 0; // when the match on screen began
+let perdido = false; // it is stopped because the camera does not see somebody
+let pidio = 0; // when they last asked for something with a gesture
+
+// ---------------------------------------------------------------- the camera
+const ojos = new Ojos({
+  golpe(i, g) {
+    if (enCurso() && performance.now() - empezo > BAJAR) golpe(i ? 'rival' : soy, g);
+  },
+  listo() {
+    guardarModo();
+    $('menu').hidden = false;
+    pintarMenu();
+    despuesDelCelu();
+  },
+  falla(texto) {
+    modo = null;
+    if (enCurso() && !extrano) salir();
+    $('menu').hidden = enCurso();
+    if (enCurso()) return;
+    ir('como');
+    verOtras(true);
+    avisar(texto);
+  },
+  toc: () => sonido.punto(true),
+});
+const video = new Video('ping-pong', {
+  al: 'al ping pong',
+  lienzos: () => [$('escena')],
+  camara: () => ojos.camara,
+  cuerpos: () => ojos.todos.map((_, i) => [ojos.ultimos[i], COLORES[i]]),
+  marcador: () =>
+    [soy, otro(soy)].map((quien, i) => ({
+      nombre: nombre(quien),
+      valor: partido?.puntos[quien] ?? 0,
+      color: COLORES[i],
+    })),
+  cartel: () => ($('cartel').classList.contains('ve') ? $('cartel').textContent : ''),
+  sonido,
+  otra: () => empezar(),
+  espejito: $('mini'),
+  antesDe: $('conCamara'),
+});
+/** Going to another page to meet a rival, and coming back: nobody is asked again how they play. */
+function guardarModo() {
+  try {
+    sessionStorage.setItem('pingpong-modo', `${modo} ${ojos.cuerpos[0].mano}`);
+  } catch {
+    // Then it is asked again.
+  }
+}
+function retomarModo() {
+  let antes = '';
+  try {
+    antes = sessionStorage.getItem('pingpong-modo') ?? '';
+  } catch {
+    // Same as the first time.
+  }
+  const [como, mano] = antes.split(' ');
+  modo = como === 'camara' ? 'camara' : 'mano';
+  if (modo === 'camara') ojos.prender({ mano });
+}
+function conLaCamara(conCelu) {
+  sonido.arrancar();
+  avisar('');
+  modo = 'camara';
+  $('menu').hidden = true;
+  ojos.prender({ personas: deADos() ? 2 : 1, conCelu });
+}
+/** Two people in front of this screen, without a phone each. */
+const deADos = () => !invitacion && rival === CON_AMIGO && !lejos && !extrano;
+/** Out of sight, the match waits; back in sight, it goes on by itself. */
+function vigilar(ahora) {
+  if (modo !== 'camara') return;
+  // Somebody came from the search, and whoever waits is far from the button.
+  if (buscador.estado === 'hay' && ojos.pideOtra) return buscador.aceptar();
+  if (!partido) return;
+  const reciente = ahora - pidio < 1500;
+  if (partido.fase === 'fin') {
+    if (reciente || video.viendo || $('fin').hidden || !ojos.pideOtra) return;
+    pidio = ahora;
+    return empezar();
+  }
+  const falta = ojos.falta(ahora);
+  if (extrano) {
+    if (falta) mostrar('golpe', 'No te veo. Ponete frente a la cámara', 600);
+    return;
+  }
+  if (reciente) return;
+  if (falta && !pausado) {
+    pidio = ahora;
+    perdido = true;
+    const dos = ojos.personas === 2;
+    pausar(
+      true,
+      dos
+        ? 'No los veo a los dos. Pónganse frente a la cámara y sigue solo.'
+        : 'No te veo. Ponete frente a la cámara y sigue solo.',
+    );
+  } else if (falta === false && pausado && perdido) {
+    pidio = ahora;
+    pausar(false);
+  }
+}
 
 const enCurso = () => !!partido && partido.fase !== 'fin';
 const conAmigo = () => !!invitacion || rival === CON_AMIGO;
@@ -63,7 +174,11 @@ const conAmigo = () => !!invitacion || rival === CON_AMIGO;
 const conAro = () => conAmigo() || rival < 2;
 /** Two people in front of this screen. */
 const juntos = () =>
-  !!duelos || (!invitacion && rival === CON_AMIGO && !!mandos.rival?.par && !mandos.rival.remoto);
+  !!duelos ||
+  (modo === 'camara' && ojos.personas === 2) ||
+  (!invitacion && rival === CON_AMIGO && !!mandos.rival?.par && !mandos.rival.remoto);
+/** The phone in this person's hand is what they play with. */
+const conPaleta = (quien) => !!mandos[quien]?.par && !mandos[quien].remoto && modo !== 'camara';
 
 // ---------------------------------------------------------------- controllers
 const paginaCelu = new URL('control.html', location.href);
@@ -76,8 +191,8 @@ function crearMando(quien, qr, codigo) {
   // Against a stranger this phone may play on either side, and has to find the same place again.
   const m = new Mando(extrano ? 'yo' : quien, {
     cambio: () => cambioMando(quien),
-    golpe: (g) => golpe(quien, g),
-    orden: ordenar,
+    golpe: (g) => (quien !== soy || modo !== 'camara') && golpe(quien, g),
+    orden: () => orden(quien),
     codigo: (c) => {
       dibujarQR($(qr), `${paginaCelu.href}#${c}`);
       $(qr).hidden = false;
@@ -120,11 +235,15 @@ function cambioExtrano() {
 }
 function cambioMando(quien) {
   const m = mandos[quien];
+  // A phone from before that comes back does not take the camera's place.
+  if (quien === soy && modo === 'camara') return;
   if (quien === soy && m?.par) {
-    sinCelu = false;
+    modo = 'celu';
+    guardarModo();
     if (paso === 'celu') ir('probar');
   }
   pintarMenu();
+  if (quien !== soy && !partido) llegoAmigo();
   if (m?.par && pausado && lejos) $('xPausa').textContent = '¡Tu amigo volvió! Tocá Seguir.';
   if (!m || m.par) return avisar('');
   const t = quien === soy ? 'Se desconectó el celu.' : 'Se desconectó tu amigo.';
@@ -163,7 +282,8 @@ function contar() {
 setInterval(() => {
   contar();
   if (invitacion || !enCurso() || pausado) return;
-  for (const m of Object.values(mandos)) {
+  for (const [quien, m] of Object.entries(mandos)) {
+    if (quien === soy && modo === 'camara') continue;
     if (m.par && performance.now() - m.visto > RESPIRO) {
       pausar(true, 'El celu no responde. Fijate que tenga la pantalla prendida.');
     }
@@ -194,6 +314,7 @@ const visita =
     },
     !!extrano,
   );
+if (visita) visita.pronto = () => listo();
 let miGolpe = null; // the last stroke made here, to say how it was once it touches the ball
 
 function otraPartida({ partida }) {
@@ -232,7 +353,7 @@ function prender(id) {
 }
 /** Without a phone: a click or the space bar is a middling stroke towards the right side. */
 function golpeDeCompu() {
-  if (!enCurso() || pausado || mandos[soy].par) return;
+  if (!enCurso() || pausado || modo !== 'mano') return;
   const x = (soy === 'yo' ? 1 : -1) * (partido.xIdeal ?? 1);
   golpe(soy, { fuerza: 0.35 + Math.random() * 0.25, efecto: 0, lado: Math.sign(x) || 1, edad: 0 });
 }
@@ -268,7 +389,8 @@ function comentar({ fuerza, efecto, calidad, dif }) {
 }
 /** How to hit without being told in words what the phone is for. */
 const como = () => {
-  if (mandos[soy].par) return 'mové el celu';
+  if (modo === 'camara') return 'mové la mano';
+  if (mandos[soy]?.par) return 'mové el celu';
   return esCelu ? 'tocá la pantalla' : 'tocá la barra espaciadora';
 };
 let aciertos = 0; // returns made since the page opened: the explanation goes away once it is learnt
@@ -291,8 +413,9 @@ const PASA = {
     $('cartel').classList.remove('ve');
     sonido.paleta(d.fuerza);
     mandos[d.quien]?.avisar(1, Math.round(18 + d.fuerza * 40));
-    // Strokes with a phone already moved their paddle when they were made.
-    if (!mandos[d.quien]?.par || mandos[d.quien].remoto) escena.golpeo(d.quien, d);
+    // Strokes with a phone or a hand already moved their paddle when they were made.
+    const deAca = modo === 'camara' && (d.quien === soy || juntos());
+    if (!deAca && !conPaleta(d.quien)) escena.golpeo(d.quien, d);
     if (juntos() || d.quien !== soy) {
       explicar();
       if (juntos()) aciertos++;
@@ -307,6 +430,7 @@ const PASA = {
     const mio = quien === soy;
     pintarTantos(quien);
     sonido.punto(mio || juntos());
+    video.jugada(mio || juntos() ? 2 : 1);
     for (const q of ['yo', 'rival']) mandos[q]?.avisar(q === quien ? 2 : 3, q === quien ? 90 : 160);
     let t = mio ? GANASTE[Math.floor(Math.random() * GANASTE.length)] : PERDISTE[motivo];
     if (juntos()) t = `Punto de ${nombre(quien)}`;
@@ -322,6 +446,8 @@ const PASA = {
     $('tFin').textContent = mio && !juntos() ? '¡Ganaste!' : `Ganó ${nombre(quien)}`;
     $('xFin').textContent = `${p[quien]} a ${p[otro(quien)]}`;
     reto.fin(conAmigo() ? null : { marca: { yo: p.yo, rival: p.rival }, nivel: rival });
+    $('mFin').hidden = modo !== 'camara';
+    void video.fin(reto);
     $('fin').hidden = false;
     $('otra').focus();
   },
@@ -355,12 +481,18 @@ function abrirMesa(p) {
   $('nRival').textContent = extrano ? `${extrano.cara} ${extrano.nombre}` : nombre(otro(soy));
   escena.mirar(juntos() ? ['yo', 'rival'] : [soy]);
   document.body.classList.toggle('juntos', juntos());
+  empezo = pidio = performance.now();
+  perdido = false;
+  $('mini').hidden = modo !== 'camara';
+  if (!extrano) video.empieza(modo === 'camara');
 }
 function empezar() {
   sonido.arrancar();
   if (invitacion) return visita.ordenar();
-  if (rival === CON_AMIGO && !mandos.rival?.par) return ir('amigo');
-  jugarPartido(new Partido({ rival: OPCIONES[rival], primero }));
+  if (rival === CON_AMIGO && !juntos() && !mandos.rival?.par) return ir('amigo');
+  let contra = OPCIONES[rival];
+  if (modo === 'camara' && !conAmigo()) contra = { ...contra, margen: contra.margen * FACIL };
+  jugarPartido(new Partido({ rival: contra, primero }));
 }
 function jugarPartido(p) {
   p.partida = ++partidas;
@@ -373,6 +505,7 @@ function jugarPartido(p) {
 
 function pausar(si, motivo = '') {
   if (!enCurso()) return;
+  if (!si) perdido = false;
   if (invitacion) return visita.ordenar();
   mostrarPausa(si, motivo);
   contar();
@@ -380,7 +513,7 @@ function pausar(si, motivo = '') {
 function mostrarPausa(si, motivo) {
   pausado = si;
   $('pausa').hidden = !si;
-  $('xPausa').textContent = motivo;
+  $('xPausa').textContent = motivo || (perdido ? 'No te veo. Ponete frente a la cámara.' : '');
   if (si) $('seguir').focus();
 }
 function salir() {
@@ -388,18 +521,29 @@ function salir() {
   if (extrano) return location.assign(`${location.pathname}?online=otra`);
   partido = null;
   pausado = false;
+  video.tirar();
   $('juego').hidden = $('fin').hidden = $('pausa').hidden = true;
   $('menu').hidden = false;
-  ir(invitacion ? 'invitado' : buscador.estado ? 'online' : 'inicio');
+  if (invitacion) ir('visita');
+  else if (buscador.estado) ir('online');
+  else {
+    soltarModo();
+    ir('inicio');
+  }
   document.body.classList.remove('juntos');
   escena.mirar([soy]);
   contar();
 }
 /** The phone's big button, with no match on: the same as the button on the screen. */
 function avanzar() {
-  if (partido || paso === 'rival' || paso === 'amigo') empezar();
+  if (partido || (listo() && (paso === 'rival' || paso === 'amigo'))) empezar();
   else if (paso === 'inicio') $('solo').click();
   else if (paso === 'probar') despuesDelCelu();
+}
+/** A friend and I asking for another match at once must not start it and stop it. */
+function orden(quien) {
+  if (quien !== soy && enCurso() && performance.now() - empezo < 1500) return;
+  if (quien !== soy || modo !== 'camara') ordenar();
 }
 /** The big button of any of the controllers. */
 function ordenar() {
@@ -411,60 +555,89 @@ function ordenar() {
 }
 
 // ---------------------------------------------------------------- menu
-// One question at a time. Playing alone: rival, phone, try it. With a friend: where they are, phone,
-// try it, their phone. What is already connected is skipped.
+// One question at a time. Playing alone: rival, and how (the camera, unless they ask for something
+// else). With a friend here: how. With one at home: the link, and how once they come.
 const PASOS = {
   inicio: 'pasoInicio',
   donde: 'pasoDonde',
+  como: 'pasoComo',
   celu: 'pasoCelu',
   probar: 'pasoProbar',
   rival: 'pasoRival',
   amigo: 'pasoAmigo',
-  invitado: 'pasoInvitado',
   visita: 'pasoVisita',
   online: 'pasoOnline',
 };
 let paso = 'inicio';
-let sinCelu = false; // they chose to play with the keyboard or by tapping
 let lejos = false; // the friend is at home, not in this room
 
 function avisar(t) {
   $('aviso').textContent = t;
 }
-/** These come after the phone. */
-const conCelu = (p) => p === 'amigo' || p === 'visita' || (p === 'online' && !extrano);
-const listo = () => mandos[soy]?.par || sinCelu;
+/** The friend is here, at their own screen or with their phone. */
+const hayAmigo = () => !invitacion && !!mandos.rival?.par && (!lejos || mandos.rival.remoto);
+/** These come after knowing how they play. The link is sent before: then they step back. */
+const conModo = (p) =>
+  (p === 'amigo' && (!lejos || hayAmigo())) || p === 'visita' || (p === 'online' && !extrano);
+const listo = () =>
+  modo === 'camara' ? ojos.lista : modo === 'mano' || (modo === 'celu' && !!mandos[soy]?.par);
 function ir(p) {
-  paso = conCelu(p) && !listo() ? 'celu' : p;
+  paso = conModo(p) && !listo() ? (modo === 'celu' ? 'celu' : 'como') : p;
+  if (paso === 'como') verOtras(false);
   pintarMenu();
   $('menu').scrollTop = 0;
 }
-/** The phone is in the hand, or they do not want one. */
+function soltarModo() {
+  if (modo === 'camara') ojos.apagar();
+  modo = mandos[soy]?.par ? 'celu' : null;
+}
+/** With a friend at home, who came with the link. Hands are far from the button: it starts alone. */
+function llegoAmigo() {
+  if (paso !== 'amigo' || !hayAmigo()) return;
+  if (!listo()) ir('amigo');
+  else if (modo === 'camara' && mandos.rival.pronto) empezar();
+}
+/** They can play now: with the camera, a phone or nothing. */
 function despuesDelCelu() {
   if (invitacion) ir('visita');
   else if (aOnline) buscarRival();
-  else if (rival === CON_AMIGO) ir('amigo');
-  else empezar();
+  else if (rival === CON_AMIGO && !juntos()) {
+    ir('amigo');
+    llegoAmigo();
+  } else empezar();
 }
 function pintarMenu() {
   const mio = mandos[soy]?.par;
-  if (!mio && (paso === 'probar' || (conCelu(paso) && !listo()))) paso = 'celu';
+  if (!mio && (paso === 'probar' || (modo === 'celu' && conModo(paso)))) paso = 'celu';
   for (const [p, id] of Object.entries(PASOS)) $(id).hidden = p !== paso;
   $('atras').hidden = paso === 'inicio' || !!invitacion || !!extrano;
   $('links').hidden = paso !== 'inicio';
   $('menu').classList.toggle('chico', paso !== 'inicio');
   $('siguiente').textContent = conAmigo() || aOnline ? 'Seguir' : 'Jugar';
-  const amigo = !!mandos.rival?.par && !invitacion;
+  let c = '¡Tu mano es la paleta!';
+  if (deADos()) c = '¡Jueguen los dos!';
+  else if (invitacion) c = 'Tu amigo te invitó a jugar';
+  else if (hayAmigo()) c = '¡Llegó tu amigo!';
+  $('tComo').textContent = c;
+  $('xComo').textContent = deADos()
+    ? 'La cámara los ve a los dos: cada uno pega con su mano.'
+    : 'La cámara te ve. Mové la mano y pegale a la pelota.';
+  $('sinCamara').hidden = deADos();
+  $('otraForma').hidden = $('otras').dataset.ve === 'si' || (esCelu && deADos());
+  $('otras').hidden = $('otras').dataset.ve !== 'si';
+  const amigo = hayAmigo();
+  const pronto = amigo && (!mandos.rival.remoto || mandos.rival.pronto);
   const alLado = amigo && !mandos.rival.remoto;
   let t = lejos ? 'Mandale el link a tu amigo' : 'Ahora el celu de tu amigo';
-  if (amigo) t = '¡Ya están los dos!';
+  if (amigo) t = pronto ? '¡Ya están los dos!' : '¡Llegó tu amigo!';
   $('tAmigo').textContent = t;
   $('faltaAca').hidden = amigo || lejos;
   $('faltaLejos').hidden = amigo || !lejos;
-  $('esperando').hidden = amigo;
+  $('esperando').hidden = pronto;
+  $('esperando').textContent = amigo ? 'Se está preparando…' : 'Esperando a tu amigo…';
   $('lados').hidden = !alLado;
   $('pruebenLados').hidden = !alLado || !mio;
-  $('jugar').hidden = !amigo;
+  $('jugar').hidden = !pronto;
 }
 function elegir(i) {
   rival = i;
@@ -481,10 +654,10 @@ function conAmigoEn(casa) {
   lejos = casa;
   ir('amigo');
 }
-/** Two people do not fit in front of a phone: there the friend is always at home. */
-function preguntarDonde() {
-  if (esCelu) conAmigoEn(true);
-  else ir('donde');
+/** The other ways to play are there for whoever looks for them. */
+function verOtras(si) {
+  $('otras').dataset.ve = si ? 'si' : '';
+  pintarMenu();
 }
 RIVALES.forEach((r, i) => {
   const b = document.createElement('button');
@@ -574,7 +747,7 @@ alTocar('bOnline', () => {
   elegir(Math.min(CON_AMIGO - 1, Math.max(0, Number(leer('rival')) || 0)));
   aOnline = true;
   if (listo()) buscarRival();
-  else ir('celu');
+  else ir('como');
 });
 alTocar('siOnline', () => {
   if (extrano) location.assign(`${location.pathname}?online=otra`);
@@ -591,8 +764,9 @@ alTocar('noLlego', () => {
 
 function jugarContra(i) {
   elegir(i);
+  lejos = false;
   if (listo()) empezar();
-  else ir('celu');
+  else ir('como');
 }
 alTocar('solo', () => {
   elegir(Math.min(CON_AMIGO - 1, Math.max(0, Number(leer('rival')) || 0)));
@@ -600,23 +774,43 @@ alTocar('solo', () => {
 });
 alTocar('conUnAmigo', () => {
   elegir(CON_AMIGO);
-  preguntarDonde();
+  ir('donde');
 });
 alTocar('aca', () => conAmigoEn(false));
 alTocar('lejos', () => conAmigoEn(true));
-alTocar('sinCelu', () => {
-  sinCelu = true;
+alTocar('conCamara', () => conLaCamara(false));
+alTocar('camCelu', () => conLaCamara(true));
+alTocar('conPaleta', () => {
+  modo = 'celu';
+  ir(mandos[soy].par ? 'probar' : 'celu');
+});
+alTocar('otraForma', () => verOtras(true));
+function sinNada() {
+  ojos.apagar();
+  $('menu').hidden = false;
+  modo = 'mano';
+  guardarModo();
   despuesDelCelu();
+}
+for (const id of ['sinCamara', 'prepSin', 'sinCelu']) alTocar(id, sinNada);
+alTocar('cancelar', () => {
+  soltarModo();
+  $('menu').hidden = false;
+  ir('como');
 });
 alTocar('siguiente', despuesDelCelu);
-alTocar('aceptar', () => ir('visita'));
 alTocar('atras', () => {
-  sinCelu = false;
+  const de = paso;
+  soltarModo();
+  if (de === 'celu' || de === 'probar') {
+    modo = null;
+    return ir('como');
+  }
   if (aOnline) {
     noBuscar();
     ir('inicio');
   } else if (paso === 'rival' || paso === 'donde') ir('inicio');
-  else if (rival === CON_AMIGO) ir(esCelu ? 'inicio' : 'donde');
+  else if (rival === CON_AMIGO) ir('donde');
   else ir('rival');
 });
 alTocar('mandar', () => invitar($('mandar'), linkAmigo, 'al ping pong', $('linkAmigo')));
@@ -644,16 +838,12 @@ addEventListener('keydown', (e) => {
 document.addEventListener('visibilitychange', () => document.hidden && !pausado && pausar(true));
 
 $('link').textContent = (paginaCelu.host + paginaCelu.pathname).replace(/^www\./, '');
-if (esCelu) {
-  // This phone is the screen: nothing to point at, the way in is to tap.
-  document.body.classList.add('esCelu');
-  $('bajada').textContent = 'Tocá la pantalla para pegarle.';
-  $('tCelu').textContent = 'Para pegarle, tocá la pantalla';
-  $('sinCelu').textContent = 'Jugar';
-  $('sinCelu').className = 'boton';
-}
+$('sinCamara').textContent = esCelu ? 'Jugar tocando la pantalla' : 'Jugar con el teclado';
+document.body.classList.toggle('esCelu', esCelu);
+addEventListener('pagehide', () => ojos.apagar());
 /** From `/juntos/`: the phones are already here, and there is no menu. */
 function jugarJuntos() {
+  modo = 'celu';
   rival = CON_AMIGO;
   escena.vestir(CON_AMIGO);
   escena.mirar(['yo', 'rival']);
@@ -687,23 +877,24 @@ if (extrano) {
   ir('online');
   pintarOnline('va');
   relojes.llega = setTimeout(seFue, 20000);
+  retomarModo();
   if (invitacion) visita.entrar();
   else esperarExtrano();
 } else if (enSala) jugarJuntos();
 else if (invitacion) {
   escena.vestir(CON_AMIGO);
   escena.mirar(['rival']);
-  ir('invitado');
+  ir('visita');
   visita.entrar();
 } else {
   escena.vestir(rival);
   // The home page's "play with a friend" lands on that question.
   const amigo = new URLSearchParams(location.search).has('amigo');
   if (amigo) elegir(CON_AMIGO);
-  if (amigo) preguntarDonde();
+  if (amigo) ir('donde');
   else if (online) {
     // Back from a match: they already know how they play, and a phone comes back on its own.
-    sinCelu = online.otra;
+    if (online.otra) retomarModo();
     $('bOnline').click();
   } else ir('inicio');
   reto.recibir(jugarContra);
@@ -728,6 +919,14 @@ function cuadro(ahora) {
   if (partido && !pausado) partido.avanzar(dt);
   if (extrano && !invitacion) sacarPorEllos(dt);
   const arriba = { yo: mandos.yo?.arriba, rival: mandos.rival?.arriba };
-  escena.dibujar(dt, partido, arriba, conAro());
+  vigilar(ahora);
+  const manos = {};
+  if (modo === 'camara') {
+    arriba[soy] = null;
+    ojos.todos.forEach((_, i) => (manos[i ? 'rival' : soy] = ojos.mano(i)));
+    if (enCurso()) ojos.retratar($('mini'), false);
+  }
+  escena.dibujar(dt, partido, arriba, conAro(), manos);
+  video.cuadro(enCurso() && !pausado);
 }
 requestAnimationFrame(cuadro);

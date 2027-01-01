@@ -246,6 +246,13 @@ svg {
   stroke: var(--tinta);
   stroke-width: 2.5;
 }
+.piel {
+  fill: #e0a878;
+}
+.brazo {
+  stroke: #e0a878;
+  stroke-width: 15;
+}
 .linea {
   stroke: var(--tinta);
   stroke-width: 4;
@@ -385,12 +392,22 @@ svg {
   font-size: 25px;
   text-decoration: none;
 }
+.boton.claro {
+  background: var(--verde);
+}
+.boton.claro:hover:enabled {
+  background: #2a7259;
+}
+#otras {
+  display: grid;
+  gap: 12px;
+}
 .boton:disabled {
   background: #cdbf98;
   color: #5d5641;
   cursor: default;
 }
-.boton:hover:enabled {
+.boton:not(.claro):hover:enabled {
   background: #ad2822;
 }
 .suelto {
@@ -400,14 +417,9 @@ svg {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.enCelu,
-.esCelu .como,
-.esCelu #pasoCelu .qr,
-.esCelu #pasoCelu .nota {
+.esCelu #camCelu,
+.esCelu #conPaleta {
   display: none;
-}
-.esCelu .enCelu {
-  display: block;
 }
 .paso .suelto {
   justify-self: start;
@@ -493,6 +505,65 @@ svg {
   font-weight: 700;
   font-size: 15px;
 }
+/* What the camera sees while they get in place, and its small mirror in the match. */
+#prepara .ficha {
+  width: min(680px, calc(100vw - 32px));
+  grid-template-columns: 1fr 1fr;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+}
+#prepara .ficha > :not(.suelto),
+#cancelar:has(+ [hidden]) {
+  grid-column: 1/-1;
+}
+#espejo {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--tinta);
+}
+#vista {
+  display: block;
+  max-width: 100%;
+  max-height: 48vh;
+}
+.carga {
+  position: absolute;
+  inset: auto 0 0;
+  height: 18px;
+  background: #0006;
+}
+.dos .carga {
+  right: 50%;
+}
+.dos .carga.der {
+  left: 50%;
+  right: 0;
+}
+.carga i {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--pelota);
+}
+#enlace canvas {
+  width: min(260px, 60vw);
+  height: auto;
+}
+#mini {
+  position: absolute;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: clamp(100px, 15vw, 210px);
+  border-radius: 8px;
+  background: #12372bcc;
+}
+.juntos #mini {
+  right: 50%;
+  translate: 50% 0;
+}
 #cartel {
   position: absolute;
   top: 25%;
@@ -514,6 +585,12 @@ svg {
   opacity: 0;
   transition: opacity 0.2s;
 }
+/* The hint does not run into the mirror. */
+@media (min-width: 861px) {
+  #golpe:has(+ #mini:not([hidden])) {
+    inset-inline: 240px;
+  }
+}
 #cartel.ve,
 #golpe.ve {
   opacity: 1;
@@ -522,7 +599,7 @@ svg {
   position: fixed;
   inset: 0;
   display: grid;
-  place-content: center;
+  place-content: safe center;
   justify-items: center;
   gap: 32px;
   overflow: auto;
@@ -547,6 +624,11 @@ svg {
   #tantos {
     left: 16px;
     translate: none;
+  }
+}
+@media (max-width: 860px) {
+  #golpe {
+    bottom: 130px;
   }
 }
 @media (max-width: 600px) {

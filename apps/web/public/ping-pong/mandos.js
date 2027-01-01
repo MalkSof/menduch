@@ -19,7 +19,7 @@ export class Mando {
   constructor(nombre, a, desconocido = false) {
     this.nombre = nombre;
     this.a = a;
-    this.par = this.remoto = false;
+    this.par = this.remoto = this.pronto = false;
     this.arriba = null;
     this.visto = 0;
     this.nAviso = this.que = this.ms = 0;
@@ -38,7 +38,7 @@ export class Mando {
   }
   reiniciar() {
     this.golpe = this.orden = this.arriba = null;
-    this.remoto = false;
+    this.remoto = this.pronto = false; // `pronto`: the friend at the other screen can start
   }
 
   /** `fijo`: the code it has to have, in `/juntos/`. */
@@ -56,9 +56,10 @@ export class Mando {
   llega(d) {
     this.visto = performance.now();
     if (d[0] === COMPU) {
-      const [, n, fuerza, efecto, lado, dif, orden] = d;
-      if (!this.remoto) {
+      const [, n, fuerza, efecto, lado, dif, orden, pronto = 1] = d;
+      if (!this.remoto || this.pronto !== (pronto === 1)) {
         this.remoto = true;
+        this.pronto = pronto === 1;
         this.a.cambio();
       }
       this.anotar(n, orden, () => ({ fuerza, efecto, lado, dif: dif / 1000 }));
@@ -99,6 +100,7 @@ export class Visita {
     this.codigo = codigo;
     this.g = { n: 0, fuerza: 0, efecto: 0, lado: 0, dif: 0 };
     this.orden = 0;
+    this.pronto = () => true;
     this.enlace = new Enlace({
       par: (hay) => {
         a.cambio(hay);
@@ -124,7 +126,17 @@ export class Visita {
   mandar() {
     const { n, fuerza, efecto, lado, dif } = this.g;
     if (this.enlace.par) {
-      this.enlace.mandar([COMPU, n, fuerza, efecto, lado, Math.round(dif * 1000), this.orden]);
+      const pronto = this.pronto() ? 1 : 0;
+      this.enlace.mandar([
+        COMPU,
+        n,
+        fuerza,
+        efecto,
+        lado,
+        Math.round(dif * 1000),
+        this.orden,
+        pronto,
+      ]);
     }
   }
 }

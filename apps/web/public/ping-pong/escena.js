@@ -24,6 +24,7 @@ class Puesto {
     this.arriba = new T.Vector3(0, 1, 0);
     this.golpe = { t: -9, lado: 1, efecto: 0 };
     this.inclina = 0;
+    this.sigue = { x: 0, y: 0 };
     this.g.add(this.quien, this.mia, this.c);
     this.vestir(quien);
     void this.agarrar();
@@ -73,14 +74,26 @@ class Puesto {
     this.c.updateProjectionMatrix();
   }
 
-  /** `x`: where the paddle is, seen from here. `arriba`: the phone's "up", or null without one. */
-  mover(dt, t, x, jugando, arriba) {
+  /**
+   * `x`: where the paddle is, seen from here. `arriba`: the phone's "up", or null without one.
+   * `mano`: where the camera sees the hand, and `cerca`, from 0 to 1, how close the ball is: the
+   * paddle goes with the hand, and when the ball comes it finds it.
+   */
+  mover(dt, t, x, jugando, arriba, mano, cerca) {
     const k = (t - this.golpe.t) / 0.32;
     const { lado, efecto } = this.golpe;
     const arco = k < 1 ? Math.sin(k * Math.PI) : 0;
+    let sube = 0;
+    if (mano && jugando) {
+      const k2 = Math.min(1, dt * 20);
+      this.sigue.x += (lim(mano.x * 0.42, 0.8) - this.sigue.x) * k2;
+      this.sigue.y += (lim((mano.y + 0.6) * 0.28, 0.32) - this.sigue.y) * k2;
+      x = this.sigue.x + (x - this.sigue.x) * cerca;
+      sube = this.sigue.y * (1 - cerca);
+    }
     this.mia.position.set(
       x + (x >= 0 ? 0.09 : -0.09) * (1 - arco) - lado * arco * 0.2,
-      (jugando ? 0.93 : 1) + efecto * arco * 0.16,
+      (jugando ? 0.93 : 1) + sube + efecto * arco * 0.16,
       (jugando ? FONDO + 0.12 : 2.15) - arco * 0.2,
     );
     // The head points outwards, as an arm would hold it; the phone says how much and how far forward.
@@ -126,6 +139,7 @@ class Puesto {
   }
 }
 
+const lim = (v, tope) => Math.min(tope, Math.max(-tope, v));
 /** How far behind the ball people stand. */
 const LEJOS = 0.4;
 
@@ -215,8 +229,9 @@ export class Escena {
     this.puestos[quien].golpe = { t: this.t, lado: d.lado || 1, efecto: d.efecto || 0 };
   }
 
-  /** `p` is the match, or null in the menu. `arriba`: each phone's "up", if there is a phone. */
-  dibujar(dt, p, arriba, ayuda) {
+  /** `p` is the match, or null in the menu. `arriba`: each phone's "up", if there is a phone.
+   * `manos`: each hand, if there is a camera. */
+  dibujar(dt, p, arriba, ayuda, manos = {}) {
     this.t += dt;
     const jugando = !!p && p.fase !== 'fin';
     this.bola.visible = this.sombra.visible = jugando;
@@ -225,8 +240,13 @@ export class Escena {
       this.pasos.length = 0;
       for (const m of this.estela) m.visible = false;
     }
-    this.puestos.yo.mover(dt, this.t, p ? p.x.yo : 0, !!p, arriba.yo);
-    this.puestos.rival.mover(dt, this.t, p ? -p.x.rival : 0, !!p, arriba.rival);
+    for (const [q, s] of [
+      ['yo', 1],
+      ['rival', -1],
+    ]) {
+      const cerca = p?.toca === q ? Math.min(1, Math.max(0, 1 - (p.ideal - p.t - 0.08) / 0.4)) : 0;
+      this.puestos[q].mover(dt, this.t, p ? s * p.x[q] : 0, !!p, arriba[q], manos[q], cerca);
+    }
     for (const q of this.vistas) this.puestos[otro(q)].animar(dt, this.t, p, otro(q));
 
     const n = this.vistas.length;
