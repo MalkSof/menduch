@@ -9,6 +9,7 @@ import comoJugarAlTruco from './como-jugar-al-truco.ts';
 import comoSeCuentaElEnvido from './como-se-cuenta-el-envido.ts';
 import comun from './comun.ts';
 import esgrima from './esgrima.ts';
+import futbol from './futbol.ts';
 import golf from './golf.ts';
 import juegoDeCarrerasBuenosAires from './juego-de-carreras-buenos-aires.ts';
 import juegosConCamara from './juegos-con-camara.ts';
@@ -34,6 +35,7 @@ export const TEXTS: Readonly<Record<string, Dictionary>> = {
   acerca: acerca,
   'ajedrez-online-con-un-amigo': ajedrezOnlineConUnAmigo,
   basquet: basquet,
+  futbol: futbol,
   boxeo: boxeo,
   'buenos-aires-en-3d': buenosAiresEn3d,
   'como-jugar-al-truco': comoJugarAlTruco,

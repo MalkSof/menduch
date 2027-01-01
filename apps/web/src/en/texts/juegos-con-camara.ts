@@ -3,21 +3,21 @@ import type { Dictionary } from '../translate.ts';
 export default {
   'Juegos con cámara web gratis: jugá moviendo el cuerpo | Menduch':
     'Free Webcam Games: Play by Moving Your Body | Menduch',
-  'Boxeo, tenis y básquet gratis en el navegador que se juegan con la cámara de la compu o del celular. Movés el cuerpo y el juego te sigue. Sin descargar nada.':
-    'Free boxing, tennis and basketball games in your browser that you play with your computer or phone camera. You move and the game follows you. Nothing to download.',
+  'Fútbol, boxeo, tenis y básquet gratis en el navegador que se juegan con la cámara de la compu o del celular. Movés el cuerpo y el juego te sigue. Sin descargar nada.':
+    'Free soccer, boxing, tennis and basketball games in your browser that you play with your computer or phone camera. You move and the game follows you. Nothing to download.',
   'Juegos con la cámara: jugá moviendo el cuerpo': 'Webcam games: play by moving your body',
   '¿Qué hago si la cámara no prende?': 'What do I do if the camera doesn’t turn on?',
   'Tocá el dibujito que está al lado de la dirección, buscá "Cámara" y elegí "Permitir". Después recargá la página.':
     'Tap the little icon next to the address, find “Camera” and choose “Allow”. Then reload the page.',
   '¿Se puede jugar sin cámara?': 'Can I play without a camera?',
-  'Sí. Los tres tienen la opción de jugar sin cámara, con las teclas o tocando la pantalla.':
-    'Yes. All three can be played without a camera, with the keys or by tapping the screen.',
+  'Sí. Todos tienen la opción de jugar sin cámara, con las teclas o tocando la pantalla.':
+    'Yes. All of them can be played without a camera, with the keys or by tapping the screen.',
   '¿Se puede jugar con un amigo?': 'Can I play with a friend?',
-  'Sí. Tocás "Con un amigo" y le mandás el link. En tenis y básquet también pueden jugar los dos frente a la misma pantalla.':
-    'Yes. Tap “With a friend” and send them the link. In tennis and basketball you can also both play in front of the same screen.',
+  'Sí. Tocás "Con un amigo" y le mandás el link. En fútbol, tenis y básquet también pueden jugar los dos frente a la misma pantalla.':
+    'Yes. Tap “With a friend” and send them the link. In soccer, tennis and basketball you can also both play in front of the same screen.',
   'Estos juegos usan la cámara de la compu o del celular para ver cómo te movés. No hace falta un control ni descargar nada: te parás enfrente, tocás "Permitir" y jugás.':
     'These games use the camera of your computer or phone to see how you move. You don’t need a controller or a download: stand in front of it, tap “Allow” and play.',
-  'Los tres juegos con cámara': 'The three webcam games',
+  'Los cuatro juegos con cámara': 'The four webcam games',
   'Boxeo con la cámara': 'Webcam boxing',
   'Boxeo con la cámara en Menduch': 'Webcam boxing on Menduch',
   'Tirás piñas al aire y tu boxeador pega. Si te tapás la cara con los puños, te cubrís. Son tres rounds de 45 segundos contra un rival fácil, uno normal o uno difícil.':
@@ -46,4 +46,9 @@ export default {
   'No. El video se analiza en tu propio aparato y no se guarda ni se manda a ningún lado. Si jugás con un amigo, le llegan solo los movimientos de tu personaje.':
     'No. The video stays on your own device: it is not saved and not sent anywhere. If you play with a friend, they only get the movements of your character.',
   'Jugar al boxeo': 'Play boxing',
+  'Fútbol con la cámara': 'Webcam soccer',
+  'Fútbol con la cámara en Menduch': 'Webcam soccer on Menduch',
+  'Jugar: Fútbol con la cámara': 'Play: Webcam soccer',
+  'Te tiran un centro y lo cabeceás para el lado que quieras. Después te toca atajar: ponés las manos donde va la pelota. Son cinco cabezazos y cinco atajadas cada uno.':
+    'A cross comes in and you head it to whichever side you want. Then you are the goalkeeper: put your hands where the ball is going. Each of you gets five headers and five saves.',
 } satisfies Dictionary;

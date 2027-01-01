@@ -15,6 +15,7 @@ export const ANUNCIANTES = {
   tenis: [],
   golf: [],
   esgrima: [],
+  futbol: [],
 };
 
 // MalkaDigital's sign says one thing or the other, by visit.

@@ -18,6 +18,9 @@ eight neighbourhoods of Buenos Aires ([how it was built from open data](https://
 And **[Ping pong](https://menduch.com/ping-pong/)**: scan a QR and your phone is the paddle, against the
 machine, a friend next to you or a friend far away. Its strokes come from the gyroscope.
 
+And **[Fútbol](https://menduch.com/futbol/)**: the camera sees you head the ball and, when it is your turn in
+goal, save it with your hands; against the machine, or a friend beside you or far away.
+
 And **[Boxeo](https://menduch.com/boxeo/)**: the camera of the computer or of your phone sees you punch and
 cover up. The body is found on the device itself, so the picture never leaves it.
 

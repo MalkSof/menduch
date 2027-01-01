@@ -69,4 +69,8 @@ export default {
     'Signs beside the tee on the golf course',
   'En la pared de la sala, detrás del rival.': 'On the wall of the hall, behind your rival.',
   'Carteles en la pared de la sala de esgrima': 'Signs on the wall of the fencing hall',
+  Fútbol: 'Soccer',
+  'Carteles detrás del arco en el juego de fútbol': 'Signs behind the goal in the soccer game',
+  'Detrás del arco y detrás del que cabecea, como en la cancha.':
+    'Behind the goal and behind the player who heads the ball, like in a real stadium.',
 } satisfies Dictionary;

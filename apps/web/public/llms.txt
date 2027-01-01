@@ -1,6 +1,6 @@
 # Menduch
 
-> Juegos gratis en el navegador, en español rioplatense, sin registrarse ni descargar nada. Todos se pueden jugar con un amigo por link: Vuelta Porteña (carreras 3D por Buenos Aires), ping pong, golf y esgrima con el celular en la mano, boxeo, tenis y básquet con la cámara, truco argentino y ajedrez. En truco y ajedrez jugás vos o dirigís a una IA. Hecho por MalkaDigital.
+> Juegos gratis en el navegador, en español rioplatense, sin registrarse ni descargar nada. Todos se pueden jugar con un amigo por link: Vuelta Porteña (carreras 3D por Buenos Aires), ping pong, golf y esgrima con el celular en la mano, fútbol, boxeo, tenis y básquet con la cámara, truco argentino y ajedrez. En truco y ajedrez jugás vos o dirigís a una IA. Hecho por MalkaDigital.
 
 ## Páginas
 - [Inicio](https://menduch.com/): todos los juegos
@@ -15,6 +15,7 @@
 - [Todos en una pantalla](https://menduch.com/juntos/): hasta 4 jugadores en la misma pantalla, cada uno con su celular como control; se entra con un QR y se elige el juego (por ahora, ping pong y golf)
 - [Ping pong](https://menduch.com/ping-pong/): ping pong contra la máquina donde el celular es la paleta; se conecta con un QR y detecta los golpes por el movimiento
 - [Ping pong con el celular](https://menduch.com/ping-pong-con-el-celular/): qué hace falta, cómo se conecta el celular y cómo jugar con un amigo
+- [Fútbol con la cámara](https://menduch.com/futbol/): uno cabecea y el otro ataja, cinco veces cada uno, contra la máquina o un amigo (en la misma cámara o a distancia); la cámara ve la cabeza y las manos. También se juega sin cámara
 - [Boxeo](https://menduch.com/boxeo/): boxeo contra la máquina o un amigo con la cámara de la computadora o del celular, que reconoce los golpes y la guardia; la imagen no sale del aparato
 - [Golf](https://menduch.com/golf/): golf de cinco hoyos donde el celular es el palo; se conecta con un QR y mide el swing por el movimiento. Juegan de una a cuatro personas con un solo celular. También se juega sin celular
 - [Tenis con la cámara](https://menduch.com/tenis/): tenis contra la máquina o un amigo que se juega con el cuerpo; la cámara de la compu o del celular sigue los movimientos y el brazo es la raqueta
@@ -27,8 +28,8 @@
 - [Juegos de 2 jugadores](https://menduch.com/juegos-de-2-jugadores/): cuáles se juegan en la misma pantalla y cuáles a distancia
 - [Juegos para chicos](https://menduch.com/juegos-para-chicos/): juegos fáciles, con información para los padres
 - [Juegos como la Wii](https://menduch.com/juegos-como-la-wii/): deportes con el celular como control y con la cámara, sin consola
-- [Juegos de deportes](https://menduch.com/juegos-de-deportes/): los seis deportes, cómo se juegan y cómo se gana
-- [Juegos con la cámara](https://menduch.com/juegos-con-camara/): boxeo, tenis y básquet moviendo el cuerpo, y qué pasa con la imagen
+- [Juegos de deportes](https://menduch.com/juegos-de-deportes/): los siete deportes, cómo se juegan y cómo se gana
+- [Juegos con la cámara](https://menduch.com/juegos-con-camara/): fútbol, boxeo, tenis y básquet moviendo el cuerpo, y qué pasa con la imagen
 - [Juegos con el celular como control](https://menduch.com/juegos-con-el-celular-como-control/): el celular como paleta, palo de golf, espada o volante
 - [Ajedrez online con un amigo](https://menduch.com/ajedrez-online-con-un-amigo/): cómo armar una partida por link, con reloj y sin registrarse
 - [Publicidad adentro de los juegos](https://menduch.com/publicidad-en-los-juegos/): cómo poner la marca de un negocio en los carteles de los juegos
@@ -43,6 +44,7 @@ Every page has an English copy under https://menduch.com/en/.
 - [Everyone on one screen](https://menduch.com/en/together/): up to 4 players on the same screen, each with a phone as the controller (ping pong and golf for now)
 - [Ping pong](https://menduch.com/en/ping-pong/): the phone is the paddle; it connects with a QR code
 - [Golf](https://menduch.com/en/golf/): five holes, the phone is the club; one to four people with one phone
+- [Soccer](https://menduch.com/en/soccer/): one heads the ball and the other saves, in front of the camera, against the computer or a friend
 - [Boxing](https://menduch.com/en/boxing/): the computer or phone camera sees your punches and your guard; the picture never leaves the device
 - [Basketball](https://menduch.com/en/basketball/): one-minute games in front of the camera
 - [Tennis](https://menduch.com/en/tennis/): the camera follows you and your arm is the racket
@@ -57,7 +59,7 @@ Every page has an English copy under https://menduch.com/en/.
 - [2 player games](https://menduch.com/en/2-player-games/): which ones work on the same screen and which ones at a distance
 - [Games for kids](https://menduch.com/en/games-for-kids/): easy games, with information for parents
 - [Games like Wii](https://menduch.com/en/games-like-wii/): sports with the phone as the controller and with the camera, no console
-- [Sports games](https://menduch.com/en/sports-games/): the six sports, how to play them and how to win
+- [Sports games](https://menduch.com/en/sports-games/): the seven sports, how to play them and how to win
 - [Webcam games](https://menduch.com/en/webcam-games/): boxing, tennis and basketball by moving your body
 - [Phone as a controller](https://menduch.com/en/phone-as-controller-games/): the phone as a paddle, golf club, sword or steering wheel
 - [Play chess with a friend](https://menduch.com/en/play-chess-with-a-friend/): a game by link, with a clock and no sign-up

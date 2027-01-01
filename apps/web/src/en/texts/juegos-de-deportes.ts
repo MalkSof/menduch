@@ -7,21 +7,21 @@ export default {
   'Sí. No hay compras ni versión paga. Menduch se paga con carteles de publicidad adentro de los juegos.':
     'Yes. There are no purchases and no paid version. Menduch is paid for by advertising signs inside the games.',
   '¿Se puede jugar con un amigo?': 'Can I play with a friend?',
-  'Sí, los seis. Tocás "Con un amigo" y le mandás el link.':
-    'Yes, all six. Tap “With a friend” and send the link.',
+  'Sí, los siete. Tocás "Con un amigo" y le mandás el link.':
+    'Yes, all seven. Tap “With a friend” and send the link.',
   '¿Cuál es el más fácil para empezar?': 'Which one is easiest to start with?',
   'El ping pong en nivel fácil o el básquet, porque alcanza con levantar los brazos.':
     'Ping pong on easy, or basketball, where you just raise your arms.',
-  'Juegos de deportes online gratis: seis para jugar ya | Menduch':
-    'Free Online Sports Games: Six to Play Now | Menduch',
-  'Seis juegos de deportes online gratis: ping pong, tenis, boxeo, básquet, golf y esgrima. Jugás moviéndote o tocando la pantalla, solo o con un amigo.':
-    'Six free online sports games: ping pong, tennis, boxing, basketball, golf and fencing. Play by moving or by touch, alone or with a friend.',
+  'Juegos de deportes online gratis: siete para jugar ya | Menduch':
+    'Free Online Sports Games: Seven to Play Now | Menduch',
+  'Siete juegos de deportes online gratis: fútbol, ping pong, tenis, boxeo, básquet, golf y esgrima. Jugás moviéndote o tocando la pantalla, solo o con un amigo.':
+    'Seven free online sports games: soccer, ping pong, tennis, boxing, basketball, golf and fencing. Play by moving or by touch, alone or with a friend.',
   'Por MalkaDigital · Actualizado el 1 de enero de 2027':
     'By MalkaDigital · Updated January 1, 2027',
-  'Hay seis deportes para jugar en el navegador. Se juegan moviendo el cuerpo o el celu, y cada partido dura unos minutos.':
-    'There are six sports to play in your browser. You play by moving your body or your phone, and each match takes a few minutes.',
+  'Hay siete deportes para jugar en el navegador. Se juegan moviendo el cuerpo o el celu, y cada partido dura unos minutos.':
+    'There are seven sports to play in your browser. You play by moving your body or your phone, and each match takes a few minutes.',
   'Juego de tenis online en Menduch': 'An online tennis game on Menduch',
-  'Los seis deportes': 'The six sports',
+  'Los siete deportes': 'The seven sports',
   'Ping pong': 'Ping pong',
   Tenis: 'Tennis',
   Boxeo: 'Boxing',
@@ -63,4 +63,10 @@ export default {
   'También hay <a>carreras de autos</a> por las calles de Buenos Aires.':
     'There is also <a>car racing</a> through the streets of Buenos Aires.',
   'Elegir un deporte': 'Choose a sport',
+  Fútbol: 'Soccer',
+  'Fútbol en Menduch': 'Soccer on Menduch',
+  'Jugar: Fútbol': 'Play: Soccer',
+  'Con más goles en 5 cabezazos': 'Score more goals in 5 headers',
+  'Te tiran un centro y lo cabeceás con tu cabeza. Después te toca atajar con las manos.':
+    'A cross comes in and you head it with your own head. Then it is your turn to save with your hands.',
 } satisfies Dictionary;

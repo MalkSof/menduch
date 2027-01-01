@@ -14,8 +14,8 @@ export default {
     'Almost all of them can also be played against the computer, on easy, normal or hard.',
   'Juegos de 2 jugadores gratis, online o en la misma pantalla | Menduch':
     'Free 2 Player Games, Online or on the Same Screen | Menduch',
-  'Nueve juegos de 2 jugadores gratis: ping pong, tenis, boxeo, carreras, golf y más. Jueguen los dos en una pantalla o cada uno en su casa. Sin descargar nada.':
-    'Nine free 2 player games: ping pong, tennis, boxing, racing, golf and more. Play on one screen or each at home. Nothing to download.',
+  'Diez juegos de 2 jugadores gratis: fútbol, ping pong, tenis, boxeo, carreras, golf y más. Jueguen los dos en una pantalla o cada uno en su casa. Sin descargar nada.':
+    'Ten free 2 player games: soccer, ping pong, tennis, boxing, racing, golf and more. Play on one screen or each at home. Nothing to download.',
   'Por MalkaDigital · Actualizado el 1 de enero de 2027':
     'By MalkaDigital · Updated January 1, 2027',
   'Estos juegos son para jugar de a dos. Pueden estar los dos frente a la misma pantalla, o cada uno en su casa con un link. Son gratis y no hay que descargar nada.':
@@ -61,4 +61,9 @@ export default {
   '¿Son más de dos? En <a>una misma pantalla</a> pueden jugar hasta cuatro, cada uno con su celu.':
     'More than two? Up to four can play on <a>one screen</a>, each with a phone.',
   'Jugar al ping pong': 'Play ping pong',
+  Fútbol: 'Soccer',
+  'Fútbol en Menduch': 'Soccer on Menduch',
+  'Jugar: Fútbol': 'Play: Soccer',
+  'Uno cabecea y el otro ataja, los dos frente a la misma cámara. Después cambian.':
+    'One heads the ball and the other saves, both in front of the same camera. Then you swap.',
 } satisfies Dictionary;

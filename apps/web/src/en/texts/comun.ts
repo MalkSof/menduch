@@ -82,4 +82,6 @@ export default {
   'Que tenga más cosas': 'Add more things',
   'Nada, así está bien': 'Nothing, it’s good',
   '¡Gracias por ayudarnos!': 'Thanks for helping us!',
+  'en el fútbol': 'at soccer',
+  'Para ganarle, ganá por {0} goles o más.': 'To beat them, win by {0} goals or more.',
 } satisfies Dictionary;

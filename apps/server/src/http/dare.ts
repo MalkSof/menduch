@@ -17,6 +17,7 @@ const LEVELS: readonly Say[] = [
 /** Games to so many points against the machine: where, the points to win and the most there can be. */
 const VERSUS: Partial<Record<string, { at: Say; goal: number; most: number }>> = {
   'ping-pong': { at: { es: 'en el ping pong', en: 'at ping pong' }, goal: 11, most: 99 },
+  futbol: { at: { es: 'en el fútbol', en: 'at soccer' }, goal: 1, most: 30 },
   tenis: { at: { es: 'en el tenis', en: 'at tennis' }, goal: 7, most: 7 },
   esgrima: { at: { es: 'en la esgrima', en: 'at fencing' }, goal: 5, most: 5 },
   truco: { at: { es: 'en el truco', en: 'at truco' }, goal: 15, most: 15 },
