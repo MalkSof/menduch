@@ -3,6 +3,8 @@
 # Fails if it crashes or if the browser that draws it is not in front.
 set -euo pipefail
 mkdir -p screens
+# What was in front when it failed, where GitHub shows it.
+trap 'code=$?; [ $code = 0 ] || echo "::error::$(cat screens/front.txt 2>/dev/null | tr "\n" " ") $(grep -m3 -hE "FATAL|ActivityTaskManager: (START|Force finishing).*(menduch|chrome)" screens/log.txt 2>/dev/null | tr "\n" " ")"' EXIT
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 # Skips the questions that Chrome asks the first time.
 adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
@@ -14,9 +16,10 @@ for i in 1 2 3; do
   adb exec-out screencap -p > "screens/$i.png"
 done
 adb logcat -d > screens/log.txt
-adb shell dumpsys activity activities | grep -i 'topResumedActivity' | tee screens/front.txt
+adb shell dumpsys activity activities | grep -iE 'topResumedActivity|ResumedActivity:' | tee screens/front.txt || true
 if grep -q 'FATAL EXCEPTION' screens/log.txt && grep -A2 'FATAL EXCEPTION' screens/log.txt | grep -q 'com.menduch.app'; then
   echo 'The app crashed'
   exit 1
 fi
 grep -q 'com.android.chrome' screens/front.txt
+echo "::notice::In front: $(head -1 screens/front.txt)"
