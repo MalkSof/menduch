@@ -4,6 +4,7 @@ const en: typeof es = {
   home: {
     title: 'Free online games: your body is the controller',
     lead: 'The camera sees you and you play by moving, like on the Wii. No sign-up and nothing to download.',
+    leadApp: 'The camera sees you and you play by moving. Alone or with friends.',
     getApp: 'Get the free app',
     games: 'Games on Menduch',
     camera: 'With the camera',

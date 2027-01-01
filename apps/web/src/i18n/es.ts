@@ -2,6 +2,8 @@ export default {
   home: {
     title: 'Juegos online gratis: tu cuerpo es el control',
     lead: 'La cámara te ve y vos jugás moviéndote, como en la Wii. No hay que registrarse ni descargar nada.',
+    /** In the Android app, which was downloaded. */
+    leadApp: 'La cámara te ve y vos jugás moviéndote. Solo o con amigos.',
     getApp: 'Bajate la app gratis',
     games: 'Juegos de Menduch',
     camera: 'Con la cámara',
