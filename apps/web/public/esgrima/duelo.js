@@ -87,8 +87,9 @@ export class Duelo {
     return this.fase === 'duelo' && this.t < this[quien].abierto;
   }
 
-  /** How high the tip of a person's sword points: -1 down, 0 flat, 1 up. */
+  /** How high the tip of a person's sword points: -1 down, 0 flat, 1 up. Let down, it covers nothing. */
   poner(quien, alto) {
+    if (alto < -0.5) return;
     const f = this[quien];
     const a = Math.abs(alto);
     // Two thresholds, so the guard does not flicker around 45 degrees.

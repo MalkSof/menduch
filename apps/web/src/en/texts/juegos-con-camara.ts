@@ -3,8 +3,8 @@ import type { Dictionary } from '../translate.ts';
 export default {
   'Juegos con cámara web gratis: jugá moviendo el cuerpo | Menduch':
     'Free Webcam Games: Play by Moving Your Body | Menduch',
-  'Fútbol, boxeo, tenis, básquet, ping pong y golf gratis, con la cámara de la compu o del celular. Movés el cuerpo y el juego te sigue. Sin descargar nada.':
-    'Free soccer, boxing, tennis, basketball, ping pong and golf, played with your computer or phone camera. You move and the game follows you. Nothing to download.',
+  'Fútbol, boxeo, tenis, básquet, ping pong, golf y esgrima gratis, con la cámara de la compu o del celular. Movés el cuerpo y el juego te sigue. Sin descargar nada.':
+    'Free soccer, boxing, tennis, basketball, ping pong, golf and fencing, played with your computer or phone camera. You move and the game follows you. Nothing to download.',
   'Juegos con la cámara: jugá moviendo el cuerpo': 'Webcam games: play by moving your body',
   '¿Qué hago si la cámara no prende?': 'What do I do if the camera doesn’t turn on?',
   'Tocá el dibujito que está al lado de la dirección, buscá "Cámara" y elegí "Permitir". Después recargá la página.':
@@ -21,6 +21,11 @@ export default {
   'Golf con la cámara': 'Webcam golf',
   'Golf con la cámara en Menduch': 'Webcam golf on Menduch',
   'Jugar: Golf con la cámara': 'Play: Webcam golf',
+  'Esgrima con la cámara': 'Webcam fencing',
+  'Esgrima con la cámara en Menduch': 'Webcam fencing on Menduch',
+  'Tu brazo es la espada. Lo estirás para atacar y te tapás cuando te atacan.':
+    'Your arm is the sword. Stretch it to attack, and cover yourself when they attack you.',
+  'Jugar: Esgrima con la cámara': 'Play: Webcam fencing',
   'Juntás las manos abajo, las llevás a un costado y le pegás. Cuanto más atrás, más lejos va. Son cinco hoyos y sirve para diestros y para zurdos.':
     'Join your hands low, take them to one side and swing. The further back, the further it goes. There are five holes, and it works for right-handed and left-handed players.',
   'Boxeo con la cámara': 'Webcam boxing',
@@ -56,7 +61,6 @@ export default {
   'Jugar: Fútbol con la cámara': 'Play: Webcam soccer',
   'Te tiran un centro y lo cabeceás para el lado que quieras. Después te toca atajar: ponés las manos donde va la pelota. Son cinco cabezazos y cinco atajadas cada uno.':
     'A cross comes in and you head it to whichever side you want. Then you are the goalkeeper: put your hands where the ball is going. Each of you gets five headers and five saves.',
-  'Los juegos con cámara': 'The camera games',
   'Ping pong con la cámara': 'Ping pong with the camera',
   'Ping pong con la cámara en Menduch': 'Ping pong with the camera on Menduch',
   'Tu mano es la paleta. Los pies se mueven solos: vos movés la mano cuando llega la pelota. Gana el primero que llega a 11 puntos.':

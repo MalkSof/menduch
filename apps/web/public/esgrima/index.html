@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Juego de espadas online gratis: el celular es la espada | Menduch</title>
+    <title>Juego de espadas online gratis, con la cámara | Menduch</title>
     <meta
       name="description"
-      content="Juego de espadas gratis en el navegador: escaneás un QR y tu celular es la espada. Movelo para atacar y taparte, contra la máquina o un amigo. Sin descargar nada."
+      content="Juego de espadas gratis en el navegador: la cámara del celu o de la compu te ve y tu brazo es la espada. Contra la máquina o un amigo, sin descargar nada."
     />
     <link rel="canonical" href="https://menduch.com/esgrima/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_AR" />
     <meta property="og:site_name" content="Menduch" />
     <meta property="og:url" content="https://menduch.com/esgrima/" />
-    <meta property="og:title" content="Esgrima: tu celu es la espada" />
+    <meta property="og:title" content="Esgrima: tu brazo es la espada" />
     <meta
       property="og:description"
-      content="Escaneá el QR, agarrá el celu y batite a duelo. Gratis y sin descargar."
+      content="Batite a duelo moviendo el brazo: la cámara te ve. Gratis y sin descargar."
     />
     <meta property="og:image" content="https://menduch.com/esgrima/og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -33,7 +33,7 @@
             "@id": "https://menduch.com/esgrima/#game",
             "name": "Esgrima",
             "url": "https://menduch.com/esgrima/",
-            "description": "Juego de espadas gratis en el navegador donde el celular es la espada. Contra la máquina, contra alguien en la misma pantalla o con un amigo a distancia.",
+            "description": "Juego de espadas gratis en el navegador: la cámara te ve y tu brazo es la espada. Contra la máquina, contra alguien en la misma pantalla o con un amigo a distancia.",
             "genre": ["Deportes", "Esgrima"],
             "gamePlatform": ["Navegador web", "Computadora", "Celular"],
             "applicationCategory": "GameApplication",
@@ -99,50 +99,36 @@
     <main id="menu">
       <section class="paso" id="inicio" aria-labelledby="t-inicio">
         <h1 id="t-inicio">Esgrima</h1>
-        <p class="frase">Tu celu es la espada.</p>
-        <p class="soloCelu">
-          Para jugar, abrí esta página en una compu. El celu va a ser tu espada.
-        </p>
+        <p class="frase">Tu brazo es la espada: el juego te ve.</p>
         <div class="dos">
           <button class="boton" id="bJugar" data-principal type="button">Jugar</button>
           <button class="boton otro" id="bAmigo" type="button">Con un amigo</button>
         </div>
         <ul class="como">
-          <li>
-            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
-              <rect x="20" y="6" width="24" height="42" rx="4" />
-              <path d="M29 41h6M32 48v11M24 52h16" /></svg
-            >Agarrá el celu
-          </li>
-          <li>
-            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
-              <path d="M32 6v40M22 46h20M32 46v11" /></svg
-            >Tapate
-          </li>
-          <li>
-            <svg class="gesto" viewBox="0 0 64 64" aria-hidden="true">
-              <path
-                d="M20 44 44 20M15 34l15 15M20 44l-8 8M38 7c10 3 16 9 19 19M47 4c6 3 10 7 13 13"
-              /></svg
-            >¡Y pegale!
-          </li>
+          <li data-figura="parada">Tapate de costado</li>
+          <li data-figura="acostada">Tapate de arriba</li>
+          <li data-figura="pega">¡Y pegale!</li>
         </ul>
         <a class="volver" href="/">Volver a Menduch</a>
         <details class="saber">
           <summary>Cómo se juega</summary>
           <h2>Juego de espadas online gratis</h2>
           <p>
-            El duelo se ve en la compu y tu celu es la espada. La movés para pegar y la cruzás para
-            taparte.
+            Te parás frente a la cámara del celu o de la compu y tu brazo es la espada. Si lo
+            levantás, te tapa de costado. Si lo acostás, te tapa de arriba. Si lo movés fuerte,
+            pega.
           </p>
           <p>
             Gana el primero que llega a cinco toques. Hay un rival fácil, uno normal y uno difícil.
           </p>
           <p>
-            Con un amigo pueden jugar en la misma pantalla, cada uno con su celu, o a distancia con
-            un link.
+            Con un amigo pueden jugar en la misma pantalla o a distancia con un link, cada uno con
+            su celu o su compu.
           </p>
-          <p>Hace falta una compu para ver el juego. Sin celu, se puede jugar con el teclado.</p>
+          <p>
+            La imagen de la cámara no sale de tu aparato. También se puede jugar sin cámara: con el
+            celu en la mano como espada, tocando la pantalla o con el teclado.
+          </p>
         </details>
       </section>
       <section class="ficha paso" id="nivel" aria-labelledby="t-nivel" hidden>
@@ -171,6 +157,28 @@
         </div>
         <button class="suelto" data-volver type="button">Volver</button>
       </section>
+      <section class="ficha paso" id="como" aria-labelledby="t-como" hidden>
+        <h2 id="t-como">Tu brazo es la espada</h2>
+        <div class="dibujo" data-figura="camara"></div>
+        <p id="xComo">Alejate dos pasos de la pantalla. La cámara ve cómo te movés.</p>
+        <button class="boton" id="conCamara" data-principal type="button">
+          Jugar con la cámara
+        </button>
+        <p class="nota" id="notaCamara">Hacé lugar: que no haya nadie cerca. Nadie ve tu imagen.</p>
+        <button class="suelto" id="verOtras" type="button">Jugar de otra forma</button>
+        <div class="otras" id="otras" hidden>
+          <button id="camaraCelu" type="button" data-figura="filma">
+            <b>Con la cámara del celu</b>
+          </button>
+          <button id="celuEspada" type="button" data-figura="celu">
+            <b>Con el celu en la mano</b>
+          </button>
+          <button id="sinNada" type="button" data-figura="flechas">
+            <b id="tSinNada">Con las flechas</b>
+          </button>
+        </div>
+        <button class="suelto" data-volver type="button">Volver</button>
+      </section>
       <section class="ficha paso" id="celu" aria-labelledby="t-celu" hidden>
         <h2 id="t-celu">Agarrá tu celu</h2>
         <div class="qr">
@@ -191,7 +199,6 @@
           ¿No anda? En el celu entrá a <b id="link"></b> y poné <b id="codigo">······</b>. O pedile
           ayuda a un grande.
         </p>
-        <button class="suelto" id="sinCelu" type="button">Jugar sin celu</button>
         <button class="suelto" data-volver type="button">Volver</button>
       </section>
       <section class="ficha paso" id="amigoAca" aria-labelledby="t-amigoAca" hidden>
@@ -221,12 +228,40 @@
             />
           </svg>
         </div>
-        <p>Tu amigo lo tiene que abrir en <b>una compu</b>.</p>
+        <p>Tu amigo lo abre en su celu o en su compu.</p>
         <button class="boton" id="mandar" data-principal type="button" disabled>
           Mandar el link
         </button>
         <p id="notaLink" role="status"></p>
         <p class="espera" id="esperando" hidden>Esperando a tu amigo</p>
+        <button class="suelto" data-volver type="button">Volver</button>
+      </section>
+      <section class="ficha paso" id="camara" aria-labelledby="tCamara" hidden>
+        <div id="paraCelu" hidden>
+          <h2>Apuntá tu celu a este dibujo</h2>
+          <canvas
+            id="qrCamara"
+            width="328"
+            height="328"
+            role="img"
+            aria-label="Dibujo de cuadraditos para usar la cámara del celu"
+          ></canvas>
+          <p>Después apoyá el celu parado, al lado de la pantalla.</p>
+          <p class="nota">
+            ¿No anda? En el celu entrá a <b id="linkCamara"></b> y poné
+            <b id="codigoCamara">······</b>
+          </p>
+        </div>
+        <div id="ensayo" hidden>
+          <h2 id="tCamara" role="status">Prendiendo la cámara</h2>
+          <div id="espejo"><canvas id="cuerpo" width="640" height="480"></canvas></div>
+          <ol id="ensayos">
+            <li id="eParada" data-figura="parada">Brazo para arriba</li>
+            <li id="eAcostada" data-figura="acostada">Brazo acostado</li>
+            <li id="ePega" data-figura="pega">¡Pegá fuerte!</li>
+          </ol>
+        </div>
+        <button class="suelto" id="saltar" type="button" hidden>Saltar la prueba</button>
         <button class="suelto" data-volver type="button">Volver</button>
       </section>
       <section class="ficha paso" id="probar" aria-labelledby="t-probar" hidden>
@@ -259,6 +294,17 @@
           </li>
           <li>
             <kbd class="barra"></kbd><span><b>Barra de abajo</b>Acuesta la espada.</span>
+          </li>
+        </ul>
+        <ul class="pasos" id="dedos" hidden>
+          <li data-figura="dedo">
+            <span><b>Deslizá el dedo para abajo</b>Pega de arriba.</span>
+          </li>
+          <li data-figura="dedoCruza">
+            <span><b>Deslizá el dedo al costado</b>Pega de costado.</span>
+          </li>
+          <li data-figura="acostada">
+            <span><b>Dejá apretado Acostar</b>Te tapa de arriba.</span>
           </li>
         </ul>
         <p id="regla" role="status">Truco: primero tapate, y enseguida pegale.</p>
@@ -306,6 +352,8 @@
       <p id="cartel" role="status"></p>
       <p class="orden" id="ordenYo"></p>
       <p class="orden" id="ordenRival"></p>
+      <canvas id="mini" width="240" height="180" aria-hidden="true" hidden></canvas>
+      <button id="acostar" type="button" hidden>Acostar</button>
     </div>
 
     <div id="pausa" class="tapa" hidden>
@@ -321,6 +369,7 @@
         <h2 id="tFin"></h2>
         <p id="xFin"></p>
         <button class="boton" id="otra" type="button">Jugar otra vez</button>
+        <p class="nota" id="xOtra" hidden>O levantá los dos brazos y contá hasta dos.</p>
         <button class="suelto" id="salir2" type="button">Salir</button>
       </div>
     </div>

@@ -23,7 +23,7 @@ export class Sonido extends Base {
     g.gain.setValueAtTime(0.001, t);
     g.gain.exponentialRampToValueAtTime(volumen, t + dura * 0.35);
     g.gain.exponentialRampToValueAtTime(0.001, t + dura);
-    s.connect(f).connect(g).connect(c.destination);
+    s.connect(f).connect(g).connect(this.salida);
     s.start(t);
     s.stop(t + dura);
   }

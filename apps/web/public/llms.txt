@@ -1,6 +1,6 @@
 # Menduch
 
-> Juegos gratis en el navegador, en español rioplatense, sin registrarse ni descargar nada. Todos se pueden jugar con un amigo por link: Vuelta Porteña (carreras 3D por Buenos Aires), fútbol, boxeo, tenis, básquet, ping pong y golf con la cámara, esgrima con el celular en la mano, truco argentino y ajedrez. En truco y ajedrez jugás vos o dirigís a una IA. Hecho por MalkaDigital.
+> Juegos gratis en el navegador, en español rioplatense, sin registrarse ni descargar nada. Todos se pueden jugar con un amigo por link: Vuelta Porteña (carreras 3D por Buenos Aires), fútbol, boxeo, tenis, básquet, ping pong, golf y esgrima con la cámara, truco argentino y ajedrez. En truco y ajedrez jugás vos o dirigís a una IA. Hecho por MalkaDigital.
 
 ## Páginas
 - [Inicio](https://menduch.com/): todos los juegos
@@ -19,7 +19,7 @@
 - [Boxeo](https://menduch.com/boxeo/): boxeo contra la máquina o un amigo con la cámara de la computadora o del celular, que reconoce los golpes y la guardia; la imagen no sale del aparato
 - [Golf](https://menduch.com/golf/): golf de cinco hoyos que se juega con el cuerpo; la cámara de la compu o del celular ve el swing. Juegan de una a cuatro personas por turnos, o con un amigo a distancia. También se juega con el celular como palo o sin cámara
 - [Tenis con la cámara](https://menduch.com/tenis/): tenis contra la máquina o un amigo que se juega con el cuerpo; la cámara de la compu o del celular sigue los movimientos y el brazo es la raqueta
-- [Esgrima](https://menduch.com/esgrima/): duelo de espadas contra la máquina o un amigo donde el celular es la espada; se conecta con un QR y sigue los movimientos para atacar y taparse
+- [Esgrima](https://menduch.com/esgrima/): duelo de espadas contra la máquina o un amigo frente a la cámara del celular o de la compu: el brazo es la espada; también con el celular en la mano o tocando la pantalla
 - [Básquet con la cámara](https://menduch.com/basquet/): básquet de un minuto que se juega con el cuerpo; la cámara de la compu o del celular ve los brazos para tirar al aro y cubrir la pelota del defensor. También se juega sin cámara
 - [Juego de carreras por Buenos Aires](https://menduch.com/juego-de-carreras-buenos-aires/): los quince circuitos, los autos, cómo se maneja, cómo correr con amigos y los récords
 - [Cómo hicimos Buenos Aires en 3D](https://menduch.com/buenos-aires-en-3d/): qué datos abiertos usa y cómo funciona en el navegador
@@ -29,7 +29,7 @@
 - [Juegos para chicos](https://menduch.com/juegos-para-chicos/): juegos fáciles, con información para los padres
 - [Juegos como la Wii](https://menduch.com/juegos-como-la-wii/): deportes con el celular como control y con la cámara, sin consola
 - [Juegos de deportes](https://menduch.com/juegos-de-deportes/): los siete deportes, cómo se juegan y cómo se gana
-- [Juegos con la cámara](https://menduch.com/juegos-con-camara/): fútbol, boxeo, tenis, básquet, ping pong y golf moviendo el cuerpo, y qué pasa con la imagen
+- [Juegos con la cámara](https://menduch.com/juegos-con-camara/): fútbol, boxeo, tenis, básquet, ping pong, golf y esgrima moviendo el cuerpo, y qué pasa con la imagen
 - [Juegos con el celular como control](https://menduch.com/juegos-con-el-celular-como-control/): el celular como paleta, palo de golf, espada o volante
 - [Ajedrez online con un amigo](https://menduch.com/ajedrez-online-con-un-amigo/): cómo armar una partida por link, con reloj y sin registrarse
 - [Publicidad adentro de los juegos](https://menduch.com/publicidad-en-los-juegos/): cómo poner la marca de un negocio en los carteles de los juegos
@@ -48,7 +48,7 @@ Every page has an English copy under https://menduch.com/en/.
 - [Boxing](https://menduch.com/en/boxing/): the computer or phone camera sees your punches and your guard; the picture never leaves the device
 - [Basketball](https://menduch.com/en/basketball/): one-minute games in front of the camera
 - [Tennis](https://menduch.com/en/tennis/): the camera follows you and your arm is the racket
-- [Fencing](https://menduch.com/en/fencing/): a sword duel where the phone is the sword
+- [Fencing](https://menduch.com/en/fencing/): a sword duel in front of the camera: your arm is the sword; also with the phone as the sword or by touch
 - [How to play truco](https://menduch.com/en/how-to-play-truco/): the complete rules, with a sample hand
 - [Truco card rankings](https://menduch.com/en/truco-card-rankings/): the order of the cards, from highest to lowest
 - [How to count envido](https://menduch.com/en/how-to-count-envido/): points, the value of each call and examples

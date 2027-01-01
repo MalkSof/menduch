@@ -46,8 +46,6 @@ const phoneIcon = '<rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d
 const cameraIcon =
   '<path d="M3 7.5h4.5L9.5 5h5l2 2.5H21V19H3z" /><circle cx="12" cy="13" r="3.4" />';
 const computerIcon = '<path d="M3 4h18v12H3zM8 20h8" />';
-const bothIcon =
-  '<path d="M2 4h13v9H2zM6 17h5" /><rect x="17" y="8" width="5.5" height="12" rx="1.5" />';
 
 /** What a game takes, with its drawing. */
 export interface Needs {
@@ -60,11 +58,6 @@ const CAMERA: Needs = { icon: cameraIcon, label: { es: 'Cámara', en: 'Camera' }
 const ANY_DEVICE: Needs = {
   icon: phoneIcon,
   label: { es: 'Con el celu o la compu', en: 'Phone or computer' },
-};
-/** For games where the phone is what you hold: a paddle, a sword. */
-const PHONE_AND_COMPUTER: Needs = {
-  icon: bothIcon,
-  label: { es: 'Con tu celu en la mano', en: 'Phone in your hand' },
 };
 
 /** The same, when all you have is a phone. */
@@ -201,11 +194,10 @@ export const GAMES: readonly Game[] = [
     image: '/assets/esgrima/portada-2.webp',
     color: '#24365f',
     text: {
-      es: 'Tu celu es la espada: atacá y tapate.',
-      en: 'Your phone is the sword: attack and cover.',
+      es: 'Tu brazo es la espada: atacá y tapate.',
+      en: 'Your arm is the sword: attack and block.',
     },
-    needs: PHONE_AND_COMPUTER,
-    phone: 'computer',
+    phone: 'camera',
     genre: { es: 'Deportes', en: 'Sports' },
   },
 ];

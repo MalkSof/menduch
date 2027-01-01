@@ -39,8 +39,8 @@ export default {
   'Jugar: Golf': 'Play: Golf',
   Esgrima: 'Fencing',
   'Esgrima en Menduch': 'Fencing on Menduch',
-  'El celu es la espada. Te tapás y atacás. Gana el que llega a cinco toques.':
-    'Your phone is the sword. Block and attack. The first to five touches wins.',
+  'El celu es la espada, o tu brazo si jugás con la cámara. Gana el que llega a cinco toques.':
+    'Your phone is the sword, or your arm if you play with the camera. The first to five touches wins.',
   'Jugar: Esgrima': 'Play: Fencing',
   'Sin nada en la mano': 'With nothing in your hands',
   'En estos la cámara te ve y el juego copia tus movimientos.':

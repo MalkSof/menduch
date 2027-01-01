@@ -7,8 +7,8 @@ export default {
   'Sí. No hay compras ni versión paga. Menduch se paga con carteles de publicidad adentro de los juegos.':
     'Yes. There are no purchases and no paid version. Menduch is paid for by advertising signs inside the games.',
   '¿Se pueden jugar en el celu?': 'Can they be played on a phone?',
-  'Casi todos. Se juegan tocando la pantalla o con la cámara. La esgrima necesita además una compu.':
-    'Almost all of them, by touch or with the camera. Fencing also needs a computer.',
+  'Todos. Se juegan tocando la pantalla o con la cámara.':
+    'All of them, by touch or with the camera.',
   '¿Hay que saber leer?': 'Do you need to know how to read?',
   'Ayuda un poco, pero los pasos tienen dibujos y los botones son pocos y grandes.':
     'It helps a little, but the steps have drawings and there are just a few big buttons.',
