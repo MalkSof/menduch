@@ -52,10 +52,10 @@ mez = lambda a, b, k: a + (b - a) * k[..., None]
 
 def lejos(dest, n):
     s = vacio(); cielo(s, ALTO, GIRO, .62, .105, .34, "#ffffff", .35); sol(ALTO - 14, GIRO + 22, 3.2, "#fff0d8")
-    def andes(x, z, u): a = np.arctan2(z, x); return (.42 + .95 * crestas(x / 2600, z / 2600, 6, 5) * (1 + .22 * np.sin(a * 3 + 1))) ** 1.5 * 1500 * np.sin(np.clip(u * 1.9, 0, 1) * math.pi / 2) - 250
+    def andes(x, z, u): a = np.arctan2(z, x); return (.42 + .95 * crestas(x / 2600, z / 2600, 7, 5) * (1 + .22 * np.sin(a * 3 + 1))) ** 1.5 * 1500 * np.sin(np.clip(u * 1.9, 0, 1) * math.pi / 2) - 250
     def roca(y, n, x, z):
         k = perlin(x / 300, z / 300, 9); c = mez(np.broadcast_to(C("#7d6a5c"), (*y.shape, 3)), C("#5b5560"), paso(-.3, .4, k)); c = mez(c, C("#6f7a4c"), paso(520, 180, y + k * 120) * paso(.5, .8, n))
-        return mez(c, C("#f7faff"), paso(760, 900, y + k * 130 + perlin(x / 90, z / 90, 3) * 90) * paso(.20, .42, n))
+        return mez(c, C("#f7faff"), paso(760, 900, y + k * 130 + perlin(x / 90, z / 90, 3) * 90) * paso(.30, .52, n))
     anillo(6000, 10500, 150, 3000, andes, roca, .38)
     def cerros(x, z, u): return (35 + 260 * crestas(x / 1500, z / 1500, 6, 31)) * np.sin(u * math.pi) ** .8 - 20
     def monte(y, n, x, z): k = perlin(x / 38, z / 38, 2); c = mez(np.broadcast_to(C("#76874a"), (*y.shape, 3)), C("#3c5a2c"), paso(-.15, .25, k + perlin(x / 260, z / 260, 4))); return mez(c, C("#a08f5c"), paso(120, 220, y) * .6)

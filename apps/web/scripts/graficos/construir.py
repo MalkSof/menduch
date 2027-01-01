@@ -228,7 +228,7 @@ def persona(n):
         c[b] *= (0.86 + 0.22 * step(0.10, 0.25, q[b, 1]))[:, None]
         return c
 
-    lo = (-0.34 - 0.22 * p["ancho"], -0.01, -0.30 if not p.get("sombrero") else -0.38)
+    lo = (-(0.46 if p.get("ropa") and p.get("manga") != "no" else 0.34) - 0.22 * p["ancho"], -0.01, -0.30 if not p.get("sombrero") else -0.38)
     return f, pinta, dict(lo=lo, hi=(-lo[0], 1.90 if not p.get("sombrero") else 2.0, 0.42), h=0.0028, tris=13000, tam=1024, H=H, p=p, pelo=pal["pelo"], piel=pal["piel"])
 
 
@@ -489,7 +489,21 @@ def pesos(v, H, an, tela, mangas=False):
         pierna += w
     W[:, 0] = resto * np.maximum(0, 1 - pierna)
     W /= W.sum(1, keepdims=True)
-    return W
+    return arremangar(W, v, H, an, mangas == "larga") if mangas else W
+
+
+def arremangar(W, v, H, an, larga):
+    """A loose sleeve goes whole with the arm, also the part that hangs far from it: up to half way to the ribs."""
+    def seg(a, b): t = np.clip(((v - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1); return np.linalg.norm(v - a - np.outer(t, b - a), axis=1)
+    W = W.copy()
+    for i, l in ((0, -1), (1, 1)):
+        h, c, m = H[f"hombro{i}"], H[f"codo{i}"], H[f"mano{i}"]; u = (c - h) / np.linalg.norm(c - h); f = (m - c) / np.linalg.norm(m - c)
+        brazo = np.minimum(seg(h, c), seg(c, m)) - 0.080; cuerpo = seg(np.array([0, 0.86, 0]), np.array([l * 0.075 * an, 1.24, 0])) - 0.125 * an
+        w = step(-0.022, 0.022, cuerpo - brazo) * step(0.015, 0.085, (v - h) @ u) * step(0.16, 0.13, brazo + 0.080) * (v[:, 0] * l > 0)
+        tiene = W[:, 4 + i] + W[:, 6 + i]; w = np.maximum(w, tiene); n = u + f; n /= np.linalg.norm(n); k = step(-0.032, 0.032, (v - c) @ n)
+        if not larga: k = k * (1 - (((v - h) @ u < 0.19) & (seg(c, m) > 0.053 * max(1, an)) & (seg(h, c) < 0.13)))  # a short one never goes with the forearm
+        W *= ((1 - w) / np.maximum(1 - tiene, 1e-6))[:, None]; W[:, 4 + i] = w * (1 - k); W[:, 6 + i] = w * k
+    return W / W.sum(1, keepdims=True)
 
 
 # ------------------------------------------------------------------ the file
@@ -569,7 +583,7 @@ def hacer(n, dest):
     if gente_:
         r = f(v.astype(np.float32)); k = list(r)
         m = np.argmin(np.stack(list(r.values())), 0)
-        W = pesos(v, o["H"], o["p"]["ancho"], np.isin(m, [k.index("remera"), k.index("vivo")]), o["p"].get("ropa") and o["p"].get("manga") != "no")
+        W = pesos(v, o["H"], o["p"]["ancho"], np.isin(m, [k.index("remera"), k.index("vivo")]), o["p"].get("ropa") and o["p"].get("manga") != "no" and (o["p"].get("manga") or "corta"))
     else:
         W = None
     mallas = {n if not gente_ else "cuerpo": separar(v, t, nv, uv, W)}
