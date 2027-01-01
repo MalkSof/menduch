@@ -63,4 +63,7 @@ export default {
   'Celular solo, o compu y celular': 'Just a phone, or a computer and a phone',
   'Celular solo, o compu con cámara': 'Just a phone, or a computer with a camera',
   Fútbol: 'Soccer',
+  'La cámara te ve y tu mano es la paleta. Pueden jugar los dos en la misma pantalla o cada uno en su casa.':
+    'The camera sees you and your hand is the paddle. You can both play on the same screen or each at home.',
+  'Celular o compu, con la cámara': 'Phone or computer, with the camera',
 } satisfies Dictionary;

@@ -62,4 +62,6 @@ export default {
   '<strong>Hace falta lugar.</strong> En los juegos de moverse, que no haya nadie ni nada cerca de los brazos.':
     '<strong>Make room.</strong> In the games where you move, keep people and things away from their arms.',
   'Elegir un juego': 'Choose a game',
+  'La cámara te ve y tu mano es la paleta. Movela para pegarle a la pelota.':
+    'The camera sees you and your hand is the paddle. Swing it to hit the ball.',
 } satisfies Dictionary;

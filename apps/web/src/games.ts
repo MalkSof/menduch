@@ -136,6 +136,20 @@ export const GAMES: readonly Game[] = [
     genre: { es: 'Deportes', en: 'Sports' },
   },
   {
+    id: 'ping-pong',
+    name: { es: 'Ping pong', en: 'Ping pong' },
+    href: '/ping-pong/',
+    friendHref: '/ping-pong/?amigo',
+    image: '/assets/ping-pong/portada-2.webp',
+    color: '#1f5a46',
+    text: {
+      es: 'Tu mano es la paleta: pegale.',
+      en: 'Your hand is the paddle: swing it.',
+    },
+    phone: 'camera',
+    genre: { es: 'Deportes', en: 'Sports' },
+  },
+  {
     id: 'vuelta-portena',
     name: { es: 'Vuelta Porteña', en: 'Vuelta Porteña' },
     href: '/vuelta-portena/',
@@ -149,25 +163,6 @@ export const GAMES: readonly Game[] = [
     needs: ANY_DEVICE,
     phone: 'touch',
     genre: { es: 'Carreras', en: 'Racing' },
-  },
-  {
-    id: 'ping-pong',
-    name: { es: 'Ping pong', en: 'Ping pong' },
-    href: '/ping-pong/',
-    friendHref: '/ping-pong/?amigo',
-    image: '/assets/ping-pong/portada-2.webp',
-    color: '#1f5a46',
-    text: {
-      es: 'Tu celu es la paleta: movelo y pegale a la pelota.',
-      en: 'Your phone is the paddle: swing it and hit the ball.',
-    },
-    phoneText: {
-      es: 'Tocá la pantalla y pegale a la pelota.',
-      en: 'Tap the screen and hit the ball.',
-    },
-    needs: PHONE_AND_COMPUTER,
-    phone: 'touch',
-    genre: { es: 'Deportes', en: 'Sports' },
   },
   {
     id: 'golf',

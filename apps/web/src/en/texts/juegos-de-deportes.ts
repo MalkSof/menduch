@@ -69,4 +69,5 @@ export default {
   'Con más goles en 5 cabezazos': 'Score more goals in 5 headers',
   'Te tiran un centro y lo cabeceás con tu cabeza. Después te toca atajar con las manos.':
     'A cross comes in and you head it with your own head. Then it is your turn to save with your hands.',
+  'Con la cámara: tu mano es la paleta': 'With the camera: your hand is the paddle',
 } satisfies Dictionary;

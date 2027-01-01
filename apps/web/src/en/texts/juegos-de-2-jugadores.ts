@@ -66,4 +66,7 @@ export default {
   'Jugar: Fútbol': 'Play: Soccer',
   'Uno cabecea y el otro ataja, los dos frente a la misma cámara. Después cambian.':
     'One heads the ball and the other saves, both in front of the same camera. Then you swap.',
+  'La mesa se ve en la compu o en la tele, y cada uno pega con la mano frente a la cámara o con su celu de paleta. Gana el primero que llega a 11 puntos.':
+    'You see the table on the computer or the TV, and each of you hits with a hand in front of the camera, or with a phone as the paddle. The first to 11 points wins.',
+  'Sí, con la cámara o dos celus': 'Yes, with the camera or two phones',
 } satisfies Dictionary;

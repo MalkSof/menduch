@@ -46,7 +46,7 @@ const en: typeof es = {
       },
       {
         q: 'Which games can I play with just my phone?',
-        a: 'Almost all of them. Soccer, boxing, basketball and tennis use the phone camera or touch. Vuelta Porteña, ping pong, golf and truco are played by touching the screen. Fencing also needs a computer.',
+        a: 'Almost all of them. Soccer, boxing, basketball, tennis and ping pong use the phone camera or touch. Vuelta Porteña, golf and truco are played by touching the screen. Fencing also needs a computer.',
       },
       {
         q: 'How do I play with a friend?',

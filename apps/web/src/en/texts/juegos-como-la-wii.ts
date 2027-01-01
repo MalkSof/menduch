@@ -61,4 +61,6 @@ export default {
   'Menduch no tiene relación con Nintendo. Wii es una marca de Nintendo y la nombramos solo para explicar cómo se juega.':
     'Menduch is not connected with Nintendo. Wii is a trademark of Nintendo and we mention it only to explain how the games are played.',
   'Jugar juntos': 'Play together',
+  'El celu es la paleta, y si querés jugar sin nada en la mano, la cámara te ve y pegás con la mano.':
+    'Your phone is the paddle. To play with nothing in your hand, the camera sees you and your hand hits the ball.',
 } satisfies Dictionary;

@@ -591,6 +591,10 @@ svg {
     inset-inline: 240px;
   }
 }
+.juntos #golpe:has(+ #mini:not([hidden])) {
+  bottom: calc(clamp(100px, 15vw, 210px) * 0.75 + 32px);
+  inset-inline: 16px;
+}
 #cartel.ve,
 #golpe.ve {
   opacity: 1;

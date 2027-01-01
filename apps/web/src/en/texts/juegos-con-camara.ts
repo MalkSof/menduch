@@ -13,8 +13,8 @@ export default {
   'Sí. Todos tienen la opción de jugar sin cámara, con las teclas o tocando la pantalla.':
     'Yes. All of them can be played without a camera, with the keys or by tapping the screen.',
   '¿Se puede jugar con un amigo?': 'Can I play with a friend?',
-  'Sí. Tocás "Con un amigo" y le mandás el link. En fútbol, tenis y básquet también pueden jugar los dos frente a la misma pantalla.':
-    'Yes. Tap “With a friend” and send them the link. In soccer, tennis and basketball you can also both play in front of the same screen.',
+  'Sí. Tocás "Con un amigo" y le mandás el link. En fútbol, tenis, básquet y ping pong también pueden jugar los dos frente a la misma pantalla.':
+    'Yes. Tap “With a friend” and send them the link. In soccer, tennis, basketball and ping pong you can also both play in front of the same screen.',
   'Estos juegos usan la cámara de la compu o del celular para ver cómo te movés. No hace falta un control ni descargar nada: te parás enfrente, tocás "Permitir" y jugás.':
     'These games use the camera of your computer or phone to see how you move. You don’t need a controller or a download: stand in front of it, tap “Allow” and play.',
   'Los cuatro juegos con cámara': 'The four webcam games',
@@ -51,4 +51,10 @@ export default {
   'Jugar: Fútbol con la cámara': 'Play: Webcam soccer',
   'Te tiran un centro y lo cabeceás para el lado que quieras. Después te toca atajar: ponés las manos donde va la pelota. Son cinco cabezazos y cinco atajadas cada uno.':
     'A cross comes in and you head it to whichever side you want. Then you are the goalkeeper: put your hands where the ball is going. Each of you gets five headers and five saves.',
+  'Los juegos con cámara': 'The camera games',
+  'Ping pong con la cámara': 'Ping pong with the camera',
+  'Ping pong con la cámara en Menduch': 'Ping pong with the camera on Menduch',
+  'Tu mano es la paleta. Los pies se mueven solos: vos movés la mano cuando llega la pelota. Gana el primero que llega a 11 puntos.':
+    'Your hand is the paddle. Your feet move by themselves: you swing your hand when the ball comes. The first to 11 points wins.',
+  'Jugar: Ping pong con la cámara': 'Play: Ping pong with the camera',
 } satisfies Dictionary;
