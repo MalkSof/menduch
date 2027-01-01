@@ -44,13 +44,16 @@ describe('the list of games', () => {
     },
   );
 
-  it.each(['boxeo', 'futbol', 'tenis', 'basquet', 'golf'])('%s can make a video to share', (id) => {
-    const code = read(`public/${id}/juego.js`);
-    expect(code).toContain(`new Video('${id}'`);
-    for (const call of ['empieza(', 'cuadro(', 'jugada(', 'fin(reto)', 'tirar()']) {
-      expect(code).toContain(`video.${call}`);
-    }
-  });
+  it.each(['boxeo', 'futbol', 'tenis', 'basquet', 'golf', 'baile'])(
+    '%s can make a video to share',
+    (id) => {
+      const code = read(`public/${id}/juego.js`);
+      expect(code).toContain(`new Video('${id}'`);
+      for (const call of ['empieza(', 'cuadro(', 'jugada(', 'fin(reto)', 'tirar()']) {
+        expect(code).toContain(`video.${call}`);
+      }
+    },
+  );
 
   it('shows every game once, the camera ones first', () => {
     const shown = [...shell.matchAll(/<article class="game game-(\w+)"/g)].map(([, how]) => how);

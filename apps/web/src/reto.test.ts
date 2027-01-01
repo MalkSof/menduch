@@ -28,6 +28,8 @@ describe('dares by link', () => {
     ['boxeo', { marca: { vida: 64 }, nivel: 1 }],
     ['boxeo', { marca: { vida: 0 }, nivel: 0 }],
     ['basquet', { marca: { puntos: 0 }, nivel: 2 }],
+    // Four songs: one more than the levels of the others.
+    ['baile', { marca: { puntos: 72 }, nivel: 3 }],
     ['golf', { marca: { golpes: 14 }, nivel: 0 }],
   ])('%s: the link carries the result and nothing else', (game, result) => {
     const { pide } = contarMarca(game, result);

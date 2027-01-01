@@ -2,6 +2,7 @@ import type { Dictionary } from '../translate.ts';
 import shared from './common.ts';
 import acerca from './acerca.ts';
 import ajedrezOnlineConUnAmigo from './ajedrez-online-con-un-amigo.ts';
+import baile from './baile.ts';
 import basquet from './basquet.ts';
 import boxeo from './boxeo.ts';
 import buenosAiresEn3d from './buenos-aires-en-3d.ts';
@@ -35,6 +36,7 @@ export const TEXTS: Readonly<Record<string, Dictionary>> = {
   acerca: acerca,
   'ajedrez-online-con-un-amigo': ajedrezOnlineConUnAmigo,
   basquet: basquet,
+  baile,
   futbol: futbol,
   boxeo: boxeo,
   'buenos-aires-en-3d': buenosAiresEn3d,

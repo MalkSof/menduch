@@ -8,8 +8,8 @@ export default {
   'Qué es Menduch, quién lo hace y cómo se asegura de que ninguna IA haga trampa.':
     'What Menduch is, who makes it and how it makes sure no AI cheats.',
   'Ver los juegos': 'See the games',
-  'Menduch junta juegos argentinos gratis en el navegador: <a>Vuelta Porteña</a>, carreras 3D por Buenos Aires; <a>fútbol, boxeo, básquet, tenis, ping pong, golf y esgrima</a> frente a la cámara; y <a>truco</a> y ajedrez. Todos se pueden jugar con un amigo.':
-    'Menduch brings together free games from Argentina in your browser: <a>Vuelta Porteña</a>, 3D racing through Buenos Aires; <a>soccer, boxing, basketball, tennis, ping pong, golf and fencing</a> in front of the camera; and <a>truco</a> and chess. You can play all of them with a friend.',
+  'Menduch junta juegos argentinos gratis en el navegador: <a>Vuelta Porteña</a>, carreras 3D por Buenos Aires; <a>fútbol, boxeo, básquet, tenis, ping pong, golf, esgrima y baile</a> frente a la cámara; y <a>truco</a> y ajedrez. Todos se pueden jugar con un amigo.':
+    'Menduch brings together free games from Argentina in your browser: <a>Vuelta Porteña</a>, 3D racing through Buenos Aires; <a>soccer, boxing, basketball, tennis, ping pong, golf, fencing and dancing</a> in front of the camera; and <a>truco</a> and chess. You can play all of them with a friend.',
   'Qué podés hacer': 'What you can do',
   'Correr en <a>Vuelta Porteña</a> por quince barrios de Buenos Aires, solo o con amigos.':
     'Race in <a>Vuelta Porteña</a> through fifteen neighborhoods of Buenos Aires, alone or with friends.',

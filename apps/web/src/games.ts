@@ -87,6 +87,20 @@ export const GAMES: readonly Game[] = [
     genre: { es: 'Deportes', en: 'Sports' },
   },
   {
+    id: 'baile',
+    name: { es: 'Baile', en: 'Dance' },
+    href: '/baile/',
+    friendHref: '/baile/?amigo',
+    image: '/assets/baile/portada-1.webp',
+    color: '#3b1c8c',
+    text: {
+      es: 'Copiá los pasos y ganá estrellas.',
+      en: 'Copy the steps and win stars.',
+    },
+    phone: 'camera',
+    genre: { es: 'Baile', en: 'Dance' },
+  },
+  {
     id: 'boxeo',
     name: { es: 'Boxeo', en: 'Boxing' },
     href: '/boxeo/',

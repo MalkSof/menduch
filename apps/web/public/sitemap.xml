@@ -183,6 +183,20 @@
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
+    <loc>https://menduch.com/baile/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/baile/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/dance/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/dance/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://menduch.com/en/dance/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/baile/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/dance/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/dance/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
     <loc>https://menduch.com/boxeo/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/boxeo/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/boxing/" />

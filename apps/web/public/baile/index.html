@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Juego de baile online gratis, con la cámara | Menduch</title>
+    <meta
+      name="description"
+      content="Baile gratis en el navegador: un personaje te muestra la coreografía, la copiás y la cámara te dice cómo bailás. Solo o con un amigo, desde la compu o el celu."
+    />
+    <link rel="canonical" href="https://menduch.com/baile/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Menduch" />
+    <meta property="og:url" content="https://menduch.com/baile/" />
+    <meta property="og:title" content="Baile con la cámara" />
+    <meta
+      property="og:description"
+      content="Copiá la coreografía y mirá cómo bailás: la cámara te ve. Gratis y sin descargar."
+    />
+    <meta property="og:image" content="https://menduch.com/baile/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1a1038" />
+    <link rel="icon" href="icono.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "@id": "https://menduch.com/baile/#game",
+            "name": "Baile",
+            "url": "https://menduch.com/baile/",
+            "description": "Baile gratis en el navegador: un personaje te muestra la coreografía, la copiás y la cámara te dice cómo bailás. Solo o con un amigo, desde la compu o el celu.",
+            "genre": ["Baile", "Música"],
+            "gamePlatform": ["Navegador web", "Computadora", "Celular"],
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Cualquiera con navegador web",
+            "playMode": ["SinglePlayer", "MultiPlayer"],
+            "numberOfPlayers": {
+              "@type": "QuantitativeValue",
+              "minValue": 1,
+              "maxValue": 2
+            },
+            "inLanguage": "es-AR",
+            "image": "https://menduch.com/baile/og.jpg",
+            "isAccessibleForFree": true,
+            "datePublished": "2027-01-01",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "ARS"
+            },
+            "author": {
+              "@type": "Organization",
+              "@id": "https://malkadigital.com/#organization",
+              "name": "MalkaDigital",
+              "url": "https://malkadigital.com/"
+            },
+            "publisher": {
+              "@id": "https://malkadigital.com/#organization"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Menduch",
+                "item": "https://menduch.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Baile",
+                "item": "https://menduch.com/baile/"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script src="/hit.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400..900&display=swap"
+    />
+    <link rel="stylesheet" href="estilo.css" />
+    <link rel="stylesheet" href="/comun/saber.css" />
+  </head>
+  <body>
+    <canvas id="escena" aria-hidden="true"></canvas>
+
+    <main id="inicio" class="pagina">
+      <header>
+        <h1>Baile</h1>
+        <p>Copiá los pasos: el juego te ve.</p>
+      </header>
+      <div class="grandes">
+        <button class="boton" id="jugar" type="button">Jugar</button>
+        <button class="boton claro" id="conAmigo" type="button">Con un amigo</button>
+      </div>
+      <ul class="dibujos">
+        <li data-dibujo="copiar">Copiá los pasos</li>
+        <li data-dibujo="estrellas">Ganá estrellas</li>
+      </ul>
+      <a class="volver" href="/">Volver a Menduch</a>
+      <details class="saber">
+        <summary>Cómo se juega</summary>
+        <h2>Juego de baile online gratis</h2>
+        <p>
+          Elegís una canción y te parás frente a la cámara de la compu o del celu. Un personaje
+          baila adelante tuyo y vos copiás los pasos, como en un espejo.
+        </p>
+        <p>
+          El juego mira tus brazos, tus piernas y si vas con la música. Al final te da estrellas, te
+          dice cuál fue tu mejor paso y cuál practicar.
+        </p>
+        <p>
+          Con un amigo pueden bailar los dos juntos frente a la misma cámara, o cada uno en su casa
+          con un link. Nadie ve tu imagen: viajan solo los movimientos.
+        </p>
+        <p>¿No tenés cámara? Jugás tocando la pantalla o la barra espaciadora al ritmo.</p>
+      </details>
+    </main>
+
+    <main id="invitado" class="pagina" hidden>
+      <header>
+        <h1>Baile</h1>
+        <p>Tu amigo te invitó a jugar.</p>
+      </header>
+      <button class="boton" id="acepto" type="button">Jugar</button>
+      <ul class="dibujos">
+        <li data-dibujo="copiar">Copiá los pasos</li>
+        <li data-dibujo="estrellas">Ganá estrellas</li>
+      </ul>
+    </main>
+
+    <main id="temas" class="pagina" hidden>
+      <h2>¿Qué bailamos?</h2>
+      <div id="canciones"></div>
+      <button class="volver" id="deTemas" type="button">Volver</button>
+    </main>
+
+    <main id="donde" class="pagina" hidden>
+      <h2>¿Dónde está tu amigo?</h2>
+      <div class="opciones">
+        <button id="juntos" type="button" data-dibujo="juntos"><b>Acá, los dos juntos</b></button>
+        <button id="lejos" type="button" data-dibujo="casas"><b>Cada uno en su casa</b></button>
+      </div>
+      <button class="volver" id="deDonde" type="button">Volver</button>
+    </main>
+
+    <main id="amigo" class="pagina" hidden>
+      <h2 id="tAmigo">Jugá con un amigo</h2>
+      <p id="xAmigo">Cada uno juega con su compu o su celu.</p>
+      <div id="panel"></div>
+      <button class="volver" id="dejar" type="button">Volver</button>
+    </main>
+
+    <main id="camaras" class="pagina" hidden>
+      <h2>¿Cómo querés jugar?</h2>
+      <p id="aviso" role="status"></p>
+      <div class="opciones">
+        <button id="aca" type="button" data-dibujo="aca"><b>Con esta cámara</b></button>
+        <button id="celu" type="button" data-dibujo="celu"><b>Con la cámara del celu</b></button>
+        <button id="sin" type="button" data-dibujo="sin">
+          <b id="tSin">Con la barra espaciadora</b>
+        </button>
+      </div>
+      <p class="nota" id="lugar">Hacé lugar alrededor tuyo. Nadie ve tu imagen.</p>
+      <button class="volver" id="deCamaras" type="button">Volver</button>
+    </main>
+
+    <main id="prueba" class="pagina" hidden>
+      <section id="paraCelu" hidden>
+        <h2>Apuntá tu celu a este dibujo</h2>
+        <canvas
+          id="qr"
+          width="328"
+          height="328"
+          role="img"
+          aria-label="Dibujo de cuadraditos para usar la cámara del celu"
+        ></canvas>
+        <p>Después apoyá el celu parado, al lado de la pantalla.</p>
+        <p class="nota">
+          ¿No anda? En el celu entrá a <b id="link"></b> y poné <b id="codigo">······</b>
+        </p>
+      </section>
+      <section id="ensayo" hidden>
+        <h2 id="tEnsayo" role="status">Prendiendo la cámara</h2>
+        <div id="espejo"><canvas id="cuerpo"></canvas></div>
+        <ol id="pasos" class="dibujos">
+          <li id="pC" data-dibujo="cuerpo">Que se vea tu cuerpo</li>
+          <li id="pA" data-dibujo="manos">Levantá las manos</li>
+        </ol>
+      </section>
+      <div id="abajo">
+        <button class="suelto" id="saltar" type="button" hidden>Saltar la prueba</button>
+        <button class="suelto" id="atras" type="button">Volver</button>
+      </div>
+    </main>
+
+    <div id="juego" hidden>
+      <div id="tablero">
+        <div class="equipo" id="eYo">
+          <span></span><b>0</b><i><u></u></i><em></em>
+        </div>
+        <div class="equipo" id="eRival">
+          <span></span><b>0</b><i><u></u></i><em></em>
+        </div>
+      </div>
+      <p id="cartel" role="status"></p>
+      <p id="ayuda"></p>
+      <div id="tarjetas">
+        <div class="paso" id="este">
+          <div></div>
+          <b></b><i></i>
+        </div>
+        <div class="paso" id="sigue">
+          <small>Después</small>
+          <div></div>
+          <b></b>
+        </div>
+      </div>
+      <button id="toque" type="button" hidden>¡Tocá!</button>
+      <canvas id="mini" width="200" height="150" aria-hidden="true"></canvas>
+      <div id="botones">
+        <button id="bSonido" type="button">Silenciar</button>
+        <button id="bPausa" type="button">Pausa</button>
+      </div>
+    </div>
+
+    <div id="pausa" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tPausa">En pausa</h2>
+        <p id="xPausa"></p>
+        <button class="boton" id="seguir" type="button">Seguir</button>
+        <button class="suelto" id="salir" type="button">Salir</button>
+      </div>
+    </div>
+    <div id="fin" class="tapa" hidden>
+      <div class="ficha">
+        <h2 id="tFin" role="status"></h2>
+        <p id="estrellas" role="img"></p>
+        <p id="resultado"></p>
+        <dl id="notas"></dl>
+        <p id="xFin"></p>
+        <div id="mejores"></div>
+        <button class="boton" id="otra" type="button">Jugar otra vez</button>
+        <p class="nota" id="xOtra">O levantá las manos y contá hasta dos.</p>
+        <button class="suelto" id="cambiar" type="button">Otra canción</button>
+        <button class="suelto" id="salir2" type="button">Salir</button>
+      </div>
+    </div>
+    <noscript>Para jugar hace falta JavaScript.</noscript>
+    <script type="module" src="juego.js"></script>
+  </body>
+</html>

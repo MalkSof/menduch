@@ -84,6 +84,17 @@ export default {
   '¡Gracias por ayudarnos!': 'Thanks for helping us!',
   'en el fútbol': 'at soccer',
   'Para ganarle, ganá por {0} goles o más.': 'To beat them, win by {0} goals or more.',
+  // The dance game: the level of a dare is the song.
+  'La cumbia': 'The cumbia',
+  'El pop': 'The pop song',
+  'El cuarteto': 'The cuarteto',
+  'El cancán': 'The can-can',
+  Canción: 'Song',
+  Nivel: 'Level',
+  'Bailé “{0}” y saqué {1} de 100. ¿Me ganás?':
+    'I danced “{0}” and got {1} out of 100. Can you beat me?',
+  'Tu amigo bailó y sacó {0} de 100. ¿Le ganás?':
+    'Your friend danced and got {0} out of 100. Can you beat that?',
   // video.js: a video of them playing.
   'Grabarme un video': 'Record a video of me',
   'Te ves jugando y se lo mandás a quien quieras.':

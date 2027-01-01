@@ -68,6 +68,7 @@ const ROWS: Readonly<Record<string, string>> = {
   '/golf/': 'center',
   '/esgrima/': 'center',
   '/futbol/': 'start',
+  '/baile/': 'start',
   '/boxeo/': 'start',
   '/basquet/': 'start',
   '/tenis/': 'start',

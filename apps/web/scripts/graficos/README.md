@@ -11,6 +11,8 @@ v/bin/python publico.py out 0 8 && v/bin/python publico.py out juntar
 v/bin/python club.py out               # the room, about 10 minutes
 v/bin/python construir.py out pibe norma profe vecino vos abierta puno paleta   # see VESTIDOS in gente.py
 v/bin/python barrio.py out futbol 3072 28      # also: basquet, tenis
+v/bin/python construir.py out luz nico beto     # the dancers
+v/bin/python pista.py out 2048 24              # the dance hall
 v/bin/python salones.py out ping-pong 2048 28  # also: esgrima
 v/bin/python campo.py out cielo 16             # also: arboles, casa
 v/bin/python pisos.py out canchita asfalto basquet
@@ -31,6 +33,7 @@ before the one the game asks for: `ping-pong-club-1.webp` is saved there as `clu
 | `taller.py`    | Walls, pipes, letters, lights and the camera of the wide photographs           |
 | `barrio.py`    | The places in the open air: football, basketball and tennis                    |
 | `salones.py`   | The rooms: ping pong and fencing                                               |
+| `pista.py`     | The dance hall; its floor of lights is drawn by the game                       |
 | `campo.py`     | The golf course: mountains, trees and the club house                           |
 | `pisos.py`     | The ground people step on, and the balls                                       |
 | `ver.py`       | The studio used to photograph them                                             |

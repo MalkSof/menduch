@@ -570,6 +570,13 @@ VESTIDOS = {
                     short="#f3efe4", cinto="#f3efe4", largo=True, botas="lisas", bota="#22242c", cinturon=True, cara=dict(cejas=1.3, ojos=0.9, nariz=1.2)),
     "verde": dict(_d, ancho=1.0, fuerza=1.0, manga="larga", cuello=True, peinado="jopo", piel="#d8a27d", pelo="#4a2a16", remera="#f3efe4", vivo="#2a8f7a", dibujo="chaqueta", otro="#2a8f7a",
                   short="#f3efe4", cinto="#2a8f7a", largo=True, bota="#24365f", cara={}),
+    # Dance
+    "luz": dict(_d, ancho=0.93, fuerza=0.9, cadera=1.08, mujer=True, peinado="rulos", piel="#b97f58", pelo="#2a150c", remera="#e23a86", vivo="#ffd23f", dibujo="brillos", otro="#ffe9a8",
+                short="#fff3dc", cinto="#e23a86", largo=True, faldon=0.03, bota="#ffd23f", labio="#b3244f", aros=True, cinturon=True, cara=dict(cejas=0.8, ojos=1.08, mandibula=0.8, nariz=0.9, labios=1.25)),
+    "nico": dict(_d, ancho=0.94, fuerza=0.92, manga="larga", peinado="jopo", piel="#dca07a", pelo="#2f6bff", remera="#ffd23f", vivo="#14202c", dibujo="rayo", otro="#14202c",
+                 short="#1b1d2e", cinto="#ffd23f", largo=True, bota="#ffffff", botas="zapatillas", cara=dict(cejas=0.95, ojos=1.05, mandibula=0.88, nariz=0.95)),
+    "beto": dict(_d, ancho=1.06, fuerza=1.04, panza=1.10, manga="larga", cuello=True, peinado="rulos", bigote=True, piel="#c98f66", pelo="#17100c", remera="#17a3a8", vivo="#fff3dc", dibujo="brillos", otro="#d9fff6",
+                 short="#fff3dc", cinto="#17a3a8", largo=True, botas="lisas", bota="#2a1a10", cinturon=True, cara=dict(cejas=1.25, mandibula=1.02, nariz=1.15)),
     "punzo": dict(_d, ancho=1.0, fuerza=1.0, manga="larga", cuello=True, peinado="jopo", piel="#cf9770", pelo="#1d1410", remera="#f3efe4", vivo="#b3273a", dibujo="chaqueta", otro="#b3273a",
                   short="#f3efe4", cinto="#b3273a", largo=True, bota="#b3273a", cara=dict(cejas=1.1, mandibula=0.95)),
 }

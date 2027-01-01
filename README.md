@@ -21,6 +21,9 @@ machine, a friend next to you or a friend far away. Its strokes come from the gy
 And **[Fútbol](https://menduch.com/futbol/)**: the camera sees you head the ball and, when it is your turn in
 goal, save it with your hands; against the machine, or a friend beside you or far away.
 
+And **[Baile](https://menduch.com/baile/)**: a dancer shows the steps, you copy them in front of the camera and
+get stars for your arms, your body and your timing. Its music is made by `apps/web/scripts/musica`.
+
 And **[Boxeo](https://menduch.com/boxeo/)**: the camera of the computer or of your phone sees you punch and
 cover up. The body is found on the device itself, so the picture never leaves it.
 

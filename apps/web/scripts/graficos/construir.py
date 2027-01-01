@@ -123,6 +123,20 @@ def remera(p, P, N, H, pal):
             for l in (-1, 1):
                 pon(frente & ((x - l * 0.040) ** 2 + (y - 0.43 + k * 0.066) ** 2 < 0.0078**2), vivo)
                 pon(frente & (np.abs(y - 0.43 + k * 0.066) < 0.0022) & (np.abs(x - l * 0.022) < 0.018), vivo)
+    elif d == "brillos":  # sequins: specks that catch the light, more of them towards the hem
+        rng = np.random.default_rng(11)
+        q = P[rng.permutation(len(P))[:2600]]
+        q = q[rng.random(len(q)) < 0.25 + 0.75 * step(0.40, 0.05, q[:, 1] - 0.86)]
+        lejos_de, cual = cKDTree(q).query(P)
+        en = lejos_de < 0.0034 + 0.0016 * ((cual * 7919) % 97) / 97
+        pon(en, otro)
+        pon(en & (cual % 5 == 0), vivo)
+    elif d == "rayo":  # a bolt of lightning on the chest and a ring on each sleeve
+        for (x0, y0), (x1, y1), g in (((0.030, 0.37), (-0.032, 0.262), 0.021), ((-0.032, 0.262), (0.034, 0.262), 0.014), ((0.034, 0.262), (-0.026, 0.13), 0.019)):
+            t = np.clip(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
+            pon(~brazo & (np.hypot(x - x0 - t * (x1 - x0), y - y0 - t * (y1 - y0)) < g * (1 - 0.35 * np.abs(t - 0.5))), otro)
+        pon(brazo & (np.abs(lejos - 0.12) < 0.020), otro)
+        pon(brazo & (np.abs(lejos - 0.20) < 0.012), otro)
     elif d == "chaqueta":
         pon(~brazo & (np.abs(x + (y - 0.20) * np.where(frente, 0.72, -0.72)) < 0.030), otro)
         pon(frente & (np.abs(x - 0.055) < 0.0022), pal["remera"] * 0.72)

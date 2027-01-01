@@ -3,8 +3,8 @@ import type { Dictionary } from '../translate.ts';
 export default {
   'Juegos con cámara web gratis: jugá moviendo el cuerpo | Menduch':
     'Free Webcam Games: Play by Moving Your Body | Menduch',
-  'Fútbol, boxeo, tenis, básquet, ping pong, golf y esgrima gratis, con la cámara de la compu o del celular. Movés el cuerpo y el juego te sigue. Sin descargar nada.':
-    'Free soccer, boxing, tennis, basketball, ping pong, golf and fencing, played with your computer or phone camera. You move and the game follows you. Nothing to download.',
+  'Fútbol, boxeo, tenis, básquet, ping pong, golf, esgrima y baile gratis, con la cámara de la compu o del celular. Movés el cuerpo y el juego te sigue. Sin descargar nada.':
+    'Free soccer, boxing, tennis, basketball, ping pong, golf, fencing and dancing, played with your computer or phone camera. You move and the game follows you. Nothing to download.',
   'Juegos con la cámara: jugá moviendo el cuerpo': 'Webcam games: play by moving your body',
   '¿Qué hago si la cámara no prende?': 'What do I do if the camera doesn’t turn on?',
   'Tocá el dibujito que está al lado de la dirección, buscá "Cámara" y elegí "Permitir". Después recargá la página.':
@@ -13,8 +13,8 @@ export default {
   'Sí. Todos tienen la opción de jugar sin cámara, con las teclas o tocando la pantalla.':
     'Yes. All of them can be played without a camera, with the keys or by tapping the screen.',
   '¿Se puede jugar con un amigo?': 'Can I play with a friend?',
-  'Sí. Tocás "Con un amigo" y le mandás el link. En fútbol, tenis, básquet y ping pong también pueden jugar los dos frente a la misma pantalla.':
-    'Yes. Tap “With a friend” and send them the link. In soccer, tennis, basketball and ping pong you can also both play in front of the same screen.',
+  'Sí. Tocás "Con un amigo" y le mandás el link. En fútbol, baile, tenis, básquet y ping pong también pueden jugar los dos frente a la misma pantalla.':
+    'Yes. Tap “With a friend” and send them the link. In soccer, dance, tennis, basketball and ping pong you can also both play in front of the same screen.',
   'Estos juegos usan la cámara de la compu o del celular para ver cómo te movés. No hace falta un control ni descargar nada: te parás enfrente, tocás "Permitir" y jugás.':
     'These games use the camera of your computer or phone to see how you move. You don’t need a controller or a download: stand in front of it, tap “Allow” and play.',
   'Los juegos con cámara': 'The webcam games',
@@ -61,6 +61,13 @@ export default {
   'Jugar: Fútbol con la cámara': 'Play: Webcam soccer',
   'Te tiran un centro y lo cabeceás para el lado que quieras. Después te toca atajar: ponés las manos donde va la pelota. Son cinco cabezazos y cinco atajadas cada uno.':
     'A cross comes in and you head it to whichever side you want. Then you are the goalkeeper: put your hands where the ball is going. Each of you gets five headers and five saves.',
+  'Por MalkaDigital · Actualizado el 1 de enero de 2027':
+    'By MalkaDigital · Updated January 1, 2027',
+  'Baile con la cámara': 'Webcam dance game',
+  'Baile con la cámara en Menduch': 'Webcam dance game on Menduch',
+  'Jugar: Baile con la cámara': 'Play: Webcam dance game',
+  'Un personaje te muestra la coreografía y vos la copiás, como en un espejo. Al final te da estrellas y te dice qué paso te salió mejor.':
+    'A dancer shows you the steps and you copy them, like in a mirror. At the end you get stars and find out which step you did best.',
   'Ping pong con la cámara': 'Ping pong with the camera',
   'Ping pong con la cámara en Menduch': 'Ping pong with the camera on Menduch',
   'Tu mano es la paleta. Los pies se mueven solos: vos movés la mano cuando llega la pelota. Gana el primero que llega a 11 puntos.':

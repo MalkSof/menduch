@@ -77,6 +77,7 @@ const APP_PAGES = new Set(['/truco', '/rankings', '/login', '/agents', '/consent
 /** English pages of games whose folder has another name. The dashboard has one row per game. */
 const ENGLISH_GAMES: Partial<Record<string, string>> = {
   soccer: 'futbol',
+  dance: 'baile',
   boxing: 'boxeo',
   basketball: 'basquet',
   tennis: 'tenis',

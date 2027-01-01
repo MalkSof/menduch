@@ -8,6 +8,7 @@ export const FOLDERS: Readonly<Record<string, string>> = {
   'vuelta-portena': 'vuelta-portena',
   'ping-pong': 'ping-pong',
   futbol: 'soccer',
+  baile: 'dance',
   boxeo: 'boxing',
   basquet: 'basketball',
   golf: 'golf',

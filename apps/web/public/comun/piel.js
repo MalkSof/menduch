@@ -148,7 +148,8 @@ export class Piel {
     m[1].copy(de.torso.matrix);
     // The hips follow the chest only half way.
     const { x, y, z } = de.torso.rotation;
-    m[0].makeRotationFromEuler(new T.Euler(x * 0.3, y * 0.45, z * 0.5, 'YXZ'));
+    // `pelvis`, if they have one, turns on its own: that is what dancing is.
+    m[0].makeRotationFromEuler(de.pelvis ?? new T.Euler(x * 0.3, y * 0.45, z * 0.5, 'YXZ'));
     m[0].setPosition(de.torso.position);
     de.cabeza.updateMatrix();
     M.compose(de.cabeza.position, de.cabeza.quaternion, UNO);
@@ -157,9 +158,10 @@ export class Piel {
     m[3].premultiply(m[2]);
     de.brazos.forEach((b, i) => this.miembro(m, 4 + i, b.alto.position, b.bajo.position, b.mano));
     de.piernas.forEach((l, i) => {
-      const tobillo = D.set(l.pie.x, l.pie.y + 0.075, -0.02).clone();
+      const tobillo = D.set(l.pie.x, l.pie.y + 0.075, l.pie.z - 0.02).clone();
       this.miembro(m, 8 + i, l.muslo.position, l.canilla.position, tobillo);
-      m[12 + i].makeTranslation(tobillo.x, tobillo.y, tobillo.z);
+      // `punta`: how much the toes point down.
+      m[12 + i].makeRotationX(l.punta ?? 0).setPosition(tobillo);
     });
     for (const b of this.huesos) b.matrixWorldNeedsUpdate = true;
 

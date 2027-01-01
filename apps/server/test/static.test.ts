@@ -59,6 +59,7 @@ beforeAll(async () => {
     'camara',
     'boxeo',
     'futbol',
+    'baile',
     'basquet',
     'tenis',
     'esgrima',
@@ -71,6 +72,9 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'basquet', 'index.html'), ball('Básquet'));
   mkdirSync(join(dir, 'en', 'basketball'));
   writeFileSync(join(dir, 'en', 'basketball', 'index.html'), ball('Basketball'));
+  writeFileSync(join(dir, 'baile', 'index.html'), ball('Baile'));
+  mkdirSync(join(dir, 'en', 'dance'));
+  writeFileSync(join(dir, 'en', 'dance', 'index.html'), ball('Dance'));
   const env = { ...TEST_ENV, WEB_DIST: dir };
   m = await createMenduch(env, {
     database: await connectPglite('memory'),
@@ -98,6 +102,10 @@ describe('dares by link', () => {
       'Tu amigo hizo 24 puntos en el básquet. ¿Le ganás?',
     );
     expect(await titleOf('/en/basketball/?reto=24')).toMatch(/scored 24 points/);
+    expect(await titleOf('/baile/?reto=72&nivel=3')).toBe(
+      'Tu amigo bailó y sacó 72 de 100. ¿Le ganás?',
+    );
+    expect(await titleOf('/en/dance/?reto=72')).toMatch(/got 72 out of 100/);
   });
 
   it('leaves the page as it is when the result cannot be', async () => {
@@ -132,6 +140,7 @@ describe('single-origin production mode', () => {
     'camara',
     'boxeo',
     'futbol',
+    'baile',
     'basquet',
     'tenis',
     'esgrima',

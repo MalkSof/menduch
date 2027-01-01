@@ -85,6 +85,24 @@ const JUEGOS = {
     suya: ({ puntos }) => `Tu amigo hizo ${enPuntos(puntos)}. ¿Le ganás?`,
     como: ({ puntos }) => `Para ganarle, llegá a ${puntos + 1}.`,
   },
+  baile: {
+    // Here the level is the song (baile/temas.js).
+    niveles: ['La cumbia', 'El pop', 'El cuarteto', 'El cancán'],
+    dice: 'Canción',
+    leer: (t) => {
+      const puntos = entero(t, 100);
+      return puntos === null ? null : { puntos };
+    },
+    escribir: ({ puntos }) => `${puntos}`,
+    vale: ({ puntos }) => puntos,
+    corta: ({ puntos }) => enPuntos(puntos),
+    mia: ({ puntos }, tema) => `Bailé “${tema}” y saqué ${puntos} de 100. ¿Me ganás?`,
+    suya: ({ puntos }) => `Tu amigo bailó y sacó ${puntos} de 100. ¿Le ganás?`,
+    como: ({ puntos }) =>
+      puntos >= 100
+        ? 'Hizo el mejor resultado que hay. ¿Lo empatás?'
+        : `Para ganarle, llegá a ${puntos + 1}.`,
+  },
   golf: {
     // Fewer is better.
     leer: (t) => {
@@ -106,8 +124,9 @@ const JUEGOS = {
  * @param {URLSearchParams} pide
  */
 export function leerReto(juego, pide) {
-  const marca = JUEGOS[juego].leer(pide.get('reto') ?? '');
-  const nivel = entero(pide.get('nivel') ?? '0', NIVELES.length - 1);
+  const { leer, niveles = NIVELES } = JUEGOS[juego];
+  const marca = leer(pide.get('reto') ?? '');
+  const nivel = entero(pide.get('nivel') ?? '0', niveles.length - 1);
   return marca && nivel !== null ? { marca, nivel } : null;
 }
 
@@ -115,7 +134,11 @@ export function leerReto(juego, pide) {
 export function contarMarca(juego, { marca, nivel }, reto = null) {
   const j = JUEGOS[juego];
   const pide = new URLSearchParams({ reto: j.escribir(marca), nivel });
-  const dice = { pide: `?${pide}`, texto: j.mia(marca, NIVELES[nivel]), contra: null };
+  const dice = {
+    pide: `?${pide}`,
+    texto: j.mia(marca, (j.niveles ?? NIVELES)[nivel]),
+    contra: null,
+  };
   // Another rival is another match: it does not answer the dare.
   if (reto && reto.nivel === nivel) {
     const d = j.vale(marca) - j.vale(reto.marca);
@@ -134,6 +157,6 @@ export function presentar(juego, { marca, nivel }) {
     texto: j.suya(marca),
     como: j.como(marca),
     // The golf course is the same for everybody.
-    nivel: juego === 'golf' ? '' : `Nivel: ${NIVELES[nivel]}`,
+    nivel: juego === 'golf' ? '' : `${j.dice ?? 'Nivel'}: ${(j.niveles ?? NIVELES)[nivel]}`,
   };
 }
