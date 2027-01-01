@@ -20,7 +20,9 @@ function detect(): boolean {
 }
 export const inApp = detect();
 
-if (inApp) {
+/** What changes in every screen. Called once, when the site starts. */
+export function settleInApp(): void {
+  if (!inApp) return;
   document.documentElement.classList.add('en-app');
   const css = document.createElement('link');
   css.rel = 'stylesheet';

@@ -26,16 +26,21 @@ describe('the Android app', () => {
 
   it.each(['android-app://com.menduch.app/', ''])(
     'is recognised by the pages of public/ (%s)',
-    (referrer) => {
+    async (referrer) => {
+      vi.stubGlobal('navigator', { sendBeacon: () => true });
       vi.spyOn(document, 'referrer', 'get').mockReturnValue(referrer);
-      const run = () => new Function(read('hit.js'))();
-      run();
+      const run = () => {
+        vi.resetModules();
+        // @ts-expect-error plain script of public/, without types
+        return import('../public/hit.js');
+      };
+      await run();
       const inside = referrer !== '';
       expect(document.documentElement.classList.contains('en-app')).toBe(inside);
       // The next page comes from our own site: the tab remembers.
       document.documentElement.className = '';
       vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://menduch.com/');
-      run();
+      await run();
       expect(document.documentElement.classList.contains('en-app')).toBe(inside);
     },
   );
