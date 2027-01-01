@@ -113,8 +113,8 @@ export class Jugador extends Persona {
   /** What the face says while they mark, jump, fall behind or steal the ball. */
   gestos(dt, fase, salta) {
     let a = { boca: 0.15, enojo: 0.2, pena: 0, ojos: 0.9 };
-    if (fase === 'aviso') a = { boca: 0.3, enojo: 0.65, pena: 0, ojos: 0.85 };
-    else if (fase === 'manotazo' || salta) a = { boca: 0.6, enojo: 0.8, pena: 0, ojos: 1 };
+    if (fase === 'aviso') a = { boca: 0.3, enojo: 0.35, pena: 0, ojos: 0.85 };
+    else if (fase === 'manotazo' || salta) a = { boca: 0.6, enojo: 0.5, pena: 0, ojos: 1 };
     else if (fase === 'abierto') a = { boca: 0.5, enojo: 0, pena: 0.9, ojos: 1 };
     else if (fase === 'robada') a = { boca: 0.9, enojo: 0, pena: 0.1, ojos: 0.8 };
     else if (fase === 'menu') a = { boca: 0.2, enojo: 0, pena: 0, ojos: 0.9 };

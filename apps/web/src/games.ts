@@ -112,7 +112,7 @@ export const GAMES: readonly Game[] = [
     name: { es: 'Ping pong', en: 'Ping pong' },
     href: '/ping-pong/',
     friendHref: '/ping-pong/?amigo',
-    image: '/assets/ping-pong/portada-1.webp',
+    image: '/assets/ping-pong/portada-2.webp',
     color: '#1f5a46',
     text: {
       es: 'Tu celu es la paleta: movelo y pegale a la pelota.',
@@ -131,7 +131,7 @@ export const GAMES: readonly Game[] = [
     name: { es: 'Golf', en: 'Golf' },
     href: '/golf/',
     friendHref: '/golf/?amigo',
-    image: '/assets/golf/portada-1.webp',
+    image: '/assets/golf/portada-2.webp',
     color: '#1f5a2c',
     text: {
       es: 'Tu celu es el palo: llevalo atrás y pegale.',
@@ -165,7 +165,7 @@ export const GAMES: readonly Game[] = [
     name: { es: 'Fútbol', en: 'Soccer' },
     href: '/futbol/',
     friendHref: '/futbol/?amigo',
-    image: '/assets/futbol/portada-1.webp',
+    image: '/assets/futbol/portada-2.webp',
     color: '#1f6b3a',
     text: {
       es: 'Cabeceá al arco y atajá con las manos: la cámara te ve.',
@@ -195,7 +195,7 @@ export const GAMES: readonly Game[] = [
     name: { es: 'Básquet', en: 'Basketball' },
     href: '/basquet/',
     friendHref: '/basquet/?amigo',
-    image: '/assets/basquet/portada-1.webp',
+    image: '/assets/basquet/portada-2.webp',
     color: '#27406f',
     text: {
       es: 'Levantás los brazos y tirás al aro; la cámara te ve.',
@@ -210,7 +210,7 @@ export const GAMES: readonly Game[] = [
     name: { es: 'Tenis', en: 'Tennis' },
     href: '/tenis/',
     friendHref: '/tenis/?amigo',
-    image: '/assets/tenis/portada-1.webp',
+    image: '/assets/tenis/portada-2.webp',
     color: '#a8481f',
     text: {
       es: 'La cámara te sigue y tu brazo es la raqueta.',
@@ -225,7 +225,7 @@ export const GAMES: readonly Game[] = [
     name: { es: 'Esgrima', en: 'Fencing' },
     href: '/esgrima/',
     friendHref: '/esgrima/?amigo',
-    image: '/assets/esgrima/portada-1.webp',
+    image: '/assets/esgrima/portada-2.webp',
     color: '#24365f',
     text: {
       es: 'Tu celu es la espada: atacá y tapate.',

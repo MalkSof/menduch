@@ -38,7 +38,7 @@ def huesos(p):
                       "festejo": (A(l * 0.62, 0.72, 0.12), A(-l * 0.12, 0.95, 0.18))}.get(
             p.get("pose"), (A(l * 0.5, -0.85, -0.05), A(-l * 0.25, 0.55, 0.8)))
         # Loose sleeves need room: with the arms down they would come out stuck to the ribs.
-        if p.get("ropa") and p.get("manga") != "no" and not p.get("pose"): alto, bajo = A(l * 0.95, -0.66, 0.02), A(l * 0.72, -0.42, 0.5)
+        if p.get("ropa") and not p.get("pose"): alto, bajo = A(l * 0.95, -0.66, 0.02), A(l * 0.72, -0.42, 0.5)
         d = alto
         codo = h + d / np.linalg.norm(d) * 0.27
         d = bajo

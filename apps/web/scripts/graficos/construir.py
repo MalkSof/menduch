@@ -26,7 +26,7 @@ from scipy.spatial import cKDTree
 from sdf import A, cone, ell, many, mesh, normals, step
 
 LETRA = os.environ.get("LETRA", "AlfaSlabOne-Regular.ttf")  # from github.com/google/fonts
-ROUGH = dict(piel=0.52, labio=0.36, bucal=0.2, pelo=0.50, vincha=0.85, oro=0.25, remera=0.85, vivo=0.8, short=0.40,
+ROUGH = dict(piel=0.52, labio=0.36, bucal=0.55, pelo=0.50, vincha=0.85, oro=0.25, remera=0.85, vivo=0.8, short=0.40,
              cinto=0.7, bota=0.38, suela=0.7, cordon=0.9, media=0.9, lentes=0.25, soga=0.8, oro2=0.3, sombrero=0.95, pluma=0.9, gorra=0.8,
              tela=0.6, goma=0.85, madera=0.45, goma1=0.55, goma2=0.55, mango=0.4, canto=0.6, cuero=0.30, cinta=0.55, ribete=0.45, venda=0.9)
 
@@ -228,7 +228,7 @@ def persona(n):
         c[b] *= (0.86 + 0.22 * step(0.10, 0.25, q[b, 1]))[:, None]
         return c
 
-    lo = (-(0.46 if p.get("ropa") and p.get("manga") != "no" else 0.34) - 0.22 * p["ancho"], -0.01, -0.30 if not p.get("sombrero") else -0.38)
+    lo = (-(0.46 if p.get("ropa") else 0.34) - 0.22 * p["ancho"], -0.01, -0.30 if not p.get("sombrero") else -0.38)
     return f, pinta, dict(lo=lo, hi=(-lo[0], 1.90 if not p.get("sombrero") else 2.0, 0.42), h=0.0028, tris=13000, tam=1024, H=H, p=p, pelo=pal["pelo"], piel=pal["piel"])
 
 
@@ -400,7 +400,7 @@ def hornear(f, pinta, v, t, uv, nv, tam, aoK=1.0):
         ao += w * np.clip(1 - many(F, Q + N * h) / h, 0, 1)
     ao = np.clip(1 - ao * 0.85 * aoK, 0.12, 1)
     if "bucal" in names:  # white teeth, however deep they are
-        ao = np.where(m == names.index("bucal"), np.maximum(ao, 0.7), ao)
+        ao = np.where(m == names.index("bucal"), 1.0, ao)
     ro = np.array([ROUGH[k] for k in names])[m]
     # The frame that three.js works out in the shader for a normal map, per triangle.
     p0, p1, p2 = v[t[i, 0]], v[t[i, 1]], v[t[i, 2]]
@@ -416,6 +416,7 @@ def hornear(f, pinta, v, t, uv, nv, tam, aoK=1.0):
     n = np.tile([0.0, 0, 1], (len(Q), 1))
     n[bien] = np.linalg.solve(M[bien], N[bien][..., None])[..., 0]
     n[n[:, 2] < 0.1] = [0, 0, 1]
+    if "bucal" in names: n[m == names.index("bucal")] = [0, 0, 1]
     n /= np.linalg.norm(n, axis=1, keepdims=True)
 
     def imagen(x, lineal=True):

@@ -251,11 +251,11 @@ export class Escena {
   salon() {
     const s = this.s;
     s.add(new T.HemisphereLight('#fff6dc', '#8a6a48', 1.55));
-    const l = new T.SpotLight('#fff1cf', 24, 12, 0.85, 0.6, 1.6);
+    const l = new T.SpotLight('#fff1cf', 20, 12, 0.85, 0.6, 1.6);
     // From the players' side, so faces are not left in the dark.
     for (const z of [-3.5, 3.5]) {
-      const cara = new T.DirectionalLight('#ffe9c9', 0.9);
-      cara.position.set(z * 0.5, 2.6, z);
+      const cara = new T.DirectionalLight('#ffe9c9', 1.35);
+      cara.position.set(z * 0.5, 1.7, z);
       s.add(cara);
     }
     l.position.set(0.6, 4.4, 0.8);

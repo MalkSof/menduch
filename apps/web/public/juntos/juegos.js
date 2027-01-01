@@ -11,7 +11,7 @@ export const LUGARES = [
     texto: 'Uno contra otro. El que gana se queda.',
     href: '/ping-pong/',
     celu: '/ping-pong/control.html',
-    foto: '/assets/ping-pong/portada-1.webp',
+    foto: '/assets/ping-pong/portada-2.webp',
     minimo: 2,
   },
   {
@@ -20,7 +20,7 @@ export const LUGARES = [
     texto: 'Todos juegan. Un golpe cada uno.',
     href: '/golf/',
     celu: '/golf/control.html',
-    foto: '/assets/golf/portada-1.webp',
+    foto: '/assets/golf/portada-2.webp',
     minimo: 1,
   },
 ];

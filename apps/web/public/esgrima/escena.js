@@ -320,11 +320,11 @@ export class Escena {
     const s = this.s;
     s.add(new T.HemisphereLight('#dfe8ff', '#6a4a35', 1.7));
     for (const z of [-3.2, 3.2]) {
-      const cara = new T.DirectionalLight('#ffe3bd', 1.25);
-      cara.position.set(z * 0.45, 3, z);
+      const cara = new T.DirectionalLight('#ffe3bd', 1.9);
+      cara.position.set(z * 0.45, 1.7, z);
       s.add(cara);
     }
-    const l = new T.SpotLight('#ffe9c4', 40, 14, 0.8, 0.6, 1.6);
+    const l = new T.SpotLight('#ffe9c4', 31, 14, 0.8, 0.6, 1.6);
     l.position.set(0.5, 4.8, 0);
     l.target.position.set(0, 0, 0);
     l.castShadow = true;
