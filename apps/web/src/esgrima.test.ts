@@ -21,6 +21,8 @@ import {
   // @ts-expect-error plain module
 } from '../public/esgrima/duelo.js';
 // @ts-expect-error plain module
+import { Brazo } from '../public/esgrima/brazo.js';
+// @ts-expect-error plain module
 import { Espejo, anotar, contarDuelo } from '../public/esgrima/espejo.js';
 
 type Vec = { x: number; y: number; z: number };
@@ -143,6 +145,103 @@ describe('the phone as a sword', () => {
       expect(kinds(move(UP, [{ axis: slanted, angle: side * 1.7, ms: 280 }]))).toEqual([]);
     }
     expect(kinds(move(GUARD, [{ axis: X, angle: 0.7, ms: 400 }]))).toEqual([]);
+  });
+});
+
+// ---- an arm in front of the camera. Places are in arms from the middle of the shoulders, up is up.
+type Pose = { codo: [number, number]; mano: [number, number] };
+const HANG: Pose = { codo: [0.75, -1], mano: [0.8, -1.95] };
+const UPRIGHT: Pose = { codo: [0.85, -0.9], mano: [0.8, 0.05] };
+const OVERHEAD: Pose = { codo: [0.9, 0.2], mano: [-0.05, 0.3] }; // flat, covering the head
+const ACROSS: Pose = { codo: [0.85, -0.9], mano: [-0.1, -0.85] }; // flat, in front of the chest
+const RAISED: Pose = { codo: [0.9, 0.7], mano: [0.7, 1.6] };
+const CHOPPED: Pose = { codo: [0.6, -0.7], mano: [0.3, -1.1] };
+const OUT: Pose = { codo: [1.45, -0.1], mano: [2.3, 0] };
+const SWEPT: Pose = { codo: [0.2, -0.6], mano: [-0.75, -0.5] };
+const HIGH_OUT: Pose = { codo: [1.2, 0.5], mano: [1.9, 1.1] };
+const LOW_IN: Pose = { codo: [0.3, -0.8], mano: [-0.5, -1.1] };
+
+/** Goes through the poses, `ms` to reach each one and then a rest, and says what was read. */
+function arm(steps: [Pose, number, number?][], { fps = 24, left = false, size = 0.16 } = {}) {
+  const out: number[] = [];
+  const b = new Brazo((g: { tipo: number }) => out.push(g.tipo));
+  let seed = 5;
+  const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 0.012;
+  const see = (t: number, at: Pose) => {
+    const s = left ? -1 : 1;
+    const spot = ([x, y]: [number, number], v = 0.95) => ({
+      x: 0.66 + s * x * size + noise(),
+      y: 0.45 - y * size + noise(),
+      z: 0,
+      v,
+    });
+    const [w, o] = left ? ['I', 'D'] : ['D', 'I'];
+    const p = {
+      nariz: spot([0, 0.8]),
+      [`hombro${w}`]: spot([0.6, 0]),
+      [`codo${w}`]: spot(at.codo),
+      [`mano${w}`]: spot(at.mano),
+      [`hombro${o}`]: spot([-0.6, 0]),
+      [`codo${o}`]: spot([-0.75, -1]),
+      [`mano${o}`]: spot([-0.8, -1.95]),
+    };
+    b.ver({ t, ancho: 1.33, p });
+  };
+  let from = steps[0]![0];
+  let t = 0;
+  for (const [to, ms, rest = 500] of steps) {
+    for (let k = 0; k < ms + rest; k += 1000 / fps) {
+      const u = ms ? (1 - Math.cos(Math.PI * Math.min(1, k / ms))) / 2 : 1;
+      const mix = (a: [number, number], c: [number, number]): [number, number] => [
+        a[0] + (c[0] - a[0]) * u,
+        a[1] + (c[1] - a[1]) * u,
+      ];
+      see((t += 1000 / fps), { codo: mix(from.codo, to.codo), mano: mix(from.mano, to.mano) });
+    }
+    from = to;
+  }
+  return { cuts: out, b };
+}
+const EVERY = [12, 18, 30].flatMap((fps) => [
+  { fps, left: false },
+  { fps, left: true },
+  { fps, left: false, size: 0.1 },
+]);
+
+describe('the arm as a sword', () => {
+  it('guards the sides held up and the head held flat, with either arm', () => {
+    for (const o of EVERY) {
+      const guard = (pose: Pose) => {
+        const { b } = arm([[HANG, 0], [pose, 400]], o); // prettier-ignore
+        const { d } = duel(AMIGO);
+        d.poner('yo', b.hoja.z);
+        return [d.yo.guardia, d.yo.vistas[d.yo.guardia] === 0];
+      };
+      expect(guard(UPRIGHT)).toEqual([PARADA, true]);
+      expect(guard(OVERHEAD)).toEqual([ACOSTADA, true]);
+      expect(guard(ACROSS)).toEqual([ACOSTADA, true]);
+      expect(guard(HANG)[1]).toBe(false); // an arm at rest covers nothing
+    }
+  });
+
+  it('reads cuts from above and from both sides, once each', () => {
+    for (const o of EVERY) {
+      const cut = (...s: [Pose, number, number?][]) => arm([[UPRIGHT, 0], ...s], o).cuts;
+      expect(cut([RAISED, 300, 60], [CHOPPED, 220], [UPRIGHT, 400])).toEqual([ARRIBA]);
+      expect(cut([RAISED, 300, 0], [HANG, 260], [UPRIGHT, 500])).toEqual([ARRIBA]);
+      expect(cut([OUT, 350, 60], [SWEPT, 250], [UPRIGHT, 450])).toEqual([COSTADO]);
+      expect(cut([SWEPT, 450, 100], [OUT, 250], [UPRIGHT, 600])).toEqual([COSTADO]);
+      expect(cut([HIGH_OUT, 350, 60], [LOW_IN, 250], [UPRIGHT, 450])).toHaveLength(1);
+    }
+  });
+
+  it('does not take covering, resting or walking for attacking', () => {
+    for (const o of EVERY) {
+      for (const flat of [OVERHEAD, ACROSS]) {
+        expect(arm([[UPRIGHT, 0], [flat, 260], [UPRIGHT, 260], [flat, 320]], o).cuts).toEqual([]); // prettier-ignore
+      }
+      expect(arm([[HANG, 0], [UPRIGHT, 250], [HANG, 700], [OUT, 300]], o).cuts).toEqual([]); // prettier-ignore
+    }
   });
 });
 
