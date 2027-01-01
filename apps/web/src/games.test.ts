@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { toEnglish } from './en/addresses';
-import { GAMES, GUIDES } from './games';
+import { GAMES, GUIDES, SECTIONS } from './games';
 import { fillShell } from './home-html';
 
 const root = join(import.meta.dirname, '..');
@@ -50,6 +50,14 @@ describe('the list of games', () => {
     for (const call of ['empieza(', 'cuadro(', 'jugada(', 'fin(reto)', 'tirar()']) {
       expect(code).toContain(`video.${call}`);
     }
+  });
+
+  it('shows every game once, the camera ones first', () => {
+    const shown = [...shell.matchAll(/<article class="game game-(\w+)"/g)].map(([, how]) => how);
+    expect(shown).toEqual([...SECTIONS.camera, ...SECTIONS.more].map((g) => g.phone));
+    expect(shown).toHaveLength(GAMES.length);
+    // A camera game says "Cámara" everywhere: no leftovers from when it was played another way.
+    for (const g of SECTIONS.camera) expect([g.needs, g.phoneText]).toEqual([undefined, undefined]);
   });
 
   it.each(GUIDES)('the guide %s exists and is in the sitemap', (href) => {
