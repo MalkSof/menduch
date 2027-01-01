@@ -1,11 +1,14 @@
 // The computer's side: shows the round, listens to the phone and tells it what happened.
+import { Camara, dibujarCuerpo } from '../camara/camara.js';
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { Reto } from '../comun/reto.js';
+import { Video } from '../comun/video.js';
 import { invitar } from '../comun/invitar.js';
 import { lugarDe } from '../juntos/juegos.js';
 import { Panel } from '../juntos/panel.js';
 import { Sala } from '../juntos/sala.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
+import { Cuerpo } from './cuerpo.js';
 import { Escena } from './escena.js';
 import { CANCHA, PAR } from './hoyos.js';
 import { Mando } from './mando.js';
@@ -32,6 +35,7 @@ const guardar = (k, v) => {
 };
 const RESPIRO = 1500; // ms without news from the phone before the round stops
 const PRUEBA = 0.6; // the mark in the menu, as a share of a full swing
+const LEVANTAR = 900; // ms with a hand up to go on, for whoever is far from the keys
 const CARGA = 1.5; // seconds holding the key for a full swing
 
 // The club house has its name painted on, so the letters have to be there first.
@@ -84,6 +88,110 @@ let mando = new Mando({
   error: (t) => ($('aviso').textContent = t),
 });
 let porCorte = false;
+
+// ---------------------------------------------------------------- the camera: your body swings
+let camara = null;
+let visto = null; // the last body, to draw it
+let pruebas = 0; // swings tried before the round
+let listoYa = 0; // the round begins in a moment
+let finDesde = 0;
+const conCamara = () => !!camara && camara.fase !== 'apagada';
+const cuerpo = new Cuerpo(({ fuerza }) => {
+  if (paso === 'camara' && !partido) probarCuerpo(fuerza);
+  else if (partido) golpe(fuerza, (Math.random() - 0.5) * 0.3);
+});
+function prender(conCelu) {
+  sonido.arrancar();
+  cuerpo.borrar();
+  visto = null;
+  pruebas = listoYa = 0;
+  ir('camara');
+  camara ??= new Camara({ cuerpo: llegaCuerpo, estado: cambiaCamara });
+  void (conCelu ? camara.conCelu() : camara.prenderAca());
+}
+function apagarCamara() {
+  clearTimeout(listoYa);
+  if (conCamara()) camara.apagar();
+}
+function cambiaCamara({ fase, error, texto }) {
+  if (error) {
+    // There is always a way without the camera.
+    if (partido || paso !== 'camara') return;
+    volver();
+    $('aviso').textContent = texto;
+    return;
+  }
+  if (paso !== 'camara') return;
+  $('verCamara').hidden = fase !== 'lista';
+  $('enlace').hidden = fase !== 'esperando' || !camara.link;
+  if (fase === 'pidiendo') decir('Prendiendo la cámara');
+  else if (fase === 'cargando') decir('Ya casi', 'La primera vez tarda un ratito.');
+  else if (fase === 'esperando' && camara.link) {
+    dibujarQR($('qrCamara'), camara.link);
+    decir('Apuntá la cámara del celu acá', 'Después dejalo parado, mirándote.');
+  } else if (fase === 'esperando') decir('Ya casi');
+}
+function decir(titulo, detalle = '') {
+  poner('tCamara', titulo);
+  poner('xCamara', detalle);
+}
+function llegaCuerpo(c) {
+  visto = c;
+  const antes = cuerpo.fase;
+  const falto = cuerpo.fuerza;
+  cuerpo.corto = corto();
+  cuerpo.muestra(c);
+  const puede = paso === 'camara' || (partido?.fase === 'pega' && meToca() && !pausado);
+  if (puede && cuerpo.fase === LISTO && antes !== LISTO) sonido.listo();
+  const marca = (partido?.ideal ?? PRUEBA) - 0.04;
+  if (puede && cuerpo.fase === ATRAS && falto < marca && cuerpo.fuerza >= marca) sonido.marca();
+  retratar();
+  if (!partido || cuerpo.arribaHace(c.t) < LEVANTAR) return;
+  // A hand up does what the big button does.
+  if (pausado) pausar(false);
+  else if (partido.fase === 'pase') partido.seguir();
+  else if (partido.fase === 'fin' && c.t - finDesde > 2500 && !video.viendo) {
+    if (modo !== 'lejos' || (amigo.par && !amigo.c.listo)) empezar();
+  } else return;
+  cuerpo.desde = 0;
+}
+/** What the camera sees, like in a mirror. A phone sends no picture: only the figure. */
+function retratar() {
+  const lienzo = partido ? $('mini') : $('espejo');
+  const ancho = Math.round(lienzo.height * (visto.ancho || 4 / 3));
+  if (lienzo.width !== ancho) lienzo.width = ancho;
+  const { width: w, height: h } = lienzo;
+  const x = lienzo.getContext('2d');
+  x.clearRect(0, 0, w, h);
+  if (camara?.video.srcObject) {
+    x.save();
+    x.scale(-1, 1);
+    x.drawImage(camara.video, -w, 0, w, h);
+    x.restore();
+  }
+  dibujarCuerpo(lienzo, visto);
+}
+/** What to do now, said to somebody who is two steps away. */
+function guia(ideal) {
+  if (performance.now() - cuerpo.visto > 700 || cuerpo.falta === 'nadie')
+    return 'No te veo. Ponete frente a la cámara';
+  if (cuerpo.falta) return 'Alejate un paso';
+  if (cuerpo.fase === ATRAS) return cuerpo.fuerza < ideal - 0.06 ? 'Más atrás' : '¡Ahí! Pegale';
+  if (cuerpo.fase === LISTO) return 'Llevá las manos a un costado, hasta la estrella';
+  return 'Juntá las manos abajo y quedate quieto';
+}
+function probarCuerpo(fuerza) {
+  if (listoYa) return;
+  golpe(fuerza, 0);
+  pruebas++;
+  const e = fuerza - PRUEBA;
+  // Nobody is kept here: the second one is good enough.
+  const sale = Math.abs(e) <= 0.1 || pruebas > 1;
+  let t = '¡Muy bien!';
+  if (!sale) t = e > 0 ? 'Te pasaste de la estrella' : 'No llegaste a la estrella';
+  decir(t, sale ? 'Ahora empieza el juego.' : 'Probá otra vez.');
+  if (sale) listoYa = setTimeout(seguir, 1700);
+}
 function cortado(motivo) {
   pausar(true, motivo);
   porCorte = true;
@@ -203,7 +311,7 @@ let linkAmigo = '';
 function abrirDistancia() {
   amigo = new Distancia(invitacion, {
     cambio() {
-      if (amigo.par && paso === 'mandar') ir('celu', true);
+      if (amigo.par && paso === 'mandar') ir('como', true);
       decirEspera();
     },
     llega: llegaAmigo,
@@ -351,7 +459,8 @@ function nombre(j) {
 const PASA = {
   pase() {
     escena.cortar();
-    const como = mando.par ? 'Pasale el celu' : 'Tocá la pantalla o la barra';
+    let como = mando.par ? 'Pasale el celu' : 'Tocá la pantalla o la barra';
+    if (conCamara()) como = 'Ponete frente a la cámara y levantá una mano';
     cartel(`Juega ${nombre(partido.turno).toLowerCase()}`, como, 0);
     escena.vestir(partido.turno);
   },
@@ -362,6 +471,7 @@ const PASA = {
   },
   pega() {
     sacarCartel();
+    cuerpo.soltar();
     escena.vestir(partido.turno);
     const clave = `${partido.n} ${partido.turno}`;
     if (vieja !== clave || partido.golpes === 0) escena.cortar();
@@ -382,7 +492,10 @@ const PASA = {
     if (tipo === 'afuera')
       cartel('Se fue de la cancha', 'Cuenta un golpe más. Se tira otra vez', 2600);
     if (tipo === 'agua' || tipo === 'afuera') mando.avisar(3, 0);
-    if (tipo === 'hoyo') mando.avisar(2, 0);
+    if (tipo === 'hoyo') {
+      mando.avisar(2, 0);
+      video.jugada(3);
+    }
   },
   queda() {
     if (partido.tiro.fin !== 'quieta') return;
@@ -390,6 +503,7 @@ const PASA = {
     let t = donde[partido.apoyo] ?? '¡Buen tiro!';
     if (partido.ultimo.desvio > 0.25) t = 'Se te fue a la derecha';
     else if (partido.ultimo.desvio < -0.25) t = 'Se te fue a la izquierda';
+    video.jugada(1);
     cartel(t, `Faltan ${metros(partido.alHoyo)}`, 1500);
   },
   hoyado() {
@@ -426,6 +540,9 @@ const PASA = {
     pintarTarjeta();
     reto.fin(partido.varios ? null : { marca: { golpes: total }, nivel: 0 });
     sonido.final(!lejos() || partido.ganadores().includes(soy));
+    $('manoFin').hidden = !conCamara();
+    finDesde = performance.now();
+    void video.fin(reto);
     $('fin').hidden = false;
     $('otra').focus();
   },
@@ -487,6 +604,8 @@ function abrirPartido() {
   $('juego').hidden = false;
   poner('otra', 'Jugar otra vez');
   document.activeElement?.blur();
+  $('mini').hidden = !conCamara();
+  video.empieza(conCamara());
   // Only now: there was no round to show while it was being made.
   p.avisar = pasa;
   pasa(p.fase);
@@ -496,7 +615,7 @@ function pausar(si, motivo = '') {
   pausado = si;
   porCorte = false;
   $('pausa').hidden = !si;
-  $('xPausa').textContent = motivo;
+  $('xPausa').textContent = motivo || (conCamara() ? 'Para seguir, levantá una mano.' : '');
   if (si) $('seguir').focus();
   else document.activeElement?.blur();
   contar();
@@ -504,6 +623,8 @@ function pausar(si, motivo = '') {
 function salir() {
   if (sala) return sala.volver();
   if (!invitacion) amigo?.c.empezar(0);
+  video.tirar();
+  apagarCamara();
   partido = null;
   pausado = false;
   $('juego').hidden = $('fin').hidden = $('pausa').hidden = true;
@@ -518,7 +639,7 @@ function salir() {
 /** The big button of the phone. */
 function ordenar() {
   if (!partido) {
-    if (paso === 'probar') seguirSinCelu();
+    if (paso === 'probar') seguir();
   } else if (!enCurso()) empezar();
   else if (pausado) pausar(false);
   else if (partido.fase === 'pase' || partido.fase === 'vista') partido.seguir();
@@ -539,8 +660,9 @@ function llenar(m, atras, marca, t) {
 }
 function ayuda(atras) {
   if (!meToca()) return amigo.par ? 'Le toca a tu amigo' : 'Tu amigo se fue. Lo esperamos';
+  if (mano.carga !== null) return '¡Soltá en la estrella!';
+  if (conCamara()) return guia(partido.ideal);
   if (!mando.par) {
-    if (mano.carga !== null) return '¡Soltá en la estrella!';
     return matchMedia('(pointer: coarse)').matches
       ? 'Apretá la pantalla y soltá en la estrella'
       : 'Apretá la barra espaciadora y soltá en la estrella';
@@ -556,6 +678,12 @@ function ayuda(atras) {
 }
 function escribir(atras) {
   if (!partido) {
+    if (paso === 'camara') {
+      llenar($('pruebaCamara'), atras, PRUEBA);
+      if (camara.fase !== 'lista' || listoYa || performance.now() - ultima < 1800) return;
+      decir(guia(PRUEBA), 'La estrella marca hasta dónde.');
+      return;
+    }
     if (!mando.par) return;
     llenar($('prueba'), atras, PRUEBA);
     if (performance.now() - ultima < 2500) return;
@@ -591,11 +719,8 @@ function escribir(atras) {
 
 // ---------------------------------------------------------------- menu: one step at a time
 const conDedo = matchMedia('(pointer: coarse) and (max-width: 860px)').matches;
-if (conDedo) {
-  // On a phone the finger plays, and the drawings of the club do not apply.
-  document.querySelector('.frase').textContent = 'Apretá la pantalla y soltá en la estrella.';
-  document.querySelector('.pasos').hidden = true;
-}
+// Nobody holds a phone and looks at it at the same time: there it is the camera, or the finger.
+if (conDedo) for (const id of ['conCelu', 'conPalo', 'varios']) $(id).hidden = true;
 let paso = '';
 let camino = []; // the steps gone through, to go back
 function ir(a, vuelve = false) {
@@ -605,14 +730,14 @@ function ir(a, vuelve = false) {
   $('menu').scrollTop = 0;
   $('aviso').textContent = '';
   // Behind the practice the player does what the phone does: let it be seen.
-  document.body.classList.toggle('prueba', a === 'probar');
+  document.body.classList.toggle('prueba', a === 'probar' || a === 'camara');
   if (amigo) amigo.c.listo = a === 'esperar';
-  if (a === 'mandar' && amigo?.par) ir('celu', true);
-  if (a === 'celu' && conDedo) seguirSinCelu();
-  else if (a === 'celu' && mando.par) ir('probar', true);
+  if (a === 'mandar' && amigo?.par) ir('como', true);
+  if (a === 'celu' && mando.par) ir('probar', true);
 }
 function volver() {
   if (amigo) amigo.c.listo = false;
+  apagarCamara();
   ir(camino.pop() ?? (invitacion ? 'invitado' : 'inicio'), true);
 }
 /** The phone came or went. */
@@ -621,7 +746,8 @@ function alCambiarMando() {
   else if (paso === 'probar' && !mando.par) ir('celu', true);
 }
 /** Ready to play: right away, or once the friend is ready too. */
-function seguirSinCelu() {
+function seguir() {
+  listoYa = 0;
   if (modo === 'lejos') ir('esperar', true);
   else empezar();
 }
@@ -631,7 +757,7 @@ function elegirModo(m) {
 }
 function jugarSolo() {
   elegirModo('solo');
-  ir('celu');
+  ir('como');
 }
 alTocar('bJugar', jugarSolo);
 alTocar('bAmigo', () => ir('amigo'));
@@ -640,9 +766,17 @@ alTocar('bCasa', () => {
   elegirModo('lejos');
   ir('mandar');
 });
-alTocar('bEntrar', () => ir('celu'));
-alTocar('sinCelu', seguirSinCelu);
-alTocar('listo', seguirSinCelu);
+alTocar('bEntrar', () => ir('como'));
+alTocar('conCamara', () => prender(false));
+alTocar('conCelu', () => prender(true));
+alTocar('conPalo', () => ir('celu'));
+for (const id of ['sinCamara', 'sinCamara2', 'sinCelu']) {
+  alTocar(id, () => {
+    apagarCamara();
+    seguir();
+  });
+}
+alTocar('listo', seguir);
 alTocar('mandar', () => void invitar($('mandar'), linkAmigo, 'al golf', $('notaMandar')));
 for (const b of document.querySelectorAll('.atras')) b.addEventListener('click', volver);
 for (let n = 2; n <= 4; n++) {
@@ -653,7 +787,7 @@ for (let n = 2; n <= 4; n++) {
   b.addEventListener('click', () => {
     jugadores = n;
     elegirModo('aca');
-    ir('celu');
+    ir('como');
   });
   $('cuantos').append(b);
 }
@@ -693,6 +827,23 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => e.code === 'Space' && largar());
 document.addEventListener('visibilitychange', () => document.hidden && !pausado && pausar(true));
 
+const video = new Video('golf', {
+  al: 'al golf',
+  lienzos: () => [$('escena')],
+  camara: () => camara,
+  cuerpos: () => [[visto, '#ffd23f']],
+  marcador: () => [
+    { nombre: `Hoyo ${(partido?.n ?? 0) + 1}`, valor: '', color: '#ffd34d' },
+    { nombre: 'Golpes', valor: partido?.golpes ?? 0, color: '#ffd34d' },
+  ],
+  cartel: () => ($('cartel').classList.contains('ve') ? $('cartel').firstChild.textContent : ''),
+  sonido,
+  otra: empezar,
+  espejito: $('mini'),
+  antesDe: $('conCamara'),
+});
+addEventListener('pagehide', () => camara?.apagar());
+
 $('link').textContent = (paginaCelu.host + paginaCelu.pathname).replace(/^www\./, '');
 if (Sala.sigue() && !invitacion) abrirSala();
 else mando.abrir();
@@ -715,7 +866,9 @@ function cuadro(ahora) {
   antes = ahora;
   let atras = moverMano(dt);
   const conTecla = mano.carga !== null || mano.baja;
-  if (mando.par && !conTecla && (!partido || partido.fase === 'pega')) atras = mando.atras;
+  const puede = !conTecla && (!partido || partido.fase === 'pega');
+  if (puede && conCamara()) atras = cuerpo.fuerza * tope();
+  else if (puede && mando.par) atras = mando.atras;
   if (lejos()) {
     amigo.c.atras = meToca() ? atras : 0;
     amigo.c.mira = meToca() ? partido.mira : 0;
@@ -724,6 +877,7 @@ function cuadro(ahora) {
   }
   if (partido && !pausado) partido.avanzar(dt);
   escena.dibujar(pausado ? 0 : dt, partido, atras);
+  video.cuadro(enCurso() && !pausado);
   escribir(atras);
 }
 requestAnimationFrame(cuadro);
