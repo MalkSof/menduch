@@ -10,6 +10,7 @@ const en: typeof es = {
     steps: ['Turn on the camera', 'Take two steps back', 'Move!'],
     stepPhone: 'Stand your phone up',
     private: 'Nobody sees you: the picture never leaves your phone or computer.',
+    cameraGuide: 'How the webcam games work',
     noCamera: 'No camera? You can still play.',
     noCameraPhone: 'Rather not use the camera? Play by touch.',
     more: 'More games',

@@ -89,7 +89,7 @@ function partsIn(lang: Locale): Record<string, () => string> {
   <header class="home-top"><h1>${esc(t.home.title)}</h1><p>${esc(t.home.lead)}</p></header>
   <section class="with-camera"><h2>${both(t.home.camera, t.home.cameraPhone)}</h2><ol class="steps">${steps()}</ol>
   <div class="games" style="--cols: ${columnsFor(SECTIONS.camera.length)}">${SECTIONS.camera.map((g, i) => card(g, i === 0)).join('\n')}</div>
-  <p class="camera-note">${esc(t.home.private)} ${both(t.home.noCamera, t.home.noCameraPhone)}</p></section>
+  <p class="camera-note">${esc(t.home.private)} ${both(t.home.noCamera, t.home.noCameraPhone)} <a href="${to('/juegos-con-camara/')}">${esc(t.home.cameraGuide)}</a></p></section>
   <section><h2>${both(t.home.more, t.home.morePhone)}</h2><div class="games" style="--cols: ${columnsFor(SECTIONS.more.length)}">${more()}</div></section>
   <section><h2>${esc(t.home.withOthers)}</h2><div class="others">
     <article class="invite"><h3>${esc(t.home.invite)}</h3><p>${esc(t.home.inviteText)}</p><a class="go" href="https://wa.me/?text=${encodeURIComponent(`${t.home.inviteMessage} ${SITE}${to('/')}`)}">${esc(t.home.inviteGo)}</a></article>

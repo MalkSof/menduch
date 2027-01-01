@@ -8,6 +8,7 @@ export default {
     steps: ['Prendé la cámara', 'Alejate dos pasos', '¡Movete!'],
     stepPhone: 'Apoyá el celu parado',
     private: 'Nadie te ve: la imagen no sale de tu celu ni de tu compu.',
+    cameraGuide: 'Cómo son los juegos con cámara',
     noCamera: '¿No tenés cámara? Igual podés jugar.',
     noCameraPhone: '¿No querés usar la cámara? Jugás tocando la pantalla.',
     more: 'Más juegos',

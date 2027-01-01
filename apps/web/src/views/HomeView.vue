@@ -64,6 +64,7 @@ async function invite() {
         {{ t('home.private') }}
         <span class="not-phone">{{ t('home.noCamera') }}</span>
         <span class="on-phone">{{ t('home.noCameraPhone') }}</span>
+        <a :href="hrefIn(lang, '/juegos-con-camara/')">{{ t('home.cameraGuide') }}</a>
       </p>
     </section>
     <section>

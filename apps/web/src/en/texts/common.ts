@@ -1,6 +1,8 @@
 import type { Dictionary } from '../translate.ts';
 
 export default {
+  'Hay más para jugar así: <a>juegos con la cámara</a>.':
+    'There is more to play like this: <a>webcam games</a>.',
   'Juegos de 2 jugadores': '2 player games',
   'Juegos para chicos': 'Games for kids',
   'Juegos como la Wii': 'Games like Wii',

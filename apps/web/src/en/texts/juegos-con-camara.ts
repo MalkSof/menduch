@@ -1,6 +1,32 @@
 import type { Dictionary } from '../translate.ts';
 
 export default {
+  Boxeo: 'Boxing',
+  Fútbol: 'Soccer',
+  Baile: 'Dance',
+  Tenis: 'Tennis',
+  Básquet: 'Basketball',
+  'Ping pong': 'Ping pong',
+  Golf: 'Golf',
+  Esgrima: 'Fencing',
+  'Qué hacés': 'What you do',
+  'Los dos juntos': 'Both together',
+  'Tirás piñas y te tapás': 'Throw punches and cover up',
+  'Cabeceás y atajás': 'Head the ball and save',
+  'Copiás los pasos': 'Copy the steps',
+  'Tu brazo es la raqueta': 'Your arm is the racket',
+  'Levantás los brazos y tirás': 'Raise your arms and shoot',
+  'Tu mano es la paleta': 'Your hand is the paddle',
+  'Hacés el golpe con el cuerpo': 'Swing with your whole body',
+  'Tu brazo es la espada': 'Your arm is the sword',
+  Sí: 'Yes',
+  No: 'No',
+  Juego: 'Game',
+  'Sí, mitad y mitad': 'Yes, half and half',
+  'Sí, por turnos': 'Yes, taking turns',
+  'Sí, uno tira y el otro la frena': 'Yes, one shoots and the other blocks',
+  'Todos son gratis, andan en el celular y en la compu, y se pueden jugar con un amigo por link.':
+    'They are all free, they work on phones and computers, and you can play them with a friend by link.',
   'Juegos con cámara web gratis: jugá moviendo el cuerpo | Menduch':
     'Free Webcam Games: Play by Moving Your Body | Menduch',
   'Fútbol, boxeo, tenis, básquet, ping pong, golf, esgrima y baile gratis, con la cámara de la compu o del celular. Movés el cuerpo y el juego te sigue. Sin descargar nada.':
