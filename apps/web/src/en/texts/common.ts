@@ -157,8 +157,8 @@ export default {
   Permitir: 'Allow',
   'Vamos a prender la cámara': 'Let’s turn on the camera',
   'Ahora aparece un cartel. Tocá “Permitir”.': 'A little window will pop up. Tap “Allow”.',
-  'La cámara ve cómo te movés. Tu imagen no se guarda ni se la mandamos a nadie.':
-    'The camera sees how you move. Your picture is not saved, and we don’t send it to anyone.',
+  'La cámara ve cómo te movés. Tu imagen queda en este aparato: no se la mandamos a nadie.':
+    'The camera sees how you move. Your picture stays on this device: we don’t send it to anyone.',
   Dale: 'OK',
   'La cámara está apagada': 'The camera is off',
   'Tocá el dibujito que está al lado de “menduch.com”, arriba. Buscá “Cámara” y elegí “Permitir”.':

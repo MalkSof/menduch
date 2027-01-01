@@ -16,7 +16,7 @@ export class Sonido extends Base {
     f.frequency.value = hz;
     g.gain.value = volumen;
     s.buffer = b;
-    s.connect(f).connect(g).connect(this.c.destination);
+    s.connect(f).connect(g).connect(this.salida);
     s.start();
   }
   pique() {

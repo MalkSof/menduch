@@ -87,6 +87,7 @@ describe('how a page view is filed', () => {
     expect(pagePath('/inventado/jugo', games)).toBe('(otra)');
     expect(pagePath('/boxeo/reto', games)).toBe('/boxeo/reto');
     expect(pagePath('/boxeo/online', games)).toBe('/boxeo/online');
+    expect(pagePath('/boxeo/video-compartido', games)).toBe('/boxeo/video-compartido');
     expect(pagePath('/boxeo/opina-bien', games)).toBe('/boxeo/opina-bien');
     expect(pagePath('/boxeo/opina-cualquiera', games)).toBe('(otra)');
     expect(pagePath('/inventado/reto', games)).toBe('(otra)');
@@ -194,6 +195,8 @@ describe('counting visits', () => {
         row('caro', '/boxeo/'),
         row('ana', '/boxeo/reto', 2),
         row('caro', '/boxeo/reto-abierto'),
+        row('ana', '/boxeo/video', 2),
+        row('ana', '/boxeo/video-compartido'),
         row('ana', '/boxeo/opina-bien'),
         row('beto', '/boxeo/opina-bien'),
         row('ana', '/boxeo/pide-facil'),
@@ -208,6 +211,8 @@ describe('counting visits', () => {
       withFriends: 1,
       daresSent: 2,
       daresOpened: 1,
+      videos: 2,
+      videosShared: 1,
       opinions: {
         'opina-bien': 2,
         'opina-maso': 0,
@@ -313,6 +318,8 @@ describe('the owner dashboard', () => {
       withFriends: 1,
       daresSent: 0,
       daresOpened: 0,
+      videos: 0,
+      videosShared: 0,
       opinions: {},
     });
     expect(body.pages[0]).toEqual({ path: '/', views: 3, visitors: 2 });

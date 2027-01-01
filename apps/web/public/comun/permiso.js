@@ -73,7 +73,7 @@ export async function antesDeLaCamara() {
     titulo: 'Vamos a prender la cámara',
     textos: [
       'Ahora aparece un cartel. Tocá “Permitir”.',
-      'La cámara ve cómo te movés. Tu imagen no se guarda ni se la mandamos a nadie.',
+      'La cámara ve cómo te movés. Tu imagen queda en este aparato: no se la mandamos a nadie.',
     ],
     si: 'Dale',
     no: 'Volver',

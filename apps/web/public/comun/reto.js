@@ -113,9 +113,13 @@ export class Reto {
     this.dice.replaceChildren(crear('b', '', contra.titulo), crear('span', '', contra.suya));
   }
 
+  /** Where a friend goes: to the dare, if there is one, or to the game. */
+  get link() {
+    return `${location.origin}${location.pathname}${this.mensaje?.pide ?? ''}`;
+  }
   async mandar() {
-    const { pide, texto } = this.mensaje;
-    const link = `${location.origin}${location.pathname}${pide}`;
+    const { link } = this;
+    const { texto } = this.mensaje;
     const mensaje = { texto, link, copia: `${texto} ${link}` };
     const salio = await compartir(this.boton, mensaje, this.nota, {
       mandado: '¡Listo! Ahora le toca a tu amigo.',

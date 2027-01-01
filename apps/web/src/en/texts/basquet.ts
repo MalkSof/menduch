@@ -19,8 +19,8 @@ export default {
   'Con la cámara': 'With the camera',
   'Con el celu de cámara': 'With my phone as the camera',
   'Sin cámara': 'Without a camera',
-  'Tu imagen no se guarda ni se la mandamos a nadie.':
-    'Your picture is not saved, and we don’t send it to anyone.',
+  'Tu imagen queda en este aparato: no se la mandamos a nadie.':
+    'Your picture stays on this device: we don’t send it to anyone.',
   'Usá el celu de cámara': 'Use your phone as the camera',
   'Apuntá la cámara del celu al dibujo de cuadraditos.':
     'Point your phone’s camera at the square code.',

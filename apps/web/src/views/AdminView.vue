@@ -23,6 +23,8 @@ interface StatsGame {
   withFriends: number;
   daresSent: number;
   daresOpened: number;
+  videos: number;
+  videosShared: number;
   opinions: Record<string, number>;
 }
 interface StatsReport {
@@ -107,6 +109,8 @@ const games = computed(() => {
     withFriends: 0,
     daresSent: 0,
     daresOpened: 0,
+    videos: 0,
+    videosShared: 0,
     opinions: {},
   };
   const rows = names.map(({ id, name }) => {
@@ -303,6 +307,13 @@ const raceSteps = computed(() =>
                     'admin.games.dares',
                     { n: num(g.daresSent), opened: num(g.daresOpened) },
                     g.daresSent,
+                  )
+                }}</span>
+                <span v-if="g.videos">{{
+                  t(
+                    'admin.games.videos',
+                    { n: num(g.videos), shared: num(g.videosShared) },
+                    g.videos,
                   )
                 }}</span>
               </p>

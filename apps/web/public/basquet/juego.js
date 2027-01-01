@@ -2,6 +2,7 @@
 import { Amigo, panelAmigo } from '../amigos/amigo.js';
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { Reto } from '../comun/reto.js';
+import { Video } from '../comun/video.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Distancia, Turnos, ganador } from './duelo.js';
 import { Dos, VENTANA } from './dos.js';
@@ -108,6 +109,7 @@ function cuerpo(c) {
   if (modo !== 'camara') practicar();
   const segundo = c.quien === 1;
   ellos[segundo ? 1 : 0].muestra(c);
+  ultimos[segundo ? 1 : 0] = c;
   if (seVen()) visto = performance.now();
   $('vista').hidden = false;
   // With two, the first one clears the picture and the second one goes over it.
@@ -290,6 +292,7 @@ const PASA = {
   },
   tapa() {
     sonido.robo();
+    video.jugada(con === 'dos' ? 2 : 0.5);
     if (con === 'dos') cartel(`¡La frenó el Jugador ${partido.defiende + 1}!`, 'bien', 1400);
     else cartel('Te la tapó', 'mal', 1200);
   },
@@ -305,6 +308,7 @@ const PASA = {
   },
   adentro({ vale, limpia, racha }) {
     escena.enceste();
+    video.jugada(vale + (limpia ? 0.5 : 0) + Math.min(racha, 5) * 0.2);
     sonido.adentro(limpia);
     const suyos = $(con === 'dos' && partido.tira === 1 ? 'pOtro' : 'puntos');
     suyos.textContent = partido.puntos;
@@ -323,6 +327,7 @@ const PASA = {
     if (con === 'lejos') distancia.termine(partido.puntos);
     pintarFin();
     reto.fin(con === 'solo' ? { marca: { puntos: partido.puntos }, nivel: rival } : null);
+    void video.fin(reto);
     $('fin').hidden = false;
     if (!$('otra').disabled) $('otra').focus();
   },
@@ -423,7 +428,7 @@ function finLejos(puntos) {
 }
 /** The big button of the end card, or the arms up. */
 function otra() {
-  if ($('otra').hidden || $('otra').disabled) return;
+  if ($('otra').hidden || $('otra').disabled || video.viendo) return;
   if (con !== 'lejos') return empezar();
   distancia.preparado();
   // It may have started right there, if the friend was waiting.
@@ -435,6 +440,7 @@ function empezar() {
   practica = null;
   pausado = false;
   visto = performance.now();
+  video.empieza(modo === 'camara');
   if (con === 'aca' && (!turnos || turnos.termino)) turnos = new Turnos();
   // The second turn is the same match.
   if (con !== 'aca' || turnos.toca === 0) empiezaPartida(con !== 'solo', !!visita);
@@ -563,6 +569,7 @@ function vigilar(ahora) {
   } else if (pausado && pausaSola && seVen() && ahora - visto < 200) pausar(false);
 }
 function salir() {
+  video.tirar();
   if (con === 'lejos') distancia.dejar();
   // Back to the start, or to the friend who is still there.
   if (partido) camino = con === 'lejos' && !visita ? ['inicio', 'link'] : ['inicio'];
@@ -612,6 +619,28 @@ setInterval(() => {
 // One question per screen; `camino` is how the player got to the one they are seeing.
 const visita = Amigo.invitacion();
 const reto = new Reto('basquet');
+const ultimos = [null, null]; // the last body of each one in front of the camera
+const caja = (nombre, puntos, color) => ({
+  nombre: $(nombre).textContent,
+  valor: $(puntos).textContent,
+  color,
+});
+const video = new Video('basquet', {
+  al: 'al básquet',
+  lienzos: () => [$('escena')],
+  camara: () => cam,
+  cuerpos: () =>
+    con === 'dos' ? ultimos.map((c, i) => [c, COLORES[i]]) : [[ultimos[0], COLORES[0]]],
+  marcador: () => [
+    caja('nPuntos', 'puntos', COLORES[0]),
+    $('cajaOtro').hidden ? caja('nReloj', 'reloj', '#ffffff') : caja('nOtro', 'pOtro', COLORES[1]),
+  ],
+  cartel: () => ($('cartel').classList.contains('ve') ? $('cartel').textContent : ''),
+  sonido,
+  otra,
+  espejito: $('vista'),
+  antesDe: $('conCamara'),
+});
 let camino = ['inicio'];
 function mostrarPaso() {
   const paso = camino.at(-1);
@@ -767,5 +796,6 @@ function cuadro(ahora) {
     else indicar();
   }
   escena.dibujar(pausado ? 0 : dt, partido, modo && manos());
+  video.cuadro(enCurso() && !pausado);
 }
 requestAnimationFrame(cuadro);

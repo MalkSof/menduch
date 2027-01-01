@@ -5,6 +5,7 @@ import { Camara, dibujarCuerpo } from '../camara/camara.js';
 import { empaquetar, desempaquetar } from '../camara/cuerpo.js';
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { Reto } from '../comun/reto.js';
+import { Video } from '../comun/video.js';
 import { invitar } from '../comun/invitar.js';
 import { Sonido } from '../ping-pong/sonido.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
@@ -46,6 +47,24 @@ const sonido = new Sonido();
 
 const codigo = Amigo.invitacion();
 const reto = new Reto('tenis');
+const video = new Video('tenis', {
+  al: 'al tenis',
+  lienzos: () => (contra === 'juntos' ? [$('escena'), $('escena2')] : [$('escena')]),
+  camara: () => camara,
+  cuerpos: () => enPantalla().map((_, i) => [ultimos[i], i ? '#f2b92f' : '#ff6a5c']),
+  marcador: () =>
+    [soy, otro(soy)].map((quien, i) => ({
+      nombre: nombre(quien),
+      valor: partido?.puntos[quien] ?? 0,
+      color: i ? '#f2b92f' : '#ff6a5c',
+    })),
+  cartel: () => ($('cartel').classList.contains('ve') ? $('cartel').textContent : ''),
+  sonido,
+  otra: otraVez,
+  espejito: $('mini'),
+  alto: 480, // the court is long
+  antesDe: $('conCamara'),
+});
 let contra = codigo ? 'lejos' : 'maquina'; // 'maquina', 'lejos' or 'juntos'
 let rival = 0;
 const soy = codigo ? 'rival' : 'yo'; // who I am in the match; with two here, the one on the left
@@ -441,6 +460,7 @@ const PASA = {
     pintarTantos();
     const juntos = contra === 'juntos';
     const mio = quien === soy;
+    video.jugada(mio || juntos ? 2 : 1);
     sonido.punto(mio || juntos);
     let t = mio ? GANASTE[Math.floor(Math.random() * GANASTE.length)] : PERDISTE[motivo];
     if (juntos) t = `¡Punto para ${nombre(quien)}!`;
@@ -459,6 +479,7 @@ const PASA = {
     $('xFin').textContent = `${p[gano]} a ${p[otro(gano)]}`;
     $('mFin').hidden = modo !== 'camara';
     reto.fin(conAmigo() ? null : { marca: { yo: p.yo, rival: p.rival }, nivel: rival });
+    void video.fin(reto);
     $('fin').hidden = false;
     $('otra').focus();
   },
@@ -509,6 +530,7 @@ function abrir(p) {
     e.hidden = modo === 'camara';
   });
   pintarTantos();
+  video.empieza(modo === 'camara');
 }
 function empezar() {
   sonido.arrancar();
@@ -524,6 +546,7 @@ function empezar() {
   pasa('saque', { quien: p.saca });
 }
 function otraVez() {
+  if (video.viendo) return;
   if (espejo) ordenar(ORDEN.otra);
   else empezar();
 }
@@ -542,6 +565,7 @@ function mostrarPausa(si, titulo, motivo) {
 }
 /** `inicio`: all the way back; otherwise, to the last question. */
 function alMenu(inicio = false) {
+  video.tirar();
   etapa = 'menu';
   if (camara && camara.fase !== 'apagada') camara.apagar();
   modo = partido = null;
@@ -687,7 +711,7 @@ function cuadro(ahora) {
   if (partido && !pausado) partido.avanzar(dt, lugares(dt));
   vigilar(performance.now());
   if (!vistas.length) return escena.dibujar(dt, null, null, false);
-  if (pausado) return;
+  if (pausado) return video.cuadro(false);
   const ayuda = conAmigo() || rival < 2;
   suCuerpo.mano = oido.lugar.mano < 0 ? 'izq' : 'der';
   vistas.forEach(({ e, de, v }, n) => {
@@ -699,6 +723,7 @@ function cuadro(ahora) {
     if (contra === 'lejos' && oido.lugar.mano) el = manosDe(suCuerpo);
     e.dibujar(dt, v, yo, ayuda, el);
   });
+  video.cuadro(etapa === 'juego');
 }
 let cambioPausa = 0;
 

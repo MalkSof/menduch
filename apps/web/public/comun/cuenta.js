@@ -34,5 +34,8 @@ export const terminaPartida = () => mandar('termino');
  */
 export const cuentaReto = (paso) => mandar(paso);
 
+/** A video of them playing (video.js): made, and shared or saved. The video itself never comes here. */
+export const cuentaVideo = (paso) => mandar(paso);
+
 /** What they answered at the end (opinion.js): `opina-…` if they liked it, `pide-…` what to change. */
 export const cuentaOpinion = (paso) => mandar(paso);

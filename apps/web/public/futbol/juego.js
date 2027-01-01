@@ -6,6 +6,7 @@ import { Amigo, panelAmigo } from '../amigos/amigo.js';
 import { Camara, dibujarCuerpo } from '../camara/camara.js';
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { Reto } from '../comun/reto.js';
+import { Video } from '../comun/video.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { dibujar } from './dibujos.js';
 import { Escena } from './escena.js';
@@ -48,6 +49,26 @@ let pausado = false;
 let solo = false; // paused because somebody was missing: goes on by itself
 const invitacion = Amigo.invitacion();
 const reto = new Reto('futbol');
+const video = new Video('futbol', {
+  al: 'al fútbol',
+  lienzos: () => [$('escena')],
+  camara: () => camara,
+  cuerpos: () =>
+    deAca()
+      .filter((j) => !falta(j))
+      .map((j) => [j.ultimo, COLOR[j.quien]]),
+  marcador: () =>
+    ['yo', 'rival'].map((quien) => ({
+      nombre: nombre(quien),
+      valor: partido?.goles(quien) ?? 0,
+      color: COLOR[quien],
+    })),
+  cartel: () => document.querySelector('#v0 .cartel.ve')?.textContent ?? '',
+  sonido,
+  otra: otraVez,
+  espejito: $('mini'),
+  antesDe: document.querySelector('#camaras .opciones'),
+});
 
 function ir(a) {
   donde = a;
@@ -278,6 +299,8 @@ const PASA = {
   cabezazo: ({ calidad = 0.6 }) => sonido.cabezazo(calidad),
   resultado({ que, tirador, arquero }) {
     const mio = contra === 'juntos' || tirador === 'yo';
+    const buena = que === 'gol' ? mio : que === 'atajada' && (arquero === 'yo' || mio);
+    video.jugada(buena ? 2 : 1);
     if (que === 'gol') {
       escena.gol();
       sonido.gol(mio);
@@ -323,6 +346,7 @@ function mostrarFin() {
   $('otra').disabled = false;
   poner('otra', 'Jugar otra vez');
   reto.fin(contra === 'maquina' ? { marca: { yo, rival: suyos }, nivel: rival } : null);
+  void video.fin(reto);
   for (const j of deAca()) j.firme = 0;
   $('fin').hidden = false;
   $('otra').focus();
@@ -350,10 +374,11 @@ function empezarCon(p) {
   $('eRival').style.setProperty('--color', FUTBOLISTAS[escena.quien].manga);
   acomodar();
   PASA.turno({ tirador: partido.tirador });
+  video.empieza(modo !== 'teclas');
   void prenderLuz();
 }
 function otraVez() {
-  if ($('otra').disabled) return;
+  if ($('otra').disabled || video.viendo) return;
   if (contra !== 'lejos') return listo();
   partidoLejos.pedir();
   $('otra').disabled = true;
@@ -454,6 +479,7 @@ function pausar(si, motivo = '', porAusencia = false) {
   else for (const j of deAca()) j.visto = performance.now();
 }
 function soltarJuego() {
+  video.tirar();
   camara.apagar();
   partido = modo = null;
   pausado = solo = suya = false;
@@ -681,12 +707,15 @@ function cuadro(t) {
   }
   if (partido) {
     if (partido.fase === 'fin' && modo !== 'teclas' && !$('fin').hidden) {
-      for (const j of deAca()) j.firme = j.gestos.arriba && !falta(j) ? j.firme + dt : 0;
+      for (const j of deAca()) {
+        j.firme = j.gestos.arriba && !falta(j) && !video.viendo ? j.firme + dt : 0;
+      }
       if (deAca().every((j) => j.firme > 2)) otraVez();
     }
     pintar();
   }
   escena.dibujar(pausado || suya ? 0 : dt, partido, vistas());
+  video.cuadro(!!partido && !pausado && !suya);
 }
 requestAnimationFrame(cuadro);
 

@@ -84,4 +84,27 @@ export default {
   '¡Gracias por ayudarnos!': 'Thanks for helping us!',
   'en el fútbol': 'at soccer',
   'Para ganarle, ganá por {0} goles o más.': 'To beat them, win by {0} goals or more.',
+  // video.js: a video of them playing.
+  'Grabarme un video': 'Record a video of me',
+  'Te ves jugando y se lo mandás a quien quieras.':
+    'See yourself playing and send it to anyone you like.',
+  Grabando: 'Recording',
+  'Jugar otra vez y grabarme': 'Play again and record me',
+  'Preparando tu video': 'Getting your video ready',
+  'Ver mi video': 'Watch my video',
+  'Tu video': 'Your video',
+  'Mirá cómo juego {0} en Menduch': 'Watch me play {0} on Menduch',
+  'Jugá gratis, sin bajar nada': 'Play free, nothing to download',
+  'Se te ve la cara. Antes de mandarlo, preguntale a un grande.':
+    'It shows your face. Ask a grown-up before you send it.',
+  'Compartir el video': 'Share the video',
+  'Guardar el video': 'Save the video',
+  Volver: 'Back',
+  'Está solo en este aparato. Si no lo guardás, se borra.':
+    'It is only on this device. If you don’t save it, it gets deleted.',
+  'No se pudo. Guardalo y mandalo desde ahí.': 'That didn’t work. Save it, and send it from there.',
+  '¡Guardado! También copiamos un mensaje: pegalo cuando mandes el video.':
+    'Saved! We copied a message too: paste it when you send the video.',
+  '¡Guardado! Ya lo podés mandar por WhatsApp o subir a tus redes.':
+    'Saved! Now you can send it on WhatsApp or post it.',
 } satisfies Dictionary;

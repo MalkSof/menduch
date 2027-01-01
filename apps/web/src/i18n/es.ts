@@ -448,6 +448,7 @@ export default {
         'pide-nada': 'No cambiarían nada',
       },
       dares: '{n} desafío mandado, {opened} abiertos | {n} desafíos mandados, {opened} abiertos',
+      videos: '{n} video grabado, {shared} compartidos | {n} videos grabados, {shared} compartidos',
       since:
         'Las partidas de ping pong, boxeo, básquet, tenis, golf y esgrima se cuentan desde el {day}. Antes solo se contaba cuánta gente entraba.',
       notYet:

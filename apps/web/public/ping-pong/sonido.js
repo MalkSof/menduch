@@ -3,8 +3,13 @@ export class Sonido {
   arrancar() {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return;
-    this.c ||= new C();
-    this.c.resume();
+    if (!this.c) {
+      this.c = new C();
+      // Everything is heard through here, so that a video can take it too (comun/video.js).
+      this.salida = this.c.createGain();
+      this.salida.connect(this.c.destination);
+    }
+    void this.c.resume();
   }
   toc(hz, volumen, dura = 0.05, tipo = 'sine', demora = 0) {
     if (!this.c || this.mudo) return;
@@ -16,7 +21,7 @@ export class Sonido {
     o.frequency.exponentialRampToValueAtTime(hz * 0.72, t + dura);
     g.gain.setValueAtTime(volumen, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dura);
-    o.connect(g).connect(this.c.destination);
+    o.connect(g).connect(this.salida);
     o.start(t);
     o.stop(t + dura);
   }

@@ -5,6 +5,7 @@ import { Amigo, panelAmigo } from '../amigos/amigo.js';
 import { Camara, dibujarCuerpo } from '../camara/camara.js';
 import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { Reto } from '../comun/reto.js';
+import { Video } from '../comun/video.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { dibujar } from './dibujos.js';
 import { Duelo } from './duelo.js';
@@ -46,6 +47,25 @@ let final = null;
 let teclaTapa = false;
 const invitacion = Amigo.invitacion();
 const reto = new Reto('boxeo');
+const lado = (nombre, quien, color) => {
+  const barra = pelea?.queda(quien) ?? 1;
+  return { nombre, valor: Math.ceil(barra * 100), color, barra };
+};
+const video = new Video('boxeo', {
+  al: 'al boxeo',
+  lienzos: () => [$('escena')],
+  camara: () => camara,
+  cuerpos: () => (nadie() ? [] : [[ultimo, tapado() ? '#4cc46a' : '#ffd23f']]),
+  marcador: () => [
+    lado('Vos', 'yo', '#4cc46a'),
+    lado(conAmigo ? 'Tu amigo' : RIVALES[rival].nombre, 'rival', '#ff6a5e'),
+  ],
+  cartel: () => ($('cartel').classList.contains('ve') ? $('cartel').textContent : ''),
+  sonido,
+  otra: otraVez,
+  espejito: $('mini'),
+  antesDe: document.querySelector('#camaras .opciones'),
+});
 
 function ir(a) {
   donde = a;
@@ -183,6 +203,7 @@ const PASA = {
   },
   metido(d) {
     escena.impacto('metido', d);
+    video.jugada(d.fuerza);
     sonido.metido(d.fuerza);
     if (d.fuerza > 0.55) mostrar('cartel', ENTRA[Math.floor(Math.random() * ENTRA.length)], 500);
   },
@@ -193,6 +214,7 @@ const PASA = {
   },
   tapado(d) {
     escena.impacto('tapado', d);
+    video.jugada(0.5);
     sonido.bloqueado();
     ahora(conAmigo ? '¡Te tapaste!' : '¡Te tapaste! Pegale');
   },
@@ -220,6 +242,7 @@ const PASA = {
   corte: () => esperar(),
   fin({ gano, como, empate = false }) {
     terminaPartida();
+    video.jugada(3);
     sonido.campana(3);
     sonido.publico(0.35, 3);
     $('orden').classList.remove('ve');
@@ -254,6 +277,7 @@ function mostrarFin(gano, como, empate) {
   // Rounded so that whoever wins has something left.
   const vida = gano ? Math.ceil(pelea.queda('yo') * 100) : 0;
   reto.fin(conAmigo ? null : { marca: { vida }, nivel: rival });
+  void video.fin(reto);
   firme = 0;
   $('fin').hidden = false;
   $('otra').focus();
@@ -285,10 +309,11 @@ function empezarCon(p) {
   $('orden').classList.remove('ve');
   pelea = p;
   mostrar('cartel', 'Round 1', 2200);
+  video.empieza(modo !== 'teclas');
   void prenderLuz();
 }
 function otraVez() {
-  if ($('otra').disabled) return;
+  if ($('otra').disabled || video.viendo) return;
   if (!conAmigo) return listo();
   duelo.pedir();
   $('otra').disabled = true;
@@ -383,6 +408,7 @@ function pausar(si, motivo = '', porAusencia = false) {
   else visto = performance.now();
 }
 function soltarJuego() {
+  video.tirar();
   camara.apagar();
   pelea = final = modo = null;
   pausado = solo = suya = false;
@@ -528,7 +554,7 @@ function cuadro(t) {
       pelea.avanzar(dt);
     }
     if (pelea.fase === 'fin' && camaraSi && !$('fin').hidden) {
-      firme = tapado() && !nadie() ? firme + dt : 0;
+      firme = tapado() && !nadie() && !video.viendo ? firme + dt : 0;
       if (firme > 2) otraVez();
     }
     pintar();
@@ -539,6 +565,7 @@ function cuadro(t) {
     ladea: modo && modo !== 'teclas' && gestos.visible ? gestos.ladea : 0,
     fin: final,
   });
+  video.cuadro(!!pelea && !pausado && !suya);
 }
 requestAnimationFrame(cuadro);
 

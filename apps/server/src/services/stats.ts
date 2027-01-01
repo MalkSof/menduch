@@ -40,6 +40,9 @@ export interface StatsGame {
   /** Results sent to a friend by link, and links like those that were opened. */
   daresSent: number;
   daresOpened: number;
+  /** Videos of somebody playing that were made, and shared or saved. */
+  videos: number;
+  videosShared: number;
   /** What they answered at the end of a match, by answer (`opina-bien`: 3). */
   opinions: Record<string, number>;
 }
@@ -131,6 +134,8 @@ const RACE_STEPS = [
 const GAME_STEPS = ['jugo', 'con-amigo', 'online', 'invitado', 'termino'];
 /** A dare by link, from public/comun/reto.js: sent, opened by the friend, and played by them. */
 const DARE_STEPS = ['reto', 'reto-abierto', 'reto-jugado'];
+/** From public/comun/video.js. Only that there was one: the video never leaves the device. */
+const VIDEO_STEPS = ['video', 'video-compartido'];
 /**
  * What people think of a game, from public/comun/opinion.js: whether they liked it, and what they
  * would change. Always one of these answers, never something written.
@@ -150,9 +155,9 @@ const OPINION_STEPS = [
 const isGameAt = (game: string, step: string, guides: ReadonlySet<string>) =>
   DARE_STEPS.includes(step)
     ? guides.has(game) || game === 'truco'
-    : (GAME_STEPS.includes(step) || OPINION_STEPS.includes(step)) && guides.has(game);
+    : [...GAME_STEPS, ...VIDEO_STEPS, ...OPINION_STEPS].includes(step) && guides.has(game);
 const isDareStep = sql`${pageView.path} ~ ${`^/[^/]+/(${DARE_STEPS.join('|')})$`}`;
-const isGameStep = sql`${pageView.path} ~ ${`^/[^/]+/(${[...GAME_STEPS, ...OPINION_STEPS].join('|')})$`}`;
+const isGameStep = sql`${pageView.path} ~ ${`^/[^/]+/(${[...GAME_STEPS, ...VIDEO_STEPS, ...OPINION_STEPS].join('|')})$`}`;
 const isStep = sql`(${inArray(pageView.path, RACE_STEPS)} or ${isGameStep} or ${isDareStep})`;
 
 /** The game's folder, the Spanish one also for its English page. */
@@ -171,6 +176,8 @@ const isWithFriend = sql`(${isStep} and ${step} in ('con-amigo', 'carrera-con-am
 /** Dares sent and opened; the races have had theirs for longer. */
 const isDareSent = sql`(${isStep} and ${step} in ('reto', 'compartir'))`;
 const isDareOpened = sql`(${isStep} and ${step} = 'reto-abierto')`;
+const isVideo = sql`(${isStep} and ${step} = 'video')`;
+const isVideoShared = sql`(${isStep} and ${step} = 'video-compartido')`;
 const isEnd = sql`(${isStep} and ${step} in ('termino', 'llegada'))`;
 /** Opening the English page of the races counts as the first step too. */
 const racePath = sql<string>`case ${pageView.path} when ${sql.raw(`'${RACE_PAGE_EN}' then '${RACE_PAGE}'`)} else ${pageView.path} end`;
@@ -391,6 +398,8 @@ export class StatsService {
           withFriends: timesOf(isWithFriend),
           daresSent: timesOf(isDareSent),
           daresOpened: timesOf(isDareOpened),
+          videos: timesOf(isVideo),
+          videosShared: timesOf(isVideoShared),
           opinions: sql<Record<string, number>>`json_build_object(${sql.join(
             OPINION_STEPS.map(
               (s) => sql`${sql.raw(`'${s}'`)}, ${timesOf(sql`(${isStep} and ${step} = ${s})`)}`,
@@ -515,6 +524,8 @@ export class StatsService {
             ...t,
             daresSent: dares?.daresSent ?? 0,
             daresOpened: dares?.daresOpened ?? 0,
+            videos: 0,
+            videosShared: 0,
             opinions: {},
             opened: null,
             players: who?.players ?? 0,

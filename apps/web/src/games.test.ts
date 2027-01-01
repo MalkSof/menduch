@@ -44,6 +44,14 @@ describe('the list of games', () => {
     },
   );
 
+  it.each(['boxeo', 'futbol', 'tenis', 'basquet'])('%s can make a video to share', (id) => {
+    const code = read(`public/${id}/juego.js`);
+    expect(code).toContain(`new Video('${id}'`);
+    for (const call of ['empieza(', 'cuadro(', 'jugada(', 'fin(reto)', 'tirar()']) {
+      expect(code).toContain(`video.${call}`);
+    }
+  });
+
   it.each(GUIDES)('the guide %s exists and is in the sitemap', (href) => {
     expect(existsSync(page(href))).toBe(true);
     expect(read('public/sitemap.xml')).toContain(`<loc>https://menduch.com${href}</loc>`);

@@ -450,6 +450,7 @@ const en: typeof es = {
         'pide-nada': 'Would change nothing',
       },
       dares: '{n} dare sent, {opened} opened | {n} dares sent, {opened} opened',
+      videos: '{n} video made, {shared} shared | {n} videos made, {shared} shared',
       since:
         'Matches of ping pong, boxing, basketball, tennis, golf and fencing are counted since {day}. Before that, only visits were.',
       notYet:
