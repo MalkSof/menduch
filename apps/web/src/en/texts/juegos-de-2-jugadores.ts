@@ -37,7 +37,7 @@ export default {
   'Sí, con dos celus': 'Yes, with two phones',
   Sí: 'Yes',
   'Sí, mitad y mitad': 'Yes, half and half',
-  'Sí, pasándose el celu': 'Yes, passing the phone',
+  'Sí, por turnos': 'Yes, taking turns',
   'Sí, uno tira y el otro la frena': 'Yes: one shoots, the other blocks',
   No: 'No',
   'Los dos en la misma pantalla': 'Both on the same screen',

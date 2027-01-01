@@ -37,7 +37,7 @@ export default {
   'Llegando a 7 puntos': 'Reach 7 points',
   'Con más vida en 3 rounds': 'Have more health after 3 rounds',
   'Con más puntos en un minuto': 'Score more in one minute',
-  'El celu es el palo': 'Your phone is the club',
+  'Hacés el golpe con el cuerpo': 'Your body makes the swing',
   'Con menos golpes en 5 hoyos': 'Take fewer strokes over 5 holes',
   'El celu es la espada': 'Your phone is the sword',
   'Llegando a 5 toques': 'Reach 5 touches',

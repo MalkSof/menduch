@@ -34,8 +34,8 @@ export default {
   'Jugar: Ping pong': 'Play: Ping pong',
   Golf: 'Golf',
   'Golf en Menduch': 'Golf on Menduch',
-  'El celu es el palo. Lo llevás para atrás y le pegás. Juegan hasta cuatro.':
-    'Your phone is the club. Take it back and swing. Up to four can play.',
+  'Hacés el golpe con el cuerpo, frente a la cámara, o con el celu como palo. Juegan hasta cuatro.':
+    'Swing with your body in front of the camera, or with your phone as the club. Up to four can play.',
   'Jugar: Golf': 'Play: Golf',
   Esgrima: 'Fencing',
   'Esgrima en Menduch': 'Fencing on Menduch',

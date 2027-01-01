@@ -61,7 +61,7 @@ const ANY_DEVICE: Needs = {
   icon: phoneIcon,
   label: { es: 'Con el celu o la compu', en: 'Phone or computer' },
 };
-/** For games where the phone is what you hold: a paddle, a sword, a golf club. */
+/** For games where the phone is what you hold: a paddle, a sword. */
 const PHONE_AND_COMPUTER: Needs = {
   icon: bothIcon,
   label: { es: 'Con tu celu en la mano', en: 'Phone in your hand' },
@@ -136,6 +136,20 @@ export const GAMES: readonly Game[] = [
     genre: { es: 'Deportes', en: 'Sports' },
   },
   {
+    id: 'golf',
+    name: { es: 'Golf', en: 'Golf' },
+    href: '/golf/',
+    friendHref: '/golf/?amigo',
+    image: '/assets/golf/portada-2.webp',
+    color: '#1f5a2c',
+    text: {
+      es: 'Juntá las manos, llevalas atrás y pegale.',
+      en: 'Join your hands, take them back and swing.',
+    },
+    phone: 'camera',
+    genre: { es: 'Deportes', en: 'Sports' },
+  },
+  {
     id: 'vuelta-portena',
     name: { es: 'Vuelta Porteña', en: 'Vuelta Porteña' },
     href: '/vuelta-portena/',
@@ -164,25 +178,6 @@ export const GAMES: readonly Game[] = [
     phoneText: {
       es: 'Tocá la pantalla y pegale a la pelota.',
       en: 'Tap the screen and hit the ball.',
-    },
-    needs: PHONE_AND_COMPUTER,
-    phone: 'touch',
-    genre: { es: 'Deportes', en: 'Sports' },
-  },
-  {
-    id: 'golf',
-    name: { es: 'Golf', en: 'Golf' },
-    href: '/golf/',
-    friendHref: '/golf/?amigo',
-    image: '/assets/golf/portada-2.webp',
-    color: '#1f5a2c',
-    text: {
-      es: 'Tu celu es el palo: llevalo atrás y pegale.',
-      en: 'Your phone is the club: take it back and swing.',
-    },
-    phoneText: {
-      es: 'Apretá la pantalla y soltá para pegarle.',
-      en: 'Press the screen and let go to swing.',
     },
     needs: PHONE_AND_COMPUTER,
     phone: 'touch',

@@ -17,7 +17,7 @@
 - [Ping pong con el celular](https://menduch.com/ping-pong-con-el-celular/): qué hace falta, cómo se conecta el celular y cómo jugar con un amigo
 - [Fútbol con la cámara](https://menduch.com/futbol/): uno cabecea y el otro ataja, cinco veces cada uno, contra la máquina o un amigo (en la misma cámara o a distancia); la cámara ve la cabeza y las manos. También se juega sin cámara
 - [Boxeo](https://menduch.com/boxeo/): boxeo contra la máquina o un amigo con la cámara de la computadora o del celular, que reconoce los golpes y la guardia; la imagen no sale del aparato
-- [Golf](https://menduch.com/golf/): golf de cinco hoyos donde el celular es el palo; se conecta con un QR y mide el swing por el movimiento. Juegan de una a cuatro personas con un solo celular. También se juega sin celular
+- [Golf](https://menduch.com/golf/): golf de cinco hoyos que se juega con el cuerpo; la cámara de la compu o del celular ve el swing. Juegan de una a cuatro personas por turnos, o con un amigo a distancia. También se juega con el celular como palo o sin cámara
 - [Tenis con la cámara](https://menduch.com/tenis/): tenis contra la máquina o un amigo que se juega con el cuerpo; la cámara de la compu o del celular sigue los movimientos y el brazo es la raqueta
 - [Esgrima](https://menduch.com/esgrima/): duelo de espadas contra la máquina o un amigo donde el celular es la espada; se conecta con un QR y sigue los movimientos para atacar y taparse
 - [Básquet con la cámara](https://menduch.com/basquet/): básquet de un minuto que se juega con el cuerpo; la cámara de la compu o del celular ve los brazos para tirar al aro y cubrir la pelota del defensor. También se juega sin cámara
@@ -43,7 +43,7 @@ Every page has an English copy under https://menduch.com/en/.
 - [Vuelta Porteña](https://menduch.com/en/vuelta-portena/): 3D racing game through fifteen neighborhoods of Buenos Aires, with levels, drifting, races in traffic, rooms for up to eight friends and the phone as the steering wheel
 - [Everyone on one screen](https://menduch.com/en/together/): up to 4 players on the same screen, each with a phone as the controller (ping pong and golf for now)
 - [Ping pong](https://menduch.com/en/ping-pong/): the phone is the paddle; it connects with a QR code
-- [Golf](https://menduch.com/en/golf/): five holes, the phone is the club; one to four people with one phone
+- [Golf](https://menduch.com/en/golf/): five holes, your body makes the swing in front of the camera; one to four people, or a friend far away. Also with the phone as the club
 - [Soccer](https://menduch.com/en/soccer/): one heads the ball and the other saves, in front of the camera, against the computer or a friend
 - [Boxing](https://menduch.com/en/boxing/): the computer or phone camera sees your punches and your guard; the picture never leaves the device
 - [Basketball](https://menduch.com/en/basketball/): one-minute games in front of the camera
