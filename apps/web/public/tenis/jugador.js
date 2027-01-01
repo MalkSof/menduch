@@ -55,7 +55,7 @@ export class Tenista extends Persona {
   /** What the face says. `v`: as in `jugar`. */
   gestos(dt, { golpe, falta }) {
     let a = { boca: 0.1, enojo: 0.25, pena: 0, ojos: 0.95 };
-    if (falta < 0.4 || golpe < 0.3) a = { boca: 0.5, enojo: 0.7, pena: 0, ojos: 1 };
+    if (falta < 0.4 || golpe < 0.3) a = { boca: 0.5, enojo: 0.35, pena: 0, ojos: 1 };
     this.buena?.seguir(dt, a);
   }
 

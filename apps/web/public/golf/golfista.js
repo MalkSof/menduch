@@ -104,8 +104,8 @@ export class Golfista extends Persona {
           new T.Matrix4().makeBasis(dir.clone().cross(palma), dir, palma),
         );
       }
-      let cara = { boca: 0.1, enojo: 0.35, pena: 0, ojos: 0.85 };
-      if (this.pego < 0.4) cara = { boca: 0.6, enojo: 0.8, pena: 0, ojos: 0.9 };
+      let cara = { boca: 0.1, enojo: 0.15, pena: 0, ojos: 0.9 };
+      if (this.pego < 0.4) cara = { boca: 0.6, enojo: 0.4, pena: 0, ojos: 0.9 };
       else if (mira) cara = { boca: 0.35, enojo: 0, pena: 0, ojos: 1 };
       this.buena.seguir(dt, cara);
     }

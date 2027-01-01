@@ -316,7 +316,7 @@ export class Escena {
       m.frustumCulled = false;
       g.add(m);
     }
-    revelar(foto, `${CARPETA}/barrio-1.webp`).catch(() => null);
+    revelar(foto, '/assets/basquet/modelos/barrio-1.webp').catch(() => null);
     this.publico = new Publico({
       filas: [
         [CERCO - 0.65, 0.46, 1],

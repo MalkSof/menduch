@@ -296,7 +296,7 @@ function casa(h) {
   const [fx, fz] = [x - dx * 6, z - dz * 6];
   c.position.set(fx, alto(h, fx, fz) + 7.9, fz);
   c.visible = false;
-  cuando(foto(`${CARPETA}/casa-1.webp`), (t) => {
+  cuando(foto('/assets/golf/modelos/casa-1.webp'), (t) => {
     m.map = t;
     m.userData.queda = true;
     m.needsUpdate = true;

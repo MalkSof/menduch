@@ -117,7 +117,7 @@ class Puesto {
     }
     this.persona.mover(dt, t, v);
     let cara = { boca: 0.1, enojo: 0.2, pena: 0, ojos: 0.95 };
-    if (v.falta < 0.4 || v.golpe < 0.3) cara = { boca: 0.5, enojo: 0.6, pena: 0, ojos: 1 };
+    if (v.falta < 0.4 || v.golpe < 0.3) cara = { boca: 0.5, enojo: 0.3, pena: 0, ojos: 1 };
     else if (p?.fase === 'fin') {
       const gana = p.puntos && p.puntos[quien] > p.puntos[otro(quien)];
       cara = { boca: gana ? 0.9 : 0.2, enojo: 0, pena: gana ? 0 : 0.8, ojos: 0.9 };

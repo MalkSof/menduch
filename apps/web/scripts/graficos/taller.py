@@ -12,6 +12,7 @@ from scipy import ndimage
 
 TTF = os.path.abspath(os.environ.get("LETRA", "AlfaSlabOne-Regular.ttf"))  # from github.com/google/fonts
 TMP = tempfile.gettempdir()
+INGLES = {"CLUB MENDUCH": "MENDUCH CLUB", "TENIS DE MESA": "TABLE TENNIS", "BÁSQUET": "HOOPS"} if os.environ.get("IDIOMA") == "en" else {}
 FUENTE = None
 
 
@@ -99,7 +100,7 @@ def tubo(a, b, r, mat, lados=20):
 
 
 def letras(t, c, alto, mat, giro=0.0, fondo=0.004):
-    cu = bpy.data.curves.new("t", "FONT"); cu.body = t; cu.font = FUENTE; cu.size = alto; cu.align_x, cu.align_y = "CENTER", "CENTER"; cu.extrude = fondo
+    cu = bpy.data.curves.new("t", "FONT"); cu.body = INGLES.get(t, t); cu.font = FUENTE; cu.size = alto; cu.align_x, cu.align_y = "CENTER", "CENTER"; cu.extrude = fondo
     o = bpy.data.objects.new("t", cu); bpy.context.scene.collection.objects.link(o)
     o.location = B(*c); o.rotation_euler = (math.pi / 2, 0, giro); cu.materials.append(mat.m); return o
 
