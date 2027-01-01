@@ -4,8 +4,10 @@ import { empiezaPartida, terminaPartida } from '../comun/cuenta.js';
 import { Reto } from '../comun/reto.js';
 import { dibujarQR } from '../vuelta-portena/qr.js';
 import { Distancia, Turnos, ganador } from './duelo.js';
+import { Dos, VENTANA } from './dos.js';
 import { Escena } from './escena.js';
 import { Gestos } from './gestos.js';
+import { AMIGOS, COLORES } from './jugadores.js';
 import { DURA, DURA_TURNO, Partido, RIVALES } from './partido.js';
 import { Sonido } from './sonido.js';
 
@@ -39,7 +41,10 @@ let partido = null;
 let pausado = false;
 let modo = null; // 'camara' or 'manual' while playing
 let practica = null; // { paso, desde } while learning the moves
-let con = 'solo'; // 'solo', 'aca' (a friend here, taking turns) or 'lejos' (one with the link)
+// 'solo', 'dos' (a friend here: one shoots, the other one stops it), 'aca' (a friend here, taking
+// turns) or 'lejos' (one with the link)
+let con = 'solo';
+let empieza = 0; // who shoots first when both play at once
 let turnos = null; // two friends taking turns here
 let finDesde = 0;
 
@@ -47,9 +52,31 @@ let finDesde = 0;
 const manual = { x: 0, y: 0 };
 const teclas = { izq: false, der: false };
 const gestos = new Gestos((t) => tirar(t));
-const manos = () => (modo === 'camara' ? gestos.mano : manual);
+const gestos2 = new Gestos((t) => levanto(1, t)); // the second person in front of the camera
+const ellos = [gestos, gestos2];
+const manos = () => {
+  if (modo !== 'camara') return manual;
+  return con === 'dos' && partido ? ellos[partido.tira].mano : gestos.mano;
+};
+
+/** Two at once: player `i` raised the arms, or pressed their button. */
+function levanto(i, t) {
+  if (practica) {
+    if (practica.paso !== i + 1) return;
+    sonido.esquiva();
+    practica.paso++;
+    if (practica.paso > 2) empezar();
+    return;
+  }
+  if (!partido || pausado) return;
+  if (partido.fase === 'fin') {
+    if (performance.now() - finDesde > 4000) otra();
+  } else if (i === partido.tira) partido.tirar(t);
+  else partido.saltar();
+}
 
 function tirar(t) {
+  if (con === 'dos') return levanto(0, t);
   if (practica) {
     if (practica.paso === 2) listo();
     return;
@@ -79,10 +106,36 @@ async function camara() {
 function cuerpo(c) {
   if (modo !== 'camara' && $('celu').hidden && !esperando) return;
   if (modo !== 'camara') practicar();
-  gestos.muestra(c);
-  if (gestos.hay) visto = performance.now();
+  const segundo = c.quien === 1;
+  ellos[segundo ? 1 : 0].muestra(c);
+  if (seVen()) visto = performance.now();
   $('vista').hidden = false;
-  pintarVista(c);
+  // With two, the first one clears the picture and the second one goes over it.
+  if (!segundo) pintarVista(c);
+  else dibujarCuerpo($('vista'), c, COLORES[1]);
+  if (con === 'dos') numerar(c, segundo ? 1 : 0);
+}
+/** Everybody who plays is in the picture. */
+const seVen = () => gestos.hay && (con !== 'dos' || gestos2.hay);
+/** The number of each player over their head, so they know which one they are. */
+function numerar({ p, ancho }, i) {
+  if (!p) return;
+  const v = $('vista');
+  const x = v.getContext('2d');
+  const e = Math.max(v.height, v.width / ancho);
+  const r = v.height * 0.08;
+  const a = p.nariz.x * e + (v.width - ancho * e) / 2;
+  const hombros = Math.hypot(p.hombroI.x - p.hombroD.x, p.hombroI.y - p.hombroD.y);
+  const b = Math.max(r + 2, (p.nariz.y - hombros * 0.5) * e + (v.height - e) / 2 - r);
+  x.fillStyle = COLORES[i];
+  x.beginPath();
+  x.arc(a, b, r, 0, Math.PI * 2);
+  x.fill();
+  x.fillStyle = '#1d2233';
+  x.font = `800 ${r * 1.5}px Archivo, system-ui, sans-serif`;
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText(i + 1, a, b);
 }
 /** The small mirror: the picture, when it is this device's camera, and what was found in it. */
 function pintarVista(c) {
@@ -99,7 +152,7 @@ function pintarVista(c) {
     x.drawImage(video, -(v.width + w) / 2, (v.height - h) / 2, w, h);
     x.restore();
   }
-  dibujarCuerpo(v, c);
+  dibujarCuerpo(v, c, con === 'dos' ? COLORES[0] : undefined);
 }
 let esperando = false;
 function esperar(si) {
@@ -124,6 +177,10 @@ async function pedirCamara(como) {
   sonido.arrancar();
   try {
     const c = await camara();
+    c.personas = con === 'dos' ? 2 : 1;
+    // Seen from further away, and with more to tell apart.
+    $('vista').width = con === 'dos' ? 480 : 240;
+    $('vista').height = con === 'dos' ? 360 : 180;
     await como(c);
   } catch {
     salir();
@@ -150,7 +207,7 @@ function ordenar(clase, texto) {
 function practicar() {
   esperar(false);
   modo = 'camara';
-  gestos.olvidar();
+  for (const g of ellos) g.olvidar();
   visto = performance.now();
   prepararse(0);
 }
@@ -163,8 +220,27 @@ function prepararse(paso) {
   $('botones').hidden = $('teclas').hidden = true;
   document.body.classList.remove('manual');
   document.body.classList.add('practica');
+  document.body.classList.toggle('dos', con === 'dos');
+  $('dosJuegan').hidden = true;
+}
+const PASOS_DOS = [
+  ['quieto', 'Pónganse los dos frente a la cámara'],
+  ['arriba', 'Jugador 1: levantá los brazos para tirar'],
+  ['arriba', 'Jugador 2: levantá los brazos para frenarla'],
+];
+function practicarDos(ahora) {
+  const { paso } = practica;
+  if (!seVen()) practica.desde = ahora;
+  if (paso === 0 && ahora - practica.desde > 900) practica.paso = 1;
+  // One step back is enough to start over: whoever left has to come back first.
+  else if (paso > 0 && ahora - visto > 2500) practica.paso = 0;
+  const uno = gestos.hay !== gestos2.hay;
+  if (practica.paso === 0 && uno) {
+    ordenar('quieto', 'Veo a uno solo. Vayan los dos para atrás');
+  } else ordenar(...PASOS_DOS[practica.paso]);
 }
 function avanzarPractica(ahora) {
+  if (con === 'dos') return practicarDos(ahora);
   if (practica.paso === ESPERA) {
     // Nothing to do until the friend is ready too.
   } else if (!gestos.hay) {
@@ -214,7 +290,14 @@ const PASA = {
   },
   tapa() {
     sonido.robo();
-    cartel('Te la tapó', 'mal', 1200);
+    if (con === 'dos') cartel(`¡La frenó el Jugador ${partido.defiende + 1}!`, 'bien', 1400);
+    else cartel('Te la tapó', 'mal', 1200);
+  },
+  tarde: () => cartel('Tardó mucho en tirar', 'mal', 1200),
+  cambio({ tira }) {
+    sonido.chicharra();
+    vestirDos();
+    cartel(`¡Cambio! Ahora tira el Jugador ${tira + 1}`, 'bien', 3600);
   },
   afuera({ falla }) {
     if (falla !== 'corto') sonido.aro();
@@ -223,10 +306,11 @@ const PASA = {
   adentro({ vale, limpia, racha }) {
     escena.enceste();
     sonido.adentro(limpia);
-    $('puntos').textContent = partido.puntos;
-    $('puntos').classList.remove('suma');
-    void $('puntos').offsetWidth; // so the animation starts again
-    $('puntos').classList.add('suma');
+    const suyos = $(con === 'dos' && partido.tira === 1 ? 'pOtro' : 'puntos');
+    suyos.textContent = partido.puntos;
+    suyos.classList.remove('suma');
+    void suyos.offsetWidth; // so the animation starts again
+    suyos.classList.add('suma');
     let t = limpia ? `Limpia, +${vale}` : `Adentro, +${vale}`;
     if (racha >= 3) t = `${racha} seguidas, +${vale}`;
     cartel(t, 'bien');
@@ -265,6 +349,7 @@ function tarjeta({ titulo, texto = '', marca = '', boton, duelo = null }) {
 function pintarFin() {
   const { puntos, metidos, tiros } = partido;
   if (con === 'aca') return finTurno(puntos);
+  if (con === 'dos') return finDos(partido.total(0), partido.total(1));
   if (con === 'lejos') return finLejos(puntos);
   const clave = `marca-${RIVALES[rival].id}`;
   const antes = Number(leer(clave)) || 0;
@@ -287,7 +372,9 @@ function finTurno(puntos) {
     });
     return;
   }
-  const [a, b] = turnos.puntos;
+  finDos(...turnos.puntos);
+}
+function finDos(a, b) {
   const g = ganador(a, b);
   const quien = g === 'yo' ? 'Jugador 1' : 'Jugador 2';
   tarjeta({
@@ -351,6 +438,11 @@ function empezar() {
   if (con === 'aca' && (!turnos || turnos.termino)) turnos = new Turnos();
   // The second turn is the same match.
   if (con !== 'aca' || turnos.toca === 0) empiezaPartida(con !== 'solo', !!visita);
+  if (con === 'dos') return empezarDos();
+  document.body.classList.remove('dos');
+  $('dosJuegan').hidden = true;
+  $('nReloj').textContent = 'segundos';
+  escena.mangas();
   const nivel = visita ? distancia.suyo.rival : rival;
   escena.vestir(nivel);
   const p = new Partido({ rival: RIVALES[nivel], dura: con === 'aca' ? DURA_TURNO : DURA });
@@ -369,6 +461,62 @@ function empezar() {
   $('nOtro').textContent = con === 'aca' ? 'Jugador 1' : 'tu amigo';
   $('pOtro').textContent = (con === 'aca' && turnos.meta) || 0;
   cartel(con === 'aca' ? `Juega el Jugador ${turnos.toca + 1}` : '¡A jugar!', 'bien', 1200);
+}
+/** Who shoots is the hands; who defends is the one in front. */
+function vestirDos() {
+  escena.vestir(AMIGOS + partido.defiende);
+  escena.mangas(COLORES[partido.tira]);
+  $('puntos').parentElement.classList.toggle('tira', partido.tira === 0);
+  $('cajaOtro').classList.toggle('tira', partido.tira === 1);
+}
+function empezarDos() {
+  const p = new Dos({ ventana: VENTANA[modo], empieza });
+  partido = p;
+  // Next time the other one shoots first.
+  empieza = 1 - empieza;
+  p.avisar = (que, d) => PASA[que]?.(d);
+  for (const id of ['menu', 'fin', 'pausa', 'botones', 'teclas', 'orden']) $(id).hidden = true;
+  for (const id of ['juego', 'tablero', 'bPausa', 'cajaOtro', 'dosJuegan']) $(id).hidden = false;
+  document.body.classList.toggle('manual', modo === 'manual');
+  document.body.classList.remove('practica');
+  document.body.classList.add('dos');
+  $('reloj').parentElement.classList.remove('poco');
+  $('puntos').textContent = $('pOtro').textContent = 0;
+  $('nPuntos').textContent = 'Jugador 1';
+  $('nOtro').textContent = 'Jugador 2';
+  $('nReloj').textContent = 'tiros';
+  vestirDos();
+  cartel(`Tira el Jugador ${p.tira + 1}`, 'bien', 1600);
+}
+/** What each one has to do now, in their box. */
+function indicarDos() {
+  const { fase, tira, frenable } = partido;
+  const conCamara = modo === 'camara';
+  const dice = [];
+  const ya = [false, false];
+  const otro = 1 - tira;
+  dice[tira] = 'Te toca tirar';
+  dice[otro] = 'Te toca frenarla';
+  if (fase === 'abierto') {
+    dice[tira] = conCamara ? '¡Brazos arriba para tirar!' : '¡Tirá!';
+    dice[otro] = 'Esperá a que tire';
+    ya[tira] = true;
+  } else if (frenable) {
+    dice[otro] = conCamara ? '¡Brazos arriba!' : '¡Frenala!';
+    ya[otro] = true;
+  }
+  ellos.forEach((g, i) => {
+    if (conCamara && fase !== 'fin' && !ya[otro] && g.colgado) {
+      dice[i] = 'Bajá los brazos';
+      ya[i] = false;
+    }
+    const caja = $(`j${i + 1}`);
+    const b = caja.querySelector('b');
+    if (b.textContent !== dice[i]) b.textContent = dice[i];
+    caja.classList.toggle('ya', ya[i]);
+  });
+  const quedan = String(partido.quedan);
+  if ($('reloj').textContent !== quedan) $('reloj').textContent = quedan;
 }
 /** The big order at the bottom: always the one thing to do now. */
 function indicar() {
@@ -406,11 +554,13 @@ function pausar(si, titulo = 'En pausa', texto = '') {
 }
 function vigilar(ahora) {
   if (modo !== 'camara' || !enCurso()) return;
-  if (!pausado && ahora - visto > 1500) {
-    pausar(true, 'No te veo', 'Ponete frente a la cámara y seguimos.');
+  if (!pausado && ahora - visto > (con === 'dos' ? 2500 : 1500)) {
+    if (con === 'dos')
+      pausar(true, 'No los veo a los dos', 'Pónganse frente a la cámara y seguimos.');
+    else pausar(true, 'No te veo', 'Ponete frente a la cámara y seguimos.');
     pausaSola = true;
     visto = -Infinity;
-  } else if (pausado && pausaSola && gestos.hay && ahora - visto < 200) pausar(false);
+  } else if (pausado && pausaSola && seVen() && ahora - visto < 200) pausar(false);
 }
 function salir() {
   if (con === 'lejos') distancia.dejar();
@@ -424,7 +574,10 @@ function salir() {
   $('juego').hidden = $('fin').hidden = $('pausa').hidden = $('celu').hidden = true;
   $('vista').hidden = true;
   $('menu').hidden = false;
-  document.body.classList.remove('manual', 'practica');
+  document.body.classList.remove('manual', 'practica', 'dos');
+  escena.vestir(rival);
+  escena.mangas();
+  empieza = 0;
   esperar(false);
 }
 
@@ -484,7 +637,12 @@ alTocar('jugar', () => {
   ir(visita ? 'camara' : 'rival');
 });
 alTocar('conAmigo', () => ir('amigo'));
-alTocar('aca', () => {
+alTocar('aca', () => ir('juntos'));
+alTocar('dos', () => {
+  con = 'dos';
+  ir('camara');
+});
+alTocar('turnos', () => {
   con = 'aca';
   ir('camara');
 });
@@ -569,11 +727,19 @@ for (const [id, tecla] of [
 }
 const tiroManual = () => tirar({ fuerza: 1, x: 0 });
 $('aTirar').addEventListener('pointerdown', tiroManual);
+for (const i of [0, 1]) {
+  $(`j${i + 1}`).addEventListener('pointerdown', () => modo === 'manual' && levanto(i));
+}
+const DE_CADA_UNO = { KeyA: 0, KeyL: 1 };
 const FLECHAS = { ArrowLeft: 'izq', KeyA: 'izq', ArrowRight: 'der', KeyD: 'der' };
 addEventListener('keydown', (e) => {
   if (e.repeat || !enCurso()) return;
   if (e.code === 'Escape' || e.code === 'KeyP') return pausar(!pausado);
   if (modo !== 'manual' || pausado) return;
+  if (con === 'dos') {
+    if (e.code in DE_CADA_UNO) levanto(DE_CADA_UNO[e.code]);
+    return;
+  }
   if (FLECHAS[e.code]) teclas[FLECHAS[e.code]] = true;
   else if (e.code === 'Space' || e.code === 'ArrowUp') {
     e.preventDefault();
@@ -595,8 +761,10 @@ function cuadro(ahora) {
   vigilar(performance.now());
   if (partido && !pausado) {
     partido.mano = manos();
+    if (con === 'dos') partido.cuerpo = modo === 'camara' ? ellos[partido.defiende].brazos : null;
     partido.avanzar(dt);
-    indicar();
+    if (con === 'dos') indicarDos();
+    else indicar();
   }
   escena.dibujar(pausado ? 0 : dt, partido, modo && manos());
 }

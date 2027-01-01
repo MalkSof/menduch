@@ -96,6 +96,10 @@ export class Escena {
     this.rival = new Jugador(JUGADORES[i]);
     this.puesto.add(this.rival.g);
   }
+  /** Your sleeves, to know whose hands they are. */
+  mangas(color = PIEL) {
+    for (const m of this.manos) m.brazo.material.color.set(color);
+  }
   enceste() {
     this.red = 1;
   }
@@ -169,7 +173,10 @@ export class Escena {
     );
     pulgar.rotation.z = lado * 0.7;
     g.add(pulgar);
-    const brazo = malla(new T.CylinderGeometry(0.036, 0.055, 1, 16), piel);
+    const brazo = malla(
+      new T.CylinderGeometry(0.036, 0.055, 1, 16),
+      mate(PIEL, { roughness: 0.62 }),
+    );
     this.s.add(g, brazo);
     return { lado, g, brazo, p: V(lado * 0.2, 1.2, -0.8) };
   }

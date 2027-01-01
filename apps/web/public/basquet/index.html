@@ -146,6 +146,30 @@
         <button class="suelto volverPaso" type="button">Volver</button>
       </section>
 
+      <section class="ficha" data-paso="juntos" hidden>
+        <h2>¿A qué juegan?</h2>
+        <button class="opcion" id="dos" type="button">
+          <svg viewBox="0 0 104 64" aria-hidden="true">
+            <circle cx="28" cy="6" r="5" class="bola" />
+            <circle cx="28" cy="22" r="6" />
+            <path d="M28 32v17M28 49l-7 12M28 49l7 12M28 35l-9-8 4-14M28 35l9-8-4-14" />
+            <circle cx="76" cy="22" r="6" />
+            <path d="M76 32v17M76 49l-7 12M76 49l7 12M76 35 64 24l-3-15M76 35l12-11 3-15" />
+          </svg>
+          <b>Uno tira y el otro la frena</b>
+        </button>
+        <button class="opcion" id="turnos" type="button">
+          <svg viewBox="0 0 104 64" aria-hidden="true">
+            <circle cx="52" cy="6" r="5" class="bola" />
+            <circle cx="52" cy="22" r="6" />
+            <path d="M52 32v17M52 49l-7 12M52 49l7 12M52 35l-9-8 4-14M52 35l9-8-4-14" />
+            <path d="M14 24a42 42 0 0 0 0 26m-7-8 7 8 8-6M90 50a42 42 0 0 0 0-26m7 8-7-8-8 6" />
+          </svg>
+          <b>Primero uno, después el otro</b>
+        </button>
+        <button class="suelto volverPaso" type="button">Volver</button>
+      </section>
+
       <section class="ficha" data-paso="link" hidden>
         <h2>Invitá a tu amigo</h2>
         <div id="panel"></div>
@@ -190,7 +214,7 @@
     <div id="juego" hidden>
       <div id="tablero">
         <div><b id="puntos">0</b><span id="nPuntos">puntos</span></div>
-        <div><b id="reloj">60</b><span>segundos</span></div>
+        <div><b id="reloj">60</b><span id="nReloj">segundos</span></div>
         <div id="cajaOtro" hidden><b id="pOtro">0</b><span id="nOtro"></span></div>
       </div>
       <div id="arribaDer">
@@ -212,6 +236,10 @@
         <p id="xOrden"></p>
       </div>
       <canvas id="vista" width="240" height="180" aria-hidden="true" hidden></canvas>
+      <div id="dosJuegan" hidden>
+        <button id="j1" type="button"><small>Jugador 1</small><b></b><kbd>A</kbd></button>
+        <button id="j2" type="button"><small>Jugador 2</small><b></b><kbd>L</kbd></button>
+      </div>
       <p id="teclas" hidden>Flechas: mover la pelota. Barra espaciadora: tirar.</p>
       <div id="botones" hidden>
         <button id="aIzq" type="button" aria-label="Pelota a la izquierda">

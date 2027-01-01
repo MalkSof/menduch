@@ -17,6 +17,7 @@ export class Gestos {
   }
   olvidar() {
     this.mano = { x: 0, y: 0 };
+    this.brazos = [null, null]; // each hand from the middle of the shoulders, left of the screen first
     this.hay = false; // shoulders and at least one hand in the picture
     this.visto = -Infinity;
     this.ancho = 0;
@@ -48,6 +49,11 @@ export class Gestos {
     this.centro ??= medio.x;
     this.centro += (medio.x - this.centro) * Math.min(1, dt / 1.2);
 
+    this.brazos = MANOS.map((i, n) =>
+      ve(i)
+        ? { x: (p[i].x - medio.x) / this.ancho, y: (medio.y - p[i].y) / this.ancho }
+        : this.brazos[n],
+    );
     const manos = MANOS.filter(ve)
       .map((i) => p[i])
       .map((m) => ({
@@ -72,6 +78,10 @@ export class Gestos {
     else if (m.y > ARRIBA) this.soltar(t, m.recto);
   }
 
+  /** The arms stayed up: they have to come down before they can go up again. */
+  get colgado() {
+    return this.hay && this.abajo === null && this.mano.y > 0.7;
+  }
   /** Two hands hold a ball between them; when they are far apart, the higher one has it. */
   juntar(manos) {
     if (manos.length === 1) return manos[0];

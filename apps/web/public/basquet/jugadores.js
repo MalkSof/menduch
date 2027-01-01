@@ -14,6 +14,8 @@ const camiseta = (fondo, vivo, numero) => (x, w, h) => {
   x.font = '190px "Alfa Slab One", Georgia, serif';
   x.fillText(numero, w / 2, h * 0.5);
 };
+/** Jugador 1 and Jugador 2: also in estilo.css. */
+export const COLORES = ['#ff9a3d', '#62c6ff'];
 export const JUGADORES = [
   {
     // El Flaco
@@ -59,7 +61,34 @@ export const JUGADORES = [
     manga: '#c8322b',
     remera: camiseta('#c8322b', '#f3efe2', '00'),
   },
+  // Two friends on one screen: Jugador 1 and Jugador 2, with the colours of their boxes.
+  {
+    talla: 1,
+    ancho: 1,
+    piel: '#d9a17c',
+    pelo: '#3a2416',
+    peinado: 'rulos',
+    pantalon: '#1d2233',
+    medias: '#ffffff',
+    zapas: '#f3efe2',
+    manga: COLORES[0],
+    remera: camiseta(COLORES[0], '#1d2233', '1'),
+  },
+  {
+    talla: 1,
+    ancho: 1,
+    piel: '#d9a17c',
+    pelo: '#17100c',
+    peinado: 'jopo',
+    pantalon: '#1d2233',
+    medias: '#ffffff',
+    zapas: '#f3efe2',
+    manga: COLORES[1],
+    remera: camiseta(COLORES[1], '#1d2233', '2'),
+  },
 ];
+/** The first of the two friends in JUGADORES. */
+export const AMIGOS = 3;
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const CADERA = 0.86;
@@ -79,7 +108,9 @@ export class Jugador extends Persona {
     const fase = p?.fase ?? 'menu';
     const lado = p?.lado ?? 1;
     const respira = Math.sin(t * 3.1);
-    const salta = p?.tiro && !p.tiro.libre && fase === 'vuelo' && p.t - p.desde < 0.55;
+    const salta = p?.dos
+      ? p.saltando
+      : p?.tiro && !p.tiro.libre && fase === 'vuelo' && p.t - p.desde < 0.55;
 
     let x = Math.sin(t * 1.7) * 0.13;
     let baja = 0.13 + respira * 0.008;
@@ -89,7 +120,18 @@ export class Jugador extends Persona {
     // One hand for each side: [-1, 1].
     let manos = [V(-0.46, 1.12, 0.24), V(0.46, 1.12, 0.24)];
     const suya = lado < 0 ? 0 : 1;
-    if (fase === 'aviso') {
+    if (p?.dos) {
+      // A friend: the arms do what theirs do.
+      x = 0;
+      baja = 0.04;
+      adelante = 0.06;
+      if (salta) {
+        baja = adelante = 0.02;
+        manos = [V(-0.14, 2.06, 0.2), V(0.14, 2.06, 0.2)];
+      } else if (p.cuerpo) {
+        manos = p.cuerpo.map((b, i) => (b ? V(b.x * 0.42, 1.42 + b.y * 0.42, 0.26) : manos[i]));
+      }
+    } else if (fase === 'aviso') {
       // The hand that is coming goes up and out: this is what the player has to read.
       x = lado * 0.16;
       inclina = -lado * 0.12;
