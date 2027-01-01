@@ -276,9 +276,10 @@ button {
   display: none;
 }
 .volver {
-  padding: 10px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #10151ccc;
   color: var(--papel);
-  text-shadow: 0 1px 6px #000a;
 }
 #qr {
   width: 220px;
