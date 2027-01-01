@@ -59,6 +59,18 @@
             </intent-filter>
         </activity>
 
+        <!-- The library does not open without these two, which it looks for by name. -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:exported="false">
+            <meta-data
+                android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL"
+                android:value="https://menduch.com/" />
+        </activity>
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.FocusActivity"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.menduch.app.fileprovider"
