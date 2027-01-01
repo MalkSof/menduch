@@ -67,6 +67,7 @@ export function lookup(from: string, missing: (phrase: string) => void): Lookup 
 const ROWS: Readonly<Record<string, string>> = {
   '/golf/': 'center',
   '/esgrima/': 'center',
+  '/futbol/': 'start',
   '/boxeo/': 'start',
   '/basquet/': 'start',
   '/tenis/': 'start',

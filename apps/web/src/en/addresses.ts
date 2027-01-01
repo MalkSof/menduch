@@ -7,6 +7,7 @@
 export const FOLDERS: Readonly<Record<string, string>> = {
   'vuelta-portena': 'vuelta-portena',
   'ping-pong': 'ping-pong',
+  futbol: 'soccer',
   boxeo: 'boxing',
   basquet: 'basketball',
   golf: 'golf',
@@ -49,6 +50,7 @@ export const PICTURES: Readonly<Record<string, string>> = {
   '/assets/basquet/portada-1.webp': '/assets/en/basketball-1.webp',
   '/assets/publicidad/vuelta-portena-1.webp': '/assets/en/sign-race-1.webp',
   '/assets/publicidad/ping-pong-1.webp': '/assets/en/sign-ping-pong-1.webp',
+  '/assets/publicidad/futbol-1.webp': '/assets/en/sign-soccer-1.webp',
   '/assets/publicidad/boxeo-1.webp': '/assets/en/sign-boxing-1.webp',
   '/assets/publicidad/basquet-1.webp': '/assets/en/sign-basketball-1.webp',
   '/assets/publicidad/tenis-1.webp': '/assets/en/sign-tennis-1.webp',

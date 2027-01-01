@@ -3,7 +3,7 @@ import type { Dictionary } from '../translate.ts';
 export default {
   'Juegos para jugar con amigos online, gratis y por link | Menduch':
     'Online Games to Play With Friends: Free, Just Send a Link | Menduch',
-  'Nueve juegos gratis para jugar con un amigo desde el celular o la compu: le mandás un link y ya están jugando. Sin registrarse ni descargar nada.':
+  'Diez juegos gratis para jugar con un amigo desde el celular o la compu: le mandás un link y ya están jugando. Sin registrarse ni descargar nada.':
     'Nine free games to play with a friend on your phone or computer: send them a link and you are both playing. No sign-up and nothing to download.',
   'Juegos para jugar con amigos online, gratis y por link':
     'Online games to play with friends: free, just send a link',
@@ -62,4 +62,5 @@ export default {
   'Elegir un juego': 'Pick a game',
   'Celular solo, o compu y celular': 'Just a phone, or a computer and a phone',
   'Celular solo, o compu con cámara': 'Just a phone, or a computer with a camera',
+  Fútbol: 'Soccer',
 } satisfies Dictionary;

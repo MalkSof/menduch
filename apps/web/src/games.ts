@@ -161,6 +161,21 @@ export const GAMES: readonly Game[] = [
     genre: { es: 'Juego de cartas', en: 'Card game' },
   },
   {
+    id: 'futbol',
+    name: { es: 'Fútbol', en: 'Soccer' },
+    href: '/futbol/',
+    friendHref: '/futbol/?amigo',
+    image: '/assets/futbol/portada-1.webp',
+    color: '#1f6b3a',
+    text: {
+      es: 'Cabeceá al arco y atajá con las manos: la cámara te ve.',
+      en: 'Head the ball and save with your hands: the camera sees you.',
+    },
+    needs: CAMERA,
+    phone: 'camera',
+    genre: { es: 'Deportes', en: 'Sports' },
+  },
+  {
     id: 'boxeo',
     name: { es: 'Boxeo', en: 'Boxing' },
     href: '/boxeo/',

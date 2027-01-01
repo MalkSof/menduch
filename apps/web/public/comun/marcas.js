@@ -41,6 +41,15 @@ const JUEGOS = {
   'ping-pong': contra('en el ping pong', 11, 99),
   tenis: contra('en el tenis', 7, 7),
   esgrima: contra('en la esgrima', 5, 5),
+  futbol: {
+    ...contra('en el fútbol', 1, 30),
+    como({ yo, rival }) {
+      if (yo < rival) return 'Ganale a la máquina y le ganás a tu amigo.';
+      const d = yo - rival;
+      if (d >= 5) return 'Hizo el mejor resultado que hay. ¿Lo empatás?';
+      return `Para ganarle, ganá por ${d + 1} goles o más.`;
+    },
+  },
   boxeo: {
     // The life left after a win; 0 is a defeat.
     leer: (t) => {

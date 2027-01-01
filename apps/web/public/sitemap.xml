@@ -169,6 +169,20 @@
     <lastmod>2026-12-31</lastmod>
   </url>
   <url>
+    <loc>https://menduch.com/futbol/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/futbol/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/soccer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/soccer/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://menduch.com/en/soccer/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/futbol/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/soccer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/soccer/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
     <loc>https://menduch.com/boxeo/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/boxeo/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/boxing/" />

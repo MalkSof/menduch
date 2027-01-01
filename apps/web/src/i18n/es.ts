@@ -27,7 +27,7 @@ export default {
       },
       {
         q: '¿Qué juegos puedo jugar solo con el celu?',
-        a: 'Casi todos. Vuelta Porteña, ping pong, golf y truco se juegan tocando la pantalla. Boxeo, básquet y tenis, con la cámara del celu o tocando. Esgrima necesita además una compu.',
+        a: 'Casi todos. Vuelta Porteña, ping pong, golf y truco se juegan tocando la pantalla. Fútbol, boxeo, básquet y tenis, con la cámara del celu o tocando. Esgrima necesita además una compu.',
       },
       {
         q: '¿Cómo juego con un amigo?',
