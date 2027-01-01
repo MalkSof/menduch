@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'com.menduch.app'
+    compileSdk = 36
+
+    defaultConfig {
+        // Google Play never lets this change once the app is uploaded.
+        applicationId = 'com.menduch.app'
+        minSdk = 24
+        targetSdk = 36
+        // One more for every upload.
+        versionCode = 1
+        versionName = '1.0'
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            // Not signed here: this repository is public (see README.md).
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

@@ -260,4 +260,5 @@ export default {
   'menduch.com': 'menduch.com',
   pasó: 'pasó',
   'wasm {0}': 'wasm {0}',
+  'Quiero borrar mis datos de Menduch': 'I want to delete my Menduch data',
 } satisfies Dictionary;

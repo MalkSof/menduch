@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { inApp } from '../lib/in-app';
 import type { RoomChannel } from '../lib/use-room';
 import { useSession } from '../stores/session';
 
@@ -13,9 +14,12 @@ const match = c.match;
 const mySeatInfo = c.mySeatInfo;
 const coach = c.coach;
 const session = useSession();
-/** On open tables, guests (many are children) neither read what strangers write nor write to them. */
+/**
+ * On open tables, guests (many are children) neither read what strangers write nor write to them.
+ * In the Android app nobody does, at any table.
+ */
 const strangers = computed(
-  () => Boolean(session.user?.isAnonymous) && room.value?.visibility !== 'private',
+  () => inApp || (Boolean(session.user?.isAnonymous) && room.value?.visibility !== 'private'),
 );
 const chat = computed(() =>
   strangers.value ? c.chat.value.filter((m) => m.author.kind !== 'user') : c.chat.value,
@@ -169,7 +173,7 @@ async function sendSignal() {
     </section>
 
     <!-- Team signals -->
-    <section v-if="mySeatInfo && playing && isTeamGame" class="panel p-4">
+    <section v-if="mySeatInfo && playing && isTeamGame && !inApp" class="panel p-4">
       <h3 class="label">🤫 {{ t('panel.signals') }}</h3>
       <ul class="mb-2 max-h-32 space-y-1 overflow-y-auto text-sm">
         <li v-for="s in signals" :key="s.id" class="text-stone-300">

@@ -9,6 +9,7 @@ import TrucoCard from '../components/TrucoCard.vue';
 import { api } from '../lib/api';
 import { GOAL, keepDuel, mostToAllow, readDare, RIVALS } from '../lib/dare';
 import { hit } from '../lib/hit';
+import { inApp } from '../lib/in-app';
 import { link } from '../lib/locale';
 import type { RoomDTO } from '../lib/types';
 import { useSession } from '../stores/session';
@@ -254,7 +255,7 @@ onMounted(() => {
                   <span>👁️ {{ t('reveal.option') }}</span>
                 </label>
               </template>
-              <label class="flex items-center gap-2 text-sm">
+              <label v-if="!inApp" class="flex items-center gap-2 text-sm">
                 <input v-model="form.private" type="checkbox" class="accent-amber-400" />
                 {{ t('lobby.private') }}
               </label>
@@ -265,7 +266,7 @@ onMounted(() => {
       </section>
 
       <section>
-        <template v-if="rooms.length > 0">
+        <template v-if="rooms.length > 0 && !inApp">
           <h2 class="mb-4 text-2xl font-bold">{{ t('lobby.publicRooms') }}</h2>
           <ul class="mb-10 grid gap-3">
             <li v-for="r in rooms" :key="r.id" class="panel flex items-center gap-4 p-4">
@@ -292,9 +293,11 @@ onMounted(() => {
         <button class="btn-ghost mt-4 mb-10" :disabled="starting" @click="briefing = true">
           {{ t('trucoPage.coachCta') }}
         </button>
-        <h2 class="text-2xl font-bold">{{ t('trucoPage.ownTitle') }}</h2>
-        <p class="mt-1 text-stone-300">{{ t('trucoPage.ownText') }}</p>
-        <RouterLink to="/agents" class="btn-ghost mt-4">{{ t('trucoPage.ownCta') }}</RouterLink>
+        <div class="solo-web">
+          <h2 class="text-2xl font-bold">{{ t('trucoPage.ownTitle') }}</h2>
+          <p class="mt-1 text-stone-300">{{ t('trucoPage.ownText') }}</p>
+          <RouterLink to="/agents" class="btn-ghost mt-4">{{ t('trucoPage.ownCta') }}</RouterLink>
+        </div>
       </section>
     </div>
 

@@ -6,6 +6,7 @@ import FaqList from '../components/FaqList.vue';
 import GameCard from '../components/GameCard.vue';
 import { columnsFor, hrefIn, SECTIONS } from '../games';
 import { STEP_ICONS, STEP_PHONE_ICON } from '../home-steps';
+import { offersApp, PLAY_URL } from '../lib/in-app';
 import { locale as lang } from '../lib/locale';
 
 /** The home page: pick a game and play. Games are listed in games.ts. */
@@ -37,6 +38,7 @@ async function invite() {
     <header class="home-top">
       <h1>{{ t('home.title') }}</h1>
       <p>{{ t('home.lead') }}</p>
+      <a v-if="offersApp()" class="go get-app" :href="PLAY_URL">{{ t('home.getApp') }}</a>
     </header>
     <section class="with-camera">
       <h2>

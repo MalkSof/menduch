@@ -2,6 +2,7 @@ export default {
   home: {
     title: 'Juegos online gratis: tu cuerpo es el control',
     lead: 'La cámara te ve y vos jugás moviéndote, como en la Wii. No hay que registrarse ni descargar nada.',
+    getApp: 'Bajate la app gratis',
     games: 'Juegos de Menduch',
     camera: 'Con la cámara',
     cameraPhone: 'En este celu, con la cámara',
@@ -119,6 +120,7 @@ export default {
     games: 'Juegos',
     guides: 'Cómo se juega',
     about: 'Acerca de Menduch',
+    privacy: 'Privacidad',
     rankings: 'Ranking de truco y ajedrez',
   },
   nav: {

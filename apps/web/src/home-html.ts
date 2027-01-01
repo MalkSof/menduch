@@ -115,7 +115,7 @@ function partsIn(lang: Locale): Record<string, () => string> {
   const footer = () => `<footer class="foot"><div class="foot-in">
   <nav><h2>${esc(t.foot.games)}</h2>${GAMES.map((g) => `<a href="${to(g.href)}">${esc(g.name[lang])}</a>`).join('')}</nav>
   <nav><h2>${esc(t.foot.guides)}</h2>${GUIDES.map(([href, label]) => `<a href="${to(href)}">${esc(label[lang])}</a>`).join('')}</nav>
-  <nav><h2>Menduch</h2><a href="${to('/acerca/')}">${esc(t.foot.about)}</a><a href="${to('/rankings')}">${esc(t.foot.rankings)}</a><a href="${to('/publicidad-en-los-juegos/')}">${esc(t.ads.title)}</a></nav>
+  <nav><h2>Menduch</h2><a href="${to('/acerca/')}">${esc(t.foot.about)}</a><a href="${to('/privacidad/')}">${esc(t.foot.privacy)}</a><a href="${to('/rankings')}">${esc(t.foot.rankings)}</a><a href="${to('/publicidad-en-los-juegos/')}">${esc(t.ads.title)}</a></nav>
 </div></footer>`;
 
   const publisher = {

@@ -4,6 +4,7 @@ const en: typeof es = {
   home: {
     title: 'Free online games: your body is the controller',
     lead: 'The camera sees you and you play by moving, like on the Wii. No sign-up and nothing to download.',
+    getApp: 'Get the free app',
     games: 'Games on Menduch',
     camera: 'With the camera',
     cameraPhone: 'On this phone, with the camera',
@@ -121,6 +122,7 @@ const en: typeof es = {
     games: 'Games',
     guides: 'Guides',
     about: 'About Menduch',
+    privacy: 'Privacy',
     rankings: 'Truco and chess rankings',
   },
   nav: {

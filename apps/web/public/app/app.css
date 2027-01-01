@@ -1,0 +1,16 @@
+/* Only inside the Android app: see apps/web/src/lib/in-app.ts. */
+.en-app .avisos,
+.en-app .anunciantes .pedir,
+.en-app .foot-made,
+.en-app .solo-web,
+.en-app #bPubli,
+.en-app #publi,
+.en-app .hecho,
+.en-app a[href*='malkadigital.com'],
+.en-app a[href*='youtube.com'],
+.en-app a[href*='/publicidad-en-los-juegos/'],
+.en-app a[href*='/advertise-in-games/'],
+.en-app a[href$='/agents'],
+.en-app a[href$='/login'] {
+  display: none !important;
+}

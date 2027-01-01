@@ -2,6 +2,7 @@ import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import App from './App.vue';
 import { i18n } from './i18n';
+import './lib/in-app';
 import { countMalkaClicks } from './lib/malka';
 import { router } from './router';
 import './style.css';

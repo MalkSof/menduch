@@ -34,6 +34,7 @@ export const FOLDERS: Readonly<Record<string, string>> = {
   'buenos-aires-en-3d': 'buenos-aires-in-3d',
   'publicidad-en-los-juegos': 'advertise-in-games',
   acerca: 'about',
+  privacidad: 'privacy',
   // Pieces that the games share. People do not see these addresses, but for the camera's.
   camara: 'camera',
   comun: 'comun',

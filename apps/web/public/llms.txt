@@ -35,6 +35,7 @@
 - [Ajedrez online con un amigo](https://menduch.com/ajedrez-online-con-un-amigo/): cómo armar una partida por link, con reloj y sin registrarse
 - [Publicidad adentro de los juegos](https://menduch.com/publicidad-en-los-juegos/): cómo poner la marca de un negocio en los carteles de los juegos
 - [Acerca de Menduch](https://menduch.com/acerca/): quién lo hace y cómo funciona
+- [Privacidad](https://menduch.com/privacidad/): qué datos se usan, la cámara y cómo borrarlos
 
 ## In English
 Every page has an English copy under https://menduch.com/en/.

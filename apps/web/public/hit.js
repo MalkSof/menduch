@@ -1,6 +1,22 @@
 // Counts this page view for the site's own statistics. No cookies, nothing stored in the browser.
 // The app does the same from src/lib/hit.ts.
 (function () {
+  // Inside the Android app, what src/lib/in-app.ts explains.
+  try {
+    if (document.referrer.startsWith('android-app://com.menduch.app')) {
+      sessionStorage.setItem('menduch.app', '1');
+    }
+    if (sessionStorage.getItem('menduch.app') === '1') {
+      document.documentElement.classList.add('en-app');
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/app/app.css';
+      document.head.append(css);
+      if (navigator.serviceWorker) navigator.serviceWorker.register('/sw.js').catch(function () {});
+    }
+  } catch {
+    // Without storage it is the same site, with its links.
+  }
   try {
     // Our links say where they were posted: `?utm_source=instagram`, or `?r=ig` for short.
     var query = new URLSearchParams(location.search);

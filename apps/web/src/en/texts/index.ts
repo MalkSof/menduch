@@ -24,6 +24,7 @@ import juntos from './juntos.ts';
 import pingPong from './ping-pong.ts';
 import pingPongConElCelular from './ping-pong-con-el-celular.ts';
 import publicidadEnLosJuegos from './publicidad-en-los-juegos.ts';
+import privacidad from './privacidad.ts';
 import senasDelTruco from './senas-del-truco.ts';
 import tenis from './tenis.ts';
 import trucoConChatgptYClaude from './truco-con-chatgpt-y-claude.ts';
@@ -56,6 +57,7 @@ export const TEXTS: Readonly<Record<string, Dictionary>> = {
   juntos,
   'ping-pong': pingPong,
   'ping-pong-con-el-celular': pingPongConElCelular,
+  privacidad,
   'publicidad-en-los-juegos': publicidadEnLosJuegos,
   'senas-del-truco': senasDelTruco,
   tenis: tenis,

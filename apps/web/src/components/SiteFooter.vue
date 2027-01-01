@@ -24,6 +24,7 @@ const route = useRoute();
       <nav aria-label="Menduch">
         <h2>Menduch</h2>
         <a :href="link('/acerca/')">{{ t('foot.about') }}</a>
+        <a :href="link('/privacidad/')">{{ t('foot.privacy') }}</a>
         <RouterLink to="/rankings">{{ t('foot.rankings') }}</RouterLink>
         <RouterLink to="/agents">{{ t('trucoPage.ownCta') }}</RouterLink>
         <a :href="link(ADVERTISE)">{{ t('ads.title') }}</a>

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.menduch.app",
+      "sha256_cert_fingerprints": [
+        "1F:98:22:43:77:50:9F:8E:1C:B1:FC:0F:44:07:E7:C5:29:C0:3D:EC:28:79:F6:39:7F:1E:10:EA:5B:E8:AD:CC"
+      ]
+    }
+  }
+]
