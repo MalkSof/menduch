@@ -113,8 +113,8 @@ export function cuarto(medidas, foto, ruta, color, paso = 0.004) {
  * Ground seen from nearby: a wide picture with what is painted on it, times a small one that repeats
  * every `paso` metres with its grain. `opciones`: for the material.
  */
-export function suelo(ancho, largo, paso, { tinte = '#fff', ...opciones } = {}) {
-  const m = new T.MeshStandardMaterial({ roughness: 1, ...opciones });
+export function suelo(ancho, largo, paso, { tinte = '#fff', color } = {}) {
+  const m = new T.MeshLambertMaterial({ color });
   const grano = { value: null };
   m.onBeforeCompile = (s) => {
     s.uniforms.grano = grano;
@@ -135,7 +135,8 @@ export function suelo(ancho, largo, paso, { tinte = '#fff', ...opciones } = {}) 
   piso.pintar = async (mapa, repite) => {
     const [a, b] = await Promise.all([textura(mapa), textura(repite, false)]);
     b.wrapS = b.wrapT = T.RepeatWrapping;
-    a.anisotropy = b.anisotropy = 8;
+    a.anisotropy = 4;
+    b.anisotropy = 2;
     a.flipY = true;
     a.needsUpdate = true;
     grano.value = b;

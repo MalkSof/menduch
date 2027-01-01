@@ -40,7 +40,7 @@ export const FOLDERS: Readonly<Record<string, string>> = {
 };
 /** Pictures with words on them, and the same picture with the words in English. */
 export const PICTURES: Readonly<Record<string, string>> = {
-  '/og-juegos.jpg': '/assets/en/og-games-1.jpg',
+  '/og-juegos.jpg': '/assets/en/og-games-2.jpg',
   '/og.jpg': '/assets/en/og-table-1.jpg',
   '/golf/og.jpg': '/assets/en/og-golf-2.jpg',
   '/vuelta-portena/og.jpg': '/assets/en/og-race-1.jpg',

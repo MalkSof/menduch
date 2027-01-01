@@ -28,19 +28,24 @@ const PINTA = /* glsl */ `
   }
   float orilla(vec4 e, vec2 p) { return (length((p - e.xy) / e.zw) - 1.0) * min(e.z, e.w); }
   float alCamino(vec2 p) {
-    float d = 1e5;
+    float d = 1e9;
     for (int i = 1; i < ${MAX}; i++) {
       vec2 a = uCam[i - 1], v = uCam[i] - a;
-      d = min(d, length(p - a - v * clamp(dot(p - a, v) / max(dot(v, v), 1e-4), 0.0, 1.0)));
+      vec2 q = p - a;
+      q -= v * clamp(dot(q, v) / max(dot(v, v), 1e-4), 0.0, 1.0);
+      d = min(d, dot(q, q));
     }
-    return d;
+    return sqrt(d);
   }
   float dentro(float d) { float w = fwidth(d) + 0.02; return 1.0 - smoothstep(-w, w, d); }
   float brillo = 0.0;
   vec3 pasto(vec2 p) {
     float lejos = length(vP - cameraPosition);
-    float fino = mix(ruido(p * 22.0), 0.5, smoothstep(6.0, 40.0, lejos));
-    float medio = mix(ruido(p * 3.0), 0.5, smoothstep(60.0, 220.0, lejos));
+    // Blades of grass from close up, and the same picture, larger, from far away.
+    vec3 hebra = mix(vec3(1.0), texture2D(uGrano, p / 1.3).rgb * 2.0, uHay);
+    vec3 manto = mix(vec3(1.0), texture2D(uGrano, p / 7.1).rgb * 2.0, uHay);
+    float fino = mix(clamp(hebra.g * 0.5, 0.0, 1.0), 0.5, smoothstep(6.0, 40.0, lejos));
+    float medio = clamp(manto.g * 0.5, 0.0, 1.0);
     float grande = ruido(p * 0.12);
     float d = alCamino(p);
     vec3 c = mix(vec3(0.13, 0.27, 0.07), vec3(0.24, 0.36, 0.10), grande * 0.6 + medio * 0.4);
@@ -62,19 +67,19 @@ const PINTA = /* glsl */ `
     }
     if (uIsla.z > 0.0) agua = max(agua, -orilla(uIsla, p));
     agua = max(agua, -g);
-    // Blades of grass, from close up.
-    vec3 hebra = texture2D(uGrano, p / 1.3).rgb * 2.0;
-    vec3 manto = texture2D(uGrano, p / 7.1).rgb * 2.0;
     float cerca = 1.0 - smoothstep(12.0, 60.0, lejos);
     float corta = dentro(g);
-    c *= mix(vec3(1.0), mix(manto, hebra, cerca * 0.75), uHay * mix(0.8, 0.45, corta));
+    c *= mix(vec3(1.0), mix(manto, hebra, cerca * 0.75), mix(0.8, 0.45, corta));
     c = mix(c, vec3(0.36, 0.29, 0.17), dentro(agua - 0.5));
-    vec2 o = p * 0.7 + vec2(uT * 0.25, uT * 0.18);
-    float onda = ruido(o) + ruido(o * 2.3 - uT * 0.3) * 0.5;
-    float ras = 1.0 - clamp(normalize(cameraPosition - vP).y, 0.0, 1.0);
-    vec3 a = mix(vec3(0.03, 0.17, 0.24), vec3(0.42, 0.64, 0.80), pow(ras, 3.0) * 0.8 + onda * 0.08);
-    a += smoothstep(1.22, 1.4, onda) * 0.25;
-    c = mix(c, a, dentro(agua));
+    float moja = dentro(agua);
+    if (moja > 0.0) {
+      vec2 o = p * 0.7 + vec2(uT * 0.25, uT * 0.18);
+      float onda = ruido(o) + ruido(o * 2.3 - uT * 0.3) * 0.5;
+      float ras = 1.0 - clamp(normalize(cameraPosition - vP).y, 0.0, 1.0);
+      vec3 a = mix(vec3(0.03, 0.17, 0.24), vec3(0.42, 0.64, 0.80), pow(ras, 3.0) * 0.8 + onda * 0.08);
+      a += smoothstep(1.22, 1.4, onda) * 0.25;
+      c = mix(c, a, moja);
+    }
     c = mix(c, vec3(0.16, 0.33, 0.08), dentro(arena - 0.35));
     c = mix(c, vec3(0.86, 0.76, 0.54) * (0.86 + fino * 0.22 + sin(length(p - uGreen.xy) * 9.0) * 0.02), dentro(arena));
     return c;
@@ -100,6 +105,7 @@ async function cuando(viene, sigue) {
 async function hierba() {
   const t = await (fotos.hierba ??= textura('/assets/futbol/modelos/pasto-1.webp', false));
   t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.anisotropy = 2;
   return t;
 }
 
@@ -121,7 +127,7 @@ function pisar(h, reloj) {
   const mat = new T.MeshLambertMaterial();
   const grano = { value: null };
   const hay = { value: 0 };
-  cuando(hierba(), (t) => {
+  void cuando(hierba(), (t) => {
     grano.value = t;
     hay.value = 1;
   });
@@ -250,7 +256,7 @@ function arbolar(h, grupo) {
     { side: T.DoubleSide },
   );
   copas.visible = false;
-  cuando(foto(`${CARPETA}/arboles-1.webp`), (t) => {
+  void cuando(foto(`${CARPETA}/arboles-1.webp`), (t) => {
     copas.material.uniforms.foto.value = t;
     copas.visible = true;
   });
@@ -296,7 +302,7 @@ function casa(h) {
   const [fx, fz] = [x - dx * 6, z - dz * 6];
   c.position.set(fx, alto(h, fx, fz) + 7.9, fz);
   c.visible = false;
-  cuando(foto('/assets/golf/modelos/casa-1.webp'), (t) => {
+  void cuando(foto('/assets/golf/modelos/casa-1.webp'), (t) => {
     m.map = t;
     m.userData.queda = true;
     m.needsUpdate = true;
@@ -334,10 +340,15 @@ function avisos(h, g) {
 /** Sky and mountains all around: a photograph on a ball that goes along with the camera. */
 export function cielo() {
   const lejos = fotografia({ ojo: [0, 0, 0], lon: [-180, 180], lat: [-4, 50] });
-  lejos.depthWrite = lejos.depthTest = false;
+  lejos.depthWrite = false;
+  // Behind everything and drawn last: only the dots that nothing covers.
+  lejos.vertexShader = lejos.vertexShader.replace(
+    '* viewMatrix * p;',
+    '* viewMatrix * p;\n gl_Position.z = gl_Position.w * 0.99999;',
+  );
   const m = new T.Mesh(pintada(new T.SphereGeometry(600, 32, 16), '#8fbfe0'), lejos);
   m.frustumCulled = false;
-  m.renderOrder = -10;
+  m.renderOrder = 9;
   revelar(lejos, `${CARPETA}/cielo-1.webp`).catch(() => null);
   return m;
 }

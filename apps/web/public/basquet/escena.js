@@ -283,7 +283,7 @@ export class Escena {
 
   /** The hoop is over the origin of the court; the baseline is behind it. */
   piso() {
-    const piso = suelo(20.4, 20, 1.6, { color: '#2f858c', roughness: 0.82, tinte: '#e6e2e6' });
+    const piso = suelo(20.4, 20, 1.6, { color: '#2f858c', tinte: '#e6e2e6' });
     piso.position.z = CERCO + 10;
     this.cancha.add(piso);
     piso.pintar(`${CARPETA}/piso-1.webp`, `${CARPETA}/asfalto-1.webp`).catch(() => null);

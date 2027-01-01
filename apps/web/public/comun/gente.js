@@ -52,7 +52,7 @@ export async function vestir(persona, nombre, manos = ['puno', 'abierta']) {
 
 /** Nobody is seen changing clothes: they come out when ready, or as they are if it takes long. */
 export async function entrar(promesa, sale) {
-  const tarde = setTimeout(sale, 6000);
+  const tarde = setTimeout(() => sale(), 6000);
   try {
     await promesa;
   } catch {
