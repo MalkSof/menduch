@@ -53,7 +53,7 @@ function partsIn(lang: Locale): Record<string, () => string> {
       (g, i) => `${groupHtml(i)}<article class="game game-${g.phone}" style="--game: ${g.color}">
       <a class="game-pic" href="${to(g.href)}" tabindex="-1" aria-hidden="true"><img src="${to(g.image)}" alt="" width="1200" height="750" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} /></a>
       <div class="game-in">
-        <h2>${esc(g.name[lang])}</h2>
+        <h2><a href="${to(g.href)}">${esc(g.name[lang])}</a></h2>
         <p${g.phoneText ? ' class="not-phone"' : ''}>${esc(g.text[lang])}</p>
         ${g.phoneText ? `<p class="on-phone">${esc(g.phoneText[lang])}</p>` : ''}
         <p class="game-needs not-phone"><svg viewBox="0 0 24 24" aria-hidden="true">${needsIcon(g)}</svg>${esc(g.needs[lang])}</p>

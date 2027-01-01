@@ -42,7 +42,9 @@ onMounted(() => {
       />
     </a>
     <div class="game-in">
-      <h2>{{ game.name[lang] }}</h2>
+      <h2>
+        <a :href="link(game.href)">{{ game.name[lang] }}</a>
+      </h2>
       <p :class="{ 'not-phone': game.phoneText }">{{ game.text[lang] }}</p>
       <p v-if="game.phoneText" class="on-phone">{{ game.phoneText[lang] }}</p>
       <p class="game-needs not-phone">

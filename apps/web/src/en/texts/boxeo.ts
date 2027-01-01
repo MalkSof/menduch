@@ -73,8 +73,18 @@ export default {
   'Ponete adelante de la cámara y sigue.': 'Stand in front of the camera and it goes on.',
   'La Tana': 'Tina',
   'El Toro': 'The Bull',
-  'Boxeo con la cámara: jugá gratis tirando piñas de verdad | Menduch':
+  'Juego de boxeo online gratis, con la cámara | Menduch':
     'Webcam Boxing Game: Throw Real Punches, Free | Menduch',
   'A {0} le': '{0}',
   '¡Pegale!': 'Hit them!',
+  'Cómo se juega': 'How to play',
+  'Juego de boxeo online gratis': 'Free online boxing game',
+  'Te parás frente a la cámara de la compu o del celu y peleás. Si tirás una piña, tu boxeador la tira. Si te tapás la cara con los puños, se cubre. Si te corrés a un lado, esquiva.':
+    'Stand in front of your computer or phone camera and fight. Throw a punch and your boxer throws it. Cover your face with your fists and your boxer blocks. Move to one side to dodge.',
+  'Son tres rounds de 45 segundos. Podés elegir un rival fácil, normal o difícil.':
+    'There are three rounds of 45 seconds. Choose an easy, normal or hard rival.',
+  'Con un amigo, cada uno pelea en su casa. Le mandás el link y listo. Nadie ve tu imagen: viajan solo los movimientos.':
+    'With a friend, each of you fights at home. Just send the link. Nobody sees your picture: only the movements are sent.',
+  '¿No tenés cámara? Jugás tocando la pantalla del celu o con las flechas de la compu.':
+    'No camera? Play by tapping your phone’s screen or with the arrow keys on a computer.',
 } satisfies Dictionary;

@@ -101,7 +101,7 @@ export default {
   'al ping pong': 'ping pong',
   'Tocá la pantalla para pegarle.': 'Tap the screen to hit the ball.',
   'Para pegarle, tocá la pantalla': 'To hit the ball, tap the screen',
-  'Ping pong con el celular como paleta, gratis online | Menduch':
+  'Juego de ping pong online gratis: tu celu es la paleta | Menduch':
     'Play Ping Pong With Your Phone as the Paddle, Free Online | Menduch',
   'Cómo se juega': 'How to play',
   '<b>Varios en una pantalla</b>De 2 a 4, cada uno con su celu':

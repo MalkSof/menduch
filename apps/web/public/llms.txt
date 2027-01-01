@@ -24,6 +24,10 @@
 - [Cómo hicimos Buenos Aires en 3D](https://menduch.com/buenos-aires-en-3d/): qué datos abiertos usa y cómo funciona en el navegador
 - [Las señas del truco](https://menduch.com/senas-del-truco/): las señas de cada carta, con tabla y consejos
 - [Juegos para jugar con amigos](https://menduch.com/juegos-para-jugar-con-amigos/): cómo se invita por link y qué hace falta para cada juego
+- [Juegos de 2 jugadores](https://menduch.com/juegos-de-2-jugadores/): cuáles se juegan en la misma pantalla y cuáles a distancia
+- [Juegos para chicos](https://menduch.com/juegos-para-chicos/): juegos fáciles, con información para los padres
+- [Juegos como la Wii](https://menduch.com/juegos-como-la-wii/): deportes con el celular como control y con la cámara, sin consola
+- [Juegos de deportes](https://menduch.com/juegos-de-deportes/): los seis deportes, cómo se juegan y cómo se gana
 - [Juegos con la cámara](https://menduch.com/juegos-con-camara/): boxeo, tenis y básquet moviendo el cuerpo, y qué pasa con la imagen
 - [Juegos con el celular como control](https://menduch.com/juegos-con-el-celular-como-control/): el celular como paleta, palo de golf, espada o volante
 - [Ajedrez online con un amigo](https://menduch.com/ajedrez-online-con-un-amigo/): cómo armar una partida por link, con reloj y sin registrarse
@@ -50,6 +54,10 @@ Every page has an English copy under https://menduch.com/en/.
 - [Truco with AI](https://menduch.com/en/truco-with-ai/): play an AI or connect your own
 - [Truco with ChatGPT or Claude](https://menduch.com/en/truco-with-chatgpt-and-claude/): step by step
 - [Games to play with friends](https://menduch.com/en/games-to-play-with-friends/): how to invite by link and what each game needs
+- [2 player games](https://menduch.com/en/2-player-games/): which ones work on the same screen and which ones at a distance
+- [Games for kids](https://menduch.com/en/games-for-kids/): easy games, with information for parents
+- [Games like Wii](https://menduch.com/en/games-like-wii/): sports with the phone as the controller and with the camera, no console
+- [Sports games](https://menduch.com/en/sports-games/): the six sports, how to play them and how to win
 - [Webcam games](https://menduch.com/en/webcam-games/): boxing, tennis and basketball by moving your body
 - [Phone as a controller](https://menduch.com/en/phone-as-controller-games/): the phone as a paddle, golf club, sword or steering wheel
 - [Play chess with a friend](https://menduch.com/en/play-chess-with-a-friend/): a game by link, with a clock and no sign-up

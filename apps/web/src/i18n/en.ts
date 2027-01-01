@@ -2,7 +2,7 @@ import type es from './es';
 
 const en: typeof es = {
   home: {
-    title: 'Free games, ready to play',
+    title: 'Free online games, ready to play',
     lead: 'Pick one and press Play. No sign-up and nothing to download.',
     games: 'Games on Menduch',
     play: 'Play',
@@ -38,6 +38,10 @@ const en: typeof es = {
       {
         q: 'Can several of us play on the same screen?',
         a: 'Yes, up to 4. On a computer, or a computer plugged into the TV, press “Play together” and everyone points their phone at the QR code. For now there is ping pong and golf.',
+      },
+      {
+        q: 'Can kids play on their own?',
+        a: 'Yes. We don’t ask for a name or an email, and without an account there is no chat with strangers. The camera picture never leaves the device.',
       },
     ],
   },

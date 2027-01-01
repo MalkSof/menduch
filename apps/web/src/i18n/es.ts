@@ -1,6 +1,6 @@
 export default {
   home: {
-    title: 'Juegos gratis para jugar ya',
+    title: 'Juegos online gratis para jugar ya',
     lead: 'Elegí uno y tocá Jugar. No hay que registrarse ni descargar nada.',
     games: 'Juegos de Menduch',
     play: 'Jugar',
@@ -36,6 +36,10 @@ export default {
       {
         q: '¿Podemos jugar varios en la misma pantalla?',
         a: 'Sí, hasta 4. En una compu, o en una compu enchufada a la tele, tocás “Jugar juntos” y cada uno apunta su celu al QR. Por ahora hay ping pong y golf.',
+      },
+      {
+        q: '¿Los chicos pueden jugar solos?',
+        a: 'Sí. No se pide nombre ni mail, y sin cuenta no hay chat con desconocidos. La imagen de la cámara no sale del aparato.',
       },
     ],
   },

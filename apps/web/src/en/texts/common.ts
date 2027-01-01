@@ -1,6 +1,10 @@
 import type { Dictionary } from '../translate.ts';
 
 export default {
+  'Juegos de 2 jugadores': '2 player games',
+  'Juegos para chicos': 'Games for kids',
+  'Juegos como la Wii': 'Games like Wii',
+  'Juegos de deportes': 'Sports games',
   'IA a tu medida': 'AI made for you',
   'Asistentes que trabajan para tu negocio': 'Assistants that work for your business',
   'Sistemas a medida': 'Custom software',

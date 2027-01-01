@@ -160,6 +160,8 @@ body {
 }
 .game p {
   margin-top: 0.4rem;
+  font-size: 1.1rem;
+  line-height: 1.4;
 }
 .game .game-needs {
   display: flex;
@@ -260,6 +262,18 @@ body {
   display: none;
 }
 @media (pointer: coarse) and (max-width: 860px) {
+  /* On a phone the games go first; what needs another screen or another person, after them. */
+  .home:has(.together) {
+    display: flex;
+    flex-direction: column;
+  }
+  .home .together {
+    order: 1;
+  }
+  .home .home-faq,
+  .home .avisos {
+    order: 2;
+  }
   .home .not-phone,
   .home .game-needs.not-phone {
     display: none;
@@ -341,7 +355,7 @@ body {
 .foot nav a {
   display: block;
   padding: 0.35rem 0;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 .foot a:hover {
   color: #fcd34d;
@@ -349,7 +363,7 @@ body {
 .foot-made {
   max-width: 78rem;
   margin: 1.8rem auto 0;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 /* Advertising out of the games: one quiet line. */
@@ -361,7 +375,7 @@ body {
   margin-top: 2rem;
   border-top: 1px solid #292524;
   padding-top: 0.5rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: #a8a29e;
 }
 .avisos a {

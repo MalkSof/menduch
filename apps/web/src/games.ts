@@ -243,6 +243,10 @@ export const GUIDES: readonly (readonly [href: string, label: Text])[] = [
     '/juegos-para-jugar-con-amigos/',
     { es: 'Juegos para jugar con amigos', en: 'Games to play with friends' },
   ],
+  ['/juegos-de-2-jugadores/', { es: 'Juegos de 2 jugadores', en: '2 player games' }],
+  ['/juegos-para-chicos/', { es: 'Juegos para chicos', en: 'Games for kids' }],
+  ['/juegos-como-la-wii/', { es: 'Juegos como la Wii', en: 'Games like Wii' }],
+  ['/juegos-de-deportes/', { es: 'Juegos de deportes', en: 'Sports games' }],
   ['/juegos-con-camara/', { es: 'Juegos con la cámara', en: 'Webcam games' }],
   [
     '/juegos-con-el-celular-como-control/',
