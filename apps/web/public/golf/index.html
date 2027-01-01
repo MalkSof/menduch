@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Juego de golf online gratis: tu celular es el palo | Menduch</title>
+    <title>Juego de golf online gratis con la cámara | Menduch</title>
     <meta
       name="description"
-      content="Golf gratis en el navegador: escaneás un QR y tu celular es el palo. Solo, con amigos en tu casa o a distancia. Sin descargar nada."
+      content="Golf gratis con la cámara: movés el cuerpo y le pegás a la pelota, en la compu o en el celular. Solo o con amigos, sin descargar nada."
     />
     <link rel="canonical" href="https://menduch.com/golf/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_AR" />
     <meta property="og:site_name" content="Menduch" />
     <meta property="og:url" content="https://menduch.com/golf/" />
-    <meta property="og:title" content="Golf: tu celu es el palo" />
+    <meta property="og:title" content="Golf: pegale moviéndote" />
     <meta
       property="og:description"
-      content="Escaneá el QR, llevá el celu para atrás y pegale. Gratis y sin descargar."
+      content="La cámara ve tu golpe. Jugá en la compu o en el celu, gratis y sin descargar."
     />
     <meta property="og:image" content="https://menduch.com/golf/og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -33,7 +33,7 @@
             "@id": "https://menduch.com/golf/#game",
             "name": "Golf",
             "url": "https://menduch.com/golf/",
-            "description": "Golf gratis en el navegador: escaneás un QR y tu celular es el palo. Solo, con amigos en tu casa o a distancia. Sin descargar nada.",
+            "description": "Golf gratis con la cámara: movés el cuerpo y le pegás a la pelota, en la compu o en el celular. Solo o con amigos, sin descargar nada.",
             "genre": ["Deportes", "Golf"],
             "gamePlatform": ["Navegador web", "Computadora", "Celular"],
             "applicationCategory": "GameApplication",
@@ -101,8 +101,14 @@
           <path d="M40 27v22M40 49l-9 24M40 49l9 24" />
         </g>
         <g id="brazo">
-          <path d="M40 28v19" stroke="#1f5a2c" stroke-width="6" stroke-linecap="round" />
-          <rect x="35.5" y="45" width="9" height="19" rx="2.5" fill="#c8322b" />
+          <path
+            d="M34 28l6 22 6-22"
+            fill="none"
+            stroke="#1f5a2c"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+          <circle cx="40" cy="50" r="5.5" fill="#c8322b" />
         </g>
       </defs>
     </svg>
@@ -111,7 +117,7 @@
     <main id="menu">
       <section class="paso" data-paso="inicio">
         <h1>Golf</h1>
-        <p class="frase">Tu celu es el palo de golf.</p>
+        <p class="frase">Movete y pegale. La cámara te ve.</p>
         <div class="grandes">
           <button class="boton" id="bJugar" type="button">Jugar</button>
           <button class="boton claro" id="bAmigo" type="button">Con un amigo</button>
@@ -125,14 +131,14 @@
               <use href="#cuerpo" />
               <g class="brazo"><use href="#brazo" /></g>
             </svg>
-            Apuntá al piso
+            Juntá las manos
           </li>
           <li>
             <svg viewBox="0 0 80 80" aria-hidden="true">
               <use href="#cuerpo" />
               <g class="brazo atras"><use href="#brazo" /></g>
             </svg>
-            Llevalo atrás
+            Llevalas atrás
           </li>
           <li>
             <svg viewBox="0 0 80 80" aria-hidden="true">
@@ -147,12 +153,12 @@
           <summary>Cómo se juega</summary>
           <h2>Juego de golf online gratis</h2>
           <p>
-            El campo se ve en la compu y tu celu es el palo. Apuntás al piso, lo llevás para atrás
-            hasta la estrella y le pegás.
+            La cámara te ve y tu cuerpo hace el golpe. Juntás las manos abajo, las llevás a un
+            costado hasta la estrella y le pegás. Anda en la compu y en el celu.
           </p>
           <p>
-            En el celu solo también se juega: apretás la pantalla y soltás cuando llega a la
-            estrella.
+            ¿No tenés cámara? Apretás la pantalla o la barra y soltás en la estrella. En la compu,
+            tu celu también puede ser el palo.
           </p>
           <p>
             Son cinco hoyos y gana el que usa menos golpes. El palo y la dirección se eligen solos.
@@ -200,7 +206,7 @@
 
       <section class="paso ficha" data-paso="cuantos" hidden>
         <h2>¿Cuántos juegan?</h2>
-        <p>Se van pasando el celu.</p>
+        <p>Juegan por turnos.</p>
         <div id="cuantos"></div>
         <button class="suelto atras" type="button">Volver</button>
       </section>
@@ -218,6 +224,39 @@
         <p class="frase">Tu amigo te invitó a jugar.</p>
         <div class="grandes">
           <button class="boton" id="bEntrar" type="button">Jugar</button>
+        </div>
+      </section>
+
+      <section class="paso ficha" data-paso="como" hidden>
+        <h2>¿Cómo querés jugar?</h2>
+        <button class="boton" id="conCamara" type="button">Jugar con la cámara</button>
+        <button class="boton claro" id="conCelu" type="button">Usar la cámara del celu</button>
+        <button class="boton claro" id="conPalo" type="button">
+          El celu en la mano<small>Tu celu es el palo</small>
+        </button>
+        <button class="boton claro" id="sinCamara" type="button">Jugar sin cámara</button>
+        <button class="suelto atras" type="button">Volver</button>
+      </section>
+
+      <section class="paso ficha" data-paso="camara" hidden>
+        <h2 id="tCamara" role="status">Prendiendo la cámara</h2>
+        <p id="xCamara"></p>
+        <div id="enlace" hidden>
+          <canvas
+            id="qrCamara"
+            width="328"
+            height="328"
+            role="img"
+            aria-label="Dibujo de cuadraditos para el celu"
+          ></canvas>
+        </div>
+        <div id="verCamara" hidden>
+          <canvas id="espejo" width="640" height="480" aria-hidden="true"></canvas>
+          <div class="medidor" id="pruebaCamara"><i></i><b>★</b></div>
+        </div>
+        <div class="dos">
+          <button class="suelto atras" type="button">Volver</button>
+          <button class="suelto" id="sinCamara2" type="button">Jugar sin cámara</button>
         </div>
       </section>
 
@@ -264,6 +303,7 @@
         <button id="bSonido" type="button">Silenciar</button>
         <button id="bPausa" type="button">Pausa</button>
       </div>
+      <canvas id="mini" width="240" height="180" aria-hidden="true" hidden></canvas>
       <div id="bandera" hidden></div>
       <div id="cartel" role="status"><b></b><span></span></div>
       <div id="abajo">
@@ -289,6 +329,7 @@
         <h2 id="tFin"></h2>
         <p id="xFin"></p>
         <table id="tarjeta"></table>
+        <p id="manoFin" hidden>Levantá una mano para jugar otra vez.</p>
         <button class="boton" id="otra" type="button">Jugar otra vez</button>
         <button class="suelto" id="salir2" type="button">Salir</button>
       </div>

@@ -17,8 +17,8 @@ export default {
     'Motion games like the ones on the Wii, free and with no console: your phone is the paddle, the club or the sword, and the screen is your computer or TV.',
   'Por MalkaDigital · Actualizado el 1 de enero de 2027':
     'By MalkaDigital · Updated January 1, 2027',
-  'Si te gustaba jugar al tenis o al golf moviendo el control, acá podés hacerlo con tu celu. No hace falta una consola ni comprar nada.':
-    'If you liked playing tennis or golf by moving the controller, here you can do it with your phone. You don’t need a console or anything else to buy.',
+  'Si te gustaba jugar al tenis o al golf moviendo el control, acá jugás con el cuerpo y la cámara te ve. No hace falta una consola ni comprar nada.':
+    'If you liked playing tennis or golf by moving the controller, here you play with your body and the camera sees you. You don’t need a console or anything else to buy.',
   'Juego de golf que se juega moviendo el celular': 'A golf game you play by moving your phone',
   'Qué necesitás': 'What you need',
   '<strong>Una pantalla grande:</strong> una compu, o una tele conectada a una compu.':
@@ -34,8 +34,8 @@ export default {
   'Jugar: Ping pong': 'Play: Ping pong',
   Golf: 'Golf',
   'Golf en Menduch': 'Golf on Menduch',
-  'El celu es el palo. Lo llevás para atrás y le pegás. Juegan hasta cuatro.':
-    'Your phone is the club. Take it back and swing. Up to four can play.',
+  'Hacés el golpe con el cuerpo, frente a la cámara, o con el celu como palo. Juegan hasta cuatro.':
+    'Swing with your body in front of the camera, or with your phone as the club. Up to four can play.',
   'Jugar: Golf': 'Play: Golf',
   Esgrima: 'Fencing',
   'Esgrima en Menduch': 'Fencing on Menduch',

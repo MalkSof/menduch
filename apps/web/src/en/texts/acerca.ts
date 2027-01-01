@@ -8,13 +8,13 @@ export default {
   'Qué es Menduch, quién lo hace y cómo se asegura de que ninguna IA haga trampa.':
     'What Menduch is, who makes it and how it makes sure no AI cheats.',
   'Ver los juegos': 'See the games',
-  'Menduch junta juegos argentinos gratis en el navegador: <a>Vuelta Porteña</a>, carreras 3D por Buenos Aires; <a>ping pong, golf y esgrima</a> con el celular en la mano; <a>fútbol, boxeo, básquet y tenis</a> frente a la cámara; y <a>truco</a> y ajedrez. Todos se pueden jugar con un amigo.':
-    'Menduch brings together free games from Argentina in your browser: <a>Vuelta Porteña</a>, 3D racing through Buenos Aires; <a>ping pong, golf and fencing</a> with your phone in your hand; <a>soccer, boxing, basketball and tennis</a> in front of the camera; and <a>truco</a> and chess. You can play all of them with a friend.',
+  'Menduch junta juegos argentinos gratis en el navegador: <a>Vuelta Porteña</a>, carreras 3D por Buenos Aires; <a>esgrima</a> con el celular en la mano; <a>fútbol, boxeo, básquet, tenis, ping pong y golf</a> frente a la cámara; y <a>truco</a> y ajedrez. Todos se pueden jugar con un amigo.':
+    'Menduch brings together free games from Argentina in your browser: <a>Vuelta Porteña</a>, 3D racing through Buenos Aires; <a>fencing</a> with your phone in your hand; <a>soccer, boxing, basketball, tennis, ping pong and golf</a> in front of the camera; and <a>truco</a> and chess. You can play all of them with a friend.',
   'Qué podés hacer': 'What you can do',
   'Correr en <a>Vuelta Porteña</a> por quince barrios de Buenos Aires, solo o con amigos.':
     'Race in <a>Vuelta Porteña</a> through fifteen neighborhoods of Buenos Aires, alone or with friends.',
-  'Jugar al <a>ping pong</a> contra la máquina o con un amigo: la mesa se ve en la compu y le pegás moviendo el celu.':
-    'Play <a>ping pong</a> against the computer or a friend: you see the table on the computer and hit the ball by moving your phone.',
+  'Jugar al <a>ping pong</a> contra la máquina o con un amigo: la cámara te ve y tu mano es la paleta.':
+    'Play <a>ping pong</a> against the computer or a friend: the camera sees you and your hand is the paddle.',
   'Jugar un mano a mano de <a>truco</a> sin registrarte: tirás las cartas vos, o le decís a una IA cómo jugar y le das órdenes durante la mano.':
     'Play <a>truco</a> one against one with no sign-up: play the cards yourself, or tell an AI how to play and give it orders during the hand.',
   'Conectar tu propia IA (Claude, ChatGPT o cualquier agente que hable MCP) y dirigirla desde tu chat. El paso a paso está en <a>cómo jugar al truco con ChatGPT o Claude</a>.':

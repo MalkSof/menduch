@@ -52,17 +52,17 @@ export default {
   'El codo': 'The Bend',
   'La isla': 'The Island',
   'El largo': 'The Long One',
-  'Golf gratis en el navegador: escaneás un QR y tu celular es el palo. Solo, con amigos en tu casa o a distancia. Sin descargar nada.':
-    'Free golf game in your browser: scan a QR code and your phone becomes the club. Play alone, with friends at home or far away. Nothing to download.',
-  'Golf: tu celu es el palo': 'Golf: your phone is the club',
-  'Escaneá el QR, llevá el celu para atrás y pegale. Gratis y sin descargar.':
-    'Scan the QR code, take your phone back and swing. Free, nothing to download.',
+  'Golf gratis con la cámara: movés el cuerpo y le pegás a la pelota, en la compu o en el celular. Solo o con amigos, sin descargar nada.':
+    'Free golf game with your camera: move your body and hit the ball, on a computer or a phone. Play alone or with friends, nothing to download.',
+  'Golf: pegale moviéndote': 'Golf: swing with your body',
+  'La cámara ve tu golpe. Jugá en la compu o en el celu, gratis y sin descargar.':
+    'The camera sees your swing. Play on a computer or a phone, free, nothing to download.',
   Golf: 'Golf',
-  'Tu celu es el palo de golf.': 'Your phone is the golf club.',
-  'Apuntá al piso': 'Point at the floor',
-  'Llevalo atrás': 'Take it back',
+  'Movete y pegale. La cámara te ve.': 'Move and swing. The camera sees you.',
+  'Juntá las manos': 'Join your hands',
+  'Llevalas atrás': 'Take them back',
   '¿Cuántos juegan?': 'How many players?',
-  'Se van pasando el celu.': 'You pass the phone around.',
+  'Juegan por turnos.': 'You take turns.',
   'Mandáselo por mensaje. Cuando lo abra, empiezan.':
     'Send it in a message. When they open it, you start.',
   'Apuntá la cámara del celu a este dibujo de cuadraditos y abrí el link.':
@@ -125,22 +125,43 @@ export default {
   'Meta: {0}': 'Goal: {0}',
   'Un poco fuerte': 'A little too strong',
   'Un poco despacio': 'A little too soft',
-  'Apretá la pantalla y soltá en la estrella.': 'Hold the screen and let go at the star.',
   'al golf': 'golf',
   '¡De un solo golpe!': 'Hole in one!',
   '¡Buenísimo!': 'Amazing!',
-  'Juego de golf online gratis: tu celular es el palo | Menduch':
-    'Golf Game With Your Phone as the Club, Free Online | Menduch',
+  'Juego de golf online gratis con la cámara | Menduch':
+    'Free Online Golf Game With Your Camera | Menduch',
   'Varios en una pantalla<small>De 2 a 4, cada uno con su celu</small>':
     'Several players on one screen<small>2 to 4, each with their own phone</small>',
   'Cómo se juega': 'How to play',
   'Juego de golf online gratis': 'Free online golf game',
-  'El campo se ve en la compu y tu celu es el palo. Apuntás al piso, lo llevás para atrás hasta la estrella y le pegás.':
-    'The course is on the computer and your phone is the club. Point it at the floor, take it back to the star and swing.',
-  'En el celu solo también se juega: apretás la pantalla y soltás cuando llega a la estrella.':
-    'It also works on just a phone: press the screen and let go when it reaches the star.',
+  'La cámara te ve y tu cuerpo hace el golpe. Juntás las manos abajo, las llevás a un costado hasta la estrella y le pegás. Anda en la compu y en el celu.':
+    'The camera sees you and your body makes the swing. Join your hands low, take them to one side up to the star and swing. It works on computers and phones.',
+  '¿No tenés cámara? Apretás la pantalla o la barra y soltás en la estrella. En la compu, tu celu también puede ser el palo.':
+    'No camera? Hold the screen or the space bar and let go at the star. On a computer, your phone can also be the club.',
   'Son cinco hoyos y gana el que usa menos golpes. El palo y la dirección se eligen solos.':
     'There are five holes and the fewest strokes wins. The club and the direction are chosen for you.',
   'Juegan de uno a cuatro en la misma pantalla, o con un amigo a distancia, un golpe cada uno.':
     'One to four people play on the same screen, or play a friend far away, one stroke each.',
+  'Jugar con la cámara': 'Play with the camera',
+  'Usar la cámara del celu': 'Use the phone’s camera',
+  'El celu en la mano<small>Tu celu es el palo</small>':
+    'Phone in your hand<small>Your phone is the club</small>',
+  'Jugar sin cámara': 'Play without a camera',
+  'Ya casi': 'Almost there',
+  'La primera vez tarda un ratito.': 'The first time takes a little while.',
+  'Apuntá la cámara del celu acá': 'Point your phone’s camera here',
+  'Después dejalo parado, mirándote.': 'Then leave it standing, looking at you.',
+  'La estrella marca hasta dónde.': 'The star shows how far.',
+  'No te veo. Ponete frente a la cámara': 'I can’t see you. Stand in front of the camera',
+  'Alejate un paso': 'Take one step back',
+  'Llevá las manos a un costado, hasta la estrella': 'Take your hands to one side, up to the star',
+  'Juntá las manos abajo y quedate quieto': 'Join your hands low and stay still',
+  'Te pasaste de la estrella': 'You went past the star',
+  'No llegaste a la estrella': 'You didn’t reach the star',
+  'Ahora empieza el juego.': 'The game starts now.',
+  'Probá otra vez.': 'Try again.',
+  'Ponete frente a la cámara y levantá una mano': 'Stand in front of the camera and raise a hand',
+  'Para seguir, levantá una mano.': 'To keep playing, raise a hand.',
+  'Levantá una mano para jugar otra vez.': 'Raise a hand to play again.',
+  Golpes: 'Shots',
 } satisfies Dictionary;

@@ -3,8 +3,8 @@ import type { Dictionary } from '../translate.ts';
 export default {
   'Juegos con cámara web gratis: jugá moviendo el cuerpo | Menduch':
     'Free Webcam Games: Play by Moving Your Body | Menduch',
-  'Fútbol, boxeo, tenis y básquet gratis en el navegador que se juegan con la cámara de la compu o del celular. Movés el cuerpo y el juego te sigue. Sin descargar nada.':
-    'Free soccer, boxing, tennis and basketball games in your browser that you play with your computer or phone camera. You move and the game follows you. Nothing to download.',
+  'Fútbol, boxeo, tenis, básquet, ping pong y golf gratis, con la cámara de la compu o del celular. Movés el cuerpo y el juego te sigue. Sin descargar nada.':
+    'Free soccer, boxing, tennis, basketball, ping pong and golf, played with your computer or phone camera. You move and the game follows you. Nothing to download.',
   'Juegos con la cámara: jugá moviendo el cuerpo': 'Webcam games: play by moving your body',
   '¿Qué hago si la cámara no prende?': 'What do I do if the camera doesn’t turn on?',
   'Tocá el dibujito que está al lado de la dirección, buscá "Cámara" y elegí "Permitir". Después recargá la página.':
@@ -17,7 +17,12 @@ export default {
     'Yes. Tap “With a friend” and send them the link. In soccer, tennis, basketball and ping pong you can also both play in front of the same screen.',
   'Estos juegos usan la cámara de la compu o del celular para ver cómo te movés. No hace falta un control ni descargar nada: te parás enfrente, tocás "Permitir" y jugás.':
     'These games use the camera of your computer or phone to see how you move. You don’t need a controller or a download: stand in front of it, tap “Allow” and play.',
-  'Los cuatro juegos con cámara': 'The four webcam games',
+  'Los juegos con cámara': 'The webcam games',
+  'Golf con la cámara': 'Webcam golf',
+  'Golf con la cámara en Menduch': 'Webcam golf on Menduch',
+  'Jugar: Golf con la cámara': 'Play: Webcam golf',
+  'Juntás las manos abajo, las llevás a un costado y le pegás. Cuanto más atrás, más lejos va. Son cinco hoyos y sirve para diestros y para zurdos.':
+    'Join your hands low, take them to one side and swing. The further back, the further it goes. There are five holes, and it works for right-handed and left-handed players.',
   'Boxeo con la cámara': 'Webcam boxing',
   'Boxeo con la cámara en Menduch': 'Webcam boxing on Menduch',
   'Tirás piñas al aire y tu boxeador pega. Si te tapás la cara con los puños, te cubrís. Son tres rounds de 45 segundos contra un rival fácil, uno normal o uno difícil.':

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain module
 import * as swing from '../public/golf/swing.js';
 // @ts-expect-error plain module
+import { Cuerpo } from '../public/golf/cuerpo.js';
+// @ts-expect-error plain module
 import * as fisica from '../public/golf/fisica.js';
 // @ts-expect-error plain module
 import { CANCHA, suelo } from '../public/golf/hoyos.js';
@@ -76,6 +78,111 @@ describe('swings from the gyroscope', () => {
   it('lets them change their mind, and needs the phone to point at the floor', () => {
     expect(play({ back: 1.2, down: 3 })).toEqual([]);
     expect(play({ back: 1.4, up: { x: 0, y: 0.8, z: 0.6 } })).toEqual([]);
+  });
+});
+
+/**
+ * Somebody in front of the camera: hands together and down, taken `back` radians to one side and
+ * swung to the other. The points tremble as the detector's do, and there are `fps` pictures a second.
+ */
+function swingBody(o: {
+  back: number;
+  down?: number;
+  side?: 1 | -1;
+  short?: boolean;
+  fps?: number;
+  apart?: boolean;
+  over?: boolean;
+}) {
+  const hits: number[] = [];
+  const c = new Cuerpo((g: { fuerza: number }) => hits.push(g.fuerza));
+  c.corto = o.short ?? false;
+  const phases = new Set<number>();
+  const ms = 1000 / (o.fps ?? 30);
+  const down = o.down ?? 0.35;
+  let seed = 7;
+  const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 0.012;
+  let t = 0;
+  const show = (a: number) => {
+    const at = (x: number, y: number) => ({ x: x + noise(), y: y + noise(), z: 0, v: 0.9 });
+    const hx = 0.65 + Math.sin(a) * 0.3;
+    const hy = 0.35 + Math.cos(a) * 0.3;
+    const gap = o.apart ? 0.18 : 0.02;
+    c.muestra({
+      t: (t += ms),
+      p: {
+        nariz: at(0.65, 0.22),
+        hombroI: at(0.55, 0.35),
+        hombroD: at(0.75, 0.35),
+        manoI: at(hx - gap, hy),
+        manoD: at(hx + gap, hy),
+        caderaI: at(0.59, 0.65),
+        caderaD: at(0.71, 0.65),
+      },
+    });
+    phases.add(c.fase);
+  };
+  const side = o.side ?? 1;
+  const run = (s: number, f: (k: number) => number) => {
+    for (let k = 0; k < 1; k += ms / 1000 / s) show(f(k) * side);
+  };
+  const ease = (k: number) => (1 - Math.cos(Math.PI * k)) / 2;
+  run(0.7, () => 0);
+  run(0.9, (k) => o.back * ease(k));
+  run(0.5, () => o.back);
+  if (o.over) run(0.9, (k) => o.back + (2 * Math.PI - o.back) * ease(k));
+  else {
+    run(down * 2, (k) => o.back * (1 - 2 * ease(k)));
+    run(0.8, (k) => -o.back * (1 - ease(k)));
+  }
+  run(0.7, () => 0);
+  return { hits, phases, c };
+}
+
+describe('swings in front of the camera', () => {
+  it('reads how far back the hands went, once, on both sides and with few pictures', () => {
+    for (const side of [1, -1] as const) {
+      for (const fps of [12, 20, 30, 60]) {
+        for (const back of [0.7, 1.2, 1.7]) {
+          const { hits } = swingBody({ back, side, fps });
+          expect(hits, `${back} ${side} ${fps}`).toHaveLength(1);
+          expect(Math.abs(hits[0]! - back / 2.1)).toBeLessThan(0.06);
+        }
+      }
+    }
+  });
+  it('takes a gentle putt, but only with the putter', () => {
+    const { hits } = swingBody({ back: 0.3, down: 0.5, short: true });
+    expect(hits).toHaveLength(1);
+    expect(Math.abs(hits[0]! - 0.2)).toBeLessThan(0.06);
+    expect(swingBody({ back: 0.3, down: 0.5 }).hits).toEqual([]);
+  });
+  it('lets them change their mind, and does not take other movements for a swing', () => {
+    expect(swingBody({ back: 1.2, down: 2.5 }).hits).toEqual([]);
+    expect(swingBody({ back: 1.5, apart: true }).hits).toEqual([]);
+    expect(swingBody({ back: 1.5, over: true }).hits).toEqual([]);
+  });
+  it('is ready again after each swing', () => {
+    expect(swingBody({ back: 1.5 }).c.fase).toBe(swing.LISTO);
+  });
+  it('knows a raised hand, and somebody who left', () => {
+    const { c } = swingBody({ back: 1.5 });
+    const t = c.t as number;
+    const p = (x: number, y: number) => ({ x, y, z: 0, v: 1 });
+    const body = {
+      nariz: p(0.65, 0.22),
+      hombroI: p(0.55, 0.35),
+      hombroD: p(0.75, 0.35),
+      manoI: p(0.5, 0.1),
+      manoD: p(0.75, 0.65),
+      caderaI: p(0.59, 0.65),
+      caderaD: p(0.71, 0.65),
+    };
+    for (let i = 1; i <= 30; i++) c.muestra({ t: t + i * 33, p: body });
+    expect(c.arribaHace(t + 990)).toBeGreaterThan(900);
+    expect(c.falta).toBeNull();
+    c.muestra({ t: t + 2500, p: null });
+    expect(c.falta).toBe('nadie');
   });
 });
 

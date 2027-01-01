@@ -44,8 +44,8 @@ export default {
   'Jugar: Ping pong': 'Play: Ping pong',
   Golf: 'Golf',
   'Golf en Menduch': 'Golf on Menduch',
-  'Apretá, esperá a que llegue a la estrella y soltá. Son cinco hoyos.':
-    'Press, wait until it reaches the star and let go. There are five holes.',
+  'Juntá las manos, llevalas hasta la estrella y pegale. Son cinco hoyos.':
+    'Join your hands, take them to the star and swing. There are five holes.',
   'Jugar: Golf': 'Play: Golf',
   'Para jugar con un amigo': 'To play with a friend',
   'Tocá <strong>Con un amigo</strong> y mandale el link. En <a>juegos de 2 jugadores</a> está cuáles se juegan en la misma pantalla.':
