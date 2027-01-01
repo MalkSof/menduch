@@ -364,4 +364,60 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/together/" />
     <lastmod>2026-12-31</lastmod>
   </url>
+  <url>
+    <loc>https://menduch.com/juegos-de-2-jugadores/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/juegos-de-2-jugadores/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/2-player-games/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/2-player-games/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://menduch.com/en/2-player-games/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/juegos-de-2-jugadores/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/2-player-games/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/2-player-games/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://menduch.com/juegos-para-chicos/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/juegos-para-chicos/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/games-for-kids/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/games-for-kids/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://menduch.com/en/games-for-kids/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/juegos-para-chicos/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/games-for-kids/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/games-for-kids/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://menduch.com/juegos-como-la-wii/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/juegos-como-la-wii/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/games-like-wii/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/games-like-wii/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://menduch.com/en/games-like-wii/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/juegos-como-la-wii/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/games-like-wii/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/games-like-wii/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://menduch.com/juegos-de-deportes/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/juegos-de-deportes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/sports-games/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/sports-games/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://menduch.com/en/sports-games/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://menduch.com/juegos-de-deportes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://menduch.com/en/sports-games/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://menduch.com/en/sports-games/" />
+    <lastmod>2027-01-01</lastmod>
+  </url>
 </urlset>

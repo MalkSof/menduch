@@ -129,8 +129,18 @@ export default {
   'al golf': 'golf',
   '¡De un solo golpe!': 'Hole in one!',
   '¡Buenísimo!': 'Amazing!',
-  'Golf con el celular como palo, gratis y sin descargar | Menduch':
+  'Juego de golf online gratis: tu celular es el palo | Menduch':
     'Golf Game With Your Phone as the Club, Free Online | Menduch',
   'Varios en una pantalla<small>De 2 a 4, cada uno con su celu</small>':
     'Several players on one screen<small>2 to 4, each with their own phone</small>',
+  'Cómo se juega': 'How to play',
+  'Juego de golf online gratis': 'Free online golf game',
+  'El campo se ve en la compu y tu celu es el palo. Apuntás al piso, lo llevás para atrás hasta la estrella y le pegás.':
+    'The course is on the computer and your phone is the club. Point it at the floor, take it back to the star and swing.',
+  'En el celu solo también se juega: apretás la pantalla y soltás cuando llega a la estrella.':
+    'It also works on just a phone: press the screen and let go when it reaches the star.',
+  'Son cinco hoyos y gana el que usa menos golpes. El palo y la dirección se eligen solos.':
+    'There are five holes and the fewest strokes wins. The club and the direction are chosen for you.',
+  'Juegan de uno a cuatro en la misma pantalla, o con un amigo a distancia, un golpe cada uno.':
+    'One to four people play on the same screen, or play a friend far away, one stroke each.',
 } satisfies Dictionary;

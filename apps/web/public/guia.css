@@ -9,7 +9,7 @@ body {
   background: #0c0a09;
   color: #e7e5e4;
   font:
-    17px/1.65 Inter,
+    18px/1.65 Inter,
     system-ui,
     -apple-system,
     'Segoe UI',
@@ -102,7 +102,7 @@ td {
 }
 th {
   color: #a8a29e;
-  font-size: 13px;
+  font-size: 16px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -110,14 +110,14 @@ nav.rel {
   margin-top: 40px;
   padding-top: 18px;
   border-top: 1px solid #292524;
-  font-size: 15px;
+  font-size: 17px;
 }
 footer {
   border-top: 1px solid #1c1917;
   text-align: center;
   padding: 18px;
-  color: #78716c;
-  font-size: 13px;
+  color: #a8a29e;
+  font-size: 16px;
 }
 footer a {
   color: #d6d3d1;
@@ -125,7 +125,7 @@ footer a {
 .byline {
   margin: -0.2em 0 1.2em;
   color: #a8a29e;
-  font-size: 14px;
+  font-size: 16px;
 }
 /* Links people tap on a phone: at least 24px tall. */
 nav.rel a,
@@ -167,7 +167,7 @@ main video {
 .calles,
 .fuente {
   color: #a8a29e;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* Advertising out of the games: one quiet line. */
@@ -179,7 +179,7 @@ main video {
   margin-top: 2rem;
   border-top: 1px solid #292524;
   padding-top: 0.5rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: #a8a29e;
 }
 .avisos a {

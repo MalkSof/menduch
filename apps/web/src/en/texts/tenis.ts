@@ -78,9 +78,19 @@ export default {
   'Para allá →': 'That way →',
   '← Para allá': '← That way',
   '¡Ahora!': 'Now!',
-  'Tenis con la cámara: jugá gratis con tu cuerpo | Menduch':
+  'Juego de tenis online gratis, con la cámara | Menduch':
     'Webcam Tennis Game: Play Free With Your Body | Menduch',
   der: 'der',
   izq: 'izq',
   ve: 've',
+  'Cómo se juega': 'How to play',
+  'Juego de tenis online gratis': 'Free online tennis game',
+  'La cámara te sigue y tu brazo es la raqueta. Te movés a los costados para llegar a la pelota y le pegás. Sirve para diestros y para zurdos.':
+    'The camera follows you and your arm is the racket. Move from side to side to reach the ball, and hit it. It works for right-handed and left-handed players.',
+  'Gana el primero que llega a 7 puntos. Hay un rival fácil, uno normal y uno difícil.':
+    'The first to 7 points wins. There is an easy rival, a normal one and a hard one.',
+  'Con un amigo pueden partir la pantalla en dos o jugar cada uno en su casa, con un link.':
+    'With a friend, split the screen in two or play each at home, with a link.',
+  '¿No tenés cámara? Jugás deslizando el dedo en el celu o con el teclado de la compu.':
+    'No camera? Play by sliding your finger on a phone or with a computer keyboard.',
 } satisfies Dictionary;

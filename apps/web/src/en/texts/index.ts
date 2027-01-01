@@ -14,6 +14,10 @@ import juegoDeCarrerasBuenosAires from './juego-de-carreras-buenos-aires.ts';
 import juegosConCamara from './juegos-con-camara.ts';
 import juegosConElCelularComoControl from './juegos-con-el-celular-como-control.ts';
 import juegosParaJugarConAmigos from './juegos-para-jugar-con-amigos.ts';
+import juegosDe2Jugadores from './juegos-de-2-jugadores.ts';
+import juegosParaChicos from './juegos-para-chicos.ts';
+import juegosComoLaWii from './juegos-como-la-wii.ts';
+import juegosDeDeportes from './juegos-de-deportes.ts';
 import juntos from './juntos.ts';
 import pingPong from './ping-pong.ts';
 import pingPongConElCelular from './ping-pong-con-el-celular.ts';
@@ -41,6 +45,10 @@ export const TEXTS: Readonly<Record<string, Dictionary>> = {
   'juegos-con-camara': juegosConCamara,
   'juegos-con-el-celular-como-control': juegosConElCelularComoControl,
   'juegos-para-jugar-con-amigos': juegosParaJugarConAmigos,
+  'juegos-de-2-jugadores': juegosDe2Jugadores,
+  'juegos-para-chicos': juegosParaChicos,
+  'juegos-como-la-wii': juegosComoLaWii,
+  'juegos-de-deportes': juegosDeDeportes,
   juntos,
   'ping-pong': pingPong,
   'ping-pong-con-el-celular': pingPongConElCelular,

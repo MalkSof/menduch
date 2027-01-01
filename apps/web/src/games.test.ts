@@ -49,6 +49,11 @@ describe('the list of games', () => {
     expect(read('public/sitemap.xml')).toContain(`<loc>https://menduch.com${href}</loc>`);
   });
 
+  it('can prove to indexnow.org that the site is ours', () => {
+    const key = /key = '(\w+)'/.exec(read('../../scripts/indexnow.mjs'))?.[1] ?? '';
+    expect(read(`public/${key}.txt`)).toBe(key);
+  });
+
   it('fills every mark of index.html, with valid structured data', () => {
     expect(shell).not.toContain('<!--part:');
     const data = [...shell.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];

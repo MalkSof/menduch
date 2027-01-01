@@ -1,0 +1,42 @@
+/* "How to play" at the foot of a game's menu: folded, for whoever wants to read more. */
+.saber {
+  max-width: 640px;
+  border-radius: 14px;
+  background: #0b0f17e6;
+  color: #fff;
+  font:
+    500 19px/1.5 Archivo,
+    system-ui,
+    sans-serif;
+  text-align: left;
+}
+.saber summary {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.saber summary::before {
+  content: '?';
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid;
+  border-radius: 50%;
+  font-size: 18px;
+}
+.saber h2 {
+  margin: 4px 20px 10px;
+  color: #ffd75a;
+  font-size: 26px;
+  line-height: 1.15;
+}
+.saber p {
+  margin: 0 20px 14px;
+  color: #fff;
+  font-size: 19px;
+}

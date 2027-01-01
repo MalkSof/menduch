@@ -87,7 +87,7 @@ export default {
   'si nuevo': 'si nuevo',
   '{0} de {1}': '{0} of {1}',
   'a la esgrima': 'fencing',
-  'Esgrima con el celular como espada, juego gratis | Menduch':
+  'Juego de espadas online gratis: el celular es la espada | Menduch':
     'Sword Fighting Game With Your Phone as the Sword, Free | Menduch',
   '<b>Flecha para arriba</b>Pega de arriba.': '<b>Up arrow</b>Strikes from above.',
   '<b>Flecha al costado</b>Pega de costado.': '<b>Side arrow</b>Strikes from the side.',
@@ -95,4 +95,14 @@ export default {
   tu: 'tu',
   '¡Te tocó! Era con la espada acostada': 'They hit you! Hold the sword flat for that one',
   '¡Te tocó! Era con la espada parada': 'They hit you! Hold the sword up for that one',
+  'Cómo se juega': 'How to play',
+  'Juego de espadas online gratis': 'Free online sword game',
+  'El duelo se ve en la compu y tu celu es la espada. La movés para pegar y la cruzás para taparte.':
+    'The duel is on the computer and your phone is the sword. Swing it to strike and hold it across to block.',
+  'Gana el primero que llega a cinco toques. Hay un rival fácil, uno normal y uno difícil.':
+    'The first to five touches wins. There is an easy rival, a normal one and a hard one.',
+  'Con un amigo pueden jugar en la misma pantalla, cada uno con su celu, o a distancia con un link.':
+    'With a friend, play on the same screen, each with a phone, or far apart with a link.',
+  'Hace falta una compu para ver el juego. Sin celu, se puede jugar con el teclado.':
+    'You need a computer to see the game. Without a phone, you can play with the keyboard.',
 } satisfies Dictionary;

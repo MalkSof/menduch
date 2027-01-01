@@ -3,7 +3,7 @@ import type { Dictionary } from '../translate.ts';
 export default {
   puntos: 'points',
   BÁSQUET: 'HOOPS',
-  'Básquet con la cámara: tirá moviendo los brazos, gratis | Menduch':
+  'Juego de básquet online gratis, con la cámara | Menduch':
     'Webcam Basketball Game: Shoot With Your Arms, Free | Menduch',
   'Juego de básquet gratis en el navegador que usa la cámara: levantás los brazos y tirás al aro, movés la pelota y te cubrís del defensor. Sin descargar nada.':
     'Free basketball game in your browser that uses your camera: raise your arms to shoot, move the ball and keep it from the defender. Nothing to download.',
@@ -84,4 +84,14 @@ export default {
   'El Ropero': 'The Tower',
   segundos: 'seconds',
   've {0}': 've {0}',
+  'Cómo se juega': 'How to play',
+  'Juego de básquet online gratis': 'Free online basketball game',
+  'La cámara ve tus brazos. Los levantás y la pelota sale para el aro. Cuando el defensor te la quiere sacar, la llevás al otro lado.':
+    'The camera sees your arms. Raise them and the ball flies to the hoop. When the defender tries to take it, move it to the other side.',
+  'Cada partido dura un minuto. Hay un rival fácil, uno normal y uno difícil.':
+    'Each game takes one minute. There is an easy rival, a normal one and a hard one.',
+  'Con un amigo pueden jugar en la misma pantalla o cada uno en su casa, con un link.':
+    'With a friend, play on the same screen or each at home, with a link.',
+  '¿No tenés cámara? Jugás con los botones de la pantalla o con las flechas y la barra de la compu.':
+    'No camera? Play with the buttons on the screen, or with the arrow keys and the space bar on a computer.',
 } satisfies Dictionary;
