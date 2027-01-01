@@ -1,21 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { hrefIn, ICONS, needsIcon, PHONE_GROUPS, type Game } from '../games';
+import { hrefIn, needsOf, type Game } from '../games';
 import { link, locale as lang } from '../lib/locale';
 
 /** One game on the home page. home-html.ts writes the same markup for index.html. */
-const props = defineProps<{ game: Game; first?: boolean }>();
+defineProps<{ game: Game; first?: boolean }>();
 const { t } = useI18n();
-
-/** The clip starts after the picture is up, and never for people who asked for less motion or data. */
-const clip = ref('');
-const playing = ref(false);
-onMounted(() => {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-  if (props.game.clip && !still && !connection?.saveData) clip.value = props.game.clip;
-});
 </script>
 
 <template>
@@ -30,33 +20,21 @@ onMounted(() => {
         :fetchpriority="first ? 'high' : undefined"
         :loading="first ? undefined : 'lazy'"
       />
-      <video
-        v-if="clip"
-        :src="clip"
-        :class="{ on: playing }"
-        autoplay
-        muted
-        loop
-        playsinline
-        @playing="playing = true"
-      />
     </a>
     <div class="game-in">
-      <h2>
+      <p
+        v-for="(need, on) in needsOf(game)"
+        :key="on"
+        class="game-needs"
+        :class="on === 'phone' ? 'on-phone' : 'not-phone'"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" v-html="need.icon" />{{ need.label[lang] }}
+      </p>
+      <h3>
         <a :href="link(game.href)">{{ game.name[lang] }}</a>
-      </h2>
+      </h3>
       <p :class="{ 'not-phone': game.phoneText }">{{ game.text[lang] }}</p>
       <p v-if="game.phoneText" class="on-phone">{{ game.phoneText[lang] }}</p>
-      <p class="game-needs not-phone">
-        <svg viewBox="0 0 24 24" aria-hidden="true" v-html="needsIcon(game)" />{{
-          game.needs[lang]
-        }}
-      </p>
-      <p class="game-needs on-phone">
-        <svg viewBox="0 0 24 24" aria-hidden="true" v-html="ICONS[game.phone]" />{{
-          PHONE_GROUPS[game.phone].needs[lang]
-        }}
-      </p>
       <div class="game-go">
         <a
           class="go"

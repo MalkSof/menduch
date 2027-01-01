@@ -1,13 +1,15 @@
 import {
+  columnsFor,
   GAMES,
   GUIDES,
   hrefIn,
-  ICONS,
-  needsIcon,
-  PHONE_GROUPS,
-  phoneGroup,
+  needsOf,
+  SECTIONS,
+  type Game,
   type Locale,
+  type Needs,
 } from './games.ts';
+import { STEP_ICONS, STEP_PHONE_ICON } from './home-steps.ts';
 import en from './i18n/en.ts';
 import es from './i18n/es.ts';
 
@@ -38,41 +40,62 @@ const faqHtml = (faq: readonly { q: string; a: string }[]) =>
     .map(({ q, a }) => `<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`)
     .join('')}</dl>`;
 
+const svg = (size: number, icon: string, where = '') =>
+  `<svg${where} viewBox="0 0 ${size} ${size}" aria-hidden="true">${icon}</svg>`;
+/** One text for computers and another for phones. */
+const both = (computer: string, phone: string) =>
+  `<span class="not-phone">${esc(computer)}</span> <span class="on-phone">${esc(phone)}</span>`;
+
 /** The parts of one language. */
 function partsIn(lang: Locale): Record<string, () => string> {
   const t = lang === 'en' ? en : es;
   const to = (href: string) => hrefIn(lang, href);
 
-  function groupHtml(i: number): string {
-    const group = phoneGroup(i);
-    return group ? `<p class="game-group on-phone">${esc(group[lang])}</p>` : '';
-  }
+  const needs = (need: Needs, where: string) =>
+    `<p class="game-needs ${where}">${svg(24, need.icon)}${esc(need.label[lang])}</p>`;
 
-  function gameCards(): string {
-    return GAMES.map(
-      (g, i) => `${groupHtml(i)}<article class="game game-${g.phone}" style="--game: ${g.color}">
-      <a class="game-pic" href="${to(g.href)}" tabindex="-1" aria-hidden="true"><img src="${to(g.image)}" alt="" width="1200" height="750" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} /></a>
+  const card = (g: Game, first = false) =>
+    `<article class="game game-${g.phone}" style="--game: ${g.color}">
+      <a class="game-pic" href="${to(g.href)}" tabindex="-1" aria-hidden="true"><img src="${to(g.image)}" alt="" width="1200" height="750" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} /></a>
       <div class="game-in">
-        <h2><a href="${to(g.href)}">${esc(g.name[lang])}</a></h2>
+        ${needs(needsOf(g).computer, 'not-phone')}${needs(needsOf(g).phone, 'on-phone')}
+        <h3><a href="${to(g.href)}">${esc(g.name[lang])}</a></h3>
         <p${g.phoneText ? ' class="not-phone"' : ''}>${esc(g.text[lang])}</p>
         ${g.phoneText ? `<p class="on-phone">${esc(g.phoneText[lang])}</p>` : ''}
-        <p class="game-needs not-phone"><svg viewBox="0 0 24 24" aria-hidden="true">${needsIcon(g)}</svg>${esc(g.needs[lang])}</p>
-        <p class="game-needs on-phone"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[g.phone]}</svg>${esc(PHONE_GROUPS[g.phone].needs[lang])}</p>
         <div class="game-go">
           <a class="go" href="${to(g.href)}" aria-label="${esc(`${t.home.play}: ${g.name[lang]}`)}">${esc(t.home.play)}</a>
           ${g.phone === 'computer' ? `<a class="go-alt on-phone" href="${to(g.href)}">${esc(t.home.look)}</a>` : ''}
           ${g.friendHref ? `<a class="go-alt" href="${to(g.friendHref)}" aria-label="${esc(`${t.home.friend}: ${g.name[lang]}`)}">${esc(t.home.friend)}</a>` : ''}
         </div>
       </div>
-    </article>`,
-    ).join('\n');
-  }
+    </article>`;
+
+  const steps = () =>
+    STEP_ICONS.map((icon, i) =>
+      i === 0
+        ? `<li>${svg(64, icon, ' class="not-phone"')}${svg(64, STEP_PHONE_ICON, ' class="on-phone"')}${both(t.home.steps[0] ?? '', t.home.stepPhone)}</li>`
+        : `<li>${svg(64, icon)}<span>${esc(t.home.steps[i] ?? '')}</span></li>`,
+    ).join('');
+
+  const more = () =>
+    SECTIONS.more
+      .map(
+        (g, i, all) =>
+          `${g.phone === 'computer' && all[i - 1]?.phone !== 'computer' ? `<h2 class="game-group on-phone">${esc(t.home.computerPhone)}</h2>` : ''}${card(g)}`,
+      )
+      .join('\n');
 
   const homeBody = () => `<div class="home">
   <header class="home-top"><h1>${esc(t.home.title)}</h1><p>${esc(t.home.lead)}</p></header>
-  <section class="together"><div><h2>${esc(t.home.together)}</h2><p class="not-phone">${esc(t.home.togetherText)}</p><p class="on-phone">${esc(t.home.togetherPhone)}</p></div><a class="go" href="${to('/juntos/')}"><span class="not-phone">${esc(t.home.togetherGo)}</span><span class="on-phone">${esc(t.home.togetherPhoneGo)}</span></a></section>
-  <section class="together online"><div><h2>${esc(t.home.online)}</h2><p>${esc(t.home.onlineText)}</p></div><a class="go" href="${to('/ping-pong/')}?online">${esc(t.home.onlineGo)}</a></section>
-  <section class="games" aria-label="${esc(t.home.games)}">${gameCards()}</section>
+  <section class="with-camera"><h2>${both(t.home.camera, t.home.cameraPhone)}</h2><ol class="steps">${steps()}</ol>
+  <div class="games" style="--cols: ${columnsFor(SECTIONS.camera.length)}">${SECTIONS.camera.map((g, i) => card(g, i === 0)).join('\n')}</div>
+  <p class="camera-note">${esc(t.home.private)} ${both(t.home.noCamera, t.home.noCameraPhone)}</p></section>
+  <section><h2>${both(t.home.more, t.home.morePhone)}</h2><div class="games" style="--cols: ${columnsFor(SECTIONS.more.length)}">${more()}</div></section>
+  <section><h2>${esc(t.home.withOthers)}</h2><div class="others">
+    <article class="invite"><h3>${esc(t.home.invite)}</h3><p>${esc(t.home.inviteText)}</p><a class="go" href="https://wa.me/?text=${encodeURIComponent(`${t.home.inviteMessage} ${SITE}${to('/')}`)}">${esc(t.home.inviteGo)}</a></article>
+    <article><h3>${esc(t.home.together)}</h3><p class="not-phone">${esc(t.home.togetherText)}</p><p class="on-phone">${esc(t.home.togetherPhone)}</p><a class="go" href="${to('/juntos/')}">${both(t.home.togetherGo, t.home.togetherPhoneGo)}</a></article>
+    <article class="online"><h3>${esc(t.home.online)}</h3><p>${esc(t.home.onlineText)}</p><a class="go" href="${to('/ping-pong/')}?online">${esc(t.home.onlineGo)}</a></article>
+  </div></section>
   <section class="home-faq"><h2>${esc(t.home.faqTitle)}</h2>${faqHtml(t.home.faq)}</section>
 </div>`;
 

@@ -2,13 +2,30 @@ import type es from './es';
 
 const en: typeof es = {
   home: {
-    title: 'Free online games, ready to play',
-    lead: 'Pick one and press Play. No sign-up and nothing to download.',
+    title: 'Free online games: your body is the controller',
+    lead: 'The camera sees you and you play by moving, like on the Wii. No sign-up and nothing to download.',
     games: 'Games on Menduch',
+    camera: 'With the camera',
+    cameraPhone: 'On this phone, with the camera',
+    steps: ['Turn on the camera', 'Take two steps back', 'Move!'],
+    stepPhone: 'Stand your phone up',
+    private: 'Nobody sees you: the picture never leaves your phone or computer.',
+    noCamera: 'No camera? You can still play.',
+    noCameraPhone: 'Rather not use the camera? Play by touch.',
+    more: 'More games',
+    morePhone: 'On this phone, by touch',
+    computerPhone: 'This one needs a computer',
     play: 'Play',
     friend: 'With a friend',
     look: 'Take a look',
     together: 'Several players on one screen',
+    withOthers: 'Play with others',
+    invite: 'Invite a friend',
+    inviteText: 'In any game, press “With a friend” and send them the link. Or send them the site.',
+    inviteGo: 'Send Menduch',
+    inviteMessage:
+      'Look at these games: the camera sees you and you play by moving. Free, nothing to download.',
+    inviteCopied: 'Link copied!',
     togetherText: 'Up to 4 players, each with their own phone. Like a game console.',
     togetherPhone: 'Open menduch.com on a computer and play together, a phone each.',
     togetherGo: 'Play together',
@@ -25,11 +42,11 @@ const en: typeof es = {
       },
       {
         q: 'What do I need?',
-        a: 'Each game says it on its card. A phone or a computer is almost always enough. There is nothing to buy.',
+        a: 'Each game says it over its picture. A phone or a computer is almost always enough. There is nothing to buy.',
       },
       {
         q: 'Which games can I play with just my phone?',
-        a: 'Almost all of them. Vuelta Porteña, ping pong, golf and truco are played by touching the screen. Soccer, boxing, basketball and tennis use the phone camera or touch. Fencing also needs a computer.',
+        a: 'Almost all of them. Soccer, boxing, basketball and tennis use the phone camera or touch. Vuelta Porteña, ping pong, golf and truco are played by touching the screen. Fencing also needs a computer.',
       },
       {
         q: 'How do I play with a friend?',
