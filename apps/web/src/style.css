@@ -76,57 +76,63 @@ body {
   font-size: 1.1rem;
   color: #d6d3d1;
 }
-.together {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  margin-top: 1.6rem;
-  border-radius: 1.1rem;
-  background: #1c4f86;
-  padding: 1.3rem 1.5rem;
-  color: #fff;
-}
-.together.online {
-  margin-top: 0.9rem;
-  background: #5b3a93;
-}
-.together > div {
-  flex: 1 1 18rem;
-}
-.together h2 {
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
+.home > section > h2 {
+  margin-top: 2.6rem;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
   font-weight: 900;
   line-height: 1.1;
 }
-.together p {
-  margin-top: 0.35rem;
-  font-size: 1.15rem;
+/* What only Menduch has: it goes first and on its own colour. */
+.with-camera {
+  margin-top: 1.6rem;
+  border-radius: 1.4rem;
+  background: #2b2350;
+  padding: 1.5rem;
 }
-.together .go {
-  flex: 0 1 auto;
-  min-height: 64px;
-  font-size: 1.3rem;
+.home > .with-camera > h2 {
+  margin-top: 0;
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2.5rem;
+  margin-top: 0.9rem;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.steps svg {
+  flex: none;
+  width: 3.6rem;
+  fill: none;
+  stroke: #f2c14b;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.camera-note {
+  margin-top: 1.1rem;
+  font-size: 1.05rem;
+  color: #e7e5e4;
 }
 .games {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-top: 1.6rem;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 1.1rem;
+  margin-top: 1.1rem;
 }
 .game {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border-radius: 1rem;
   background: var(--game);
   color: #fff;
-}
-.game-pic {
-  position: relative;
-  display: block;
-  overflow: hidden;
 }
 .game-pic img {
   display: block;
@@ -135,63 +141,97 @@ body {
   aspect-ratio: 8 / 5;
   object-fit: cover;
 }
-.game-pic video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-.game-pic video.on {
-  opacity: 1;
-}
 .game-in {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 1.1rem 1.2rem 1.4rem;
+  padding: 0.9rem 1rem 1.1rem;
 }
-.game h2 {
-  font-size: 1.75rem;
+.game h3,
+.others h3 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
   font-weight: 900;
   line-height: 1.1;
 }
 .game p {
-  margin-top: 0.4rem;
-  font-size: 1.1rem;
-  line-height: 1.4;
+  margin: 0.35rem 0 0.9rem;
+  font-size: 1.05rem;
+  line-height: 1.35;
 }
+/* What it takes to play, over the picture. */
 .game .game-needs {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.1rem;
-  font-weight: 600;
+  gap: 0.35rem;
+  margin: 0;
+  border-radius: 99px;
+  background: #1c1917;
+  padding: 0.25rem 0.7rem 0.25rem 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.game-camera .game-needs {
+  background: #f2c14b;
+  color: #1a0d10;
 }
 .game-needs svg {
   flex: none;
-  width: 1.6rem;
+  width: 1.4rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 .game-group {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1.15;
-}
-.game-group:not(:first-child) {
+  grid-column: 1 / -1;
   margin-top: 1.2rem;
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1.1;
 }
 .game-go {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+.game .go,
+.game .go-alt {
+  padding-inline: 0.8rem;
+}
+.others {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.1rem;
+  margin-top: 1.1rem;
+}
+.others article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 1rem;
+  background: #1c4f86;
+  padding: 1.2rem 1.3rem 1.3rem;
+}
+.others .invite {
+  background: #1c6b45;
+}
+.others .online {
+  background: #5b3a93;
+}
+.others p {
+  margin: 0.4rem 0 1rem;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+.others .go {
+  flex: none;
+  min-height: 56px;
   margin-top: auto;
 }
 .go,
@@ -231,28 +271,58 @@ body {
   outline: 3px solid #74acdf;
   outline-offset: 3px;
 }
-@media (min-width: 1200px) {
+@media (max-width: 1099px) {
   .games {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .game .go,
-  .game .go-alt {
-    padding-inline: 0.9rem;
-    font-size: 1.05rem;
-  }
-}
-@media (max-width: 999px) {
-  .games {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .game:first-child {
-    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   }
 }
 @media (max-width: 640px) {
   .home {
-    padding-top: 1.4rem;
+    padding: 1.3rem 0.75rem 3rem;
   }
+  .with-camera {
+    margin-inline: -0.75rem;
+    border-radius: 0;
+    padding: 1.2rem 0.75rem;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .steps li {
+    flex-direction: column;
+    gap: 0.3rem;
+    text-align: center;
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+  /* Two by two, to see every game without scrolling for long. */
+  .games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  .game-in {
+    padding: 0.7rem 0.7rem 0.8rem;
+  }
+  .game h3 {
+    font-size: 1.35rem;
+  }
+  .game p {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .game .game-needs {
+    top: 0.35rem;
+    left: 0.35rem;
+  }
+  .game .go,
+  .game .go-alt {
+    flex: 1 1 100%;
+    padding-inline: 0.4rem;
+  }
+}
+@media (max-width: 339px) {
   .games {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -262,37 +332,29 @@ body {
   display: none;
 }
 @media (pointer: coarse) and (max-width: 860px) {
-  /* On a phone the games go first; what needs another screen or another person, after them. */
-  .home:has(.together) {
-    display: flex;
-    flex-direction: column;
-  }
-  .home .together {
-    order: 1;
-  }
-  .home .home-faq,
-  .home .avisos {
-    order: 2;
-  }
   .home .not-phone,
   .home .game-needs.not-phone {
     display: none;
   }
   .home .on-phone {
-    display: block;
+    display: revert;
   }
   .home .game-needs.on-phone {
     display: flex;
   }
-  .game-group {
+  .home .go-alt.on-phone {
+    display: inline-flex;
+  }
+  /* Not for this phone: it looks switched off, and takes the whole row. */
+  .game-computer {
     grid-column: 1 / -1;
+  }
+  .game-computer .game-pic {
+    filter: grayscale(0.8) brightness(0.7);
   }
   .game-computer .go,
   .game-computer .go-alt:not(.on-phone) {
     display: none;
-  }
-  .home .go-alt.on-phone {
-    display: inline-flex;
   }
 }
 .home-faq {
