@@ -1,6 +1,7 @@
 // The player on the screen: does with the club what you do with the phone. It is one of the people of
 // the ping pong club, with both hands on a club and their feet still.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { entrar, vestir } from '../comun/gente.js';
 import { PERSONAS, Persona } from '../ping-pong/persona.js';
 import { malla, mate } from '../ping-pong/piezas.js';
 
@@ -41,7 +42,7 @@ export class Golfista extends Persona {
     this.lugar = new T.Group();
     this.g.rotation.y = Math.PI / 2;
     this.g.position.x = -SEPARA * this.p.talla;
-    this.lugar.add(this.g);
+    void entrar(vestir(this, this.p.modelo, ['puno', 'puno']), () => this.lugar.add(this.g));
     this.a = 0;
     this.pego = Infinity;
     this.mover(1, 0, { atras: 0, mira: null });
@@ -91,6 +92,23 @@ export class Golfista extends Persona {
     const agarre = izq.mano.clone().add(der.mano).multiplyScalar(0.5);
     this.palo.position.copy(agarre);
     this.palo.quaternion.setFromUnitVectors(ARRIBA, dir);
+    if (this.buena) {
+      // Fists round the grip, one palm towards the other.
+      for (const [b, l] of [
+        [der, 1],
+        [izq, -1],
+      ]) {
+        const palma = V(l, 0, 0.25).addScaledVector(dir, -dir.x * l - dir.z * 0.25);
+        palma.normalize();
+        b.puno.quaternion.setFromRotationMatrix(
+          new T.Matrix4().makeBasis(dir.clone().cross(palma), dir, palma),
+        );
+      }
+      let cara = { boca: 0.1, enojo: 0.35, pena: 0, ojos: 0.85 };
+      if (this.pego < 0.4) cara = { boca: 0.6, enojo: 0.8, pena: 0, ojos: 0.9 };
+      else if (mira) cara = { boca: 0.35, enojo: 0, pena: 0, ojos: 1 };
+      this.buena.seguir(dt, cara);
+    }
 
     let bola = { x: BOLA.x, y: BOLA.y, z: BOLA.z };
     if (mira) {

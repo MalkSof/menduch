@@ -1,10 +1,14 @@
 // The ground of a hole and what stands on it. The grass, sand and water are painted by the graphics
 // card from the same ellipses the ball uses, so the edges stay sharp however close the camera gets.
+// The sky, the trees and the house are pictures made in Blender (apps/web/scripts/graficos/campo.py).
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { carteles } from '../comun/carteles.js';
-import { lienzo, malla, mate } from '../ping-pong/piezas.js';
+import { fotografia, pintada, revelar } from '../comun/lugar.js';
+import { textura } from '../comun/modelo.js';
+import { malla, mate } from '../ping-pong/piezas.js';
 import { ANCHO, BORDE, alto, casaDe } from './hoyos.js';
 
+const CARPETA = '/assets/golf/modelos';
 const MAX = 6;
 const PINTA = /* glsl */ `
   uniform vec2 uCam[${MAX}];
@@ -12,6 +16,8 @@ const PINTA = /* glsl */ `
   uniform vec4 uAgua[${MAX}];
   uniform vec4 uGreen, uIsla;
   uniform float uT;
+  uniform sampler2D uGrano;
+  uniform float uHay;
   varying vec3 vP;
   float azar(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
   float ruido(vec2 p) {
@@ -41,14 +47,14 @@ const PINTA = /* glsl */ `
     c *= 0.72 + fino * 0.56;
     c = mix(c, vec3(0.40, 0.36, 0.17), smoothstep(${BORDE - 2}.0, ${BORDE + 30}.0, d) * 0.75);
     float raya = smoothstep(-0.12, 0.12, sin(p.y * 0.52)) * 0.5 + 0.5;
-    vec3 corto = mix(vec3(0.22, 0.42, 0.10), vec3(0.31, 0.52, 0.14), raya) * (0.86 + fino * 0.28);
+    vec3 corto = mix(vec3(0.25, 0.42, 0.13), vec3(0.34, 0.51, 0.18), raya) * (0.86 + fino * 0.28);
     float fw = min(d - ${ANCHO}.0, length(p) - 3.4);
     if (uIsla.z > 0.0) fw = min(fw, orilla(uIsla, p));
     c = mix(c, corto, dentro(fw));
     float g = orilla(uGreen, p);
     c = mix(c, vec3(0.27, 0.50, 0.15) * (0.9 + fino * 0.2), dentro(g - 1.3));
     float cuadro = step(0.0, sin(p.x * 1.6)) * 0.5 + step(0.0, sin(p.y * 1.6)) * 0.5;
-    c = mix(c, mix(vec3(0.33, 0.61, 0.22), vec3(0.38, 0.67, 0.26), cuadro) * (0.94 + fino * 0.12), dentro(g));
+    c = mix(c, mix(vec3(0.35, 0.57, 0.24), vec3(0.40, 0.63, 0.28), cuadro) * (0.94 + fino * 0.12), dentro(g));
     float agua = 1e5, arena = 1e5;
     for (int i = 0; i < ${MAX}; i++) {
       if (uAgua[i].z > 0.0) agua = min(agua, orilla(uAgua[i], p));
@@ -56,6 +62,12 @@ const PINTA = /* glsl */ `
     }
     if (uIsla.z > 0.0) agua = max(agua, -orilla(uIsla, p));
     agua = max(agua, -g);
+    // Blades of grass, from close up.
+    vec3 hebra = texture2D(uGrano, p / 1.3).rgb * 2.0;
+    vec3 manto = texture2D(uGrano, p / 7.1).rgb * 2.0;
+    float cerca = 1.0 - smoothstep(12.0, 60.0, lejos);
+    float corta = dentro(g);
+    c *= mix(vec3(1.0), mix(manto, hebra, cerca * 0.75), uHay * mix(0.8, 0.45, corta));
     c = mix(c, vec3(0.36, 0.29, 0.17), dentro(agua - 0.5));
     vec2 o = p * 0.7 + vec2(uT * 0.25, uT * 0.18);
     float onda = ruido(o) + ruido(o * 2.3 - uT * 0.3) * 0.5;
@@ -74,6 +86,23 @@ const llenar = (lista, de) =>
 
 const v4 = (e) => new T.Vector4(...e);
 
+// Every hole uses the same pictures: they come once and stay.
+const fotos = {};
+const foto = (ruta) => (fotos[ruta] ??= textura(ruta));
+/** Without a picture, that thing is simply not there. */
+async function cuando(viene, sigue) {
+  try {
+    sigue(await viene);
+  } catch {
+    // Nothing to put.
+  }
+}
+async function hierba() {
+  const t = await (fotos.hierba ??= textura('/assets/futbol/modelos/pasto-1.webp', false));
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  return t;
+}
+
 function pisar(h, reloj) {
   const xs = h.camino.map((c) => c[0]);
   const zs = h.camino.map((c) => c[1]);
@@ -90,9 +119,17 @@ function pisar(h, reloj) {
   for (let i = 0; i < p.count; i++) p.setY(i, alto(h, p.getX(i), p.getZ(i)));
   geo.computeVertexNormals();
   const mat = new T.MeshLambertMaterial();
+  const grano = { value: null };
+  const hay = { value: 0 };
+  cuando(hierba(), (t) => {
+    grano.value = t;
+    hay.value = 1;
+  });
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
       uT: reloj,
+      uGrano: grano,
+      uHay: hay,
       // A shorter path repeats its last point.
       uCam: {
         value: Array.from(
@@ -118,108 +155,104 @@ function pisar(h, reloj) {
 }
 
 // ---------------------------------------------------------------- trees
-/** A lumpy ball of leaves. */
-function copa(semilla) {
-  const g = new T.IcosahedronGeometry(1, 3);
-  const p = g.attributes.position;
-  const v = new T.Vector3();
-  const color = [];
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i);
-    const n =
-      Math.sin(v.x * 5 + semilla) * Math.sin(v.y * 6 + semilla * 2) * Math.sin(v.z * 5 - semilla);
-    const fino = Math.sin(v.x * 17 + semilla) * Math.sin(v.y * 15) * Math.sin(v.z * 19);
-    const luz = 0.5 + v.y * 0.3 + n * 0.3 + fino * 0.25;
-    v.multiplyScalar(1 + n * 0.22 + fino * 0.1);
-    p.setXYZ(i, v.x, v.y, v.z);
-    color.push(luz, luz, luz);
-  }
-  g.setAttribute('color', new T.Float32BufferAttribute(color, 3));
-  g.computeVertexNormals();
-  return g;
-}
-function pino() {
-  const pts = [];
-  for (let i = 0; i < 5; i++) {
-    const y = i / 5;
-    pts.push(new T.Vector2((1 - y) * 0.98, y * 2 - 1), new T.Vector2((1 - y) * 0.6, y * 2 - 0.68));
-  }
-  pts.push(new T.Vector2(0.001, 1));
-  const g = new T.LatheGeometry(pts, 14);
-  const p = g.attributes.position;
-  g.setAttribute(
-    'color',
-    new T.Float32BufferAttribute(
-      Array.from({ length: p.count }, (_, i) => Array(3).fill(i % 2 ? 0.5 : 0.95)).flat(),
-      3,
-    ),
-  );
-  return g;
-}
-// Kinds: eucalyptus, pine and ombú. Each blob is [x, y, z, width, height] in shares of the tree.
+// Eucalyptus, pine and ombú: metres each picture is wide and high, and how tall that tree is counted.
 const CLASES = [
-  {
-    tono: '#6f8f5a',
-    tronco: ['#b9ab97', 0.09],
-    copas: [
-      [0, 0.8, 0, 0.75, 0.2],
-      [0.4, 0.62, 0.2, 0.62, 0.15],
-      [-0.42, 0.56, -0.15, 0.6, 0.16],
-      [0.05, 0.42, 0.3, 0.5, 0.12],
-    ],
-  },
-  { tono: '#2f5c34', tronco: ['#5b4030', 0.1], copas: [[0, 0.56, 0, 1, 0.44]], pino: true },
-  {
-    tono: '#4b7a30',
-    tronco: ['#7a6248', 0.17],
-    copas: [
-      [0, 0.72, 0, 0.8, 0.28],
-      [0.5, 0.56, 0.25, 0.58, 0.22],
-      [-0.5, 0.58, 0.1, 0.6, 0.23],
-      [0.05, 0.54, -0.5, 0.6, 0.22],
-    ],
-  },
+  [11.12, 13.9, 14],
+  [7.6, 9.5, 9],
+  [10.2, 12.75, 8],
 ];
+const SOMBRA = [0.61, -0.55]; // how far a shadow goes for each metre of height, as the sun falls
+const NIEBLA = `
+  #include <colorspace_fragment>
+  #include <fog_fragment>`;
+
+/** Flat pictures that stand on the grass and turn to whoever looks, and their shadows. */
 function arbolar(h, grupo) {
-  const m = new T.Matrix4();
-  const q = new T.Quaternion();
-  const eje = new T.Vector3(0, 1, 0);
-  CLASES.forEach((c, tipo) => {
-    const son = h.arboles.filter((a) => a[4] === tipo);
-    if (!son.length) return;
-    const tronco = new T.InstancedMesh(
-      new T.CylinderGeometry(0.6, 1, 1, 8).translate(0, 0.5, 0),
-      mate(c.tronco[0]),
-      son.length,
-    );
-    const hojas = new T.InstancedMesh(
-      c.pino ? pino() : copa(tipo + 1),
-      new T.MeshLambertMaterial({ vertexColors: true }),
-      son.length * c.copas.length,
-    );
-    const tono = new T.Color();
-    son.forEach(([x, z, r, alt], i) => {
-      const y = alto(h, x, z) - 0.2;
-      q.setFromAxisAngle(eje, x * 3 + z);
-      m.compose(
-        new T.Vector3(x, y, z),
-        q,
-        new T.Vector3(r * c.tronco[1], alt * 0.7, r * c.tronco[1]),
-      );
-      tronco.setMatrixAt(i, m);
-      c.copas.forEach(([cx, cy, cz, w, a], j) => {
-        const d = new T.Vector3(cx * r, cy * alt, cz * r).applyQuaternion(q);
-        m.compose(d.add(new T.Vector3(x, y, z)), q, new T.Vector3(w * r, a * alt, w * r));
-        const n = i * c.copas.length + j;
-        hojas.setMatrixAt(n, m);
-        tono.set(c.tono).offsetHSL(Math.sin(i * 7) * 0.02, 0, Math.sin(i * 5 + j) * 0.05);
-        hojas.setColorAt(n, tono);
-      });
+  const n = h.arboles.length;
+  const donde = new Float32Array(n * 4); // where, and which of the pictures
+  const talla = new Float32Array(n * 3); // how wide, how high, how lit
+  h.arboles.forEach(([x, z, , alt, tipo], i) => {
+    const [w, a, mide] = CLASES[tipo];
+    const k = alt / mide;
+    const otro = Math.sin(x * 12.9 + z * 4.1) > 0 ? 1 : 0;
+    donde.set([x, alto(h, x, z), z, tipo + otro * 3], i * 4);
+    // Some of them looking the other way.
+    const giro = Math.sin(x * 3.3 - z) > 0 ? 1 : -1;
+    talla.set([w * k * giro, a * k, 0.96 + Math.sin(i * 5.3) * 0.12], i * 3);
+  });
+  const armarlos = (geo, vertexShader, fragmentShader, extra) => {
+    const g = new T.InstancedBufferGeometry();
+    g.index = geo.index;
+    g.attributes = { ...geo.attributes };
+    g.setAttribute('donde', new T.InstancedBufferAttribute(donde, 4));
+    g.setAttribute('talla', new T.InstancedBufferAttribute(talla, 3));
+    g.instanceCount = n;
+    const m = new T.ShaderMaterial({
+      uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), foto: { value: null } },
+      vertexShader: `
+        attribute vec4 donde;
+        attribute vec3 talla;
+        varying vec2 vUv;
+        varying vec2 vCelda;
+        varying float vLuz;
+        #include <fog_pars_vertex>
+        void main() {
+          ${vertexShader}
+          vec4 mvPosition = viewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mvPosition;
+          vLuz = talla.z;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `
+        uniform sampler2D foto;
+        varying vec2 vUv;
+        varying vec2 vCelda;
+        varying float vLuz;
+        #include <fog_pars_fragment>
+        void main() {
+          ${fragmentShader}
+          ${NIEBLA}
+        }`,
+      fog: true,
+      toneMapped: false,
+      ...extra,
     });
-    for (const x of [tronco, hojas]) {
-      x.castShadow = true;
-      grupo.add(x);
-    }
+    const o = new T.Mesh(g, m);
+    o.frustumCulled = false;
+    grupo.add(o);
+    return o;
+  };
+  armarlos(
+    new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2),
+    `float r = abs(talla.x) * 0.36;
+     vec3 p = donde.xyz + vec3(position.x * r, 0.12, position.z * r);
+     p.xz += vec2(${SOMBRA[0]}, ${SOMBRA[1]}) * (talla.y * 0.35 + position.x * r * 0.5 - position.z * r * 0.5);
+     p += (cameraPosition - p) * 0.03; // never under the grass
+     vUv = position.xz;`,
+    `float d = length(vUv);
+     if (d > 1.0) discard;
+     gl_FragColor = vec4(0.03, 0.07, 0.02, 0.5 * (1.0 - smoothstep(0.35, 1.0, d)));`,
+    { transparent: true, depthWrite: false },
+  );
+  const copas = armarlos(
+    new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+    `vec2 a = normalize(cameraPosition.xz - donde.xz);
+     vec3 p = donde.xyz + vec3(a.y, 0.0, -a.x) * position.x * talla.x;
+     p.y += position.y * talla.y - 0.25;
+     vUv = vec2(uv.x, 1.0 - uv.y);
+     vCelda = vec2(mod(donde.w, 3.0), floor(donde.w / 3.0));`,
+    `vec2 q = (vCelda + clamp(vUv, 0.004, 0.996)) / vec2(3.0, 2.0);
+     vec4 c = texture2D(foto, q);
+     // From far away the pictures get blurred and the thin leaves would vanish.
+     float w = max(fwidth(vUv.x) * 512.0, 1.0);
+     if (c.a * (1.0 + log2(w) * 0.25) < 0.5) discard;
+     gl_FragColor = vec4(c.rgb * vLuz, 1.0);`,
+    { side: T.DoubleSide },
+  );
+  copas.visible = false;
+  cuando(foto(`${CARPETA}/arboles-1.webp`), (t) => {
+    copas.material.uniforms.foto.value = t;
+    copas.visible = true;
   });
 }
 
@@ -251,34 +284,25 @@ function bandera(h) {
   return g;
 }
 
-/** The club house, behind the green: a verandah, a red roof and the name painted on the front. */
+/** The club house, behind the green: a picture, because it is only seen from the front. */
 function casa(h) {
-  const g = new T.Group();
   const { x, z, dx, dz } = casaDe(h);
-  g.position.set(x, alto(h, x, z) - 0.6, z);
-  g.rotation.y = Math.atan2(-dx, -dz);
-  const cal = mate('#f3ead6');
-  g.add(malla(new T.BoxGeometry(24, 7, 9), cal, 0, 3.5, 0));
-  const techo = new T.CylinderGeometry(0.01, 8.2, 4, 4, 1).rotateY(Math.PI / 4);
-  const t = malla(techo, mate('#a63c2a'), 0, 8.9, 0);
-  t.scale.set(2.4, 1, 1.05);
-  g.add(t, malla(new T.BoxGeometry(26, 0.3, 4), mate('#a63c2a'), 0, 3.6, 6));
-  for (let i = -3; i <= 3; i++) {
-    g.add(malla(new T.CylinderGeometry(0.16, 0.16, 3.5, 10), cal, i * 4, 1.75, 7.6));
-    if (i) g.add(malla(new T.BoxGeometry(1.5, 1.9, 0.1), mate('#2c5a4a'), i * 3.3, 1.6, 4.55));
-  }
-  g.add(malla(new T.BoxGeometry(2, 2.8, 0.1), mate('#5a3a22'), 0, 1.4, 4.55));
-  const cartel = lienzo(1024, 160, (c, w, a) => {
-    c.fillStyle = '#1f5a46';
-    c.fillRect(0, 0, w, a);
-    c.fillStyle = '#f6ecd2';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = '104px "Alfa Slab One", Georgia, serif';
-    c.fillText('CLUB MENDUCH', w / 2, a / 2 + 6);
+  const m = new T.MeshBasicMaterial({ alphaTest: 0.5, toneMapped: false });
+  const c = new T.Mesh(new T.PlaneGeometry(34, 17), m);
+  const { uv } = c.geometry.attributes;
+  for (let i = 0; i < 4; i++) uv.setY(i, 1 - uv.getY(i));
+  c.rotation.y = Math.atan2(-dx, -dz);
+  // At the front of where it stands.
+  const [fx, fz] = [x - dx * 6, z - dz * 6];
+  c.position.set(fx, alto(h, fx, fz) + 7.9, fz);
+  c.visible = false;
+  cuando(foto(`${CARPETA}/casa-1.webp`), (t) => {
+    m.map = t;
+    m.userData.queda = true;
+    m.needsUpdate = true;
+    c.visible = true;
   });
-  g.add(malla(new T.PlaneGeometry(14, 2.2), mate('#fff', { map: cartel }), 0, 5.5, 4.56));
-  return g;
+  return c;
 }
 
 /** The advertisers: at both sides of the way out of the tee, and between the green and the house. */
@@ -307,79 +331,14 @@ function avisos(h, g) {
   }
 }
 
-/** Sky and mountains, on a drum that goes along with the camera. */
+/** Sky and mountains all around: a photograph on a ball that goes along with the camera. */
 export function cielo() {
-  const tela = lienzo(4096, 1024, (c, w, a) => {
-    const g = c.createLinearGradient(0, 0, 0, a * 0.8);
-    g.addColorStop(0, '#2f7fc4');
-    g.addColorStop(0.6, '#8cc3e6');
-    g.addColorStop(1, '#dcebea');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, a);
-    let s = 9;
-    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 26; i++) {
-      const x = r() * w;
-      const y = a * (0.14 + r() * 0.38);
-      const largo = 60 + r() * 170;
-      for (let k = 0; k < 26; k++) {
-        const px = x + (r() - 0.5) * largo * 2;
-        const py = y - r() * 26 * (1 - Math.abs(px - x) / largo);
-        const rr = 14 + r() * 30;
-        const n = c.createRadialGradient(px, py, 0, px, py, rr);
-        n.addColorStop(0, '#ffffff60');
-        n.addColorStop(1, '#ffffff00');
-        c.fillStyle = n;
-        c.fillRect(px - rr, py - rr, rr * 2, rr * 2);
-      }
-    }
-    // The mountains, two ranges: whole waves only, so both ends of the canvas meet.
-    const cordon = (base, alt, sem, color, nieve) => {
-      const y = (x) => {
-        const u = (x / w) * Math.PI * 2;
-        let v = 0;
-        for (const [f, p] of [
-          [5, 1],
-          [11, 0.6],
-          [23, 0.42],
-          [47, 0.24],
-          [97, 0.12],
-        ])
-          v += (1 - Math.abs(Math.sin((u * f) / 2 + sem * f))) * p;
-        return base - v * alt;
-      };
-      const tono = c.createLinearGradient(0, base - alt * 2.2, 0, base + 20);
-      tono.addColorStop(0, color[0]);
-      tono.addColorStop(1, color[1]);
-      for (let x = 0; x < w; x += 2) {
-        const p = y(x);
-        c.fillStyle = tono;
-        c.fillRect(x, p, 2, a - p);
-        if (!nieve || p > nieve) continue;
-        // Snow runs further down some gullies than others.
-        const canal = Math.abs(Math.sin(x * 0.11) + Math.sin(x * 0.047 + 2) * 0.8) / 1.8;
-        c.fillStyle = '#f4f8fa';
-        c.fillRect(x, p, 2, (nieve - p) * (0.45 + 0.55 * canal));
-      }
-    };
-    cordon(a * 0.8, 78, 1.3, ['#6f8ba6', '#b4cad8'], a * 0.7);
-    cordon(a * 0.84, 34, 4.1, ['#5f7f6a', '#7d9478'], 0);
-    c.fillStyle = '#7d9478';
-    c.fillRect(0, a * 0.83, w, a * 0.17);
-  });
-  tela.wrapS = T.RepeatWrapping;
-  const m = new T.Mesh(
-    new T.CylinderGeometry(900, 900, 700, 64, 1, true),
-    new T.MeshBasicMaterial({
-      map: tela,
-      side: T.BackSide,
-      fog: false,
-      depthWrite: false,
-      toneMapped: false,
-    }),
-  );
-  m.position.y = 222;
-  m.renderOrder = -1;
+  const lejos = fotografia({ ojo: [0, 0, 0], lon: [-180, 180], lat: [-4, 50] });
+  lejos.depthWrite = lejos.depthTest = false;
+  const m = new T.Mesh(pintada(new T.SphereGeometry(600, 32, 16), '#8fbfe0'), lejos);
+  m.frustumCulled = false;
+  m.renderOrder = -10;
+  revelar(lejos, `${CARPETA}/cielo-1.webp`).catch(() => null);
   return m;
 }
 
@@ -400,7 +359,7 @@ export function desarmar(g) {
   g.traverse((o) => {
     o.geometry?.dispose();
     for (const m of [o.material].flat()) {
-      m?.map?.dispose();
+      if (!m?.userData.queda) m?.map?.dispose(); // the picture of the house is for every hole
       m?.dispose();
     }
     o.dispose?.();

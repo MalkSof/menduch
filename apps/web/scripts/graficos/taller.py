@@ -129,7 +129,7 @@ def ajustar(s, n, exp=1.35):
 
 
 def panorama(s, ruta, ancho, lon, lat, desde, giro=0.0):
-    c = bpy.data.cameras.new("c"); c.type = "PANO"; c.panorama_type = "EQUIRECTANGULAR"
+    c = bpy.data.cameras.new("c"); c.type = "PANO"; c.panorama_type = "EQUIRECTANGULAR"; c.clip_end = 1e5
     c.longitude_min, c.longitude_max = [math.radians(v) for v in lon]; c.latitude_min, c.latitude_max = [math.radians(v) for v in lat]
     o = bpy.data.objects.new("c", c); s.collection.objects.link(o); o.location = B(*desde); o.rotation_euler = (math.pi / 2, 0, giro); s.camera = o
     s.render.resolution_x = ancho; s.render.resolution_y = round(ancho * (lat[1] - lat[0]) / (lon[1] - lon[0]))

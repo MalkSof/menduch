@@ -1,5 +1,6 @@
 // What you see: the hole, the player, the ball and the camera that goes after it.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { Ritmo } from '../comun/ritmo.js';
 import { malla, mate } from '../ping-pong/piezas.js';
 import { alto } from './hoyos.js';
 import { Golfista } from './golfista.js';
@@ -11,17 +12,21 @@ const ESTELA = 90;
 
 export class Escena {
   constructor(canvas) {
-    const r = (this.r = new T.WebGLRenderer({ canvas, antialias: true }));
+    const r = (this.r = new T.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+    }));
     r.shadowMap.enabled = true;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.1;
     const s = (this.s = new T.Scene());
     s.background = new T.Color('#2f7fc4');
-    s.fog = new T.Fog('#c3d9e0', 160, 780);
+    s.fog = new T.Fog('#b4cfdf', 140, 900);
     this.c = new T.PerspectiveCamera(46, 1, 0.1, 1400);
     this.reloj = { value: 0 };
     this.cielo = cielo();
-    s.add(this.cielo, new T.HemisphereLight('#dcefff', '#6f7a48', 2.1));
+    s.add(this.cielo, new T.HemisphereLight('#dcefff', '#7f8a58', 1.9));
     this.sol = new T.DirectionalLight('#fff0d2', 3);
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(2048, 2048);
@@ -95,11 +100,12 @@ export class Escena {
     this.t = 0;
     this.gente = [];
     this.vestir(0);
+    this.ritmo = new Ritmo(() => this.medir());
     this.medir();
     addEventListener('resize', () => this.medir());
   }
   medir() {
-    this.r.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    this.r.setPixelRatio(this.ritmo.px);
     this.r.setSize(innerWidth, innerHeight, false);
     this.c.aspect = innerWidth / innerHeight;
     this.c.fov = this.c.aspect < 1 ? 62 : 46;
@@ -177,9 +183,8 @@ export class Escena {
     const foco = enMano || fase === 'vuela' ? bola : this.mira;
     this.sol.target.position.set(Math.round(foco.x), 0, Math.round(foco.z));
     this.sol.position.copy(this.sol.target.position).add(V(-38, 62, 34));
-    this.cielo.position.x = this.c.position.x;
-    this.cielo.position.z = this.c.position.z;
-    this.r.render(this.s, this.c);
+    this.cielo.position.copy(this.c.position);
+    this.ritmo.cuadro(() => this.r.render(this.s, this.c));
   }
 
   /** Taking turns stroke by stroke, the ball of the other player waits where it stopped. */
