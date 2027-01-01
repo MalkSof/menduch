@@ -1,6 +1,7 @@
 // The defenders: the ping pong's people, dressed for the playground and with other things to do with
 // their hands.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { vestir } from '../comun/gente.js';
 import { Persona } from '../ping-pong/persona.js';
 import { MANOTAZO } from './partido.js';
 
@@ -19,6 +20,7 @@ export const COLORES = ['#ff9a3d', '#62c6ff'];
 export const JUGADORES = [
   {
     // El Flaco
+    modelo: 'alto',
     talla: 1.04,
     ancho: 0.86,
     piel: '#d9a17c',
@@ -32,6 +34,7 @@ export const JUGADORES = [
   },
   {
     // La Colo
+    modelo: 'colo',
     talla: 0.97,
     ancho: 0.96,
     piel: '#efc3a4',
@@ -47,6 +50,7 @@ export const JUGADORES = [
   },
   {
     // El Ropero
+    modelo: 'ropero',
     talla: 1.1,
     ancho: 1.24,
     panza: 1.2,
@@ -63,6 +67,7 @@ export const JUGADORES = [
   },
   // Two friends on one screen: Jugador 1 and Jugador 2, with the colours of their boxes.
   {
+    modelo: 'naranja',
     talla: 1,
     ancho: 1,
     piel: '#d9a17c',
@@ -75,6 +80,7 @@ export const JUGADORES = [
     remera: camiseta(COLORES[0], '#1d2233', '1'),
   },
   {
+    modelo: 'celeste',
     talla: 1,
     ancho: 1,
     piel: '#d9a17c',
@@ -99,6 +105,20 @@ export class Jugador extends Persona {
     this.suya.visible = false; // no paddle here
     this.salto = 0;
     this.lado = 0;
+  }
+
+  vestirse() {
+    return vestir(this, this.p.modelo, ['abierta', 'abierta']);
+  }
+  /** What the face says while they mark, jump, fall behind or steal the ball. */
+  gestos(dt, fase, salta) {
+    let a = { boca: 0.1, enojo: 0.35, pena: 0, ojos: 0.9 };
+    if (fase === 'aviso') a = { boca: 0.3, enojo: 0.9, pena: 0, ojos: 0.85 };
+    else if (fase === 'manotazo' || salta) a = { boca: 0.6, enojo: 0.8, pena: 0, ojos: 1 };
+    else if (fase === 'abierto') a = { boca: 0.5, enojo: 0, pena: 0.9, ojos: 1 };
+    else if (fase === 'robada') a = { boca: 0.9, enojo: 0, pena: 0.1, ojos: 0.8 };
+    else if (fase === 'menu') a = { boca: 0.2, enojo: 0, pena: 0, ojos: 0.9 };
+    this.buena?.seguir(dt, a);
   }
 
   /** `p`: the match, or null in the menu. `bola`: the ball in their space, or null. */
@@ -193,5 +213,6 @@ export class Jugador extends Persona {
       b.mano.lerp(V(this.x + m.x, m.y, m.z), k(fase === 'manotazo' ? 34 : 16));
       this.estirar(b, V(i ? 0.8 : -0.8, -0.7, -0.4));
     });
+    this.gestos(dt, fase, salta);
   }
 }

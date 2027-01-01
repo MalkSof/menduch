@@ -1,27 +1,43 @@
 // The neighbourhood pitch, seen by whoever heads the ball (from in front of the goal) or by whoever
-// saves (from behind it, with their gloves in front). With two people on one screen, both at once.
+// saves (from behind it, with their gloves in front). With two people on one screen, both at once. What
+// is around is one wide photograph for each view, made in Blender (apps/web/scripts/graficos/barrio.py).
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { carteles } from '../comun/carteles.js';
+import { entrar } from '../comun/gente.js';
+import { Publico, forrar, fotografia, pintada, revelar, suelo, telon } from '../comun/lugar.js';
+import { Ritmo } from '../comun/ritmo.js';
 import { lienzo, malla, mate } from '../ping-pong/piezas.js';
-import { FUTBOLISTAS, Futbolista, guante } from './futbolistas.js';
+import { FUTBOLISTAS, Futbolista, guante, guanteBueno } from './futbolistas.js';
 import { ALTO, CABEZA, GUANTES_Z, MEDIO, otro } from './partido.js';
 
 const PELOTA = 0.13;
 const YO = 4; // how the one who plays here is dressed
 const CIELO = '#9fd3ee';
+const CARPETA = '/assets/futbol/modelos';
+const SOL = [-0.55, 0.67, 0.5]; // the same as in the photographs
+// Where the low walls around the pitch are: behind the goal, behind whoever heads, and at the sides.
+const [ATRAS, ADELANTE, COSTADO] = [-6.02, 15.02, 11.12];
+/** The two photographs, as they were taken in barrio.py. */
+const FOTOS = {
+  arco: { ojo: [0, 1.6, 7.6], lon: [-54, 54], lat: [-11, 46] },
+  medio: { ojo: [0, 1.5, -3.2], lon: [-54, 54], lat: [-11, 40], atras: true },
+};
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const grados = (r) => (r * 180) / Math.PI;
 
 export class Escena {
   constructor(canvas) {
-    const r = (this.r = new T.WebGLRenderer({ canvas, antialias: true }));
+    const r = (this.r = new T.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+    }));
     r.shadowMap.enabled = true;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.1;
     r.setScissorTest(true);
     const s = (this.s = new T.Scene());
     s.background = new T.Color(CIELO);
-    s.fog = new T.Fog(CIELO, 24, 60);
     this.c = new T.PerspectiveCamera(50, 1, 0.05, 90);
     this.t = 0;
     this.red = this.animo = 0;
@@ -32,7 +48,7 @@ export class Escena {
     this.fondos = { arco: new T.Group(), medio: new T.Group() };
     s.add(this.fondos.arco, this.fondos.medio);
     const poner = carteles('futbol');
-    this.tribuna(this.fondos.arco, -6.2);
+    this.barrio('arco');
     // Between the posts and the keeper, where nothing covers them, and at each side of the goal.
     this.fondos.arco.add(
       poner(0, 2.15, -1.5, 0.62, -2.7),
@@ -40,7 +56,7 @@ export class Escena {
       poner(1, 3, -5, 0.6, -2.7),
       poner(0, 3, 5, 0.6, -2.7),
     );
-    this.tribuna(this.fondos.medio, 15);
+    this.barrio('medio');
     this.fondos.medio.add(
       poner(1, 5, -3.5, 0.85, 11.4, Math.PI),
       poner(0, 5, 3.5, 0.85, 11.4, Math.PI),
@@ -53,14 +69,16 @@ export class Escena {
       s.add(g);
       return g;
     });
+    void this.calzar();
     this.gente = { yo: new Futbolista(FUTBOLISTAS[YO]), rival: null };
-    s.add(this.gente.yo.g);
+    this.llega(this.gente.yo);
     this.vestir(0);
+    this.ritmo = new Ritmo(() => this.medir());
     this.medir();
     addEventListener('resize', () => this.medir());
   }
   medir() {
-    this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.r.setPixelRatio(this.ritmo.px);
     this.r.setSize(innerWidth, innerHeight, false);
   }
   vestir(i) {
@@ -68,59 +86,49 @@ export class Escena {
     this.quien = i;
     if (this.gente.rival) this.s.remove(this.gente.rival.g);
     this.gente.rival = new Futbolista(FUTBOLISTAS[i]);
-    this.s.add(this.gente.rival.g);
+    this.llega(this.gente.rival);
+  }
+  llega(persona) {
+    const esta = () => Object.values(this.gente).includes(persona);
+    void entrar(persona.vestirse(), () => esta() && this.s.add(persona.g));
+  }
+  /** The gloves that whoever saves sees as their own, when they come. */
+  async calzar() {
+    try {
+      const buenos = await Promise.all([-1, 1].map((l) => guanteBueno('e', l)));
+      this.s.remove(...this.propios);
+      for (const g of buenos) g.scale.setScalar(1.9);
+      this.propios = buenos;
+      this.s.add(...buenos);
+      this.buenos = { e: buenos.map((g) => g.tela.map) };
+    } catch {
+      // The simple ones stay.
+    }
   }
 
   // -------------------------------------------------------------- the place
   luces() {
-    const sol = new T.DirectionalLight('#fff3d6', 2.5);
-    sol.position.set(-6, 11, 7);
+    const sol = new T.DirectionalLight('#fff0d2', 3.1);
+    sol.position.set(...SOL).multiplyScalar(16);
+    sol.position.z += 3;
     sol.target.position.set(0, 0, 3);
     sol.castShadow = true;
     sol.shadow.mapSize.set(1536, 1536);
-    Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 8, bottom: -7, near: 1, far: 30 });
-    sol.shadow.bias = -0.0006;
-    this.s.add(new T.HemisphereLight('#e4f4ff', '#5d7a3c', 1.5), sol, sol.target);
+    Object.assign(sol.shadow.camera, { left: -6, right: 6, top: 7, bottom: -6, near: 4, far: 30 });
+    sol.shadow.bias = -0.0005;
+    sol.shadow.normalBias = 0.02;
+    // The sky from the other side, so that whoever has their back to the sun can be seen.
+    const cielo = new T.DirectionalLight('#bcd9ff', 1.1);
+    cielo.position.set(4, 5, -8);
+    this.s.add(new T.HemisphereLight('#dcecff', '#7c9a55', 1.55), sol, sol.target, cielo);
   }
   pasto() {
-    const dibujo = lienzo(1024, 2048, (x, w, h) => {
-      for (let i = 0; i < 16; i++) {
-        x.fillStyle = i % 2 ? '#4f9a3c' : '#5aa845';
-        x.fillRect(0, (i * h) / 16, w, h / 16 + 1);
-      }
-      for (let i = 0; i < 26_000; i++) {
-        x.fillStyle = i % 3 ? '#2f6b2414' : '#d7f0a518';
-        x.fillRect((i * 397) % w, (i * 1213 + (i % 11) * 71) % h, 2, 5);
-      }
-    });
-    const suelo = malla(
-      new T.PlaneGeometry(16, 32).rotateX(-Math.PI / 2),
-      mate('#fff', { map: dibujo, roughness: 1 }),
-      0,
-      0,
-      6,
-    );
-    const lejos = malla(
-      new T.PlaneGeometry(120, 120).rotateX(-Math.PI / 2),
-      mate('#4b8f3a', { roughness: 1 }),
-      0,
-      -0.02,
-      0,
-    );
-    this.s.add(suelo, lejos);
-    const cal = new T.MeshBasicMaterial({ color: '#f4f7ec', transparent: true, opacity: 0.85 });
-    const raya = (ancho, largo, x, z) => {
-      const m = new T.Mesh(new T.PlaneGeometry(ancho, largo).rotateX(-Math.PI / 2), cal);
-      m.position.set(x, 0.006, z);
-      this.s.add(m);
-    };
-    raya(15, 0.09, 0, 0);
-    raya(7.4, 0.09, 0, 3);
-    raya(0.09, 3, -3.7, 1.5);
-    raya(0.09, 3, 3.7, 1.5);
-    raya(13, 0.09, 0, 8.6);
-    raya(0.09, 8.6, -6.5, 4.3);
-    raya(0.09, 8.6, 6.5, 4.3);
+    const largo = ADELANTE - ATRAS;
+    const piso = suelo(COSTADO * 2, largo, 1.3, { color: '#5da13c', tinte: '#d4d6c8' });
+    piso.position.z = (ADELANTE + ATRAS) / 2;
+    piso.seguir(4.5, 4); // on an upright phone, whoever saves is seen from far behind
+    this.s.add(piso);
+    piso.pintar(`${CARPETA}/cesped-1.webp`, `${CARPETA}/pasto-1.webp`).catch(() => null);
   }
   arco() {
     const cano = mate('#ffffff', { roughness: 0.35 });
@@ -172,94 +180,50 @@ export class Escena {
     }
     this.s.add(this.laRed);
   }
-  /** Neighbours on the steps, and the neighbourhood behind them. `z`: where; they look at the goal area. */
-  tribuna(grupo, z) {
-    const hacia = z < 0 ? 1 : -1;
-    const barrio = lienzo(2048, 512, (x, w, h) => {
-      const casas = ['#e9c7a0', '#d98f6c', '#f0e2c4', '#a9c2c9', '#e3b04b', '#c9765a'];
-      for (let i = 0, a = 0; a < w; i++) {
-        const an = 110 + ((i * 53) % 90);
-        const al = 130 + ((i * 97) % 190);
-        x.fillStyle = casas[i % casas.length];
-        x.fillRect(a, h - al, an - 6, al);
-        x.fillStyle = '#3d556699';
-        for (let y = h - al + 22; y < h - 40; y += 52)
-          for (let v = a + 16; v < a + an - 36; v += 42) x.fillRect(v, y, 20, 28);
-        a += an;
-      }
-      for (let i = 0; i < 22; i++) {
-        x.fillStyle = i % 2 ? '#3f7f3a' : '#356f38';
-        x.beginPath();
-        x.arc(i * 97 + 30, h - 40, 52 + ((i * 31) % 26), 0, Math.PI * 2);
-        x.fill();
-      }
+  /** What is beyond the low wall, and the neighbours on the steps. `k`: which end. */
+  barrio(k) {
+    const lejos = k === 'arco';
+    const grupo = this.fondos[k];
+    const foto = fotografia(FOTOS[k]);
+    const borde = lejos ? ATRAS : ADELANTE;
+    // The low wall, the steps and the houses, as far as each of them is in the photograph.
+    const perfil = [
+      [0, 0],
+      [0, 1],
+      [0.3, 1],
+      [3.7, 1.9],
+      [11, 2.2],
+      [11, 45],
+    ];
+    const lado = perfil.with(3, [3, 1]);
+    for (const g of [
+      telon(perfil, 60, lejos ? 0 : Math.PI, 0, borde),
+      telon(lado, 60, Math.PI / 2, -COSTADO, 4),
+      telon(lado, 60, -Math.PI / 2, COSTADO, 4),
+    ]) {
+      const m = new T.Mesh(pintada(g, '#cfe3e6'), foto);
+      m.renderOrder = 9; // only the dots that nothing covers get drawn
+      m.frustumCulled = false;
+      grupo.add(m);
+    }
+    revelar(foto, `${CARPETA}/${k}-1.webp`).catch(() => null);
+    const hacia = lejos ? -1 : 1;
+    const gente = new Publico({
+      filas: [0, 1, 2, 3].map((f) => [borde + hacia * (0.83 + f * 0.8), 0.5 + f * 0.45, 1]),
+      n: 27,
+      paso: 0.68,
+      tinte: lejos ? [1.06, 1, 0.92] : [0.74, 0.78, 0.86],
+      atras: !lejos,
     });
-    const fondo = new T.Mesh(
-      new T.PlaneGeometry(52, 11),
-      new T.MeshBasicMaterial({ map: barrio, transparent: true }),
-    );
-    fondo.position.set(0, 4.6, z - hacia * 9);
-    if (hacia < 0) fondo.rotation.y = Math.PI;
-    grupo.add(fondo);
-
-    const filas = 3;
-    const porFila = 24;
-    const n = filas * porFila;
-    for (let f = 0; f < filas; f++) {
-      grupo.add(
-        malla(
-          new T.BoxGeometry(17, 0.5 * (f + 1), 0.9),
-          mate(f % 2 ? '#c9ccc4' : '#b9beb6'),
-          0,
-          0.25 * (f + 1),
-          z - hacia * f * 0.9,
-        ),
-      );
-    }
-    const cuerpo = new T.InstancedMesh(new T.CapsuleGeometry(0.19, 0.42, 6, 14), mate('#fff'), n);
-    const cabeza = new T.InstancedMesh(new T.SphereGeometry(0.13, 18, 14), mate('#fff'), n);
-    const ropa = ['#d5362c', '#f2b92f', '#2a6fb0', '#f4f1e6', '#1f7a5c', '#8f3a91', '#3b4252'];
-    const piel = ['#d8a27d', '#b97f58', '#e2b08e', '#8d5a3c'];
-    const lugares = [];
-    for (let i = 0; i < n; i++) {
-      const f = Math.floor(i / porFila);
-      const u = (i % porFila) / (porFila - 1) - 0.5;
-      lugares.push([u * 15.6 + f * 0.2, 0.5 * (f + 1) + 0.36, z - hacia * f * 0.9, i * 1.7]);
-      cuerpo.setColorAt(i, new T.Color(ropa[(i * 5) % ropa.length]));
-      cabeza.setColorAt(i, new T.Color(piel[(i * 3) % piel.length]));
-    }
-    cuerpo.frustumCulled = cabeza.frustumCulled = false;
-    grupo.add(cuerpo, cabeza);
-    (this.publico ??= []).push({ grupo, cuerpo, cabeza, lugares });
+    gente.traer().catch(() => null);
+    grupo.add(gente.m);
+    (this.publico ??= []).push(gente);
   }
   pelota() {
-    const f = (1 + Math.sqrt(5)) / 2;
-    const largo = Math.hypot(1, f);
-    const puntas = [];
-    for (const a of [-1, 1]) for (const b of [-f, f]) puntas.push([0, a, b], [a, b, 0], [b, 0, a]);
-    const cuero = lienzo(512, 256, (x, w, h) => {
-      const d = x.createImageData(w, h);
-      for (let j = 0; j < h; j++) {
-        for (let i = 0; i < w; i++) {
-          const [fi, te] = [(i / w) * Math.PI * 2, (j / h) * Math.PI];
-          const p = [Math.cos(fi) * Math.sin(te), Math.cos(te), Math.sin(fi) * Math.sin(te)];
-          const cerca = puntas
-            .map((q) => (p[0] * q[0] + p[1] * q[1] + p[2] * q[2]) / largo)
-            .toSorted((m, n) => n - m);
-          // Black around each corner, and a seam halfway between two.
-          let c = 250;
-          if (cerca[0] > 0.93) c = 28;
-          else if (cerca[0] - cerca[1] < 0.03) c = 170;
-          d.data.set([c, c, c + 4, 255], (j * w + i) * 4);
-        }
-      }
-      x.putImageData(d, 0, 0);
-    });
-    this.bola = malla(
-      new T.SphereGeometry(PELOTA, 36, 24),
-      mate('#fff', { map: cuero, roughness: 0.5 }),
-    );
+    const cuero = mate('#fff', { roughness: 0.42 });
+    this.bola = malla(new T.SphereGeometry(PELOTA, 40, 28), cuero);
     this.s.add(this.bola);
+    forrar(cuero, `${CARPETA}/pelota`).catch(() => null);
   }
   marcas() {
     const aro = (r1, r2, color) => {
@@ -331,18 +295,22 @@ export class Escena {
     this.t += dt;
     const bola = p?.bola() ?? null;
     this.mover(dt, p, bola);
-    for (const v of vistas) {
-      const cabecea = !p || p.tirador === v.de;
-      this.r.setViewport(v.x, innerHeight - v.y - v.h, v.w, v.h);
-      this.r.setScissor(v.x, innerHeight - v.y - v.h, v.w, v.h);
-      this.camara(cabecea, v.w / v.h, p && cabecea ? p.ladea[v.de] : 0);
-      this.fondos.arco.visible = this.laRed.visible = cabecea;
-      this.fondos.medio.visible = !cabecea;
-      this.gente[v.de].g.visible = false;
-      this.gente[otro(v.de)].g.visible = true;
-      this.ayudas(p, v, cabecea);
-      this.r.render(this.s, this.c);
-    }
+    this.ritmo.cuadro(() => {
+      for (const v of vistas) this.vista(p, v);
+    });
+  }
+  /** What one of them sees, on their part of the screen. */
+  vista(p, v) {
+    const cabecea = !p || p.tirador === v.de;
+    this.r.setViewport(v.x, innerHeight - v.y - v.h, v.w, v.h);
+    this.r.setScissor(v.x, innerHeight - v.y - v.h, v.w, v.h);
+    this.camara(cabecea, v.w / v.h, p && cabecea ? p.ladea[v.de] : 0);
+    this.fondos.arco.visible = this.laRed.visible = cabecea;
+    this.fondos.medio.visible = !cabecea;
+    this.gente[v.de].g.visible = false;
+    this.gente[otro(v.de)].g.visible = true;
+    this.ayudas(p, v, cabecea);
+    this.r.render(this.s, this.c);
   }
   mover(dt, p, bola) {
     const { t } = this;
@@ -377,15 +345,19 @@ export class Escena {
     this.red *= Math.exp(-dt * 3);
     this.fondoRed.position.z = -1.2 - this.red * Math.cos(t * 16) * 0.22;
     this.animo *= Math.exp(-dt * 0.7);
-    const m = new T.Matrix4();
-    for (const { cuerpo, cabeza, lugares } of this.publico) {
-      lugares.forEach(([x, y, z, f], i) => {
-        const salta = Math.abs(Math.sin(t * (3 + (i % 3)) + f)) * (0.015 + this.animo * 0.3);
-        cuerpo.setMatrixAt(i, m.makeTranslation(x, y + salta, z));
-        cabeza.setMatrixAt(i, m.makeTranslation(x, y + 0.52 + salta, z));
-      });
-      cuerpo.instanceMatrix.needsUpdate = cabeza.instanceMatrix.needsUpdate = true;
+    for (const g of this.publico) g.mover(t, this.animo);
+  }
+  /** With two people on one screen, the same pair of gloves is of one colour and then of the other. */
+  tenir(tinte) {
+    if (!this.buenos) return;
+    const mapas = (this.buenos[tinte] ??= [null, null]);
+    if (!mapas[0]) {
+      mapas[0] = this.buenos.e[0];
+      guanteBueno(tinte, 1)
+        .then((g) => mapas.fill(g.tela.map))
+        .catch(() => null);
     }
+    this.propios.forEach((g) => (g.tela.map = mapas[0]));
   }
   /** The rings and the own gloves: only for whoever needs them. */
   ayudas(p, { de }, cabecea) {
@@ -409,13 +381,14 @@ export class Escena {
     if (cabecea) return;
     // Seen from behind, the goal's +x is at the left.
     const gs = p.guantes[de].toSorted((a, b) => b.x - a.x);
-    const color = FUTBOLISTAS[de === 'yo' ? YO : this.quien].manga;
+    const { manga, tinte } = FUTBOLISTAS[de === 'yo' ? YO : this.quien];
+    this.tenir(tinte);
     this.propios.forEach((g, i) => {
       g.position.set(gs[i].x, gs[i].y, GUANTES_Z);
       // Backs of the hands to the player; they tilt outwards with the arms.
       const medio = (gs[0].x + gs[1].x) / 2;
       g.rotation.z = lim(-(gs[i].x - medio * 0.4) * 0.35, -1, 1);
-      g.children[0].material.color.set(color);
+      if (!g.tela) g.children[0].material.color.set(manga);
       // Until the ball comes, they let see who is about to head it.
       g.traverse(({ material }) => {
         if (!material) return;

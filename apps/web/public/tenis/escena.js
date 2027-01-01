@@ -1,8 +1,12 @@
-// What you see: a clay court in Buenos Aires at sunset, the rival, yourself from behind and the
-// ball. Simple shapes and painted canvases, so there is nothing to download but three.js.
+// What you see: a clay court in Buenos Aires at sunset, the rival, yourself from behind and the ball.
+// The club around is one wide photograph made in Blender (apps/web/scripts/graficos/barrio.py) over
+// plain walls; the clay is real, because the shadows fall on it.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { PERSONAS } from '../ping-pong/persona.js';
 import { carteles } from '../comun/carteles.js';
+import { entrar } from '../comun/gente.js';
+import { Publico, fotografia, pintada, revelar, suelo, telon } from '../comun/lugar.js';
+import { Ritmo } from '../comun/ritmo.js';
 import { lienzo, malla, mate } from '../ping-pong/piezas.js';
 import { CANCHA, FONDO, RADIO } from './fisica.js';
 import { Tenista } from './jugador.js';
@@ -12,29 +16,20 @@ const LEJOS = 0.7; // how far behind the ball people stand
 export const ROJO = 4;
 export const AMARILLO = 3;
 const RAQUETAS = ['#1d6fb8', '#8f3a91', '#1f5a46', '#24324f', '#f2c14b'];
-/** A generator that always paints the same city. */
-const dados = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
 const piso = (geo) => geo.rotateX(-Math.PI / 2);
-/** The green canvas around the court, with something written on it. */
-const lona = (largo, pintar) =>
-  mate('#fff', {
-    map: lienzo(largo * 64, 160, (x, w, h) => {
-      x.fillStyle = '#174a39';
-      x.fillRect(0, 0, w, h);
-      x.fillStyle = '#ffffff12';
-      for (let i = 0; i < w; i += 128) x.fillRect(i, 0, 3, h);
-      x.fillStyle = '#f6ecd2';
-      x.textAlign = 'center';
-      x.textBaseline = 'middle';
-      x.font = '74px "Alfa Slab One", Georgia, serif';
-      pintar(x, w, h);
-    }),
-  });
+const CARPETA = '/assets/tenis/modelos';
+// Where the canvas around the court is: behind the rival and at each side.
+const [ATRAS, COSTADO] = [-18.25, 10.95];
+const FOTO = { ojo: [0, 4.9, 22.5], lon: [-44, 44], lat: [-15, 24] };
 
 export class Escena {
   /** `vos`: which of PERSONAS is seen from behind. */
   constructor(canvas, vos = ROJO) {
-    const r = (this.r = new T.WebGLRenderer({ canvas, antialias: true }));
+    const r = (this.r = new T.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+    }));
     r.shadowMap.enabled = true;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.1;
@@ -48,7 +43,7 @@ export class Escena {
     this.rival = new T.Group();
     this.s.add(this.yo, this.rival);
     this.vos = new Tenista(PERSONAS[vos], RAQUETAS[vos]);
-    this.yo.add(this.vos.g);
+    void entrar(this.vos.vestirse(), () => this.yo.add(this.vos.g));
     this.vestir(0);
 
     this.bola = malla(
@@ -77,12 +72,13 @@ export class Escena {
     this.golpes = { yo: -9, rival: -9 };
     this.t = 0;
     this.mira = 0;
+    this.ritmo = new Ritmo(() => this.medir());
     this.medir();
     addEventListener('resize', () => this.medir());
   }
 
   medir() {
-    this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.r.setPixelRatio(this.ritmo.px);
     const { clientWidth: w, clientHeight: h } = this.r.domElement;
     if (!w || !h) return;
     this.r.setSize(w, h, false);
@@ -94,10 +90,11 @@ export class Escena {
   }
   vestir(i) {
     this.rival.clear();
-    this.suyo = new Tenista(PERSONAS[i], RAQUETAS[i]);
-    this.rival.add(this.suyo.g);
+    const suyo = (this.suyo = new Tenista(PERSONAS[i], RAQUETAS[i]));
+    void entrar(suyo.vestirse(), () => this.suyo === suyo && this.rival.add(suyo.g));
   }
   golpeo(quien) {
+    this.animo = Math.min(0.3, (this.animo ?? 0) + 0.08);
     this.golpes[quien] = this.t;
   }
   pico(p) {
@@ -145,7 +142,9 @@ export class Escena {
     this.mira += (x - this.mira) * Math.min(1, dt * 4);
     this.c.position.set(this.mira * 0.75, 4.9, FONDO + 10.2);
     this.c.lookAt(this.mira * 0.45, -0.1, 3.2);
-    this.r.render(this.s, this.c);
+    this.animo = Math.max(this.animo ?? 0, p?.fase === 'fin' ? 0.9 : 0) * Math.exp(-dt * 0.5);
+    this.publico.mover(this.t, this.animo);
+    this.ritmo.cuadro(() => this.r.render(this.s, this.c));
   }
 
   gente(dt, p, bola, yo, el) {
@@ -192,9 +191,9 @@ export class Escena {
   }
 
   luces() {
-    this.s.add(new T.HemisphereLight('#ffe9cf', '#8a4a2c', 1.9));
-    const sol = new T.DirectionalLight('#ffd9a0', 3);
-    sol.position.set(-14, 17, 12);
+    this.s.add(new T.HemisphereLight('#e9e2ee', '#9a5a3c', 1.55));
+    const sol = new T.DirectionalLight('#ffd7a0', 3.1);
+    sol.position.set(-17, 13, 15);
     sol.castShadow = true;
     sol.shadow.mapSize.set(2048, 2048);
     sol.shadow.bias = -0.0006;
@@ -203,54 +202,9 @@ export class Escena {
   }
 
   cancha() {
-    const W = 18;
-    const L = 36;
-    const E = 56; // pixels per metre
-    const azar = dados(11);
-    const tierra = lienzo(W * E, L * E, (x, w, h) => {
-      x.fillStyle = '#b9572f';
-      x.fillRect(0, 0, w, h);
-      // The marks of the drag net, and of a whole afternoon of matches.
-      for (let i = 0; i < 260; i++) {
-        x.fillStyle = i % 2 ? '#a94c280f' : '#d0714412';
-        x.fillRect(azar() * w, 0, 3 + azar() * 22, h);
-      }
-      for (let i = 0; i < 700; i++) {
-        const cerca = azar() < 0.8;
-        const y = cerca ? (azar() < 0.5 ? 0.13 : 0.87) * h + (azar() - 0.5) * 260 : azar() * h;
-        x.fillStyle = i % 2 ? '#9a42221c' : '#dc865a1f';
-        x.beginPath();
-        x.ellipse(w / 2 + (azar() - 0.5) * w * 0.7, y, 6 + azar() * 24, 4, azar() * 3, 0, 7);
-        x.fill();
-      }
-      x.fillStyle = '#fbf3e2';
-      const raya = (x0, z0, x1, z1) => {
-        const g = 0.065;
-        x.fillRect(
-          (x0 + W / 2 - g / 2) * E,
-          (z0 + L / 2 - g / 2) * E,
-          (x1 - x0 + g) * E,
-          (z1 - z0 + g) * E,
-        );
-      };
-      const a = CANCHA.ancho / 2;
-      const l = CANCHA.largo / 2;
-      const s = CANCHA.saque;
-      for (const lado of [-1, 1]) {
-        raya(lado * a, -l, lado * a, l);
-        raya(lado * 5.485, -l, lado * 5.485, l);
-        raya(-5.485, lado * l, 5.485, lado * l);
-        raya(-a, lado * s, a, lado * s);
-        raya(0, lado * l - 0.12, 0, lado * l + 0.12);
-      }
-      raya(0, -s, 0, s);
-    });
-    const suelo = malla(
-      new T.PlaneGeometry(W, L).rotateX(-Math.PI / 2),
-      mate('#fff', { map: tierra, roughness: 1 }),
-    );
-    suelo.castShadow = false;
-    this.s.add(suelo);
+    const suelto = suelo(COSTADO * 2, 36.5, 1.5, { color: '#b9572f', tinte: '#e2dcd8' });
+    this.s.add(suelto);
+    suelto.pintar(`${CARPETA}/piso-1.webp`, `${CARPETA}/polvo-1.webp`).catch(() => null);
 
     const hilos = lienzo(1024, 90, (x, w, h) => {
       x.fillStyle = '#10181555';
@@ -295,91 +249,47 @@ export class Escena {
 
   barrio() {
     const { s } = this;
-    s.add(malla(new T.CircleGeometry(90, 40).rotateX(-Math.PI / 2), mate('#5f7a3a'), 0, -0.03, 0));
-    // The sky and the towers of the neighbourhood, painted on a big curved wall.
-    const azar = dados(5);
-    const cielo = lienzo(2048, 1024, (x, w, h) => {
-      const g = x.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, '#4f8fc4');
-      g.addColorStop(0.55, '#f0c995');
-      g.addColorStop(0.8, '#f7a869');
-      x.fillStyle = g;
-      x.fillRect(0, 0, w, h);
-      for (let capa = 0; capa < 2; capa++) {
-        for (let i = -20; i < w;) {
-          const a = 34 + azar() * 62;
-          const alto = (capa ? 60 : 110) + azar() * (capa ? 110 : 190);
-          x.fillStyle = capa ? '#a5745f' : '#cf967a';
-          x.fillRect(i, h - 110 - alto, a, alto + 110);
-          x.fillStyle = capa ? '#ffd98a' : '#e8b592';
-          for (let vy = h - 100 - alto; vy < h - 130; vy += 13) {
-            for (let vx = i + 6; vx < i + a - 8; vx += 11) {
-              if (azar() < 0.4) x.fillRect(vx, vy, 5, 6);
-            }
-          }
-          i += a + azar() * (capa ? 70 : 20);
-        }
-      }
+    s.background = new T.Color('#9fb8cf');
+    const foto = fotografia(FOTO);
+    const fondo = [
+      [0, 0],
+      [0, 2.5],
+      [0.6, 2.5],
+      [3.9, 4],
+      [9, 4.4],
+      [9, 60],
+    ];
+    const lado = [
+      [0, 0],
+      [0, 1.3],
+      [1, 0],
+      [5, 0],
+      [5, 60],
+    ];
+    for (const t of [
+      telon(fondo, 90, 0, 0, ATRAS),
+      telon(lado, 90, Math.PI / 2, -COSTADO, 0),
+      telon(lado, 90, -Math.PI / 2, COSTADO, 0),
+    ]) {
+      const m = new T.Mesh(pintada(t, '#4c7a5c'), foto);
+      m.renderOrder = 9; // only the dots that nothing covers get drawn
+      m.frustumCulled = false;
+      s.add(m);
+    }
+    revelar(foto, `${CARPETA}/club-1.webp`).catch(() => null);
+    this.publico = new Publico({
+      filas: [0, 1, 2, 3].map((f) => [-19.3 - f * 0.85, 2.3 + f * 0.5, 1]),
+      n: 21,
+      paso: 0.68,
+      tinte: [1.08, 0.94, 0.8],
     });
-    const pared = new T.Mesh(
-      new T.CylinderGeometry(75, 75, 60, 40, 1, true, Math.PI * 0.6, Math.PI * 0.8),
-      new T.MeshBasicMaterial({ map: cielo, side: T.BackSide, toneMapped: false }),
-    );
-    pared.position.y = 24;
-    s.add(pared);
-    s.background = new T.Color('#4f8fc4');
-
-    const fondo = malla(
-      new T.PlaneGeometry(22, 2.5),
-      lona(22, () => undefined),
-      0,
-      1.25,
-      -18.2,
-    );
-    s.add(fondo);
+    this.publico.traer().catch(() => null);
+    s.add(this.publico.m);
     // The advertisers, on the canvas behind the rival.
     const poner = (this.poner = carteles('tenis'));
     s.add(
       poner(0, 6, -7, 1.25, -18.1, 0, [6, -4.9, 1.25]),
       poner(1, 6, 7, 1.25, -18.1, 0, [6, 4.9, 1.25]),
     );
-    for (const lado of [-1, 1]) {
-      const l = malla(
-        new T.PlaneGeometry(32, 1.3),
-        lona(32, (x, w, h) => {
-          for (const u of [0.15, 0.5, 0.85]) x.fillText('MENDUCH', w * u, h * 0.52);
-        }),
-        lado * 10.9,
-        0.65,
-        -2.2,
-      );
-      l.rotation.y = -lado * (Math.PI / 2);
-      s.add(l);
-    }
-    const palo = mate('#2c3b34');
-    for (let i = 0; i <= 11; i++) {
-      s.add(malla(new T.CylinderGeometry(0.035, 0.035, 3.9), palo, -11 + i * 2, 1.95, -18.3));
-    }
-    // Plane trees and tipas behind the fence, all in two draws.
-    const n = 26;
-    const copas = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate('#fff'), n * 4);
-    const troncos = new T.InstancedMesh(new T.CylinderGeometry(0.13, 0.2, 4), mate('#6b4c36'), n);
-    const m = new T.Matrix4();
-    const tono = new T.Color();
-    for (let i = 0; i < n; i++) {
-      const atras = i < 12;
-      const lado = i % 2 ? 1 : -1;
-      const x = atras ? -20 + i * 3.6 + azar() : lado * (14 + azar() * 4);
-      const z = atras ? -22 - azar() * 4 : -20 + (i - 12) * 2.1;
-      troncos.setMatrixAt(i, m.makeTranslation(x, 2, z));
-      for (let j = 0; j < 4; j++) {
-        const r = 1.1 + azar() * 0.9;
-        m.makeScale(r * 1.15, r * 0.85, r);
-        m.setPosition(x + (azar() - 0.5) * 2, 4 + azar() * 1.5, z + (azar() - 0.5) * 1.6);
-        copas.setMatrixAt(i * 4 + j, m);
-        copas.setColorAt(i * 4 + j, tono.setHSL(0.2 + azar() * 0.07, 0.42, 0.24 + azar() * 0.13));
-      }
-    }
-    s.add(copas, troncos);
   }
 }

@@ -1,10 +1,12 @@
-// What you see: the hall, the rival, your sword and the sparks. Everything is drawn here with simple
-// shapes and painted canvases, so there is nothing to download but three.js.
+// What you see: the hall, the rival, your sword and the sparks. The hall is one photograph made in
+// Blender (apps/web/scripts/graficos/salones.py) over the walls and the floor.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { carteles } from '../comun/carteles.js';
-import { lienzo, malla, mate } from '../ping-pong/piezas.js';
+import { antebrazo, entrar, laMano } from '../comun/gente.js';
+import { cuarto } from '../comun/lugar.js';
+import { Ritmo } from '../comun/ritmo.js';
 import { PARADA, otro } from './duelo.js';
-import { ESGRIMISTAS, Esgrimista, espada } from './esgrimista.js';
+import { ESGRIMISTAS, Esgrimista, espada, pulir } from './esgrimista.js';
 
 const OJOS = 1.34; // how far from the middle each one's eyes are
 const CUERPO = 0.98; // and their body, as the other sees it
@@ -30,12 +32,25 @@ class Puesto {
     this.hacerEstela();
     this.hacerGuia();
     this.vestir(quien);
+    void this.agarrar();
   }
 
   vestir(quien) {
     this.quien.clear();
-    this.persona = new Esgrimista(ESGRIMISTAS[quien]);
-    this.quien.add(this.persona.g);
+    const persona = (this.persona = new Esgrimista(ESGRIMISTAS[quien]));
+    void entrar(persona.vestirse(), () => this.persona === persona && this.quien.add(persona.g));
+  }
+  /** Their own hand on the sword, in a glove, and the sleeve. */
+  async agarrar() {
+    try {
+      const [mano, manga] = await Promise.all([laMano('puno', 1, '#7a4a2b'), antebrazo('#c8322b')]);
+      this.mia.add(mano);
+      manga.scale.set(1.35, 1.2, 1.35);
+      this.manga = manga;
+      this.g.add(manga);
+    } catch {
+      // The sword alone, as before.
+    }
   }
 
   /** The mark of where the sword has to be to stop what is coming. */
@@ -107,6 +122,14 @@ class Puesto {
     );
     this.mia.position.lerp(this.mano, 1 - Math.exp(-dt * 26));
     this.mia.quaternion.copy(this.giro);
+    if (this.manga) {
+      const codo = new T.Vector3(0.3 + this.mia.position.x * 0.4, 1.02, this.mia.position.z + 0.5);
+      this.manga.position.copy(this.mia.position);
+      this.manga.quaternion.setFromUnitVectors(
+        new T.Vector3(0, -1, 0),
+        codo.sub(this.mia.position).normalize(),
+      );
+    }
 
     const duele = t - this.marca.tocado;
     const golpe = duele < 0.5 ? (1 - duele / 0.5) * 0.05 : 0;
@@ -173,13 +196,17 @@ const CHISPAS = 46;
 
 export class Escena {
   constructor(canvas) {
-    const r = (this.r = new T.WebGLRenderer({ canvas, antialias: true }));
+    const r = (this.r = new T.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+    }));
     r.shadowMap.enabled = true;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.15;
     const s = (this.s = new T.Scene());
     s.background = new T.Color('#141b2e');
-    s.fog = new T.Fog('#141b2e', 9, 20);
+    pulir(r);
     this.sala();
     this.puestos = { yo: new Puesto(4), rival: new Puesto(0) };
     this.puestos.rival.g.rotation.y = Math.PI;
@@ -198,6 +225,7 @@ export class Escena {
     });
     this.proxima = 0;
     this.t = 0;
+    this.ritmo = new Ritmo(() => this.medir());
     this.medir();
     addEventListener('resize', () => this.medir());
   }
@@ -208,7 +236,7 @@ export class Escena {
     this.medir();
   }
   medir() {
-    this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.r.setPixelRatio(this.ritmo.px);
     this.r.setSize(innerWidth, innerHeight, false);
     const ancho = innerWidth / this.vistas.length;
     this.poner.acomodar(ancho / innerHeight);
@@ -270,17 +298,22 @@ export class Escena {
     const n = this.vistas.length;
     const w = innerWidth / n;
     this.r.setScissorTest(n > 1);
-    this.vistas.forEach((v, i) => {
-      const mio = this.puestos[v];
-      const suyo = this.puestos[otro(v)];
-      const guia = suyo.guia.visible;
-      mio.quien.visible = suyo.mia.visible = suyo.estela.visible = suyo.guia.visible = false;
-      mio.mia.visible = mio.estela.visible = suyo.quien.visible = true;
-      this.r.setViewport(i * w, 0, w, innerHeight);
-      this.r.setScissor(i * w, 0, w, innerHeight);
-      this.r.render(this.s, mio.c);
-      suyo.guia.visible = guia;
-    });
+    this.ritmo.cuadro(() =>
+      this.vistas.forEach((v, i) => {
+        this.cuarto.rotation.y = v === 'yo' ? 0 : Math.PI;
+        const mio = this.puestos[v];
+        const suyo = this.puestos[otro(v)];
+        const guia = suyo.guia.visible;
+        mio.quien.visible = suyo.mia.visible = suyo.estela.visible = suyo.guia.visible = false;
+        mio.mia.visible = mio.estela.visible = suyo.quien.visible = true;
+        if (mio.manga) mio.manga.visible = true;
+        if (suyo.manga) suyo.manga.visible = false;
+        this.r.setViewport(i * w, 0, w, innerHeight);
+        this.r.setScissor(i * w, 0, w, innerHeight);
+        this.r.render(this.s, mio.c);
+        suyo.guia.visible = guia;
+      }),
+    );
   }
 
   sala() {
@@ -295,140 +328,22 @@ export class Escena {
     l.position.set(0.5, 4.8, 0);
     l.target.position.set(0, 0, 0);
     l.castShadow = true;
-    l.shadow.mapSize.set(2048, 2048);
+    l.shadow.mapSize.set(1536, 1536);
     l.shadow.bias = -0.0004;
+    l.shadow.radius = 5;
     s.add(l, l.target);
 
-    // Herringbone parquet.
-    const piso = lienzo(1024, 1024, (x, w, h) => {
-      const tonos = ['#6f4527', '#7b4e2c', '#653d21', '#74492a'];
-      x.fillStyle = '#4d2e18';
-      x.fillRect(0, 0, w, h);
-      for (let i = -2; i < 18; i++) {
-        for (let j = -2; j < 18; j++) {
-          x.save();
-          x.translate(i * 128, j * 64);
-          for (const [k, a] of [
-            [0, Math.PI / 4],
-            [1, -Math.PI / 4],
-          ]) {
-            x.save();
-            x.translate(k * 64, 0);
-            x.rotate(a);
-            x.fillStyle = tonos[(i * 3 + j * 5 + k + 40) % 4];
-            x.fillRect(-44, -21, 88, 42);
-            x.restore();
-          }
-          x.restore();
-        }
-      }
-    });
-    piso.wrapS = piso.wrapT = T.RepeatWrapping;
-    piso.repeat.set(5, 6);
-    s.add(
-      malla(
-        new T.PlaneGeometry(12, 15).rotateX(-Math.PI / 2),
-        mate('#fff', { map: piso, roughness: 0.42 }),
-      ),
+    this.cuarto = cuarto(
+      [9.2, 5, 11.3],
+      { ojo: [0, 1.6, OJOS], lon: [-62, 62], lat: [-50, 44] },
+      '/assets/esgrima/modelos/sala-1.webp',
+      '#4b2c2c',
+      0.02,
     );
-    // The strip where they fence.
-    const pista = lienzo(256, 1536, (x, w, h) => {
-      x.fillStyle = '#3d5288';
-      x.fillRect(0, 0, w, h);
-      x.fillStyle = '#e8b23a';
-      x.fillRect(0, 0, 10, h);
-      x.fillRect(w - 10, 0, 10, h);
-      x.fillStyle = '#f4ead0';
-      x.fillRect(0, h / 2 - 5, w, 10);
-      for (const y of [0.36, 0.64]) x.fillRect(w * 0.12, h * y - 4, w * 0.76, 8);
-    });
-    s.add(
-      malla(
-        new T.BoxGeometry(1.7, 0.03, 10),
-        mate('#fff', { map: pista, roughness: 0.7 }),
-        0,
-        0.004,
-        0,
-      ),
-    );
+    s.add(this.cuarto);
 
-    // Panelling below, plaster above, and the name of the house on a cloth.
-    const muro = lienzo(2048, 1024, (x, w, h) => {
-      const g = x.createLinearGradient(0, 0, 0, h * 0.66);
-      g.addColorStop(0, '#5d3040');
-      g.addColorStop(1, '#8a4350');
-      x.fillStyle = g;
-      x.fillRect(0, 0, w, h);
-      x.fillStyle = '#4b2c1b';
-      x.fillRect(0, h * 0.68, w, h * 0.32);
-      x.fillStyle = '#e8b23a';
-      x.fillRect(0, h * 0.67, w, 8);
-      for (let i = 0; i < 16; i++) {
-        x.fillStyle = '#5d3822';
-        x.fillRect((i * w) / 16 + 14, h * 0.71, w / 16 - 28, h * 0.24);
-        x.fillStyle = '#3a2114';
-        x.fillRect((i * w) / 16 + 14, h * 0.71, w / 16 - 28, 5);
-      }
-    });
-    const tela = lienzo(512, 1024, (x, w, h) => {
-      x.fillStyle = '#24365f';
-      x.beginPath();
-      x.moveTo(0, 0);
-      x.lineTo(w, 0);
-      x.lineTo(w, h * 0.84);
-      x.lineTo(w / 2, h);
-      x.lineTo(0, h * 0.84);
-      x.fill();
-      x.strokeStyle = '#e8b23a';
-      x.lineWidth = 16;
-      x.strokeRect(24, -20, w - 48, h * 0.83);
-      x.lineCap = 'round';
-      for (const vuelta of [-1, 1]) {
-        x.save();
-        x.translate(w / 2, h * 0.42);
-        x.rotate((vuelta * Math.PI) / 5);
-        x.strokeStyle = '#f4ead0';
-        x.lineWidth = 15;
-        x.beginPath();
-        x.moveTo(0, -200);
-        x.lineTo(0, 120);
-        x.stroke();
-        x.strokeStyle = '#e8b23a';
-        x.beginPath();
-        x.moveTo(-48, 120);
-        x.lineTo(48, 120);
-        x.moveTo(0, 120);
-        x.lineTo(0, 180);
-        x.stroke();
-        x.restore();
-      }
-      x.fillStyle = '#f4ead0';
-      x.textAlign = 'center';
-      x.font = '64px "Alfa Slab One", Georgia, serif';
-      x.fillText('MENDUCH', w / 2, h * 0.72);
-    });
     const poner = (this.poner = carteles('esgrima'));
     for (const lado of [-1, 1]) {
-      const pared = malla(
-        new T.PlaneGeometry(12, 5),
-        mate('#fff', { map: muro }),
-        0,
-        2.5,
-        lado * 5.6,
-      );
-      if (lado > 0) pared.rotation.y = Math.PI;
-      s.add(pared);
-      for (const x of [-1.9, 1.9]) {
-        const b = malla(
-          new T.PlaneGeometry(1.15, 2.3),
-          mate('#fff', { map: tela, transparent: true, alphaTest: 0.5 }),
-          x,
-          2.75,
-          lado * 5.55,
-        );
-        if (lado > 0) b.rotation.y = Math.PI;
-        s.add(b);
-      }
       // The advertisers, on the panelling under the cloths.
       for (const [i, x] of [-1.9, 1.9].entries()) {
         const angosta = [1.7, Math.sign(x) * 1.2, 1.15];
@@ -436,80 +351,6 @@ export class Escena {
           poner(lado < 0 ? i : 1 - i, 2.2, x, 1.05, lado * 5.5, lado > 0 ? Math.PI : 0, angosta),
         );
       }
-      for (const x of [-3.5, 0, 3.5]) this.farol(x, 2.5, lado * 5.5);
-      const costado = malla(
-        new T.PlaneGeometry(12, 5),
-        mate('#fff', { map: muro }),
-        lado * 4.6,
-        2.5,
-        0,
-      );
-      costado.rotation.y = (-lado * Math.PI) / 2;
-      s.add(costado);
-      for (const z of [-3.4, 0, 3.4]) this.ventana(lado, z);
     }
-  }
-
-  farol(x, y, z) {
-    const luz = new T.Mesh(
-      new T.SphereGeometry(0.075, 18, 14),
-      new T.MeshBasicMaterial({ color: '#ffe2a0' }),
-    );
-    luz.position.set(x, y, z);
-    luz.scale.y = 1.5;
-    const pie = malla(new T.CylinderGeometry(0.05, 0.018, 0.2, 14), mate('#e8b23a'), x, y - 0.2, z);
-    const halo = new T.Sprite(
-      new T.SpriteMaterial({
-        map: (this.brillo ??= lienzo(128, 128, (c) => {
-          const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-          g.addColorStop(0, '#ffcf7ab0');
-          g.addColorStop(1, '#ffcf7a00');
-          c.fillStyle = g;
-          c.fillRect(0, 0, 128, 128);
-        })),
-        blending: T.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    halo.position.copy(luz.position);
-    halo.scale.setScalar(1.5);
-    this.s.add(luz, pie, halo);
-  }
-
-  /** A tall window with the evening behind it. */
-  ventana(lado, z) {
-    this.cielo ??= lienzo(256, 512, (x, w, h) => {
-      const g = x.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, '#23346b');
-      g.addColorStop(0.6, '#8b5a86');
-      g.addColorStop(1, '#f2a65e');
-      x.fillStyle = g;
-      x.beginPath();
-      x.moveTo(0, h);
-      x.lineTo(0, w / 2);
-      x.arc(w / 2, w / 2, w / 2, Math.PI, 0);
-      x.lineTo(w, h);
-      x.fill();
-      x.globalCompositeOperation = 'source-atop';
-      x.fillStyle = '#2d1a12';
-      x.fillRect(w / 2 - 5, 0, 10, h);
-      for (let i = 1; i < 5; i++) x.fillRect(0, (i * h) / 5, w, 8);
-      x.lineWidth = 26;
-      x.strokeStyle = '#4b2c1b';
-      x.beginPath();
-      x.moveTo(0, h);
-      x.lineTo(0, w / 2);
-      x.arc(w / 2, w / 2, w / 2, Math.PI, 0);
-      x.lineTo(w, h);
-      x.closePath();
-      x.stroke();
-    });
-    const v = new T.Mesh(
-      new T.PlaneGeometry(1.3, 2.6),
-      new T.MeshBasicMaterial({ map: this.cielo, transparent: true, alphaTest: 0.5 }),
-    );
-    v.position.set(lado * 4.56, 3, z);
-    v.rotation.y = (-lado * Math.PI) / 2;
-    this.s.add(v);
   }
 }

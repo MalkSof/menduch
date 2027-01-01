@@ -1,6 +1,7 @@
 // The people on the court: the rival is one of the ping pong club with a racket in the hand, and you
 // are one whose arms do what yours do in front of the camera.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { vestir } from '../comun/gente.js';
 import { Persona } from '../ping-pong/persona.js';
 import { lienzo, malla, mate } from '../ping-pong/piezas.js';
 
@@ -48,6 +49,16 @@ export class Tenista extends Persona {
     this.punta = V(0, 1, 0);
   }
 
+  vestirse() {
+    return vestir(this, this.p.modelo, ['puno', 'abierta']);
+  }
+  /** What the face says. `v`: as in `jugar`. */
+  gestos(dt, { golpe, falta }) {
+    let a = { boca: 0.1, enojo: 0.25, pena: 0, ojos: 0.95 };
+    if (falta < 0.4 || golpe < 0.3) a = { boca: 0.5, enojo: 0.7, pena: 0, ojos: 1 };
+    this.buena?.seguir(dt, a);
+  }
+
   /** Like in ping pong, but the racket is longer: the hand stays further from the ball. */
   jugar(dt, t, v) {
     const bola = v.bola && { ...v.bola };
@@ -57,6 +68,7 @@ export class Tenista extends Persona {
       bola.z -= 0.1;
     }
     this.mover(dt, t, { ...v, x: v.x + 0.3, bola });
+    this.gestos(dt, v);
   }
 
   /**
@@ -113,5 +125,6 @@ export class Tenista extends Persona {
     this.suya.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(cruz, this.punta, frente));
     this.suya.position.copy(der.mano);
     der.puno.quaternion.copy(this.suya.quaternion);
+    this.gestos(dt, v);
   }
 }

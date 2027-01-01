@@ -1,7 +1,10 @@
-// What you see: the club, the table, the rival, your paddle and the ball. Everything is drawn here
-// with simple shapes and painted canvases, so there is nothing to download but three.js.
+// What you see: the club, the table, the rival, your paddle and the ball. The club is one photograph
+// made in Blender (apps/web/scripts/graficos/salones.py) over the walls and the floor.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
 import { carteles } from '../comun/carteles.js';
+import { entrar, laMano, vestir } from '../comun/gente.js';
+import { cuarto } from '../comun/lugar.js';
+import { Ritmo } from '../comun/ritmo.js';
 import { FONDO, MESA, RADIO } from './fisica.js';
 import { otro } from './partido.js';
 import { PERSONAS, Persona } from './persona.js';
@@ -23,12 +26,41 @@ class Puesto {
     this.inclina = 0;
     this.g.add(this.quien, this.mia, this.c);
     this.vestir(quien);
+    void this.agarrar();
+  }
+
+  /** The paddle made with Blender, in a hand. */
+  async agarrar() {
+    try {
+      const [pala, mano] = await Promise.all([
+        laMano('paleta', 1, null),
+        laMano('puno', 1, '#cf9770'),
+      ]);
+      const puno = malla(new T.CylinderGeometry(0.031, 0.033, 0.045, 24), mate('#f4f1e6'));
+      puno.position.set(0.006, -0.012, -0.062);
+      puno.rotation.x = Math.PI / 2 - 0.25;
+      mano.add(puno);
+      this.mia.clear();
+      this.mia.add(pala, mano);
+    } catch {
+      // The simple one stays.
+    }
   }
 
   vestir(quien) {
     this.quien.clear();
-    this.persona = new Persona(PERSONAS[quien]);
-    this.quien.add(this.persona.g);
+    const persona = (this.persona = new Persona(PERSONAS[quien]));
+    void entrar(
+      this.preparar(persona),
+      () => this.persona === persona && this.quien.add(persona.g),
+    );
+  }
+  async preparar(persona) {
+    await vestir(persona, persona.p.modelo);
+    const pala = await laMano('paleta', 1, null);
+    persona.g.remove(persona.suya);
+    persona.suya = pala;
+    persona.g.add(pala);
   }
 
   encuadrar(aspecto) {
@@ -84,6 +116,13 @@ class Puesto {
       else if (quien === 'rival' && p.plan?.llega) v.falta = p.plan.t - p.t;
     }
     this.persona.mover(dt, t, v);
+    let cara = { boca: 0.1, enojo: 0.2, pena: 0, ojos: 0.95 };
+    if (v.falta < 0.4 || v.golpe < 0.3) cara = { boca: 0.5, enojo: 0.6, pena: 0, ojos: 1 };
+    else if (p?.fase === 'fin') {
+      const gana = p.puntos && p.puntos[quien] > p.puntos[otro(quien)];
+      cara = { boca: gana ? 0.9 : 0.2, enojo: 0, pena: gana ? 0 : 0.8, ojos: 0.9 };
+    }
+    this.persona.buena?.seguir(dt, cara);
   }
 }
 
@@ -92,7 +131,11 @@ const LEJOS = 0.4;
 
 export class Escena {
   constructor(canvas) {
-    const r = (this.r = new T.WebGLRenderer({ canvas, antialias: true }));
+    const r = (this.r = new T.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+    }));
     r.shadowMap.enabled = true;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.15;
@@ -148,6 +191,7 @@ export class Escena {
     }
     this.pasos = [];
     this.t = 0;
+    this.ritmo = new Ritmo(() => this.medir());
     this.medir();
     addEventListener('resize', () => this.medir());
   }
@@ -158,7 +202,7 @@ export class Escena {
     this.medir();
   }
   medir() {
-    this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.r.setPixelRatio(this.ritmo.px);
     this.r.setSize(innerWidth, innerHeight, false);
     const ancho = innerWidth / this.vistas.length;
     this.poner.acomodar(ancho / innerHeight);
@@ -188,23 +232,26 @@ export class Escena {
     const n = this.vistas.length;
     const w = innerWidth / n;
     this.r.setScissorTest(n > 1);
-    this.vistas.forEach((v, i) => {
-      const mio = this.puestos[v];
-      const suyo = this.puestos[otro(v)];
-      mio.quien.visible = suyo.mia.visible = false;
-      mio.mia.visible = suyo.quien.visible = true;
-      this.aro.visible = false;
-      if (jugando && ayuda && p.toca === v) this.anillo(p, mio.c);
-      this.r.setViewport(i * w, 0, w, innerHeight);
-      this.r.setScissor(i * w, 0, w, innerHeight);
-      this.r.render(this.s, mio.c);
-    });
+    this.ritmo.cuadro(() =>
+      this.vistas.forEach((v, i) => {
+        this.cuarto.rotation.y = v === 'yo' ? 0 : Math.PI;
+        const mio = this.puestos[v];
+        const suyo = this.puestos[otro(v)];
+        mio.quien.visible = suyo.mia.visible = false;
+        mio.mia.visible = suyo.quien.visible = true;
+        this.aro.visible = false;
+        if (jugando && ayuda && p.toca === v) this.anillo(p, mio.c);
+        this.r.setViewport(i * w, 0, w, innerHeight);
+        this.r.setScissor(i * w, 0, w, innerHeight);
+        this.r.render(this.s, mio.c);
+      }),
+    );
   }
 
   salon() {
     const s = this.s;
-    s.add(new T.HemisphereLight('#fff6dc', '#7a6248', 2.3));
-    const l = new T.SpotLight('#fff1cf', 34, 12, 0.85, 0.5, 1.6);
+    s.add(new T.HemisphereLight('#fff6dc', '#8a6a48', 1.55));
+    const l = new T.SpotLight('#fff1cf', 24, 12, 0.85, 0.6, 1.6);
     // From the players' side, so faces are not left in the dark.
     for (const z of [-3.5, 3.5]) {
       const cara = new T.DirectionalLight('#ffe9c9', 0.9);
@@ -214,107 +261,18 @@ export class Escena {
     l.position.set(0.6, 4.4, 0.8);
     l.target.position.set(0, 0.7, 0);
     l.castShadow = true;
-    l.shadow.mapSize.set(2048, 2048);
+    l.shadow.mapSize.set(1536, 1536);
     l.shadow.bias = -0.0004;
+    l.shadow.radius = 5;
     s.add(l, l.target);
 
-    const piso = lienzo(1024, 1024, (x, w, h) => {
-      const tonos = ['#a5672f', '#b0733a', '#9a5d29', '#ab6b34', '#a16430'];
-      for (let i = 0; i < 16; i++) {
-        for (let j = -1; j < 5; j++) {
-          x.fillStyle = tonos[(i * 7 + j * 3 + 10) % 5];
-          const y = j * 256 + (i % 2) * 128;
-          x.fillRect(i * 64, y, 63, 255);
-          x.fillStyle = '#0000000d';
-          for (let k = 0; k < 6; k++) x.fillRect(i * 64 + 5 + ((k * 23 + i * 11) % 54), y, 1, 255);
-        }
-      }
-      x.strokeStyle = '#6b3d1833';
-      x.strokeRect(0, 0, w, h);
-    });
-    piso.wrapS = piso.wrapT = T.RepeatWrapping;
-    piso.repeat.set(5, 5);
-    const suelo = malla(
-      new T.PlaneGeometry(14, 14).rotateX(-Math.PI / 2),
-      mate('#fff', { map: piso, roughness: 0.45 }),
+    this.cuarto = cuarto(
+      [11, 3.9, 9.9],
+      { ojo: [0, 1.8, 3.55], lon: [-62, 62], lat: [-52, 46] },
+      '/assets/ping-pong/modelos/club-1.webp',
+      '#8d7a58',
     );
-    s.add(suelo);
-
-    // Half cream, half green oil paint: every neighbourhood club has this wall.
-    const fondo = lienzo(2048, 640, (x, w, h) => {
-      x.fillStyle = '#ead9b0';
-      x.fillRect(0, 0, w, h);
-      x.fillStyle = '#1f5a46';
-      x.fillRect(0, h * 0.58, w, h);
-      x.fillStyle = '#c8322b';
-      x.fillRect(0, h * 0.565, w, 9);
-      x.fillStyle = '#1f5a46';
-      x.textAlign = 'center';
-      x.font = '64px "Alfa Slab One", Georgia, serif';
-      // To the sides: the middle belongs to the score and the rival.
-      x.fillText('CLUB MENDUCH', w * 0.21, 285);
-      x.fillText('TENIS DE MESA', w * 0.79, 285);
-    });
-    for (const lado of [-1, 1]) {
-      const pared = malla(
-        new T.PlaneGeometry(11, 3.44),
-        mate('#fff', { map: fondo }),
-        0,
-        1.72,
-        lado * 4.9,
-      );
-      if (lado > 0) pared.rotation.y = Math.PI;
-      s.add(pared);
-    }
-    for (const lado of [-1, 1]) {
-      const pared = malla(new T.PlaneGeometry(12, 2.0), mate('#e2d0a5'), lado * 5.5, 2.45, 0);
-      const zocalo = malla(
-        new T.PlaneGeometry(12, 1.45),
-        mate('#1f5a46', { roughness: 0.5 }),
-        lado * 5.5,
-        0.725,
-        0,
-      );
-      pared.rotation.y = zocalo.rotation.y = -lado * (Math.PI / 2);
-      s.add(pared, zocalo);
-      // Stacked chairs waiting for Saturday's dance.
-      for (let i = 0; i < 5; i++) {
-        s.add(
-          malla(
-            new T.BoxGeometry(0.42, 0.035, 0.42),
-            mate(i % 2 ? '#c8322b' : '#b32a24'),
-            lado * 3.5,
-            0.45 + i * 0.11,
-            -4,
-          ),
-        );
-        s.add(
-          malla(
-            new T.BoxGeometry(0.42, 0.26, 0.03),
-            mate(i % 2 ? '#c8322b' : '#b32a24'),
-            lado * 3.5,
-            0.72 + i * 0.11,
-            -4.2,
-          ),
-        );
-      }
-      for (const [dx, dz] of [
-        [-0.18, -0.18],
-        [0.18, -0.18],
-        [-0.18, 0.18],
-        [0.18, 0.18],
-      ]) {
-        s.add(
-          malla(
-            new T.CylinderGeometry(0.012, 0.012, 0.9),
-            mate('#3a3a3a'),
-            lado * 3.5 + dx,
-            0.45,
-            -4 + dz,
-          ),
-        );
-      }
-    }
+    s.add(this.cuarto);
     // The advertisers' boards, behind each player and to the sides, where the ball never hides them.
     const poner = (this.poner = carteles('ping-pong'));
     for (const z of [-1, 1]) {
@@ -333,30 +291,12 @@ export class Escena {
         );
       }
     }
-    const colores = ['#c8322b', '#fff3cf', '#2a6fb0', '#f2c14b', '#1f5a46'];
-    const punta = new T.Shape([
-      new T.Vector2(-0.12, 0),
-      new T.Vector2(0.12, 0),
-      new T.Vector2(0, -0.26),
-    ]);
-    for (let i = 0; i < 27; i++) {
-      const u = i / 26;
-      const b = malla(
-        new T.ShapeGeometry(punta),
-        mate(colores[i % 5], { side: T.DoubleSide }),
-        -4.4 + u * 8.8,
-        3.12 - Math.sin(((u * 3) % 1) * Math.PI) * 0.2,
-        -4.65,
-      );
-      b.castShadow = false;
-      s.add(b);
-    }
   }
 
   mesa() {
     const s = this.s;
     const tapa = lienzo(1024, 1840, (x, w, h) => {
-      x.fillStyle = '#1c5596';
+      x.fillStyle = '#174a8c';
       x.fillRect(0, 0, w, h);
       x.strokeStyle = '#f6f3e6';
       x.lineWidth = 28;

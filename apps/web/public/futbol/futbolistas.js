@@ -1,6 +1,7 @@
 // The footballers: the ping pong's people in football shirts, who can dive and head the ball, and
 // the gloves that whoever saves sees as their own.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { laMano, vestir } from '../comun/gente.js';
 import { Persona } from '../ping-pong/persona.js';
 import { malla, mate } from '../ping-pong/piezas.js';
 import { CABEZA, GUANTES_Z } from './partido.js';
@@ -22,6 +23,8 @@ export const FUTBOLISTAS = [
   {
     // El Tero
     ...base,
+    modelo: 'tero',
+    tinte: 'a',
     talla: 0.92,
     ancho: 0.86,
     piel: '#d9a17c',
@@ -33,6 +36,8 @@ export const FUTBOLISTAS = [
   {
     // La Rulo
     ...base,
+    modelo: 'rulo',
+    tinte: 'b',
     talla: 0.99,
     ancho: 0.96,
     piel: '#b97f58',
@@ -46,6 +51,8 @@ export const FUTBOLISTAS = [
   {
     // El Muro
     ...base,
+    modelo: 'muro',
+    tinte: 'c',
     talla: 1.1,
     ancho: 1.24,
     panza: 1.15,
@@ -60,6 +67,8 @@ export const FUTBOLISTAS = [
   {
     // Amarillo: a friend
     ...base,
+    modelo: 'amarillo',
+    tinte: 'd',
     talla: 1,
     piel: '#d8a27d',
     pelo: '#4a2a16',
@@ -70,6 +79,8 @@ export const FUTBOLISTAS = [
   {
     // Rojo: you
     ...base,
+    modelo: 'rojo',
+    tinte: 'e',
     talla: 1,
     piel: '#cf9770',
     pelo: '#1d1410',
@@ -109,6 +120,13 @@ export function guante(color, lado) {
   return g;
 }
 
+/** The glove made with Blender, as big as the simple one. `lado`: 1 if the thumb goes to +x. */
+export async function guanteBueno(tinte, lado) {
+  const g = await laMano('arquero', lado, null, tinte);
+  g.children[0].scale.multiplyScalar(1.36);
+  return g;
+}
+
 export class Futbolista extends Persona {
   constructor(p) {
     super(p);
@@ -120,6 +138,26 @@ export class Futbolista extends Persona {
       return g;
     });
     this.inclina = 0;
+  }
+  /** Puts on what was made with Blender: body, hands to play and gloves to save. */
+  async vestirse() {
+    const { modelo, tinte } = this.p;
+    const buenos = Promise.all([1, -1].map((l) => guanteBueno(tinte, l)));
+    await Promise.all([vestir(this, modelo, ['abierta', 'abierta']), buenos]);
+    for (const g of this.guantes) this.g.remove(g);
+    this.guantes = await buenos;
+    for (const g of this.guantes) {
+      g.scale.setScalar(0.85);
+      this.g.add(g);
+    }
+  }
+  /** What the face says. `animo`: 1 happy, -1 sad. `fuerza`: in the middle of an effort. */
+  gestos(dt, animo, fuerza) {
+    let a = { boca: 0.12, enojo: 0.3, pena: 0, ojos: 0.9 };
+    if (fuerza) a = { boca: 0.45, enojo: 0.8, pena: 0, ojos: 0.9 };
+    if (animo > 0) a = { boca: 0.9, enojo: 0, pena: 0.1, ojos: 0.8 };
+    if (animo < 0) a = { boca: 0.4, enojo: 0, pena: 1, ojos: 0.55 };
+    this.buena?.seguir(dt, a);
   }
   /** A point of the pitch, in the space of this body. */
   aca(x, y, z) {
@@ -155,6 +193,7 @@ export class Futbolista extends Persona {
     const k = (n) => Math.min(1, dt * n);
     const [a, b] = gs.toSorted((p, q) => p.x - q.x);
     for (const g of this.guantes) g.visible = true;
+    if (this.buena) for (const z of this.brazos) z.puno.visible = false;
     const cx = (a.x + b.x) / 2;
     const cy = (a.y + b.y) / 2;
     const hacia = Math.sign(cx);
@@ -175,6 +214,7 @@ export class Futbolista extends Persona {
     if (animo > 0) manos = [V(-0.3, 1.95, 0.1), V(0.3, 1.95, 0.1)];
     if (animo < 0) manos = [V(-0.24, 0.75, 0.2), V(0.24, 0.75, 0.2)];
     this.brazosA(manos, k);
+    this.gestos(dt, animo, cae > 0.1);
   }
 
   /**
@@ -184,6 +224,7 @@ export class Futbolista extends Persona {
   cabecear(dt, t, { ladea, falta, bola, animo }) {
     const k = (n) => Math.min(1, dt * n);
     for (const g of this.guantes) g.visible = false;
+    for (const b of this.brazos) b.puno.visible = true;
     this.inclina = 0;
     let adelante = 0.12;
     let baja = 0.09 + Math.sin(t * 3) * 0.008;
@@ -215,5 +256,6 @@ export class Futbolista extends Persona {
     this.pararse(dt, { baja, adelante, lado: ladea * 0.35, gira: -ladea * 0.2 }, k);
     this.ver(dt, t, bola);
     this.brazosA(manos, k);
+    this.gestos(dt, animo, falta !== null && Math.abs(falta) < 0.4);
   }
 }

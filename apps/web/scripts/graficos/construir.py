@@ -17,16 +17,18 @@ import time
 import bpy
 import gente
 import guante
+import mano
 import numba as nb
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 from scipy.spatial import cKDTree
-from sdf import A, ell, many, mesh, normals, step
+from sdf import A, cone, ell, many, mesh, normals, step
 
 LETRA = os.environ.get("LETRA", "AlfaSlabOne-Regular.ttf")  # from github.com/google/fonts
 ROUGH = dict(piel=0.52, labio=0.36, bucal=0.2, pelo=0.50, vincha=0.85, oro=0.25, remera=0.85, vivo=0.8, short=0.40,
-             cinto=0.7, bota=0.38, suela=0.7, cordon=0.9, cuero=0.30, cinta=0.55, ribete=0.45, venda=0.9)
+             cinto=0.7, bota=0.38, suela=0.7, cordon=0.9, media=0.9, lentes=0.25, soga=0.8, oro2=0.3, sombrero=0.95, pluma=0.9, gorra=0.8,
+             tela=0.6, goma=0.85, madera=0.45, goma1=0.55, goma2=0.55, mango=0.4, canto=0.6, cuero=0.30, cinta=0.55, ribete=0.45, venda=0.9)
 
 
 def texto(t, tam=300):
@@ -49,15 +51,105 @@ def mezcla(a, b, k):
     return a + (b - a) * np.asarray(k)[:, None]
 
 
+# ------------------------------------------------------------------ shirts
+def remera(p, P, N, H, pal):
+    """The colour of each dot of the shirt of `p`: what the drawing says over the plain cloth."""
+    x, y = P[:, 0], P[:, 1] - 0.86
+    an = p["ancho"]
+    c = np.tile(pal["remera"], (len(P), 1))
+    otro, vivo = gente.color(p["otro"]), pal["vivo"]
+    hombro = H["hombro1"]
+    u = (H["codo1"] - hombro) / 0.27
+    s = P * 1.0
+    s[:, 0] = np.abs(x)
+    cerca = np.minimum(cone(s, hombro, H["codo1"], 0, 0), cone(s, H["codo1"], H["mano1"], 0, 0))
+    brazo = ((s - hombro) @ u > 0.045) & (s[:, 0] > hombro[0]) & (cerca < 0.088 * max(1, p["fuerza"]))
+    lejos = (s - hombro) @ u  # down the sleeve
+    frente = N[:, 2] > 0
+    a = np.arctan2(x / an, (P[:, 2] + 0.01) * 1.35)  # round the chest, in radians
+    d = p["dibujo"]
+
+    def pon(m, color):
+        c[m] = color
+
+    if d == "bastones":
+        pon(~brazo & (np.sin(x / an * 74 + np.pi / 2) < -0.1), otro)
+        pon(~brazo & frente & (np.abs(x) < 0.062) & (np.abs(y - 0.255) < 0.075), pal["remera"])
+    elif d == "argentina":
+        pon(~brazo & (np.sin(x / an * 62 + np.pi / 2) > 0), otro)
+        pon(brazo & (np.sin(lejos * 62) > 0), otro)
+    elif d == "franja":
+        pon(~brazo & (np.abs(y - 0.245) < 0.058), otro)
+        pon(~brazo & (np.abs(np.abs(y - 0.245) - 0.072) < 0.004), otro)
+        pon(brazo & (np.abs(lejos - 0.10) < 0.012), otro)
+    elif d == "hombros":
+        for k in (-1, 0, 1):  # three lines down each sleeve, and the sides
+            pon((lejos > -0.10) & (np.abs(P[:, 2] + 0.005 - k * 0.017) < 0.0045) & (N[:, 1] > 0.1) & (s[:, 0] > 0.07), otro)
+        pon(~brazo & (np.abs(np.abs(a) - np.pi / 2) < 0.16) & (y < 0.33), otro)
+    elif d == "banda":
+        pon(~brazo & (np.abs(x * (1 if True else 0) + (y - 0.20) * np.where(frente, 0.72, -0.72)) < 0.038), otro)
+    elif d == "cruzada":
+        pon(~brazo & (np.abs(x + (y - 0.20) * np.where(frente, 0.72, -0.72)) < 0.034), otro)
+        pon(brazo & (np.abs(lejos - 0.115) < 0.010), otro)
+    elif d == "lados":
+        pon((np.abs(np.abs(a) - np.pi / 2) < 0.30) & (y < 0.30), otro)
+        pon((np.abs(np.abs(np.abs(a) - np.pi / 2) - 0.38) < 0.035) & (y < 0.30), vivo)
+    elif d == "profe":
+        pon(~brazo & (np.abs(y - 0.265) < 0.022), vivo)
+        pon(~brazo & (np.abs(y - 0.222) < 0.008), otro)
+        pon(frente & (np.abs(x) < 0.004) & (y > 0.33), vivo)
+        pon(brazo & (np.abs(lejos - 0.115) < 0.012), vivo)
+    elif d == "saco":
+        v = frente & (np.abs(x) < (y - 0.22) * 0.34)  # the blouse under the cardigan
+        pon(v, otro)
+        pon(frente & ~v & (np.abs(x) < np.maximum(0.007, (y - 0.22) * 0.34 + 0.007)), otro * [0.86, 0.66, 0.86])
+        for k in range(5):
+            pon(frente & ((x - 0.0) ** 2 + (y - 0.19 + k * 0.052) ** 2 < 0.0062**2), gente.color("#ffd98a"))
+        pon(frente & (np.abs(np.abs(x) - 0.085 * an) < 0.034) & (np.abs(y - 0.055) < 0.0035), otro * [0.8, 0.6, 0.8])
+    elif d == "marinera":
+        pon(~brazo & (np.sin(y * 105) > 0), otro)
+        pon(brazo & (np.sin(lejos * 105) > 0), otro)
+    elif d == "mosquetera":
+        pon(~brazo & (np.abs(np.abs(x) - 0.118 * an) < 0.006), vivo)
+        pon((np.abs(x) < 0.013) & (np.abs(y - 0.225) < 0.085), otro)
+        pon((np.abs(x) < 0.062) & (np.abs(y - 0.250) < 0.013), otro)
+        for cx, cy in ((0, 0.318), (0, 0.132), (0.068, 0.25), (-0.068, 0.25)):
+            pon(~brazo & ((x - cx) ** 2 + (y - cy) ** 2 < 0.019**2), otro)
+        pon(brazo, otro)
+        pon(brazo & (np.sin(np.arctan2(P[:, 2], s[:, 1] - hombro[1]) * 6) > 0.72) & (lejos < 0.17) & (P[:, 2] < 0.075), pal["remera"])
+    elif d == "maestro":
+        pon(frente & (np.abs(x) < 0.003), vivo)
+        for k in range(6):
+            for l in (-1, 1):
+                pon(frente & ((x - l * 0.040) ** 2 + (y - 0.43 + k * 0.066) ** 2 < 0.0078**2), vivo)
+                pon(frente & (np.abs(y - 0.43 + k * 0.066) < 0.0022) & (np.abs(x - l * 0.022) < 0.018), vivo)
+    elif d == "chaqueta":
+        pon(~brazo & (np.abs(x + (y - 0.20) * np.where(frente, 0.72, -0.72)) < 0.030), otro)
+        pon(frente & (np.abs(x - 0.055) < 0.0022), pal["remera"] * 0.72)
+        pon(brazo & (np.abs(lejos - 0.06) < 0.010), otro)
+    if p.get("letra"):
+        ancho = 0.075 if len(p["letra"]) == 1 else 0.135
+        im = texto(p["letra"])
+        k = estampa(im, x, y - 0.255, ancho) * (frente & ~brazo) * (d != "banda")
+        k = np.maximum(k, estampa(im, -x, y - 0.27, ancho * 1.5) * (~frente & ~brazo))
+        sobre = vivo if d not in ("franja",) else pal["short"] if p["short"] != "#f4f1e6" else gente.color("#8c1f18")
+        c = mezcla(c, sobre, k)
+    return c
+
+
 # ------------------------------------------------------------------ what each one is made of
 def persona(n):
-    p = gente.BOXEADORES[n]
+    p = {**gente.BOXEADORES, **gente.VESTIDOS}[n]
+    boxeo = n in gente.BOXEADORES
     f, H = gente.persona(p)
     pal = dict(piel=p["piel"], labio=p.get("labio", "#b0604f"), bucal="#f4f6fa", pelo=p["pelo"], vincha=p.get("vincha", "#ffffff"),
                oro="#f2c14b", remera=p["remera"], vivo=p["vivo"], short=p["short"], cinto=p["cinto"], bota=p["bota"],
                suela="#f2efe6", cordon="#ffffff" if p["bota"] != "#f4f1e6" else "#1f7a5c")
+    if not boxeo:
+        pal.update(media=p.get("mediac", "#ffffff"), lentes=p.get("lentes", "#000000"), soga="#c8322b", oro2="#f2c14b",
+                   sombrero=p.get("sombrero", "#000000"), pluma="#f3efe4", cordon=p["cordon"] if p["bota"][1] not in "ef" else "#3b4252")
     pal = {k: gente.color(v) for k, v in pal.items()}
-    letra = texto(p["letra"])
+    letra = texto(p["letra"]) if boxeo else None
     lema = texto("MENDUCH")
 
     def pinta(P, N, m, names):
@@ -85,8 +177,36 @@ def persona(n):
                 x, y = rng.normal(0, 0.034), rng.normal(0.096, 0.009)
                 k = np.maximum(k, np.exp(-(((q[:, 0] - x) ** 2 + (q[:, 1] - y) ** 2) / (0.0011 + 0.0009 * rng.random()) ** 2) ** 2) * (q[:, 2] > 0.05))
             c[b] = mezcla(c[b], pal["piel"] * [0.74, 0.58, 0.50], 0.6 * k[b])
-        b = es("remera") & (N[:, 2] > 0)
         an = p["ancho"]
+        if not boxeo:
+            b = es("remera")
+            c[b] = remera(p, P[b], N[b], H, pal)
+            b = es("media")
+            if p.get("media", 0) > 0.25:  # two rings at the top
+                for i in (0, 1):
+                    r, t = H[f"rodilla{i}"], H[f"tobillo{i}"]
+                    h = (P - t) @ ((r - t) / np.linalg.norm(r - t))
+                    k = b & (np.sign(P[:, 0]) == (1 if i else -1)) & (np.abs(np.abs(h - 0.283) - 0.010) < 0.0045)
+                    c[k] = pal["vivo"] if p["mediac"] != p["vivo"] else pal["remera"]
+            b = es("bota")
+            q2 = P[:, 1]
+            if not p.get("botas") or p.get("botas") == "zapatillas":  # a stripe on each side of the shoe
+                k = b & (np.abs(N[:, 0]) > 0.45) & (np.abs(((P[:, 2] - q2 * 0.7) * 1.0 - 0.008 + 0.012) % 0.026 - 0.013) < 0.0045) & (np.abs(P[:, 2] - 0.045 - q2 * 0.7) < 0.036) & (q2 < 0.085)
+                c[k] = gente.color("#ffffff") if p["bota"][1] not in "ef" else pal["remera"]
+            b = es("short") & bool(not p.get("largo"))
+            fin = p.get("corto", 0.22)
+            for i in (0, 1):
+                h, r = H[f"cadera{i}"], H[f"rodilla{i}"]
+                u = (r - h) / np.linalg.norm(r - h)
+                t = (P - h) @ u
+                e = h + np.outer(t, u)
+                l = -1 if i == 0 else 1
+                k = (np.abs(P[:, 2] - e[:, 2]) < 0.014) & ((P[:, 0] - e[:, 0]) * l > 0.05) & (t > -0.05)
+                c[b & (k | ((t > fin - 0.016) & (np.sign(P[:, 0]) == l)))] = pal["cinto"]
+            b = es("pelo")
+            c[b] *= (0.86 + 0.22 * step(0.10, 0.25, q[b, 1]))[:, None]
+            return c
+        b = es("remera") & (N[:, 2] > 0)
         k = estampa(letra, P[:, 0], P[:, 1] - (0.86 + 0.235), (0.125 if p["letra"] != "10" else 0.17) * (0.5 + an / 2))
         c[b] = mezcla(c[b], pal["vivo"], k[b])
         b = es("cinto") & (N[:, 2] > 0)
@@ -108,8 +228,8 @@ def persona(n):
         c[b] *= (0.86 + 0.22 * step(0.10, 0.25, q[b, 1]))[:, None]
         return c
 
-    lo = (-0.34 - 0.22 * p["ancho"], -0.01, -0.30)
-    return f, pinta, dict(lo=lo, hi=(-lo[0], 1.90, 0.42), h=0.0028, tris=13000, tam=1024, H=H, p=p, pelo=pal["pelo"], piel=pal["piel"])
+    lo = (-0.34 - 0.22 * p["ancho"], -0.01, -0.30 if not p.get("sombrero") else -0.38)
+    return f, pinta, dict(lo=lo, hi=(-lo[0], 1.90 if not p.get("sombrero") else 2.0, 0.42), h=0.0028, tris=13000, tam=1024, H=H, p=p, pelo=pal["pelo"], piel=pal["piel"])
 
 
 def elGuante():
@@ -126,6 +246,34 @@ def elGuante():
         return mezcla(c, gente.color("#23262e"), k)
 
     return guante.guante, pinta, dict(lo=(-0.12, -0.10, -0.16), hi=(0.13, 0.11, 0.15), h=0.0015, tris=2600, tam=512, tintes=["#d3261f", "#2a6fb0", "#e08a1e", "#2b2e37"])
+
+
+def laMano(n):
+    """Bare hands come white: each person puts their own skin on them."""
+    def pinta(P, N, m, names):
+        c = np.ones((len(P), 3))
+        if n == "antebrazo":
+            return c * (1 - 0.06 * step(0.0, 0.9, N[:, 2]))[:, None]
+        if n == "paleta":
+            c = np.array([gente.color(x) for x in ("#d9b27a", "#d32d22", "#1d1e22", "#b9793f", "#1b1b1e")])[m]
+            b = m == 3
+            k = (np.abs(np.abs(P[:, 0]) - 0.0085) < 0.0016) & b
+            c[k] = gente.color("#5a2f17")
+            c[b & (np.abs(P[:, 1] + 0.030) < 0.010) & (np.abs(N[:, 2]) > 0.5)] = gente.color("#f6ecd2")
+            k = estampa(texto("M"), P[:, 0] * np.sign(N[:, 2]), P[:, 1] + 0.030, 0.013) * (b & (np.abs(N[:, 2]) > 0.5))
+            return mezcla(c, gente.color("#1f5a46"), k)
+        if n in ("abierta", "puno"):
+            k = mano.rosado(n, P, N)
+            return mezcla(c, np.array([1.0, 0.80, 0.76]), k)
+        c = np.array([gente.color(x) for x in ("#ffffff", "#f6efe0", "#22262e", "#f6efe0")])[m]
+        k = estampa(texto("M"), -P[:, 0] * 1, P[:, 1] - 0.062, 0.040) * ((m == 0) & (N[:, 2] < -0.3))
+        return mezcla(c, gente.color("#f6efe1"), k)
+
+    f = dict(abierta=mano.abierta, puno=mano.puno, arquero=mano.arquero, antebrazo=mano.antebrazo, paleta=mano.paleta)[n]
+    lo, hi = dict(abierta=((-0.08, -0.06, -0.06), (0.09, 0.19, 0.07)), puno=((-0.07, -0.07, -0.07), (0.07, 0.08, 0.07)), arquero=((-0.13, -0.13, -0.08), (0.15, 0.25, 0.09)),
+                  antebrazo=((-0.07, -0.52, -0.07), (0.07, 0.05, 0.07)), paleta=((-0.1, -0.08, -0.03), (0.1, 0.21, 0.03)))[n]
+    return f, pinta, dict(lo=lo, hi=hi, h=dict(arquero=0.0017, antebrazo=0.0025, paleta=0.0009).get(n, 0.0013), tris=dict(arquero=2600, antebrazo=700, paleta=1400).get(n, 1500), tam=512 if n in ("arquero", "paleta") else 256,
+                          **(dict(tintes=mano.TINTES) if n == "arquero" else {}))
 
 
 def elBrazo():
@@ -291,7 +439,7 @@ def guardar(im, ruta, q):
 HUESOS = ["cadera", "pecho", "cabeza", "mandibula", "alto0", "alto1", "bajo0", "bajo1", "muslo0", "muslo1", "canilla0", "canilla1", "pie0", "pie1"]
 
 
-def pesos(v, H, an, tela):
+def pesos(v, H, an, tela, mangas=False):
     """Which bones each corner follows, and how much."""
     def seg(a, b):
         a, b = np.asarray(a), np.asarray(b)
@@ -311,7 +459,8 @@ def pesos(v, H, an, tela):
         w = np.maximum(w, step(0.10, 0.16, (v - h) @ u) * cerca * (seg(h, c) < seg((0, Y + .1, 0), (0, Y + .35, 0)) * 0.75))
         w = np.maximum(w, (seg(c, m) < 0.07 * max(1, an)) * 1.0)
         # The shirt stays with the chest: only its edge gives a little.
-        w = np.where(tela, w * 0.3, w)
+        # Sleeves go little by little from the chest to the arm.
+        w = np.where(tela, w * (0.3 + 0.7 * step(0.0, 0.10, (v - h) @ u) if mangas else 0.3), w)
         # Elbow: half and half on the plane that cuts the angle in two.
         f = (m - c) / np.linalg.norm(m - c)
         n = u + f; n /= np.linalg.norm(n)
@@ -319,7 +468,7 @@ def pesos(v, H, an, tela):
         W[:, 4 + i] = w * (1 - k); W[:, 6 + i] = w * k
         brazo = np.maximum(brazo, w)
     resto = 1 - brazo
-    cab = step(-0.055, 0.012, q[:, 1] + 0.15 * np.maximum(0, -q[:, 2])) * (np.abs(v[:, 0]) < 0.2)
+    cab = step(-0.055, 0.012, q[:, 1] + 0.15 * np.maximum(0, -q[:, 2])) * (np.abs(v[:, 0]) < np.where(q[:, 1] > 0.12, 0.3, 0.2))
     man = step(0.0615, 0.0525, q[:, 1]) * step(0.030, 0.072, q[:, 2]) * step(-0.03, 0.004, q[:, 1])
     W[:, 3] = resto * cab * man; W[:, 2] = resto * cab * (1 - man)
     resto = resto * (1 - cab)
@@ -391,7 +540,7 @@ def simple(f, lo, hi, h, tris):
 
 def hacer(n, dest):
     t0 = time.time()
-    f, pinta, o = {"guante": elGuante, "brazo": elBrazo}.get(n, lambda: persona(n))()
+    f, pinta, o = {"guante": elGuante, "brazo": elBrazo, **{k: lambda k=k: laMano(k) for k in ("abierta", "puno", "arquero", "antebrazo", "paleta")}}.get(n, lambda: persona(n))()
     F = lambda p: np.min(np.stack(list(f(p).values())), 0)
     v, t = mesh(F, o["lo"], o["hi"], o["h"])
     print(n, "fina", len(t), round(time.time() - t0), flush=True)
@@ -414,13 +563,13 @@ def hacer(n, dest):
         if c:  # the leather is white until somebody wears it
             blanco = (col.max(2) - col.min(2) < 0.055)[..., None]
             im = np.where(blanco, col * gente.color(c), col)
-        guardar(im, f"{dest}/{n}{'-' + 'abcd'[k] if c else ''}-color-1.webp", 84)
+        guardar(im, f"{dest}/{n}{'-' + 'abcdefgh'[k] if c else ''}-color-1.webp", 84)
     guardar(nor, f"{dest}/{n}-relieve-1.webp", 86)
     guardar(orm[::2, ::2] if o["tam"] > 256 else orm, f"{dest}/{n}-luz-1.webp", 80)
     if gente_:
         r = f(v.astype(np.float32)); k = list(r)
         m = np.argmin(np.stack(list(r.values())), 0)
-        W = pesos(v, o["H"], o["p"]["ancho"], np.isin(m, [k.index("remera"), k.index("vivo")]))
+        W = pesos(v, o["H"], o["p"]["ancho"], np.isin(m, [k.index("remera"), k.index("vivo")]), o["p"].get("ropa") and o["p"].get("manga") != "no")
     else:
         W = None
     mallas = {n if not gente_ else "cuerpo": separar(v, t, nv, uv, W)}

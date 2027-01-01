@@ -8,6 +8,7 @@ import { lienzo, malla, mate, paleta } from './piezas.js';
 export const PERSONAS = [
   {
     // El Pibe
+    modelo: 'pibe',
     talla: 0.9,
     ancho: 0.9,
     piel: '#c98f66',
@@ -29,6 +30,7 @@ export const PERSONAS = [
   },
   {
     // La Tía Norma
+    modelo: 'norma',
     talla: 0.94,
     ancho: 1.12,
     cadera: 1.16,
@@ -59,6 +61,7 @@ export const PERSONAS = [
   },
   {
     // El Profe
+    modelo: 'profe',
     talla: 1.04,
     ancho: 1.14,
     panza: 1.22,
@@ -84,6 +87,7 @@ export const PERSONAS = [
   },
   {
     // Un amigo
+    modelo: 'vecino',
     talla: 1,
     ancho: 1,
     piel: '#d8a27d',
@@ -102,6 +106,7 @@ export const PERSONAS = [
   },
   {
     // Vos, visto desde enfrente
+    modelo: 'vos',
     talla: 1,
     ancho: 1,
     piel: '#cf9770',

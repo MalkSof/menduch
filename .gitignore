@@ -11,3 +11,4 @@ coverage/
 
 # Local SEO audit reports (see the seo skill)
 *-audit/
+__pycache__/

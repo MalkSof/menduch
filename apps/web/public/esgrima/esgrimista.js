@@ -2,8 +2,9 @@
 // there, hands and feet are told where to go and the joints follow.
 // Built facing +z, one unit per metre; the sword hand is at -x.
 import * as T from '/assets/vuelta-portena/three-r188/three.module.js';
+import { vestir } from '../comun/gente.js';
 import { Persona } from '../ping-pong/persona.js';
-import { malla, mate } from '../ping-pong/piezas.js';
+import { lienzo, malla, mate } from '../ping-pong/piezas.js';
 import { ARRIBA, PUNTA } from './espada.js';
 import { ACOSTADA } from './duelo.js';
 
@@ -27,6 +28,7 @@ const chaqueta = (color, cruz) => (x, w, h) => {
 export const ESGRIMISTAS = [
   {
     // El Grumete
+    modelo: 'grumete',
     talla: 0.9,
     ancho: 0.92,
     piel: '#c98f66',
@@ -47,6 +49,7 @@ export const ESGRIMISTAS = [
   },
   {
     // La Mosquetera
+    modelo: 'mosquetera',
     talla: 0.98,
     ancho: 0.94,
     cadera: 1.06,
@@ -75,6 +78,7 @@ export const ESGRIMISTAS = [
   },
   {
     // El Maestro
+    modelo: 'maestro',
     talla: 1.04,
     ancho: 1.06,
     piel: '#d79c78',
@@ -103,6 +107,7 @@ export const ESGRIMISTAS = [
   },
   {
     // Un amigo
+    modelo: 'verde',
     talla: 1,
     ancho: 1,
     piel: '#d8a27d',
@@ -118,6 +123,7 @@ export const ESGRIMISTAS = [
   },
   {
     // Vos, visto desde enfrente
+    modelo: 'punzo',
     talla: 1,
     ancho: 1,
     piel: '#cf9770',
@@ -133,16 +139,40 @@ export const ESGRIMISTAS = [
   },
 ];
 
+const acero = mate('#f2f5fa', { metalness: 1, roughness: 0.24 });
+const oro = mate('#edb840', { metalness: 1, roughness: 0.3 });
+const taza = oro.clone();
+taza.side = T.DoubleSide;
+/** What the swords reflect: the lamps, the walls and the floor of the hall. */
+export function pulir(r) {
+  const sala = lienzo(256, 128, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h);
+    for (const [k, c] of [
+      [0, '#6a5244'],
+      [0.3, '#b98a7a'],
+      [0.5, '#8a5a44'],
+      [0.62, '#4a2c1c'],
+      [1, '#a8744a'],
+    ])
+      g.addColorStop(k, c);
+    x.fillStyle = g;
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = '#fff';
+    for (let i = 0; i < 6; i++) x.fillRect(12 + i * 43, 14 + (i % 2) * 22, 15, 20);
+  });
+  sala.mapping = T.EquirectangularReflectionMapping;
+  const p = new T.PMREMGenerator(r);
+  const { texture } = p.fromEquirectangular(sala);
+  for (const m of [acero, oro, taza]) {
+    Object.assign(m, { envMap: texture, envMapIntensity: 1.7 }).needsUpdate = true;
+  }
+  p.dispose();
+  sala.dispose();
+}
+
 /** A sword along +y, held at the origin. */
 export function espada(tipo = 'ropera', largo = 0.86) {
   const g = new T.Group();
-  const acero = mate('#eef3fa', {
-    metalness: 0.55,
-    roughness: 0.22,
-    emissive: '#9fb4d6',
-    emissiveIntensity: 0.4,
-  });
-  const oro = mate('#e8b23a', { metalness: 0.5, roughness: 0.35, emissive: '#7a5510' });
   const ancho = tipo === 'alfanje' ? 0.034 : tipo === 'florete' ? 0.011 : 0.02;
   const f = new T.Shape();
   if (tipo === 'alfanje') {
@@ -168,10 +198,8 @@ export function espada(tipo = 'ropera', largo = 0.86) {
   g.add(malla(new T.CylinderGeometry(0.014, 0.016, 0.13, 14), mate('#6d1d2a'), 0, -0.015, 0));
   g.add(malla(new T.SphereGeometry(0.022, 16, 12), oro, 0, -0.09, 0));
   if (tipo === 'florete') {
-    const taza = new T.SphereGeometry(0.06, 24, 10, 0, Math.PI * 2, 0, Math.PI * 0.42);
-    const t = malla(taza, oro.clone(), 0, 0.02, 0);
-    t.material.side = T.DoubleSide;
-    g.add(t);
+    const media = new T.SphereGeometry(0.06, 24, 10, 0, Math.PI * 2, 0, Math.PI * 0.42);
+    g.add(malla(media, taza, 0, 0.02, 0));
   } else {
     const cruz = malla(new T.CapsuleGeometry(0.0095, 0.19, 6, 12), oro, 0, 0.06, 0);
     cruz.rotation.z = Math.PI / 2;
@@ -235,6 +263,19 @@ export class Esgrimista extends Persona {
     s.position.set(0, 0.215, -0.012);
     s.rotation.set(-0.16, 0, 0.05);
     this.cabeza.add(s);
+  }
+
+  vestirse() {
+    return vestir(this, this.p.modelo);
+  }
+  /** What the face says while they attack, get hurt, are open or win. */
+  gestos(dt, v) {
+    let a = { boca: 0.1, enojo: 0.5, pena: 0, ojos: 0.85 };
+    if (v.festeja) a = { boca: 1, enojo: 0, pena: 0, ojos: 0.8 };
+    else if (v.tocado < 0.7) a = { boca: 0.8, enojo: 0, pena: 1, ojos: 0.3 };
+    else if (v.abierto) a = { boca: 0.4, enojo: 0, pena: 0.8, ojos: 1 };
+    else if (v.golpe || v.paso?.hace < 0.3) a = { boca: 0.7, enojo: 1, pena: 0, ojos: 0.9 };
+    this.buena?.seguir(dt, a);
   }
 
   /**
@@ -316,5 +357,6 @@ export class Esgrimista extends Persona {
     this.suya.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(cruz, dir, frente));
     this.suya.position.copy(der.mano);
     der.puno.quaternion.copy(this.suya.quaternion);
+    this.gestos(dt, v);
   }
 }
